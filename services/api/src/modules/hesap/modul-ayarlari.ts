@@ -1,6 +1,6 @@
 import { MODUL_KODLARI, type ModulKodu } from '@kopru/contracts';
 import type { Tx } from '@kopru/service-kit';
-import { sql } from 'drizzle-orm';
+import { sql, type SQL } from 'drizzle-orm';
 
 export interface ModulBaglami {
   kademeId?: string | null;
@@ -47,4 +47,38 @@ export async function modulDurumlari(
   >;
   for (const r of rows) sonuc[r.kod] = r.acik;
   return sonuc;
+}
+
+/**
+ * Modul grup duzeyinde (kademe ve kurum duzeyi dahil, ADR 0004) kapali olan gruplar. `grupIdleri`
+ * verilmezse kurumun tum gruplari (arsivlenmisler dahil) taranir. Cozum grup basina bir kez yapilir.
+ * Rapor ve gosterge uclari kapali grubun verisini disarida birakmak icin kullanir.
+ */
+export async function kapaliGruplariBul(
+  tx: Tx,
+  kurumId: string,
+  modul: ModulKodu,
+  grupIdleri?: readonly string[],
+): Promise<Set<string>> {
+  const adaylar =
+    grupIdleri ??
+    (
+      await tx.execute<{ id: string }>(
+        sql`select id from hesap.gruplar where kurum_id = ${kurumId}::uuid`,
+      )
+    ).map((g) => g.id);
+  const kapali = new Set<string>();
+  for (const g of new Set(adaylar)) {
+    if (!(await modulAcikMi(tx, kurumId, modul, { grupId: g }))) kapali.add(g);
+  }
+  return kapali;
+}
+
+/** `kolon not in (kimlikler)` (uuid); kume bossa her satiri kabul eden kosul. */
+export function kimliklerDisindaKosulu(kolon: SQL, kimlikler: ReadonlySet<string>): SQL {
+  if (kimlikler.size === 0) return sql`true`;
+  return sql`${kolon} not in (${sql.join(
+    [...kimlikler].map((g) => sql`${g}::uuid`),
+    sql`, `,
+  )})`;
 }
