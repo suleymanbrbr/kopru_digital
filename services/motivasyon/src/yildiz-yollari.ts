@@ -7,6 +7,7 @@ import {
   errorCodes,
   izinVarMi,
   motivasyonKurumParamSema,
+  type Rol,
 } from '@kopru/contracts';
 import { AppError, withTenant, type ServicePlugin } from '@kopru/service-kit';
 import { sql } from 'drizzle-orm';
@@ -18,10 +19,10 @@ export interface YildizYolSecenekleri {
   simdi: () => Date;
 }
 
-const verebilir = (rol: string) => rol === 'ogretmen' || rol === 'yonetici' || rol === 'sahip';
+const verebilir = (rol: Rol) => izinVarMi(rol, 'oyunlastirma.yildiz.ver', 'grup');
 
 /**
- * Haftanin yildizi uclari. Yazma izni sozlukte yoktur: `ogretmen` (atandigi grup) ve `sahip`/`yonetici`
+ * Haftanin yildizi uclari. Yazma izni `oyunlastirma.yildiz.ver` (sozluk 13): `ogretmen` (atandigi grup) ve `sahip`/`yonetici`
  * (kurum) verebilir; ogrenci ve veli veremez (403 izin_yok).
  */
 export function yildizYollari({ simdi }: YildizYolSecenekleri): ServicePlugin {

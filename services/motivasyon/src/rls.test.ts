@@ -41,6 +41,7 @@ describe.skipIf(dbYok())('motivasyon veritabani: roller, sema ve RLS (motivasyon
     'ogrenci_karakterleri',
     'ogrenci_kozmetikleri',
     'karakter_kusanimlari',
+    'rozet_vitrini',
     'odak_oturumlari',
   ];
 
@@ -257,6 +258,49 @@ describe.skipIf(dbYok())('motivasyon veritabani: roller, sema ve RLS (motivasyon
       /seri_duraklatmalari_cakisma_excl/,
     );
     await expect(dur('2026-12-01', '2027-02-01')).rejects.toThrow(/seri_duraklatmalari_aralik_chk/);
+  });
+
+  it('rozet vitrini: yalniz kazanilmis rozet, en cok 3 sira, kurum izolasyonu (motivasyon_app)', async () => {
+    // ogrA'nin `odev_bronz` rozeti onceki testte yazildi; ogrB'ye de verilir.
+    await o.sistem`insert into motivasyon.ogrenci_rozetleri (id, kurum_id, ogrenci_id, rozet_kodu, kaynak_olay_id)
+                   values (${uuidv7()}, ${kurumB}, ${ogrB}, 'odev_bronz', ${uuidv7()})`;
+    const vitrin = (kurum: string, ogr: string, sira: number, kod: string) =>
+      o.sistem`insert into motivasyon.rozet_vitrini (ogrenci_id, sira, kurum_id, rozet_kodu)
+               values (${ogr}, ${sira}, ${kurum}, ${kod})`;
+    // kazanilmamis rozet vitrine girmez
+    await expect(vitrin(kurumA, ogrA, 1, 'odev_altin')).rejects.toThrow(
+      /rozet_vitrini_kazanilmis_fk/,
+    );
+    await vitrin(kurumA, ogrA, 1, 'odev_bronz');
+    await vitrin(kurumB, ogrB, 1, 'odev_bronz');
+    // ayni rozet iki kez ve 4. sira reddedilir
+    await expect(vitrin(kurumA, ogrA, 2, 'odev_bronz')).rejects.toThrow(
+      /rozet_vitrini_ogrenci_id_rozet_kodu_uniq/,
+    );
+    await expect(vitrin(kurumA, ogrA, 4, 'odev_bronz')).rejects.toThrow(/rozet_vitrini_sira_chk/);
+    // A baglami yalniz A satirini gorur; B'ninkini ne gorur ne degistirir ne de yazar
+    const gorunen = await withTenant(o.app, { kurumId: kurumA }, (tx) =>
+      tx.execute<{ kurum_id: string }>(sql`select kurum_id from motivasyon.rozet_vitrini`),
+    );
+    expect(gorunen.map((r) => r.kurum_id)).toEqual([kurumA]);
+    const sil = await withTenant(o.app, { kurumId: kurumA }, (tx) =>
+      tx.execute(sql`delete from motivasyon.rozet_vitrini where ogrenci_id = ${ogrB} returning 1`),
+    );
+    expect(sil).toHaveLength(0);
+    expect(
+      await hataMetni(
+        withTenant(o.app, { kurumId: kurumA }, (tx) =>
+          tx.execute(sql`insert into motivasyon.rozet_vitrini (ogrenci_id, sira, kurum_id, rozet_kodu)
+                         values (${ogrB}, 2, ${kurumB}, 'odev_bronz')`),
+        ),
+      ),
+    ).toMatch(/row-level security/);
+    const b = await o.sistem`select 1 from motivasyon.rozet_vitrini where ogrenci_id = ${ogrB}`;
+    expect(b).toHaveLength(1);
+    // baglam yoksa hicbir satir gorunmez
+    expect(
+      (await o.app.sql`select count(*)::int n from motivasyon.rozet_vitrini`)[0]?.n,
+    ).toBe(0);
   });
 
   it('haftanin yildizi: ogrenci haftada bir kez, hafta Pazartesi olmali', async () => {

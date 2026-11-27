@@ -8,7 +8,7 @@ import type { ModulKodu } from './moduller.js';
  *  - servisler izin kararini bu sabitten verir (veritabani sorgusu yapmaz).
  * Degisiklik `IZIN_SOZLUGU_SURUMU` (JWT `pv` claim'i) degerini artirir.
  */
-export const IZIN_SOZLUGU_SURUMU = 12;
+export const IZIN_SOZLUGU_SURUMU = 13;
 
 export const ROLLER = ['sahip', 'yonetici', 'ogretmen', 'ogrenci', 'veli'] as const;
 export const RolSema = z.enum(ROLLER);
@@ -107,6 +107,20 @@ export const IZINLER = {
       'Soru masaları, kota ayarları, kurumdaki tüm soru yazışmaları, uygunsuz içerik bildirimleri ve ölçüm',
   },
   'oyunlastirma.oku': { modul: 'oyunlastirma', aciklama: 'XP, seri ve rozetleri görme' },
+  // Motivasyon yazma islemleri (surum 13): onceden rol + kapsamla karar veriliyordu, simdi sozlukte.
+  'oyunlastirma.yaz': {
+    modul: 'oyunlastirma',
+    aciklama:
+      'Kendi odak oturumunu, karakterini, kozmetiklerini ve rozet vitrinini yönetme (yalnız öğrenci)',
+  },
+  'oyunlastirma.yildiz.ver': {
+    modul: 'oyunlastirma',
+    aciklama: 'Haftanın yıldızı seçme (öğretmen atandığı grupta, yönetim kurumda)',
+  },
+  'oyunlastirma.seri.duraklat': {
+    modul: 'oyunlastirma',
+    aciklama: 'Grup için seri duraklatması başlatma, görme ve iptal etme',
+  },
   'duyuru.oku': { modul: 'duyuru', aciklama: 'Duyuruları görme' },
   'duyuru.yaz': { modul: 'duyuru', aciklama: 'Duyuru yazma' },
   // Abonelik yalniz sahibindir; askida/sona_erdi kurumda da (kontrol sirasi adim 4 muafiyeti) calisir.
@@ -133,12 +147,13 @@ const hepsi = (kapsam: Kapsam, haric: IzinKodu[] = []): Esleme =>
  */
 export const ROL_IZINLERI: Record<Rol, Esleme> = {
   // Gerceklesen yalniz ogrencinin kendi girisidir: sahip/yonetici de yazamaz.
-  sahip: hepsi('kurum', ['plan.gerceklesen.yaz', 'gunluk_soru.yaz']),
+  sahip: hepsi('kurum', ['plan.gerceklesen.yaz', 'gunluk_soru.yaz', 'oyunlastirma.yaz']),
   yonetici: hepsi('kurum', [
     'rol.yonet',
     'kurum.kapat',
     'plan.gerceklesen.yaz',
     'gunluk_soru.yaz',
+    'oyunlastirma.yaz',
     'abonelik.oku',
     'abonelik.yonet',
   ]),
@@ -183,6 +198,8 @@ export const ROL_IZINLERI: Record<Rol, Esleme> = {
     'soru.cevapla': 'grup',
     // Ogretmen atandigi gruplardaki ogrencinin motivasyon ozetini (seviye, beceriler, seri) gorur.
     'oyunlastirma.oku': 'grup',
+    'oyunlastirma.yildiz.ver': 'grup',
+    'oyunlastirma.seri.duraklat': 'grup',
     'duyuru.oku': 'kurum',
     'duyuru.yaz': 'grup',
   },
@@ -212,6 +229,7 @@ export const ROL_IZINLERI: Record<Rol, Esleme> = {
     'kaynak_kitap.oku': 'kurum',
     'soru.sor': 'kendi',
     'oyunlastirma.oku': 'kendi',
+    'oyunlastirma.yaz': 'kendi',
     'duyuru.oku': 'kurum',
   },
   // Faz 1'de veli arayuzu ve uc noktasi yok; yalnizca temel erisim.
