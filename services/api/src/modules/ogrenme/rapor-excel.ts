@@ -190,7 +190,7 @@ export const raporExcelYollari: ServicePlugin = (app) => {
               once: null,
               sonra: {
                 rapor: 'panel',
-                donem_gun: donem,
+                donem_gun: Number(donem),
                 kapsam: y.kapsam,
                 grup_sayisi: hesap.gruplar.length,
                 ogretmen_sayisi: hesap.ogretmenler.length,
