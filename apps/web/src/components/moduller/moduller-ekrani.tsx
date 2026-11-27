@@ -31,7 +31,7 @@ import { useKurum } from '@/kurum/baglam';
 import { hataMesaji } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { hesapIstek } from '@/lib/hesap-istek';
-import { useGruplar } from '@/lib/operasyon-verisi';
+import { useGruplar, useKademeler } from '@/lib/operasyon-verisi';
 import { yenidenDene } from '@/lib/sayfali-sorgu';
 import { izinli } from '@/lib/yetki';
 
@@ -54,8 +54,8 @@ function ModullerIcerigi() {
   const yazabilir = izinli(rol, 'modul.ayar.yaz');
   const istemci = useQueryClient();
   const [bildirim, setBildirim] = useState<Bildirim>(null);
-  const [grupId, setGrupId] = useState('');
   const gruplar = useGruplar(kurumId);
+  const kademeler = useKademeler(kurumId);
 
   const q = useQuery({
     queryKey: anahtar(kurumId),
@@ -67,7 +67,7 @@ function ModullerIcerigi() {
   const yaz = useMutation({
     mutationFn: (g: {
       modul: ModulKodu;
-      kapsam: 'kurum' | 'grup';
+      kapsam: 'kurum' | 'kademe' | 'grup';
       kapsamId?: string;
       acik: boolean | null;
     }) =>
@@ -95,13 +95,6 @@ function ModullerIcerigi() {
   });
 
   const kurumKapali = (m: ModulKodu) => q.data?.kurum_etkin[m] === false;
-  const grupDegeri = (m: ModulKodu): Deger => {
-    const a = q.data?.ayarlar.find(
-      (x) => x.kapsam === 'grup' && x.kapsam_id === grupId && x.modul_kodu === m,
-    );
-    return a ? (a.acik ? 'acik' : 'kapali') : 'miras';
-  };
-
   return (
     <>
       <SayfaBasligi baslik={t('moduller.baslik')} aciklama={t('moduller.aciklama')} />
@@ -164,84 +157,40 @@ function ModullerIcerigi() {
             </ul>
           </Kart>
 
-          <Kart aria-labelledby="modul-grup" className="overflow-hidden">
-            <div className="border-b border-kenar px-4 py-3">
-              <h2 id="modul-grup" className="text-base font-semibold">
-                {t('moduller.grupBolumu')}
-              </h2>
-              <p className="text-sm text-metin-ikincil">{t('moduller.grupAciklama')}</p>
-            </div>
-            {gruplar.secenekler.length === 0 && !gruplar.yukleniyor ? (
-              <p className="px-4 py-5 text-sm text-metin-ikincil">{t('moduller.grupYok')}</p>
-            ) : (
-              <div className="flex flex-col gap-4 p-4">
-                <Alan etiket={t('moduller.grupSec')} className="max-w-sm">
-                  {(o) => (
-                    <Secim
-                      {...o}
-                      value={grupId}
-                      onChange={(e) => {
-                        setGrupId(e.target.value);
-                      }}
-                    >
-                      <option value="">{t('moduller.grupSecmedin')}</option>
-                      {gruplar.secenekler.map((g) => (
-                        <option key={g.id} value={g.id}>
-                          {g.etiket}
-                        </option>
-                      ))}
-                    </Secim>
-                  )}
-                </Alan>
-                {grupId ? (
-                  <ul className="divide-y divide-kenar rounded-orta border border-kenar">
-                    {MODUL_KODLARI.map((m) => {
-                      const ustKapali = kurumKapali(m);
-                      return (
-                        <li
-                          key={m}
-                          className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5"
-                        >
-                          <span className="font-medium">{t(`modul.${m}`)}</span>
-                          <span className="flex items-center gap-3">
-                            {ustKapali ? (
-                              <span className="text-sm text-metin-ikincil">
-                                {t('moduller.kurumdaKapali')}
-                              </span>
-                            ) : null}
-                            <Secim
-                              aria-label={t('moduller.durumEtiketi', {
-                                modul: t(`modul.${m}`),
-                                durum: t(
-                                  `moduller.${grupDegeri(m) === 'miras' ? 'mirasAl' : grupDegeri(m) === 'acik' ? 'acik' : 'kapali'}`,
-                                ),
-                              })}
-                              className="w-44"
-                              disabled={ustKapali || yaz.isPending}
-                              value={ustKapali ? 'kapali' : grupDegeri(m)}
-                              onChange={(e) => {
-                                const d = e.target.value as Deger;
-                                yaz.mutate({
-                                  modul: m,
-                                  kapsam: 'grup',
-                                  kapsamId: grupId,
-                                  acik: d === 'miras' ? null : d === 'acik',
-                                });
-                              }}
-                            >
-                              <option value="miras">{t('moduller.mirasAl')}</option>
-                              <option value="acik">{t('moduller.acik')}</option>
-                              <option value="kapali">{t('moduller.kapali')}</option>
-                            </Secim>
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : null}
-              </div>
-            )}
-          </Kart>
+          <AltDuzey
+            kimlik="kademe"
+            kapsam="kademe"
+            baslik={t('moduller.kademeBolumu')}
+            aciklama={t('moduller.kademeAciklama')}
+            secEtiketi={t('moduller.kademeSec')}
+            secmedin={t('moduller.kademeSecmedin')}
+            yokMetni={t('moduller.kademeYok')}
+            secenekler={kademeler.liste.map((k) => ({ id: k.id, etiket: k.ad }))}
+            yukleniyor={kademeler.yukleniyor}
+            ayarlar={q.data.ayarlar}
+            kurumKapali={kurumKapali}
+            devre={yaz.isPending}
+            yaz={(g) => {
+              yaz.mutate(g);
+            }}
+          />
+          <AltDuzey
+            kimlik="grup"
+            kapsam="grup"
+            baslik={t('moduller.grupBolumu')}
+            aciklama={t('moduller.grupAciklama')}
+            secEtiketi={t('moduller.grupSec')}
+            secmedin={t('moduller.grupSecmedin')}
+            yokMetni={t('moduller.grupYok')}
+            secenekler={gruplar.secenekler}
+            yukleniyor={gruplar.yukleniyor}
+            ayarlar={q.data.ayarlar}
+            kurumKapali={kurumKapali}
+            devre={yaz.isPending}
+            yaz={(g) => {
+              yaz.mutate(g);
+            }}
+          />
 
           <Link href={`/${kurumId}/panel`} className={dugmeStili({ gorunum: 'ikincil' })}>
             {t('moduller.panelGit')}
@@ -249,6 +198,123 @@ function ModullerIcerigi() {
         </div>
       )}
     </>
+  );
+}
+
+interface AltDuzeyProps {
+  kimlik: string;
+  kapsam: 'kademe' | 'grup';
+  baslik: string;
+  aciklama: string;
+  secEtiketi: string;
+  secmedin: string;
+  yokMetni: string;
+  secenekler: { id: string; etiket: string }[];
+  yukleniyor: boolean;
+  ayarlar: { kapsam: string; kapsam_id: string; modul_kodu: string; acik: boolean }[];
+  kurumKapali: (m: ModulKodu) => boolean;
+  devre: boolean;
+  yaz: (g: {
+    modul: ModulKodu;
+    kapsam: 'kademe' | 'grup';
+    kapsamId: string;
+    acik: boolean | null;
+  }) => void;
+}
+
+/** Kademe ya da grup duzeyinde modul ayari: secilen kapsam icin her modul miras / acik / kapali. */
+function AltDuzey(p: AltDuzeyProps) {
+  const [secili, setSecili] = useState('');
+  const deger = (m: ModulKodu): Deger => {
+    const a = p.ayarlar.find(
+      (x) => x.kapsam === p.kapsam && x.kapsam_id === secili && x.modul_kodu === m,
+    );
+    return a ? (a.acik ? 'acik' : 'kapali') : 'miras';
+  };
+  return (
+    <Kart
+      aria-labelledby={`modul-${p.kimlik}`}
+      className="overflow-hidden"
+      data-testid={`modul-${p.kimlik}`}
+    >
+      <div className="border-b border-kenar px-4 py-3">
+        <h2 id={`modul-${p.kimlik}`} className="text-base font-semibold">
+          {p.baslik}
+        </h2>
+        <p className="text-sm text-metin-ikincil">{p.aciklama}</p>
+      </div>
+      {p.secenekler.length === 0 && !p.yukleniyor ? (
+        <p className="px-4 py-5 text-sm text-metin-ikincil">{p.yokMetni}</p>
+      ) : (
+        <div className="flex flex-col gap-4 p-4">
+          <Alan etiket={p.secEtiketi} className="max-w-sm">
+            {(o) => (
+              <Secim
+                {...o}
+                value={secili}
+                onChange={(e) => {
+                  setSecili(e.target.value);
+                }}
+              >
+                <option value="">{p.secmedin}</option>
+                {p.secenekler.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.etiket}
+                  </option>
+                ))}
+              </Secim>
+            )}
+          </Alan>
+          {secili ? (
+            <ul className="divide-y divide-kenar rounded-orta border border-kenar">
+              {MODUL_KODLARI.map((m) => {
+                const ustKapali = p.kurumKapali(m);
+                const d = ustKapali ? 'kapali' : deger(m);
+                return (
+                  <li
+                    key={m}
+                    className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5"
+                  >
+                    <span className="font-medium">{t(`modul.${m}`)}</span>
+                    <span className="flex items-center gap-3">
+                      {ustKapali ? (
+                        <span className="text-sm text-metin-ikincil">
+                          {t('moduller.kurumdaKapali')}
+                        </span>
+                      ) : null}
+                      <Secim
+                        aria-label={t('moduller.durumEtiketi', {
+                          modul: t(`modul.${m}`),
+                          durum: t(
+                            `moduller.${d === 'miras' ? 'mirasAl' : d === 'acik' ? 'acik' : 'kapali'}`,
+                          ),
+                        })}
+                        className="w-44"
+                        disabled={ustKapali || p.devre}
+                        value={d}
+                        onChange={(e) => {
+                          const yeni = e.target.value as Deger;
+                          p.yaz({
+                            modul: m,
+                            kapsam: p.kapsam,
+                            kapsamId: secili,
+                            acik: yeni === 'miras' ? null : yeni === 'acik',
+                          });
+                        }}
+                      >
+                        <option value="miras">{t('moduller.mirasAl')}</option>
+                        <option value="acik">{t('moduller.acik')}</option>
+                        <option value="kapali">{t('moduller.kapali')}</option>
+                      </Secim>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+        </div>
+      )}
+    </Kart>
   );
 }
 

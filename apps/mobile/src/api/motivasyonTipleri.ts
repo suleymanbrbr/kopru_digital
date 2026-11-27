@@ -125,6 +125,8 @@ export interface MotivasyonAdapter {
   kozmetikler: () => Promise<Kozmetik[]>;
   kusan: (slot: KozmetikSlotu, kozmetikKodu: string) => Promise<void>;
   cikar: (slot: KozmetikSlotu) => Promise<void>;
+  /** Rozet vitrininin tamami (en cok 3, yalniz kazanilmis); sunucudaki yeni vitrini doner. */
+  vitrinYaz: (rozetKodlari: string[]) => Promise<string[]>;
 
   /** Devam eden odak oturumu (yoksa `null`). */
   odakAcik: () => Promise<OdakOturumu | null>;

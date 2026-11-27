@@ -138,6 +138,7 @@ function baglanmamisAdaptorler(): Adaptorler {
       kozmetikler: hata,
       kusan: hata,
       cikar: hata,
+      vitrinYaz: hata,
       odakAcik: hata,
       odakBaslat: hata,
       odakBitir: hata,

@@ -4174,6 +4174,12 @@ export const tr = {
     grupAciklama: 'Kurumda açık bir modülü yalnızca seçilen grup için kapatabilirsin.',
     grupSec: 'Grup',
     grupSecmedin: 'Bir grup seç',
+    kademeBolumu: 'Kademe bazında',
+    kademeAciklama:
+      'Kurumda açık bir modülü yalnızca seçilen kademe (ve altındaki gruplar) için kapatabilirsin.',
+    kademeSec: 'Kademe',
+    kademeSecmedin: 'Bir kademe seç',
+    kademeYok: 'Henüz kademe yok.',
     acik: 'Açık',
     kapali: 'Kapalı',
     mirasAl: 'Kurumdan al',
