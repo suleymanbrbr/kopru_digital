@@ -24,6 +24,7 @@ export const DERS_IZINLI_YOLLAR: readonly RegExp[] = [
   /^kurumlar\/[^/]+\/kayitlarim(\/[^/]+\/(izledim|sorunlar)|\/[^/]+)?$/,
   // Geri bildirim: bekleyenler, ozet ve ogrenci gecmisi (ders bazli uclar `dersler` altindadir).
   /^kurumlar\/[^/]+\/geri-bildirim\/(bekleyen|ozet)$/,
+  /^kurumlar\/[^/]+\/geri-bildirimlerim$/,
   /^kurumlar\/[^/]+\/ogrenciler\/[^/]+\/geri-bildirimler$/,
   // Yonetici paneli
   /^kurumlar\/[^/]+\/rapor\/(ozet|devam|anladim)$/,

@@ -1,6 +1,11 @@
 'use client';
 
-import { SoruBildirimSema, SoruDetaySema, type SoruBildirimNedeniSema } from '@kopru/contracts';
+import {
+  SORU_MESAJ_EN_FAZLA_EK,
+  SoruBildirimSema,
+  SoruDetaySema,
+  type SoruBildirimNedeniSema,
+} from '@kopru/contracts';
 import { t } from '@kopru/i18n';
 import { useMutation } from '@tanstack/react-query';
 import { ArrowLeft, CircleCheck, Flag, MessageCircleQuestion, RotateCw } from 'lucide-react';
@@ -10,6 +15,7 @@ import type { z } from 'zod';
 
 import { CevapFormu } from './cevap-formu';
 import { EkGosterimi, SoruGorseli } from './ekler';
+import { FotoSecici, useFotograflar } from './foto-secici';
 import { DurumRozeti } from './soru-arsivi';
 
 import { HataDurumu } from '@/components/hata-durumu';
@@ -258,6 +264,7 @@ function OgrenciEylemleri({
   const [takipAcik, setTakipAcik] = useState(false);
   const [metin, setMetin] = useState('');
   const [istekId, setIstekId] = useState(() => crypto.randomUUID());
+  const depo = useFotograflar(SORU_MESAJ_EN_FAZLA_EK);
   const kok = `kurumlar/${kurumId}/sorular/${s.id}`;
 
   const anladim = useMutation({
@@ -275,11 +282,24 @@ function OgrenciEylemleri({
       ogrenmeIstek(`${kok}/takip`, {
         yontem: 'POST',
         sema: SoruDetaySema,
-        govde: { metin: metin.trim(), istek_id: istekId },
+        govde: {
+          metin: metin.trim(),
+          // Takip sorusuna en cok 4 fotograf eklenebilir (isteğe bagli); isaret yalniz ilk soruda.
+          ...(depo.fotograflar.length > 0
+            ? {
+                ekler: depo.fotograflar.map((f) => ({
+                  tur: 'fotograf',
+                  medya_dosya_id: f.dosyaId ?? '',
+                })),
+              }
+            : {}),
+          istek_id: istekId,
+        },
       }),
     onSuccess: () => {
       setTakipAcik(false);
       setMetin('');
+      depo.temizle();
       setIstekId(crypto.randomUUID());
       bildirimGoster(
         basari(
@@ -294,7 +314,7 @@ function OgrenciEylemleri({
 
   const takipGonder = (e: SyntheticEvent) => {
     e.preventDefault();
-    if (metin.trim()) takip.mutate();
+    if (metin.trim() && depo.yuklemeTamam) takip.mutate();
   };
 
   if (s.durum === 'acik' || s.durum === 'takip_bekliyor') {
@@ -370,6 +390,10 @@ function OgrenciEylemleri({
               />
             )}
           </Alan>
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-medium">{t('soruSor.eylem.takipFoto')}</p>
+            <FotoSecici depo={depo} isaretsiz />
+          </div>
           {takip.isError ? <Uyari>{hataMesaji(takip.error)}</Uyari> : null}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Dugme
@@ -377,11 +401,15 @@ function OgrenciEylemleri({
               gorunum="ikincil"
               onClick={() => {
                 setTakipAcik(false);
+                depo.temizle();
               }}
             >
               {t('ortak.vazgec')}
             </Dugme>
-            <Dugme type="submit" disabled={metin.trim() === '' || takip.isPending}>
+            <Dugme
+              type="submit"
+              disabled={metin.trim() === '' || !depo.yuklemeTamam || takip.isPending}
+            >
               {takip.isPending ? t('soruSor.form.gonderiliyor') : t('soruSor.eylem.takipGonder')}
             </Dugme>
           </div>

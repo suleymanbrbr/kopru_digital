@@ -1934,6 +1934,32 @@ function denemeIsle(s: Durum, kurumId: string, p: string[], i: MockIstek): MockY
     Object.assign(d, { onay_durumu: 'reddedildi', red_nedeni: neden, onay_at: simdi() });
     return ok(denemeGorunumu(kurumId, d, false));
   }
+  if (p.length === 2 && i.yontem === 'PATCH') {
+    const g = nesne(i.govde);
+    if (typeof g.surum !== 'number') return dogrulama();
+    if (g.surum !== d.surum) {
+      return hata(409, 'surum_cakismasi', 'Kayıt bu arada değişti.', { guncel_surum: d.surum });
+    }
+    if (!personel && d.onay_durumu === 'onaylandi') {
+      return hata(409, 'deneme_onay_durumu_gecersiz', 'Onaylanmış deneme düzeltilemez.');
+    }
+    const kural = s.kurallar.find((k) => k.kod === d.kural_kodu);
+    if (!kural) return bulunamadi();
+    if (g.bolumler !== undefined) {
+      const c = bolumleriCoz(kural, g.bolumler);
+      if ('hata' in c) return hata(422, c.hata.kod, c.hata.mesaj);
+      Object.assign(d, { bolumler: c.bolumler, toplam_net: toplamNet(c.bolumler) });
+    }
+    if (metin(g.ad)) d.ad = metin(g.ad) ?? d.ad;
+    if (typeof g.sinav_tarihi === 'string' && TARIH.test(g.sinav_tarihi))
+      d.sinav_tarihi = g.sinav_tarihi;
+    if (g.yayinevi !== undefined) d.yayinevi = metin(g.yayinevi) ?? null;
+    d.surum += 1;
+    if (!personel && d.onay_durumu === 'reddedildi') {
+      Object.assign(d, { onay_durumu: 'bekliyor', red_nedeni: null, onay_at: null });
+    }
+    return ok(denemeGorunumu(kurumId, d, !personel));
+  }
   if (p.length === 2 && i.yontem === 'DELETE') {
     if (!personel && !s.ayarlar.ogrenci_deneme_girisi)
       return hata(403, 'ogrenci_deneme_girisi_kapali', 'Öğrenci girişi kapalı.');

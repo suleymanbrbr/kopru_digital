@@ -43,5 +43,7 @@ export function siraliBransler(
     .map((b) => ({ kod: b.kod, ad: b.ad }))
     .sort((a, b) => trKarsilastir(a.ad, b.ad));
   const diger = girdi.find((b) => b.kod === 'diger');
+  // Kurum suzgeciyle gelen listede "diger" yoksa eklenmez (kurumda kullanilamaz).
+  if (kaynak !== undefined && !diger) return liste;
   return [...liste, { kod: 'diger', ad: diger?.ad ?? bransAdi('diger') }];
 }
