@@ -1,5 +1,6 @@
 import {
   BenYanitSema,
+  BransListeSorguSema,
   BransListeYanitSema,
   GuncelRizaYanitSema,
   KurumGuncelleGirdiSema,
@@ -41,6 +42,7 @@ import {
   gruplar,
   kurumlar,
   modulAyarlari,
+  soruMasalari,
   subeler,
   uyelikler,
 } from '../../db/schema.js';
@@ -162,18 +164,64 @@ export const hesapYollari: ServicePlugin = (app) => {
       schema: {
         tags: ['hesap'],
         summary:
-          'Aktif branslar (global referans listesi, `sira` ve `ad` sirasiyla). Kisisel veri icermez.',
+          'Aktif branslar (global referans listesi, `sira` ve `ad` sirasiyla). `kurum_id` (etkin kurum) verilirse yalniz o kurumda kullanilabilen branslar doner: grup atamasi ya da aktif soru masasi olan branslar; bireysel kurumda (atama akisi yok) tum aktif branslar. Kisisel veri icermez.',
+        querystring: BransListeSorguSema,
         response: { 200: BransListeYanitSema },
       },
     },
     async (request) => {
-      auth(request);
-      const satirlar = await db.orm
-        .select({ kod: bransler.kod, ad: bransler.ad, sira: bransler.sira })
-        .from(bransler)
-        .where(eq(bransler.aktif, true))
-        .orderBy(asc(bransler.sira), asc(bransler.kod));
-      return { bransler: satirlar };
+      const a = request.auth;
+      if (!a) throw new AppError(401, errorCodes.unauthorized, 'Oturum açmanız gerekiyor.');
+      const { kurum_id: kurumId } = request.query;
+      if (kurumId === undefined) {
+        const satirlar = await db.orm
+          .select({ kod: bransler.kod, ad: bransler.ad, sira: bransler.sira })
+          .from(bransler)
+          .where(eq(bransler.aktif, true))
+          .orderBy(asc(bransler.sira), asc(bransler.kod));
+        return { bransler: satirlar };
+      }
+      if (!a.kurumId || a.kurumId !== kurumId) {
+        throw new AppError(403, errorCodes.forbidden, 'Bu kuruma erişim yetkiniz yok.');
+      }
+      return withTenant(
+        db,
+        { kurumId, kullaniciId: a.kullaniciId, roller: a.roller },
+        async (tx) => {
+          const [kurum] = await tx
+            .select({ tur: kurumlar.tur })
+            .from(kurumlar)
+            .where(eq(kurumlar.id, kurumId));
+          const atanmis = tx
+            .select({ kod: atamalar.brans_kodu })
+            .from(atamalar)
+            .where(eq(atamalar.kurum_id, kurumId));
+          const masali = tx
+            .select({ kod: soruMasalari.brans_kodu })
+            .from(soruMasalari)
+            .where(
+              and(
+                eq(soruMasalari.kurum_id, kurumId),
+                eq(soruMasalari.aktif, true),
+                isNull(soruMasalari.arsivlendi_at),
+              ),
+            );
+          const tumu = kurum?.tur === 'bireysel';
+          const satirlar = await tx
+            .select({ kod: bransler.kod, ad: bransler.ad, sira: bransler.sira })
+            .from(bransler)
+            .where(
+              and(
+                eq(bransler.aktif, true),
+                tumu
+                  ? undefined
+                  : or(inArray(bransler.kod, atanmis), inArray(bransler.kod, masali)),
+              ),
+            )
+            .orderBy(asc(bransler.sira), asc(bransler.kod));
+          return { bransler: satirlar };
+        },
+      );
     },
   );
 
