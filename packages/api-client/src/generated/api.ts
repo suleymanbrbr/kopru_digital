@@ -239,7 +239,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** E-posta ve parola ile kayit */
+        /**
+         * E-posta ve parola ile kayit
+         * @description Uretimde (EPOSTA_KAYIT_DOGRULAMALI) kayitli/kayitsiz her adres icin ayni yanit `{dogrulama_gerekli: true}`; oturum e-posta dogrulandiktan sonra `/auth/eposta/giris` ile alinir. Gelistirme/testte oturum hemen doner.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -265,7 +268,8 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            kullanici: {
+                            dogrulama_gerekli: boolean;
+                            kullanici?: {
                                 dil: string;
                                 eposta: string | null;
                                 gorunen_ad: string | null;
@@ -274,8 +278,8 @@ export interface paths {
                                 telefon_e164: string | null;
                             };
                             /** @description Opak oturum belirteci. `POST /auth/token` için Bearer olarak gönderilir. */
-                            oturum_belirteci: string;
-                            yeni_kullanici: boolean;
+                            oturum_belirteci?: string;
+                            yeni_kullanici?: boolean;
                         };
                     };
                 };
@@ -432,6 +436,7 @@ export interface paths {
                             expires_in: number;
                             /** Format: uuid */
                             kurum_id: string | null;
+                            oturum_belirteci?: string;
                             /** @enum {string|null} */
                             rol: "sahip" | "yonetici" | "ogretmen" | "ogrenci" | "veli" | null;
                             roller: ("sahip" | "yonetici" | "ogretmen" | "ogrenci" | "veli")[];

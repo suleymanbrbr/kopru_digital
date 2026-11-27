@@ -152,15 +152,13 @@ describe.skipIf(dbYok())(
         remoteAddress: yeniIp(),
         payload: { eposta: `yeni${benzersiz()}@example.com`, parola: 'baska-parola-1234' },
       });
-      // Kayitli adresle tekrar kayit, yeni adresle ayni bicimde (200 + oturum) sonuclanmamali ve oturum vermemeli.
+      // Gelistirme/test kipi (EPOSTA_KAYIT_DOGRULAMALI kapali): kayitli adres 409 doner. Uretim kipinde ayni yanit
+      // verilir; bkz. `eposta-kayit-numaralandirma.test.ts` (S1-08).
       expect(tekrar.body).not.toContain(
         kayit.json<{ oturum_belirteci: string }>().oturum_belirteci,
       );
       expect(yeni.statusCode).toBe(200);
       expect([200, 400, 409, 422]).toContain(tekrar.statusCode);
-      process.stderr.write(
-        `KAYIT-TEKRAR ${String(tekrar.statusCode)} ${tekrar.body.slice(0, 160)}\n`,
-      );
     });
 
     it('e-posta girisi: ayni hesaba 10+ yanlis deneme (farkli IPlerden) hesabi kilitler', async () => {

@@ -10,6 +10,7 @@ import {
   hataYaniti,
   nesneMi,
   OTURUM_CEREZI,
+  oturumCerezYaz,
   TAKLIT_CEREZI,
 } from './bff';
 
@@ -153,8 +154,9 @@ export async function platformVekili(
   if (yontem !== 'GET' && !ayniKaynakMi(request)) {
     return hataYaniti('yasak', 'İstek kaynağı geçersiz.', 403);
   }
-  const oturum = cerez(request, OTURUM_CEREZI);
+  let oturum = cerez(request, OTURUM_CEREZI);
   if (!oturum) return hataYaniti('yetkisiz', 'Oturum açmanız gerekiyor.', 401);
+  let oturumYenilendi = false;
 
   const yol = parcalar.join('/');
   const govdesiz = yontem === 'GET';
@@ -168,6 +170,11 @@ export async function platformVekili(
     if ('belirtec' in sonuc) {
       yenilendi = sonuc;
       erisim = sonuc.belirtec;
+      // Oturum belirteci her yenilemede donusur (S1-11): sonraki cagri ve cerez yeni degeri kullanir.
+      if (sonuc.oturumBelirteci) {
+        oturum = sonuc.oturumBelirteci;
+        oturumYenilendi = true;
+      }
       return null;
     }
     return sonuc;
@@ -222,6 +229,7 @@ export async function platformVekili(
 
   const cevap = yanitaCevir({ durum: ust.durum, govde: cevapGovde });
   if (yenilendi) cerezYaz(cevap, request, ERISIM_CEREZI, yenilendi.belirtec, yenilendi.omurSn - 30);
+  if (oturumYenilendi) oturumCerezYaz(cevap, request, oturum);
   if (taklitCerezi) taklitCereziYaz(cevap, request, taklitCerezi);
   if (/^taklit\/[^/]+\/sonlandir$/.test(yol) && ust.durum === 200) cerezSil(cevap, TAKLIT_CEREZI);
   return cevap;

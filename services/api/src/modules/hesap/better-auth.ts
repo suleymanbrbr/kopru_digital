@@ -21,6 +21,14 @@ const OTURUM_OMRU_SN = 30 * 86_400;
 /** Telefonla kayitta Better Auth zorunlu e-posta ister; bu alan veritabanina yazilmadan once bosaltilir. */
 const GECICI_EPOSTA_ALANI = 'telefon.invalid';
 
+/**
+ * E-posta kaydinda hesap numaralandirma korumasi (S1-08) acik mi? Acikken kayit kayitli/kayitsiz her adres icin
+ * ayni yaniti doner (Better Auth genel yinelenen-kayit yaniti), oturum vermez, giris e-posta dogrulamasi ister.
+ * Varsayilan: uretimde acik, gelistirme/testte kapali.
+ */
+export const epostaKayitDogrulamali = (env: Pick<Env, 'EPOSTA_KAYIT_DOGRULAMALI' | 'NODE_ENV'>) =>
+  env.EPOSTA_KAYIT_DOGRULAMALI ?? env.NODE_ENV === 'production';
+
 export interface BetterAuthGirdisi {
   env: Env;
   db: Database;
@@ -35,6 +43,7 @@ export interface BetterAuthGirdisi {
  * tanimliysa acilir. Hiz siniri uygulama katmanindadir (`otp-hiz-siniri.ts`), burada kapali.
  */
 export function createBetterAuth({ env, db, sms, eposta, log }: BetterAuthGirdisi) {
+  const dogrulamali = epostaKayitDogrulamali(env);
   const sosyal = {
     ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
       ? { google: { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET } }
@@ -112,8 +121,26 @@ export function createBetterAuth({ env, db, sms, eposta, log }: BetterAuthGirdis
       enabled: true,
       minPasswordLength: 8,
       maxPasswordLength: 128,
-      autoSignIn: true,
-      requireEmailVerification: false,
+      autoSignIn: !dogrulamali,
+      // Dogrulamali kipte Better Auth "adres kayitli" durumunda da basarili gorunen sahte kullanici doner
+      // (sifre hash'i de calisir: sure farki azalir) ve asil sahibe uyari e-postasi gider.
+      requireEmailVerification: dogrulamali,
+      onExistingUserSignUp: async ({ user }) => {
+        if (user.email.endsWith(`@${GECICI_EPOSTA_ALANI}`)) return;
+        try {
+          await eposta.gonder({
+            alici: user.email,
+            konu: 'Köprü hesabınız için kayıt denemesi',
+            metin: `Bu e-posta adresiyle Köprü'ye kayıt olunmak istendi, ancak adresiniz zaten kayıtlı. Siz denediyseniz mevcut parolanızla giriş yapabilirsiniz. Siz yapmadıysanız bu e-postayı yok sayabilirsiniz; hesabınızda hiçbir değişiklik yapılmadı.`,
+            baglamId: user.id,
+          });
+        } catch (err) {
+          log.error(
+            { kullanici_id: user.id, hata: err instanceof Error ? err.name : 'bilinmiyor' },
+            'kayıt denemesi uyarı e-postası gönderilemedi',
+          );
+        }
+      },
     },
     emailVerification: {
       sendOnSignUp: true,

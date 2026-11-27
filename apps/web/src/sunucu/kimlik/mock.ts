@@ -177,7 +177,7 @@ export function mockKimlik(): KimlikAdaptoru {
     rizaMetni(oturumBelirteci) {
       return dene(() => {
         belirtecOku(oturumBelirteci);
-        return rizaMetni;
+        return { metin: rizaMetni };
       });
     },
 

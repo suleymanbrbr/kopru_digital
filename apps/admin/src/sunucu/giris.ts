@@ -58,7 +58,7 @@ export async function girisVekili(request: NextRequest, yol: GirisYolu): Promise
   if (!('belirtec' in erisim)) return girisHatasi(erisim);
 
   const cevap = NextResponse.json({ ok: true }, { headers: { 'cache-control': 'no-store' } });
-  oturumCerezYaz(cevap, request, oturum);
+  oturumCerezYaz(cevap, request, erisim.oturumBelirteci ?? oturum);
   cerezYaz(cevap, request, ERISIM_CEREZI, erisim.belirtec, erisim.omurSn - 30);
   cerezSil(cevap, TAKLIT_CEREZI);
   return cevap;

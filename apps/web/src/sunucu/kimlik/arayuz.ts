@@ -19,7 +19,10 @@ export interface OturumSecimi {
 
 export interface OturumSonucu {
   oturum: Oturum;
-  /** Saglayici oturum belirtecini yenilediyse (kayan 30 gun) cerezin yeni degeri. */
+  /**
+   * Oturum belirteci her yenilemede donusur (S1-11): api yeni belirteci dondurdugunde cerezin yeni degeri.
+   * Eski belirtec tolerans suresinden sonra tekrar sunulursa api oturumu iptal eder.
+   */
   oturumBelirteci?: string;
 }
 
@@ -44,8 +47,9 @@ export interface KimlikAdaptoru {
     erisimBelirteci: string,
     kurumId: string,
   ): Promise<KurumBaglami>;
-  rizaMetni(oturumBelirteci: string): Promise<RizaMetni>;
-  /** Rizayi kaydeder; belirtec degisebilir. */
+  /** `oturumBelirteci`: donusturulmus oturum belirteci varsa cerezin yeni degeri (S1-11). */
+  rizaMetni(oturumBelirteci: string): Promise<{ metin: RizaMetni; oturumBelirteci?: string }>;
+  /** Rizayi kaydeder; belirtec degisir (donusum, S1-11). */
   rizaKabul(oturumBelirteci: string, kabul: RizaKabul): Promise<{ oturumBelirteci: string }>;
   cikis(oturumBelirteci: string): Promise<void>;
 }
