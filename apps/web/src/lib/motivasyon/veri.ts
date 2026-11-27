@@ -9,10 +9,12 @@ import {
   MotivasyonSeriDetaySema,
   OdakAcikYanitiSema,
   OdakListeYanitiSema,
+  RozetVitriniYanitiSema,
+  type MotivasyonOgrenciDurumu,
   YildizAldiklariYanitiSema,
   YildizVerdiklerimYanitiSema,
 } from '@kopru/contracts';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { UygulamaHatasi } from '@/lib/api';
 import { motivasyonIstek } from '@/lib/hesap-istek';
@@ -44,6 +46,27 @@ export function useBenim(kurumId: string, etkin = true) {
     enabled: etkin,
     retry: yenidenDene,
     queryFn: () => motivasyonIstek(yol(kurumId, 'benim'), { sema: MotivasyonOgrenciDurumuSema }),
+  });
+}
+
+/**
+ * Rozet vitrinini sunucuda gunceller (vitrinin tamami; en cok 3, yalniz kazanilmis rozet). Basarida `benim`
+ * onbellegi yeni vitrinle guncellenir (ekran aninda degisir); hata cagirana `onError` ile iletilir.
+ */
+export function useVitrinYaz(kurumId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (rozetKodlari: string[]) =>
+      motivasyonIstek(yol(kurumId, 'benim/rozet-vitrini'), {
+        yontem: 'PUT',
+        govde: { rozet_kodlari: rozetKodlari },
+        sema: RozetVitriniYanitiSema,
+      }),
+    onSuccess: ({ vitrin }) => {
+      qc.setQueryData<MotivasyonOgrenciDurumu>(benimAnahtari(kurumId), (d) =>
+        d ? { ...d, rozetler: { ...d.rozetler, vitrin } } : d,
+      );
+    },
   });
 }
 
