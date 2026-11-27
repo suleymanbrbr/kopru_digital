@@ -4,7 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
 
-import type { Duyuru } from '../../api/bildirimTipleri';
+import type { Duyuru, DuyuruEk } from '../../api/bildirimTipleri';
 import { duyuruParcalari } from '../../duyuru/metin';
 import { zamanGoster } from '../../lib/zaman';
 import { Anahtar } from '../../ui/Anahtar';
@@ -14,7 +14,12 @@ import { Ekran } from '../../ui/Ekran';
 import { Ikon } from '../../ui/Ikon';
 import { Kart } from '../../ui/Kart';
 import { Metin } from '../../ui/Metin';
-import { useDuyuru, useDuyuruIslemleri, useDuyuruOkundu } from '../../uygulama/duyuru';
+import {
+  useDuyuru,
+  useDuyuruEkAdresleri,
+  useDuyuruIslemleri,
+  useDuyuruOkundu,
+} from '../../uygulama/duyuru';
 import { hataMesaji } from '../../uygulama/hatalar';
 import { grupEtiketi, useGruplar } from '../../uygulama/operasyon';
 import { CevrimdisiSerit } from '../CevrimdisiSerit';
@@ -44,6 +49,66 @@ function Govde({ govde, hata }: { govde: string; hata: (m: string | null) => voi
         ),
       )}
     </Metin>
+  );
+}
+
+const ekBoyutu = (bayt: number) =>
+  bayt >= 1024 * 1024
+    ? `${(bayt / (1024 * 1024)).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} MB`
+    : `${Math.max(1, Math.round(bayt / 1024)).toLocaleString('tr-TR')} KB`;
+
+/** Duyuru ekleri: ad ve boyut duyuru yanitindan, kisa omurlu okuma adresi api vekilinden; dokununca acilir. */
+function Ekler({ id, ekler }: { id: string; ekler: DuyuruEk[] }) {
+  const adresler = useDuyuruEkAdresleri(id, ekler.length > 0);
+  const [hata, setHata] = useState<string | null>(null);
+  if (ekler.length === 0) return null;
+  const harita = new Map(adresler.data?.ekler.map((e) => [e.medya_dosya_id, e.adres]) ?? []);
+  const yenidenDenenebilir = adresler.isError || adresler.data?.adresler_alinamadi === true;
+  return (
+    <Kart className="gap-2" testID="duyuru-ekler">
+      <Metin varyant="altBaslik" accessibilityRole="header">
+        {t('mobil.duyuru.ekler')}
+      </Metin>
+      {ekler.map((e) => {
+        const adres = harita.get(e.medya_dosya_id);
+        return (
+          <Dugme
+            key={e.medya_dosya_id}
+            varyant="ikincil"
+            etiket={`${e.ad} · ${ekBoyutu(e.boyut_bayt)}`}
+            testID={`duyuru-ek-${e.medya_dosya_id}`}
+            accessibilityHint={t('mobil.duyuru.ekAc')}
+            disabled={!adres}
+            onPress={() => {
+              if (!adres) return;
+              setHata(null);
+              WebBrowser.openBrowserAsync(adres.asil_url).catch(() => {
+                setHata(t('mobil.duyuru.ekAcilamadi'));
+              });
+            }}
+          />
+        );
+      })}
+      {hata ? (
+        <Metin varyant="ikincil" className="text-hata" accessibilityLiveRegion="polite">
+          {hata}
+        </Metin>
+      ) : null}
+      {yenidenDenenebilir ? (
+        <View className="gap-2">
+          <Metin varyant="ikincil" className="text-hata">
+            {t('mobil.duyuru.ekYuklenemedi')}
+          </Metin>
+          <Dugme
+            varyant="hayalet"
+            etiket={t('mobil.duyuru.ekYenidenDene')}
+            onPress={() => {
+              void adresler.refetch();
+            }}
+          />
+        </View>
+      ) : null}
+    </Kart>
   );
 }
 
@@ -247,6 +312,7 @@ export function DuyuruDetay({ id }: { id: string }) {
               </Metin>
             ) : null}
           </Kart>
+          <Ekler id={d.id} ekler={d.ekler} />
           {d.yonetim ? (
             <YonetimBolumu
               d={d.yonetim}

@@ -3,18 +3,20 @@ import {
   DUYURU_GOVDE_EN_FAZLA,
   type Duyuru,
   type DuyuruAliciRol,
+  type DuyuruEkGirdi,
   type DuyuruOlustur,
 } from '@kopru/contracts';
 import type { MessageKey } from '@kopru/i18n';
 
-/** Web formunda hedef: kademe secimi yok (kademe listeleme ucu yok), yalniz grup ya da tum kurum. */
-export type FormHedefTuru = 'grup' | 'kurum';
+/** Web formunda hedef: grup, kademe (yalniz yonetici/sahip) ya da tum kurum. */
+export type FormHedefTuru = 'grup' | 'kademe' | 'kurum';
 
 export interface DuyuruFormDegerleri {
   baslik: string;
   govde: string;
   hedefTuru: FormHedefTuru;
   grupId: string;
+  kademeId: string;
   roller: DuyuruAliciRol[];
   sabit: boolean;
   /** `datetime-local` degeri (`YYYY-MM-DDTHH:mm`, tarayici saat dilimi) ya da bos. */
@@ -22,7 +24,7 @@ export interface DuyuruFormDegerleri {
   push: boolean;
 }
 
-export type FormAlani = 'baslik' | 'govde' | 'grup' | 'roller' | 'bitis';
+export type FormAlani = 'baslik' | 'govde' | 'grup' | 'kademe' | 'roller' | 'bitis';
 export type FormHatalari = Partial<Record<FormAlani, MessageKey>>;
 
 export const BOS_FORM: DuyuruFormDegerleri = {
@@ -30,6 +32,7 @@ export const BOS_FORM: DuyuruFormDegerleri = {
   govde: '',
   hedefTuru: 'grup',
   grupId: '',
+  kademeId: '',
   roller: ['ogrenci'],
   sabit: false,
   bitis: '',
@@ -74,32 +77,51 @@ export function formHatalari(
   if (d.hedefTuru === 'grup' && d.grupId === '' && secenek.grupZorunlu !== false) {
     hatalar.grup = 'duyurular.form.grupGerekli';
   }
+  if (d.hedefTuru === 'kademe' && d.kademeId === '' && secenek.grupZorunlu !== false) {
+    hatalar.kademe = 'duyurular.form.kademeGerekli';
+  }
   if (d.roller.length === 0) hatalar.roller = 'duyurular.form.rolGerekli';
   if (bitisHatali(d.bitis, secenek.simdi)) hatalar.bitis = 'duyurular.form.bitisGecmis';
   return hatalar;
 }
 
-/** Form degerlerinden `POST /duyurular` govdesi. */
-export function formdanGovde(d: DuyuruFormDegerleri, kurumId: string): DuyuruOlustur {
+/** Hedef turu ve kimligi (alici sayisi ve govde icin ortak). */
+export function formHedefi(
+  d: Pick<DuyuruFormDegerleri, 'hedefTuru' | 'grupId' | 'kademeId'>,
+  kurumId: string,
+): { hedef_turu: FormHedefTuru; hedef_id: string } {
+  return {
+    hedef_turu: d.hedefTuru,
+    hedef_id: d.hedefTuru === 'grup' ? d.grupId : d.hedefTuru === 'kademe' ? d.kademeId : kurumId,
+  };
+}
+
+/** Form degerlerinden `POST /duyurular` govdesi (`ekler`: taslaga baglanacak dosyalar, sirali). */
+export function formdanGovde(
+  d: DuyuruFormDegerleri,
+  kurumId: string,
+  ekler: DuyuruEkGirdi[] = [],
+): DuyuruOlustur {
   return {
     baslik: d.baslik.trim(),
     govde: d.govde.trim(),
-    hedef_turu: d.hedefTuru,
-    hedef_id: d.hedefTuru === 'grup' ? d.grupId : kurumId,
+    ...formHedefi(d, kurumId),
     hedef_roller: d.roller,
     sabit: d.sabit,
     bitis_at: yerelZamandanIso(d.bitis),
     push_gonderildi: d.push,
+    ekler,
   };
 }
 
-/** Taslak duyuruyu forma doldurur. Kademe hedefli taslakta grup alani bos kalir (web kademe secmez). */
+/** Taslak duyuruyu forma doldurur. */
 export function duyurudenForm(duyuru: Duyuru): DuyuruFormDegerleri {
   return {
     baslik: duyuru.baslik,
     govde: duyuru.govde,
-    hedefTuru: duyuru.hedef_turu === 'kurum' ? 'kurum' : 'grup',
+    hedefTuru: duyuru.hedef_turu,
     grupId: duyuru.hedef_turu === 'grup' ? duyuru.hedef_id : '',
+    kademeId: duyuru.hedef_turu === 'kademe' ? duyuru.hedef_id : '',
     roller: duyuru.hedef_roller,
     sabit: duyuru.sabit,
     bitis: yerelZamanDegeri(duyuru.bitis_at),

@@ -19,21 +19,16 @@ export function duyuruHedefEtiketi(
 }
 
 /**
- * Yayin onayi metni. `uyeSayisi` yalniz grup hedefinde ve alici yalniz ogrenciyse bilinir (grubun etkin ogrenci
- * sayisi); duyuru yayinlanmadan once servisten alici sayisi alinamadigi icin diger hedeflerde sayi verilmez.
+ * Yayin onayi metni. `aliciSayisi`, servisin yayin oncesi hesapladigi gercek alici sayisidir (yazar haric);
+ * alinamadiysa `null` ve sayi satiri eklenmez.
  */
 export function yayinOnayMetni(girdi: {
   baslik: string;
   hedef: string;
-  roller: readonly string[];
-  uyeSayisi: number | null;
+  aliciSayisi: number | null;
 }): string {
-  const yalnizOgrenci = girdi.roller.includes('ogrenci') && !girdi.roller.includes('ogretmen');
-  return girdi.uyeSayisi !== null && yalnizOgrenci
-    ? t('duyurular.onay.aciklamaGrupKisi', {
-        baslik: girdi.baslik,
-        hedef: girdi.hedef,
-        n: girdi.uyeSayisi,
-      })
-    : t('duyurular.onay.aciklama', { baslik: girdi.baslik, hedef: girdi.hedef });
+  const ana = t('duyurular.onay.aciklama', { baslik: girdi.baslik, hedef: girdi.hedef });
+  return girdi.aliciSayisi === null
+    ? ana
+    : `${ana} ${t('duyurular.onay.aliciSatiri', { n: girdi.aliciSayisi })}`;
 }

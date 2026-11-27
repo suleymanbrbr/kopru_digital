@@ -2106,6 +2106,8 @@ Hepsi `/v1/hesap` altında; kurum yolu belirteçteki `kurum_id` ile eşleşmelid
 | POST | `/kurumlar/:kurum_id/gruplar` | `grup.yaz` (sube) | Grup oluştur |
 | GET | `/kurumlar/:kurum_id/gruplar` | `grup.oku` | Listele (`durum`, `tur`, `kademe_id`, `limit`, `imlec`) |
 | GET | `/kurumlar/:kurum_id/kademeler` | `grup.oku` | Kurumun arşivlenmemiş kademeleri (`sira`, `ad`); kademe hedefli ödev/duyuru seçimi için |
+| POST | `/kurumlar/:kurum_id/uyelikler/adlar` | `duyuru.yaz` | Toplu ad çözme: `uyelik_idleri` (en çok 500) -> `gorunen_ad`; kapsam üye listesiyle aynı (öğretmen: kendisi, atandığı grupların öğrencileri ve öğretmenleri); duyuru okuyanları için, N+1 yok |
+| GET | `/kurumlar/:kurum_id/duyurular/:duyuru_id/ek-adresleri` | `duyuru.oku` | Duyuru eklerinin 10 dk geçerli okuma adresleri. Yetki bildirim iç ucundan (`/ic/duyuru-ekleri/yetki`), adresler medya iç ucundan alınır; ulaşılamazsa `adresler_alinamadi` |
 | GET | `/v1/hesap/bransler` | yalnız kimlik | `ortak.bransler` aktif satırları (`sira`, `kod`); global referans, kişisel veri yok |
 | GET / PATCH | `/kurumlar/:kurum_id/gruplar/:grup_id` | `grup.oku` / `grup.yaz` | Tekil / güncelle (`tur` değişmez) |
 | POST | `.../gruplar/:grup_id/arsivle` | `grup.yaz` | Arşivle |

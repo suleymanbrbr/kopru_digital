@@ -10,6 +10,8 @@ import { servisVekili, yolIzinliMi as ortakYolIzinliMi, type VekilTanimi } from 
  */
 export const HESAP_IZINLI_YOLLAR: readonly RegExp[] = [
   /^kurumlar\/[^/]+\/(gruplar|kademeler|davetler|uyelikler|atamalar)(\/|$)/,
+  // Duyuru ek dosyalarinin okuma adresleri (yetki bildirim servisinden sorulur)
+  /^kurumlar\/[^/]+\/duyurular\/[^/]+\/ek-adresleri$/,
   /^davetler\/kabul$/,
   // Yonetici paneli (rapor) ve modul ayarlari
   /^kurumlar\/[^/]+\/(rapor\/(ozet|ogrenciler)|modul-ayarlari)$/,

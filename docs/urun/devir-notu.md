@@ -40,7 +40,6 @@ Blok 21–25 betikleri yukarıdaki satırlarda. Diğer tekrar çalıştırılabi
    - **Ortak (#94):** markdown ayrıştırıcı `@kopru/markdown` paketinde; web e2e durumlu mock'lar `mock_durum` çereziyle yalıtıldı.
    - **Kalanlar:**
      - Mobil ders formunda branş listesi statik ve tarih alanı metin (tarih seçici yeni yerel modül ister).
-     - Duyuru formunda kademe hedefi yok (uç hazır).
      - Rapor ve gösterge uçlarında grup düzeyi modül kapatma denetlenmiyor.
      - Mobilde misafir/telafi ekleme yok.
      - Web'de öğrencinin reddedilen denemeyi düzeltmesi yok (api hazır).
@@ -92,8 +91,8 @@ Blok 21–25 betikleri yukarıdaki satırlarda. Diğer tekrar çalıştırılabi
 
 - Gerçek push denenmedi: Expo belirteci için EAS proje kimliği gerekiyor (yok). Geliştirmede `log` sağlayıcı ve sahte belirteç; iOS simülatöründe `xcrun simctl push` ile afiş, rozet ve dokunma denendi. Uygulama tamamen kapalıyken dokunma ve Android denenmedi.
 - E-posta ve SMS kanalları bildirim servisinde yok; e-posta hâlâ `api` içinde (şartname: e-posta yalnız hesap ve abonelik). `POST /ic/sms` ve `GET api /ic/kullanicilar/:id/iletisim` yazılmadı.
-- `hesap.kullanici.degisti/silindi.v1` yok: bildirim `kullanici_kopyalari` dolmuyor, KVKK temizliği yok.
-- Duyuru ek dosyası yok (tasarım önerisi `docs/schema/bildirim.md`). Duyuru formunda kademe hedefi arayüzde gizli (kademe listeleme ucu var, forma bağlanmadı). Yayın öncesi alıcı sayısı ve okuyanların adlarını toplu çözen uç yok.
+- KVKK: `hesap.kullanici.degisti/silindi.v1` bildirimde işleniyor (`bildirim.kullanici` tüketicisi, `kvkk.ts`: kopya dolar, silmede cihaz/tercih/kutu/alıcı satırları temizlenir; önceki "yok" notu eskimişti).
+- Duyuru eksikleri kapandı: kademe hedefi web ve mobil formda (yönetici/sahip); ek dosya (en çok 5, `duyuru_eki`; web yazar ekler, alıcı görür/indirir; mobil alıcı görür/açar, mobilde ek yükleme yok); yayın öncesi alıcı sayısı (`POST .../duyurular/alici-sayisi`); okuyan adları toplu (`POST /v1/hesap/kurumlar/:k/uyelikler/adlar`). Ek okuma adresi `api` vekilinden (`GET .../duyurular/:id/ek-adresleri`; servis JWT'sini yalnız api imzalar). Kalan: duyuru ekleri KVKK dışa aktarmaya girmedi, yayındaki duyuruda ek değişmez, mobilde ek yükleme yok.
 - Günde 5 push sınırı yeni bildirim tipleriyle daha sık devreye girecek; kategori önceliği ürün kararı. Ders hatırlatma yalnız öğrenciye, öğretmen sabah bildirimi alıyor.
 - Mobil soğuk açılış: oturum anlığıyla Release simülatörde ~1,35 sn (simctl yükü dahil); gerçek cihazda ölçülmedi.
 - Öğrenci Bugün'ünde "Günün hedefi 0/1 plan görevi" ile "Bugünkü görevler 0/3" farklı şeyleri sayıyor; ürün kararı.

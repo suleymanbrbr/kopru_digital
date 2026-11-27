@@ -1,4 +1,4 @@
-import type { BildirimAdapter, Duyuru } from './bildirimTipleri';
+import type { BildirimAdapter, Duyuru, DuyuruEk } from './bildirimTipleri';
 import type { MockOperasyonSecenekleri } from './mockOperasyon';
 import { ApiHata } from './tipler';
 
@@ -18,6 +18,9 @@ export type MockDuyuruAdaptoru = Pick<
   | 'duyuruYayinla'
   | 'duyuruArsivle'
   | 'duyuruSil'
+  | 'duyuruAliciSayisi'
+  | 'duyuruEkAdresleri'
+  | 'duyuruKademeleri'
 >;
 
 /**
@@ -38,6 +41,22 @@ export function mockDuyuru(sec: MockOperasyonSecenekleri): MockDuyuruAdaptoru {
 
   let sayac = 0;
   const yeniId = () => `0190f3a0-0000-7000-8000-${String(200 + ++sayac).padStart(12, '0')}`;
+
+  /** Duyuru -> ekleri (mock: 1. duyuruda tohum PDF). */
+  const ekler = new Map<string, DuyuruEk[]>([
+    [
+      '0190f3a0-0000-7000-8000-0000000000d1',
+      [
+        {
+          medya_dosya_id: '0190f3a0-0000-7000-8000-0000000000e1',
+          sira: 0,
+          ad: 'telafi-programi.pdf',
+          mime_tipi: 'application/pdf',
+          boyut_bayt: 245_760,
+        },
+      ],
+    ],
+  ]);
 
   /** Duyuru -> bu uyeliklerin okudugu. */
   const okuyanlar = new Map<string, Set<string>>();
@@ -62,6 +81,7 @@ export function mockDuyuru(sec: MockOperasyonSecenekleri): MockDuyuruAdaptoru {
       alici_sayisi: kacSaatOnce === null ? 0 : 12,
       okunan_sayisi: 0,
       dagitim_tamam: true,
+      ek_sayisi: 0,
       created_at: iso(t0),
       updated_at: iso(t0),
       ...o,
@@ -121,6 +141,7 @@ export function mockDuyuru(sec: MockOperasyonSecenekleri): MockDuyuruAdaptoru {
     yayin_at: d.yayin_at ?? iso(simdi()),
     bitis_at: d.bitis_at,
     okundu_at: okundu(d) ? iso(simdi()) : null,
+    ek_sayisi: (ekler.get(d.id) ?? []).length,
   });
   const alicinin = () =>
     duyurular
@@ -156,6 +177,7 @@ export function mockDuyuru(sec: MockOperasyonSecenekleri): MockDuyuruAdaptoru {
       return {
         ...aliciOgesi(d),
         yayin_at: d.yayin_at,
+        ekler: ekler.get(id) ?? [],
         yonetim: yazarMi() ? yonetimGorunumu(d) : null,
       };
     },
@@ -227,6 +249,42 @@ export function mockDuyuru(sec: MockOperasyonSecenekleri): MockDuyuruAdaptoru {
       const d = bul(id);
       d.durum = 'arsiv';
       return d;
+    },
+    async duyuruAliciSayisi(g) {
+      await gecik();
+      yetkiGerekli();
+      return { alici_sayisi: g.hedef_turu === 'kurum' ? 14 : 12, modul_acik: true };
+    },
+    async duyuruEkAdresleri(id) {
+      await gecik();
+      const liste = ekler.get(bul(id).id) ?? [];
+      return {
+        ekler: liste.map((e) => ({
+          medya_dosya_id: e.medya_dosya_id,
+          sira: e.sira,
+          mime_tipi: e.mime_tipi,
+          boyut_bayt: e.boyut_bayt,
+          adres: {
+            dosya_id: e.medya_dosya_id,
+            mime_tipi: e.mime_tipi,
+            asil_url: `https://ornek.com/ek/${e.medya_dosya_id}.pdf`,
+            kucuk_url: null,
+            orta_url: null,
+            genislik: null,
+            yukseklik: null,
+            sure_sn: null,
+            gecerlilik_bitis_at: iso(simdi() + 10 * DAKIKA),
+          },
+        })),
+        adresler_alinamadi: false,
+      };
+    },
+    async duyuruKademeleri() {
+      await gecik();
+      return [
+        { id: '0190f3a0-0000-7000-8000-0000000000f1', ad: '8. Sınıf' },
+        { id: '0190f3a0-0000-7000-8000-0000000000f2', ad: '12. Sınıf' },
+      ];
     },
     async duyuruSil(id) {
       await gecik();

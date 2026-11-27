@@ -7,10 +7,14 @@ import type {
   Duyuru,
   DuyuruAliciOgesi,
   DuyuruAliciRol,
+  DuyuruAliciSayisiIstegi,
+  DuyuruAliciSayisiYaniti,
   DuyuruDetay,
   DuyuruDurum,
+  DuyuruEk,
   DuyuruGuncelle,
   DuyuruOlustur,
+  EkListesi,
 } from '@kopru/contracts';
 
 /**
@@ -22,11 +26,21 @@ export type {
   Duyuru,
   DuyuruAliciOgesi,
   DuyuruAliciRol,
+  DuyuruAliciSayisiIstegi,
+  DuyuruAliciSayisiYaniti,
   DuyuruDetay,
   DuyuruDurum,
+  DuyuruEk,
   DuyuruGuncelle,
   DuyuruOlustur,
+  EkListesi,
 };
+
+/** Duyuru kademe hedefi secimi (`GET /v1/hesap/kurumlar/{id}/kademeler`). */
+export interface DuyuruKademesi {
+  id: string;
+  ad: string;
+}
 /** Kategori x kanal hucresi (sozlesme `BildirimTercihSema`). `kilitli`: degistirilemez. */
 export interface BildirimTercihi {
   kategori: BildirimKategori;
@@ -104,4 +118,10 @@ export interface BildirimAdapter {
   duyuruYayinla: (id: string) => Promise<Duyuru>;
   duyuruArsivle: (id: string) => Promise<Duyuru>;
   duyuruSil: (id: string) => Promise<void>;
+  /** Yayin oncesi gercek alici sayisi (hedef ve rollere gore, yazar haric). */
+  duyuruAliciSayisi: (g: DuyuruAliciSayisiIstegi) => Promise<DuyuruAliciSayisiYaniti>;
+  /** Duyuru eklerinin kisa omurlu okuma adresleri (api vekili; yetkiyi bildirim verir). */
+  duyuruEkAdresleri: (id: string) => Promise<EkListesi>;
+  /** Kurumun kademeleri (kademe hedefli duyuru secimi). */
+  duyuruKademeleri: () => Promise<DuyuruKademesi[]>;
 }

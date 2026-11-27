@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
+import { DuyuruEkleri } from './duyuru-ekleri';
 import { DuyuruFormu } from './duyuru-formu';
 import { GovdeMetni } from './govde-metni';
 import { OkuyanlarBolumu } from './okuyanlar';
@@ -26,6 +27,7 @@ import { duyuruHedefEtiketi, yayinOnayMetni } from '@/lib/duyuru/etiket';
 import { bitisHatali, yerelZamanDegeri, yerelZamandanIso } from '@/lib/duyuru/form';
 import {
   duyuruHataMesaji,
+  useDuyuruAliciSayisi,
   useDuyuruArsivle,
   useDuyuruDetayi,
   useDuyuruGuncelle,
@@ -143,6 +145,7 @@ function DetayIcerigi({ duyuruId }: { duyuruId: string }) {
         <Kart className="p-5">
           <GovdeMetni govde={d.govde} className="text-base leading-relaxed" />
         </Kart>
+        <DuyuruEkleri kurumId={kurumId} duyuruId={d.id} ekler={d.ekler} />
       </article>
 
       {yonetim ? (
@@ -184,7 +187,17 @@ function YonetimBolumu({
 
   const bekliyor = guncelle.isPending || yayinla.isPending || arsivle.isPending || sil.isPending;
   const hedef = duyuruHedefEtiketi(d, grupAdlari);
-  const grup = d.hedef_turu === 'grup' ? grupAdlari.get(d.hedef_id) : undefined;
+  // Yayin onayi acilinca gercek alici sayisi servisten sorulur.
+  const aliciSorgusu = useDuyuruAliciSayisi(
+    kurumId,
+    onay === 'yayinla'
+      ? {
+          hedef_turu: d.hedef_turu,
+          ...(d.hedef_turu === 'kurum' ? {} : { hedef_id: d.hedef_id }),
+          hedef_roller: d.hedef_roller,
+        }
+      : null,
+  );
 
   async function yayinlaVeBildir() {
     setBildirim(null);
@@ -416,8 +429,7 @@ function YonetimBolumu({
         aciklama={yayinOnayMetni({
           baslik: d.baslik,
           hedef,
-          roller: d.hedef_roller,
-          uyeSayisi: grup ? grup.uyeSayisi : null,
+          aliciSayisi: aliciSorgusu.data?.alici_sayisi ?? null,
         })}
         onayEtiketi={t('duyurular.onay.onayla')}
         bekliyor={bekliyor}

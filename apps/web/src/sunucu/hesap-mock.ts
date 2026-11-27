@@ -472,6 +472,48 @@ function kurumdaIsle(kurumId: string, kalan: string[], istek: Istek): Yanit {
     };
   }
 
+  // --- duyuru ek adresleri (api vekili; ek listesi bildirim mock'undan) ---
+  if (kaynak === 'duyurular' && id && alt === 'ek-adresleri' && yontem === 'GET') {
+    const ekler = duyuruEkDeposu.get(id) ?? [];
+    return {
+      durum: 200,
+      govde: {
+        ekler: ekler.map((e) => ({
+          medya_dosya_id: e.medya_dosya_id,
+          sira: e.sira,
+          mime_tipi: e.mime_tipi,
+          boyut_bayt: e.boyut_bayt,
+          adres: {
+            dosya_id: e.medya_dosya_id,
+            mime_tipi: e.mime_tipi,
+            asil_url: 'https://ornek.kurum.test/ek/' + e.medya_dosya_id + '.pdf',
+            kucuk_url: null,
+            orta_url: null,
+            genislik: null,
+            yukseklik: null,
+            sure_sn: null,
+            gecerlilik_bitis_at: new Date(Date.now() + 600_000).toISOString(),
+          },
+        })),
+        adresler_alinamadi: false,
+      },
+    };
+  }
+
+  // --- uyelikler: toplu ad cozme ---
+  if (kaynak === 'uyelikler' && id === 'adlar' && yontem === 'POST') {
+    if (!k.yazabilir) return izinYok();
+    const idler = new Set(Array.isArray(g.uyelik_idleri) ? g.uyelik_idleri.map(String) : []);
+    return {
+      durum: 200,
+      govde: {
+        uyeler: k.uyeler
+          .filter((u) => idler.has(u.uyelik_id))
+          .map((u) => ({ uyelik_id: u.uyelik_id, gorunen_ad: u.gorunen_ad })),
+      },
+    };
+  }
+
   // --- uyelikler ---
   if (kaynak === 'uyelikler' && yontem === 'GET' && !id) {
     const rol = sorgu.get('rol');
@@ -1100,4 +1142,5 @@ export function hesapMock(istek: Istek): Yanit {
   return kiracisiz(parcalar, istek);
 }
 import { mockOgrenciLimitiDolu } from './abonelik-mock';
+import { duyuruEkDeposu } from './duyuru-ek-mock';
 import { mockSimdi } from './mock-zaman';

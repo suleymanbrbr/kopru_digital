@@ -31,7 +31,16 @@ const MB = 1024 * 1024;
 // --- Salt okunur liste ------------------------------------------------------------------------
 
 /** Bir ekin satiri: onizleme (gorsel) ya da PDF simgesi, tur ve boyut, "Ac / indir" baglantisi. */
-function EkSatiri({ ek, kaldir }: { ek: EkTipi; kaldir?: () => void }) {
+export function EkSatiri({
+  ek,
+  kaldir,
+  ad,
+}: {
+  ek: EkTipi;
+  kaldir?: () => void;
+  /** Verilirse "Ek N" yerine bu ad gosterilir (duyuru ekleri). */
+  ad?: string;
+}) {
   const sira = ek.sira + 1;
   const pdf = ekPdfMi(ek.mime_tipi);
   const onizleme = ek.adres?.kucuk_url ?? null;
@@ -53,7 +62,7 @@ function EkSatiri({ ek, kaldir }: { ek: EkTipi; kaldir?: () => void }) {
         </span>
       )}
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium">{t('ogrenme.ek.sira', { sira })}</p>
+        <p className="truncate text-sm font-medium">{ad ?? t('ogrenme.ek.sira', { sira })}</p>
         <p className="text-xs text-metin-ikincil">
           {pdf ? t('ogrenme.ek.pdf') : t('ogrenme.ek.gorsel')} · {dosyaBoyutuMetni(ek.boyut_bayt)}
         </p>
@@ -172,7 +181,7 @@ export interface EkSecimi {
  * Yuklenecek ek dosyalarin yerel durumu: istemci on kontrolu (tur, boyut, adet), her dosyanin yukleme
  * sonucu (`dosyaId`). Yukleme `YuklemeSatiri` ile mevcut medya hattindan (presigned PUT) yapilir.
  */
-export function useEkSecimi(mevcutSayisi = 0) {
+export function useEkSecimi(mevcutSayisi = 0, enFazla = EK_EN_FAZLA_DOSYA) {
   const [secimler, setSecimler] = useState<EkSecimi[]>([]);
   const [hatalar, setHatalar] = useState<string[]>([]);
   const ref = useRef(secimler);
@@ -184,7 +193,7 @@ export function useEkSecimi(mevcutSayisi = 0) {
     (dosyalar: readonly File[]) => {
       const yeniHatalar: string[] = [];
       const kabul: EkSecimi[] = [];
-      const yer = Math.max(0, EK_EN_FAZLA_DOSYA - mevcutSayisi - ref.current.length);
+      const yer = Math.max(0, enFazla - mevcutSayisi - ref.current.length);
       for (const dosya of dosyalar) {
         const hata = ekDosyasiniDenetle(dosya);
         if (hata) {
@@ -192,7 +201,7 @@ export function useEkSecimi(mevcutSayisi = 0) {
             t(`ogrenme.ek.hata.${hata}`, { ad: dosya.name, mb: EK_EN_FAZLA_BAYT / MB }),
           );
         } else if (kabul.length >= yer) {
-          const fazla = t('ogrenme.ek.hata.fazla', { n: EK_EN_FAZLA_DOSYA });
+          const fazla = t('ogrenme.ek.hata.fazla', { n: enFazla });
           if (!yeniHatalar.includes(fazla)) yeniHatalar.push(fazla);
         } else {
           kabul.push({ anahtar: crypto.randomUUID(), dosya, dosyaId: null });
@@ -201,7 +210,7 @@ export function useEkSecimi(mevcutSayisi = 0) {
       setHatalar(yeniHatalar);
       if (kabul.length > 0) setSecimler((o) => [...o, ...kabul]);
     },
-    [mevcutSayisi],
+    [mevcutSayisi, enFazla],
   );
   const kaldir = useCallback((anahtar: string) => {
     setSecimler((o) => o.filter((x) => x.anahtar !== anahtar));
@@ -225,7 +234,7 @@ export function useEkSecimi(mevcutSayisi = 0) {
     hazirIdler: secimler.flatMap((s) => (s.dosyaId ? [s.dosyaId] : [])),
     /** Henuz yuklenmekte olan dosya var mi (gonderim beklemeli). */
     yukleniyor: secimler.some((s) => s.dosyaId === null),
-    dolu: mevcutSayisi + secimler.length >= EK_EN_FAZLA_DOSYA,
+    dolu: mevcutSayisi + secimler.length >= enFazla,
   };
 }
 export type EkSecimDeposu = ReturnType<typeof useEkSecimi>;
@@ -237,7 +246,7 @@ export function EkSecici({
   disabled = false,
 }: {
   depo: EkSecimDeposu;
-  tur: Extract<MedyaDosyaTuru, 'odev_eki' | 'plan_eki'>;
+  tur: Extract<MedyaDosyaTuru, 'odev_eki' | 'plan_eki' | 'duyuru_eki'>;
   disabled?: boolean;
 }) {
   const girdi = useRef<HTMLInputElement>(null);

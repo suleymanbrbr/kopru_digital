@@ -3,14 +3,17 @@
 import {
   DUYURU_BASLIK_EN_FAZLA,
   DUYURU_GOVDE_EN_FAZLA,
+  DUYURU_EK_EN_FAZLA,
   type Duyuru,
   type DuyuruAliciRol,
+  type DuyuruEkGirdi,
 } from '@kopru/contracts';
 import { t } from '@kopru/i18n';
 import { useId, useState } from 'react';
 
 import { OnayKutusuSatiri } from './onay-kutusu-satiri';
 
+import { EkSecici, useEkSecimi } from '@/components/ogrenme/ek/ek-bilesenleri';
 import { Dugme } from '@/components/ui/button';
 import { Girdi, Etiket } from '@/components/ui/input';
 import { MetinAlani } from '@/components/ui/metin-alani';
@@ -23,17 +26,20 @@ import {
   BOS_FORM,
   duyurudenForm,
   formHatalari,
+  formHedefi,
   formdanGovde,
   type DuyuruFormDegerleri,
   type FormHatalari,
 } from '@/lib/duyuru/form';
 import {
   duyuruHataMesaji,
+  useDuyuruAliciSayisi,
+  useDuyuruDetayi,
   useDuyuruGuncelle,
   useDuyuruOlustur,
   useDuyuruYayinla,
 } from '@/lib/duyuru/veri';
-import { useGruplar } from '@/lib/operasyon-verisi';
+import { useGruplar, useKademeler } from '@/lib/operasyon-verisi';
 
 export interface FormSonucu {
   tur: 'taslak' | 'yayin';
@@ -42,7 +48,8 @@ export interface FormSonucu {
 
 /**
  * Yeni duyuru (ya da taslagi duzenle) penceresi. Yazar: sahip/yonetici (grup ya da tum kurum) ve ogretmen
- * (yalniz atandigi gruplar; liste kapsami sunucuda). Kademe hedefi yok: kademe listeleme ucu henuz yok.
+ * (yalniz atandigi gruplar; liste kapsami sunucuda). Kademe hedefi yalniz yonetici/sahip icindir. Yayin oncesi
+ * gercek alici sayisi gosterilir; taslaga en cok 5 ek (PDF/fotograf) eklenir.
  */
 export function DuyuruFormu(props: {
   acik: boolean;
@@ -70,9 +77,17 @@ function FormIcerigi({
   const kurumId = uyelik.kurumId;
   const yonetim = rol === 'sahip' || rol === 'yonetici';
   const gruplar = useGruplar(kurumId, acik);
+  const kademeler = useKademeler(kurumId, acik && yonetim);
   const olustur = useDuyuruOlustur(kurumId);
   const guncelle = useDuyuruGuncelle(kurumId);
   const yayinla = useDuyuruYayinla(kurumId);
+  // Duzenlenen taslagin mevcut ekleri detaydan gelir; kaldirilanlar yerelde tutulur.
+  const detay = useDuyuruDetayi(kurumId, taslak?.id ?? '', taslak !== undefined);
+  const [kaldirilanEkler, setKaldirilanEkler] = useState<ReadonlySet<string>>(new Set());
+  const mevcutEkler = (detay.data?.ekler ?? []).filter(
+    (e) => !kaldirilanEkler.has(e.medya_dosya_id),
+  );
+  const ekDepo = useEkSecimi(mevcutEkler.length, DUYURU_EK_EN_FAZLA);
 
   const [ham, setD] = useState<DuyuruFormDegerleri>(() =>
     taslak ? duyurudenForm(taslak) : BOS_FORM,
@@ -89,6 +104,7 @@ function FormIcerigi({
   const tekGrup = gruplarListe.length === 1 ? (gruplarListe[0]?.id ?? '') : '';
   const d = ham.grupId === '' && tekGrup !== '' ? { ...ham, grupId: tekGrup } : ham;
 
+  const ekBekliyor = taslak !== undefined && detay.isPending;
   const bekliyor = olustur.isPending || guncelle.isPending || yayinla.isPending;
   const alan = <K extends keyof DuyuruFormDegerleri>(k: K, v: DuyuruFormDegerleri[K]) => {
     setD((onceki) => ({ ...onceki, [k]: v }));
@@ -104,7 +120,13 @@ function FormIcerigi({
 
   /** Taslagi olusturur ya da gunceller; kimligi dondurur. */
   async function taslagiKaydet(): Promise<Duyuru> {
-    const govde = formdanGovde(d, kurumId);
+    const ekler: DuyuruEkGirdi[] = [
+      ...mevcutEkler.map((e) => ({ medya_dosya_id: e.medya_dosya_id, ad: e.ad })),
+      ...ekDepo.secimler.flatMap((x) =>
+        x.dosyaId ? [{ medya_dosya_id: x.dosyaId, ad: x.dosya.name.slice(0, 120) }] : [],
+      ),
+    ];
+    const govde = formdanGovde(d, kurumId, ekler);
     if (taslakId) {
       return guncelle.mutateAsync({ id: taslakId, govde });
     }
@@ -146,17 +168,42 @@ function FormIcerigi({
   }
 
   const secilenGrup = gruplarListe.find((g) => g.id === d.grupId);
+  const secilenKademe = kademeler.liste.find((k) => k.id === d.kademeId);
+  // Yayin oncesi gercek alici sayisi: hedef tamamlaninca servisten sorulur (yazar haric).
+  const hedefHazir =
+    d.roller.length > 0 &&
+    (d.hedefTuru === 'kurum' ||
+      (d.hedefTuru === 'grup' && d.grupId !== '') ||
+      (d.hedefTuru === 'kademe' && d.kademeId !== ''));
+  const aliciSorgusu = useDuyuruAliciSayisi(
+    kurumId,
+    hedefHazir
+      ? {
+          hedef_turu: d.hedefTuru,
+          ...(d.hedefTuru === 'kurum' ? {} : { hedef_id: formHedefi(d, kurumId).hedef_id }),
+          hedef_roller: d.roller,
+        }
+      : null,
+  );
+  const aliciSayisi = aliciSorgusu.data?.alici_sayisi ?? null;
+  const modulKapali = aliciSorgusu.data?.modul_acik === false;
+  const hedefAdi =
+    d.hedefTuru === 'grup'
+      ? (secilenGrup?.etiket ?? '')
+      : d.hedefTuru === 'kademe'
+        ? (secilenKademe?.ad ?? t('duyurular.hedefKademe'))
+        : t('duyurular.hedefKurum');
   const onayMetni = yayinOnayMetni({
     baslik: d.baslik.trim(),
-    hedef: d.hedefTuru === 'grup' ? (secilenGrup?.etiket ?? '') : t('duyurular.hedefKurum'),
-    roller: d.roller,
-    uyeSayisi: d.hedefTuru === 'grup' && secilenGrup ? secilenGrup.uyeSayisi : null,
+    hedef: hedefAdi,
+    aliciSayisi,
   });
 
   const baslikId = `${kimlik}-baslik`;
   const govdeId = `${kimlik}-govde`;
   const hedefId = `${kimlik}-hedef`;
   const grupId = `${kimlik}-grup`;
+  const kademeId = `${kimlik}-kademe`;
   const bitisId = `${kimlik}-bitis`;
 
   return (
@@ -233,10 +280,12 @@ function FormIcerigi({
                 id={hedefId}
                 value={d.hedefTuru}
                 onChange={(e) => {
-                  alan('hedefTuru', e.target.value === 'kurum' ? 'kurum' : 'grup');
+                  const v = e.target.value;
+                  alan('hedefTuru', v === 'kurum' ? 'kurum' : v === 'kademe' ? 'kademe' : 'grup');
                 }}
               >
                 <option value="grup">{t('duyurular.form.hedefGrup')}</option>
+                <option value="kademe">{t('duyurular.form.hedefKademe')}</option>
                 <option value="kurum">{t('duyurular.form.hedefKurum')}</option>
               </Secim>
             </div>
@@ -271,6 +320,35 @@ function FormIcerigi({
             </div>
           ) : null}
 
+          {d.hedefTuru === 'kademe' ? (
+            <div className="flex flex-col gap-1.5">
+              <Etiket htmlFor={kademeId}>{t('duyurular.form.kademe')}</Etiket>
+              <Secim
+                id={kademeId}
+                value={d.kademeId}
+                aria-invalid={hatalar.kademe ? true : undefined}
+                aria-describedby={`${kademeId}-hata`}
+                onChange={(e) => {
+                  alan('kademeId', e.target.value);
+                }}
+              >
+                <option value="">{t('duyurular.form.kademeSec')}</option>
+                {kademeler.liste.map((k) => (
+                  <option key={k.id} value={k.id}>
+                    {k.ad}
+                  </option>
+                ))}
+              </Secim>
+              <p id={`${kademeId}-hata`} className="text-sm text-hata">
+                {hatalar.kademe
+                  ? t(hatalar.kademe)
+                  : !kademeler.yukleniyor && kademeler.liste.length === 0
+                    ? t('duyurular.form.kademeYok')
+                    : null}
+              </p>
+            </div>
+          ) : null}
+
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-sm font-medium">{t('duyurular.form.roller')}</legend>
             <OnayKutusuSatiri
@@ -290,6 +368,25 @@ function FormIcerigi({
               }}
             />
             {hatalar.roller ? <p className="text-sm text-hata">{t(hatalar.roller)}</p> : null}
+            <p
+              role="status"
+              data-testid="duyuru-alici-sayisi"
+              className={modulKapali ? 'text-sm text-hata' : 'text-sm text-metin-ikincil'}
+            >
+              {!hedefHazir
+                ? null
+                : modulKapali
+                  ? t('duyurular.form.modulKapali')
+                  : aliciSorgusu.isError
+                    ? t('duyurular.form.aliciSayisiAlinamadi')
+                    : aliciSayisi === null
+                      ? t('duyurular.form.aliciSayisiHesaplaniyor')
+                      : aliciSayisi === 0
+                        ? t('duyurular.form.aliciSayisiYok')
+                        : aliciSayisi === 1
+                          ? t('duyurular.form.aliciSayisiBir')
+                          : t('duyurular.form.aliciSayisi', { n: aliciSayisi })}
+            </p>
           </fieldset>
 
           <div className="flex flex-col gap-1.5">
@@ -333,16 +430,56 @@ function FormIcerigi({
             />
           </div>
 
+          <fieldset className="flex flex-col gap-2" data-testid="duyuru-ek-alani">
+            <legend className="mb-1 text-sm font-medium">{t('duyurular.form.ekBaslik')}</legend>
+            <p className="text-sm text-metin-ikincil">
+              {t('duyurular.form.ekAciklama', { en: DUYURU_EK_EN_FAZLA })}
+            </p>
+            {mevcutEkler.length > 0 ? (
+              <ul className="flex flex-col gap-2">
+                {mevcutEkler.map((e) => (
+                  <li
+                    key={e.medya_dosya_id}
+                    data-testid="duyuru-mevcut-ek"
+                    className="flex items-center gap-2 rounded-orta border border-kenar bg-yuzey p-2 text-sm"
+                  >
+                    <span className="min-w-0 flex-1 truncate font-medium">{e.ad}</span>
+                    <Dugme
+                      type="button"
+                      gorunum="hayalet"
+                      boyut="sm"
+                      aria-label={t('duyurular.ekKaldirEtiket', { ad: e.ad })}
+                      onClick={() => {
+                        setKaldirilanEkler((o) => new Set([...o, e.medya_dosya_id]));
+                      }}
+                    >
+                      {t('ogrenme.ek.kaldir')}
+                    </Dugme>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <EkSecici depo={ekDepo} tur="duyuru_eki" disabled={bekliyor || ekBekliyor} />
+            {ekDepo.yukleniyor ? (
+              <p role="status" className="text-sm text-metin-ikincil">
+                {t('duyurular.form.ekYukleniyor')}
+              </p>
+            ) : null}
+          </fieldset>
+
           <div className="mt-1 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Dugme
               type="button"
               gorunum="ikincil"
-              disabled={bekliyor}
+              disabled={bekliyor || ekDepo.yukleniyor || ekBekliyor}
               onClick={() => void taslakKaydet()}
             >
               {bekliyor ? t('duyurular.form.kaydediliyor') : t('duyurular.form.taslakKaydet')}
             </Dugme>
-            <Dugme type="submit" disabled={bekliyor}>
+            <Dugme
+              type="submit"
+              disabled={bekliyor || ekDepo.yukleniyor || ekBekliyor || modulKapali}
+            >
               {t('duyurular.form.yayinla')}
             </Dugme>
           </div>
