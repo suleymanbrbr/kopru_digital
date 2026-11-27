@@ -76,6 +76,7 @@ export function durumAdi(d: SoruDurumu): string {
 
 const HATA_KODLARI = new Set([
   'kota_asildi',
+  'depolama_kotasi_asildi',
   'dosya_islenemedi',
   'mime_desteklenmiyor',
   'dosya_cok_buyuk',

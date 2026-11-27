@@ -81,7 +81,8 @@ const MEDYA_HATA_ESLEME: Record<string, string> = {
   dosya_turu_yetkisi_yok: 'tur_yetkisi_yok',
   mime_desteklenmiyor: 'mime_desteklenmiyor',
   dosya_cok_buyuk: 'cok_buyuk',
-  // Medya depolama kotasi; soru kotasi ile ayni kod, yukleme baglaminda ayri ele alinir.
+  depolama_kotasi_asildi: 'depolama_kotasi',
+  // Eski medya surumu depolama kotasini soru kotasiyla ayni kodla donerdi (geriye uyum).
   kota_asildi: 'depolama_kotasi',
   kurum_askida: 'kurum_askida',
   yukleme_suresi_doldu: 'sure_doldu',

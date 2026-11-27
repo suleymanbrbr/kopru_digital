@@ -2662,6 +2662,8 @@ export const tr = {
       kaynak_sorun_zaten_acik: 'Bu kayıt için zaten bir bildirimin var. Öğretmenin bakacak.',
       kaynak_ders_iptal: 'İptal edilmiş derse kayıt eklenemez.',
       kaynak_suresi_gecmis: 'Son erişim tarihi geçmiş bir kayıt için işlem yapılamaz.',
+      kaynak_konu_gecersiz:
+        'Seçilen konu bulunamadı ya da dersin branşına ait değil. Konuyu yeniden seç.',
       geri_bildirim_ders_bitmedi: 'Ders henüz bitmedi. Bittikten sonra geri bildirim verebilirsin.',
       geri_bildirim_yoklama_uygun_degil:
         'Bu ders için geri bildirim verilemez: derse katılmış görünmüyorsun.',
@@ -3746,6 +3748,7 @@ export const tr = {
     },
     hata: {
       kota_asildi: 'Soru hakkın doldu.',
+      depolama_kotasi_asildi: 'Kurumun depolama alanı dolu. Yöneticine haber ver.',
       brans_gecersiz:
         'Bu derste sana atanmış bir öğretmen ya da soru masası yok. Başka bir ders seç ya da yöneticine haber ver.',
       dosya_hazir_degil: 'Fotoğraflar henüz hazır değil. Birazdan yeniden dene.',
@@ -5649,6 +5652,7 @@ export const tr = {
         sorunZatenAcik: 'Bu kayıt için zaten bir bildirimin var.',
         urlGecersiz: 'Bağlantı geçerli değil. https:// ile başlayan bir adres olmalı.',
         suresiGecmis: 'Son erişim tarihi gelecekte olmalı.',
+        konuGecersiz: 'Seçilen konu bulunamadı ya da dersin branşına ait değil.',
         sifrelemeYok: 'Parola saklama bu kurulumda yapılandırılmamış. Parolasız ekleyebilirsin.',
         dersIptal: 'İptal edilmiş derse kayıt eklenemez.',
         dersBitmedi: 'Ders henüz bitmedi.',
@@ -5750,6 +5754,7 @@ export const tr = {
       },
       hata: {
         kota_asildi: 'Bugünkü soru hakkın doldu.',
+        depolama_kotasi_asildi: 'Kurumun depolama alanı dolu. Yöneticine haber ver.',
         dosya_islenemedi: 'Fotoğraf işlenemedi. Başka bir fotoğrafla dene.',
         mime_desteklenmiyor: 'Bu dosya biçimi desteklenmiyor.',
         dosya_cok_buyuk: 'Dosya çok büyük.',
