@@ -284,6 +284,11 @@ export function mockOperasyon(sec: MockOperasyonSecenekleri): {
       return gruplar.map((g) => ({ ...g }));
     },
 
+    async bransler() {
+      await gecik();
+      return ['matematik', 'fizik', 'kimya', 'biyoloji', 'turkce'];
+    },
+
     async dersOlustur(g) {
       await gecik();
       const grup = gruplar.find((x) => x.id === g.grupId);

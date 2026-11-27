@@ -19,7 +19,7 @@ import { MetinGirdisi } from '../ui/MetinGirdisi';
 import { Secici } from '../ui/Secici';
 import { useServisler } from '../uygulama/baglam';
 import { hataMesaji } from '../uygulama/hatalar';
-import { grupEtiketi, useGruplar, useSaatDilimi } from '../uygulama/operasyon';
+import { grupEtiketi, useGruplar, useKurumBransler, useSaatDilimi } from '../uygulama/operasyon';
 import { CakismaOnayi } from './CakismaOnayi';
 
 /** Saat alani: sabit genislik (NativeWind `w-28` bu olcekte tanimli degildi); buyuk yazida da `16:00` sigar. */
@@ -66,6 +66,9 @@ export function DersFormu({ tarih }: Props) {
   const { adaptorler } = useServisler();
   const { tz } = useSaatDilimi();
   const gruplar = useGruplar();
+  // Brans secenekleri kurumda kullanilabilen branslardir (api); yanit gelene kadar/hata olursa yedek liste.
+  const kurumBransleri = useKurumBransler();
+  const bransSecenekleri = kurumBransleri ?? BRANSLAR;
 
   const [grupId, setGrupId] = useState<string | null>(hatirlananiOku(SON_GRUP));
   const [gun, setGun] = useState(tarih ?? bugunTarihi(tz));
@@ -322,11 +325,11 @@ export function DersFormu({ tarih }: Props) {
           </Metin>
           <Metin varyant="ikincil">{t('mobil.ders.bransAciklama')}</Metin>
           <Secici
-            secenekler={BRANSLAR.map((b) => ({
+            secenekler={bransSecenekleri.map((b) => ({
               deger: b,
               etiket: t(`mobil.brans.${b}` as MessageKey),
             }))}
-            deger={(brans as (typeof BRANSLAR)[number] | null) ?? null}
+            deger={brans}
             onDegis={(b) => {
               setBrans(b);
               // Eski `brans_gerekli` hatasi sifirlanir; yeni secimle yeniden denenir.

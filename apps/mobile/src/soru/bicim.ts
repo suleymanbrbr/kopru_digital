@@ -135,7 +135,7 @@ export const SORU_BRANS_KODLARI = [
 ] as const;
 
 /** Son secilen ders basa alinir (onerilen). */
-export function bransSirasi(son: string | null): string[] {
-  const hepsi: string[] = [...SORU_BRANS_KODLARI];
+export function bransSirasi(son: string | null, kurumda?: readonly string[]): string[] {
+  const hepsi: string[] = kurumda ? [...kurumda] : [...SORU_BRANS_KODLARI];
   return son && hepsi.includes(son) ? [son, ...hepsi.filter((k) => k !== son)] : hepsi;
 }

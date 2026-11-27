@@ -17,9 +17,9 @@ export function KayitlarimGirisi() {
   const sorgu = useKayitlarim({});
   if (!acik) return null;
   const ilk = sorgu.data?.pages[0];
-  const yeni = ilk?.kayitlar.filter((k) => !k.izlendi).length ?? 0;
-  // Ilk sayfa doluysa gercek sayi daha fazla olabilir: "30+".
-  const sayi = ilk?.sonrakiImlec ? `${String(yeni)}+` : String(yeni);
+  // Sunucunun sayfa bagimsiz gercek sayisi (artik "30+" yok).
+  const yeni = ilk?.izlenmemisSayisi ?? 0;
+  const sayi = String(yeni);
   const ozet = yeni > 0 ? t('mobil.kayit.girisYeni', { n: sayi }) : t('mobil.kayit.girisOzet');
   return (
     <Pressable
