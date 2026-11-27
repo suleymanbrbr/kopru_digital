@@ -28,6 +28,7 @@ interface KaynakJson {
   ogrenci_idleri: string[] | null;
   konu_id: string | null;
   brans_kodu: string | null;
+  surum: number;
 }
 interface KayitJson extends KaynakJson {
   izlendi: boolean;
@@ -40,6 +41,7 @@ interface KayitJson extends KaynakJson {
 interface KayitlarimYaniti {
   kayitlar: KayitJson[];
   sonraki_imlec: string | null;
+  izlenmemis_sayisi: number;
 }
 
 const ANAHTAR = randomBytes(32).toString('base64');
@@ -544,7 +546,7 @@ describe.skipIf(dbYok())('ders kayitlari ve materyaller API', () => {
       const ders1 = await y.dersAc(s);
       await k.dersZamanla(ders1.id, 10 * 24 * 60); // 10 gun once
       const ders2 = await y.dersAc(s); // >= 2 hafta sonra
-      const konu = uuidv7();
+      const konu = await k.konuEkle(s.k.kurumId);
       const kayit: KaynakJson[] = [];
       // Ayni istekte (ayni created_at) 3 link + ayri isteklerde 4 link
       kayit.push(
@@ -632,9 +634,39 @@ describe.skipIf(dbYok())('ders kayitlari ve materyaller API', () => {
       expect(mat?.id).toBeTruthy();
     });
 
+    it('izlenmemis_sayisi sayfa bagimsiz gercek sayidir: limit kucukken de tum izlenmemisleri sayar, izledikce azalir, suzgece uyar', async () => {
+      const { s, o, ders } = await kurulum(1);
+      const ogr = ilk(o);
+      const konu = await k.konuEkle(s.k.kurumId);
+      const eklenen = await ekle(s, ders.id, s.hoca.token, [
+        link({ baslik: 'K1' }),
+        link({ baslik: 'K2', konu_id: konu }),
+        link({ baslik: 'K3' }),
+        link({ baslik: 'K4' }),
+        link({ baslik: 'K5' }),
+      ]);
+      const ilkSayfa = await kayitlarimOku(s, ogr.token, '?limit=2');
+      expect(ilkSayfa.kayitlar).toHaveLength(2);
+      expect(ilkSayfa.sonraki_imlec).not.toBeNull();
+      expect(ilkSayfa.izlenmemis_sayisi).toBe(5);
+      expect(
+        (await kayitlarimOku(s, ogr.token, `?limit=2&konu_id=${konu}`)).izlenmemis_sayisi,
+      ).toBe(1);
+      for (const kayit of eklenen.slice(0, 2)) {
+        await y.post(s.k, ogr.token, `/kayitlarim/${kayit.id}/izledim`, {});
+      }
+      const sonra = await kayitlarimOku(s, ogr.token, '?limit=2');
+      expect(sonra.izlenmemis_sayisi).toBe(3);
+      // Ikinci sayfada da ayni (imlec sayiyi etkilemez).
+      expect(
+        (await kayitlarimOku(s, ogr.token, `?limit=2&imlec=${sonra.sonraki_imlec ?? ''}`))
+          .izlenmemis_sayisi,
+      ).toBe(3);
+    });
+
     it('her satirda ders tarihi, brans, ogretmen kimligi, konu, izlendi ve bozuk bilgisi var', async () => {
       const { s, o, ders } = await kurulum(1);
-      const konu = uuidv7();
+      const konu = await k.konuEkle(s.k.kurumId);
       await ekle(s, ders.id, s.hoca.token, [link({ konu_id: konu })]);
       const [satir] = (await kayitlarimOku(s, o[0]?.token ?? '')).kayitlar;
       expect(satir).toMatchObject({
@@ -908,7 +940,7 @@ describe.skipIf(dbYok())('ders kayitlari ve materyaller API', () => {
       const [kaynak] = await ekle(s, ders.id, s.hoca.token, [link({ parola: 'eski' })]);
       const id = kaynak?.id ?? '';
       const yeniTarih = new Date(Date.now() + 7 * 86_400_000).toISOString();
-      const konu = uuidv7();
+      const konu = await k.konuEkle(s.k.kurumId);
       const res = await y.patch(s.k, s.hoca.token, `/kaynaklar/${id}`, {
         baslik: 'Yeni başlık',
         parola: 'yeni',
@@ -952,6 +984,67 @@ describe.skipIf(dbYok())('ders kayitlari ve materyaller API', () => {
         const kotu = await y.patch(s.k, s.hoca.token, `/kaynaklar/${id}`, govde);
         expect([400, 422], JSON.stringify(govde)).toContain(kotu.statusCode);
       }
+    });
+
+    it('iyimser kilit: eski `surum` 409 surum_cakismasi (guncel_surum ile); guncel surumle gecer ve surum artar', async () => {
+      const { s, ders } = await kurulum(1);
+      const [kaynak] = await ekle(s, ders.id, s.hoca.token, [link()]);
+      const id = kaynak?.id ?? '';
+      expect(kaynak?.surum).toBe(1);
+      const bir = await y.patch(s.k, s.hoca.token, `/kaynaklar/${id}`, { baslik: 'Bir', surum: 1 });
+      expect(bir.statusCode, bir.body).toBe(200);
+      expect(bir.json<KaynakJson>().surum).toBe(2);
+      const eski = await y.patch(s.k, s.hoca.token, `/kaynaklar/${id}`, {
+        baslik: 'Iki',
+        surum: 1,
+      });
+      expect(eski.statusCode).toBe(409);
+      expect(hataKodu(eski)).toBe('surum_cakismasi');
+      expect(
+        (eski.json() as { error: { details?: { guncel_surum?: number } } }).error.details,
+      ).toMatchObject({ guncel_surum: 2 });
+      // `surum` verilmezse eski davranis (kilitsiz) korunur.
+      expect(
+        (await y.patch(s.k, s.hoca.token, `/kaynaklar/${id}`, { baslik: 'Uc' })).statusCode,
+      ).toBe(200);
+      const guncel = (await y.get(s.k, s.hoca.token, `/kaynaklar/${id}`)).json<KaynakJson>();
+      expect(guncel.baslik).toBe('Uc');
+      expect(guncel.surum).toBe(3);
+    });
+
+    it('konu_id mufredatla dogrulanir: olmayan/baska kurumun/baska bransin konusu 422 kaynak_konu_gecersiz (ekleme ve duzenleme)', async () => {
+      const { s, ders } = await kurulum(1);
+      const [kaynak] = await ekle(s, ders.id, s.hoca.token, [link()]);
+      const id = kaynak?.id ?? '';
+      const baska = await y.kur({ ogrenciSayisi: 0 });
+      const yabanciKonu = await k.konuEkle(baska.k.kurumId);
+      const fizikKonusu = await k.konuEkle(s.k.kurumId, 'fizik');
+      for (const konu of [uuidv7(), yabanciKonu, fizikKonusu]) {
+        const duzenle = await y.patch(s.k, s.hoca.token, `/kaynaklar/${id}`, { konu_id: konu });
+        expect(duzenle.statusCode, duzenle.body).toBe(422);
+        expect(hataKodu(duzenle)).toBe('kaynak_konu_gecersiz');
+        const ekleme = await dersKaynagi(s, ders.id, s.hoca.token, {
+          linkler: [link({ konu_id: konu })],
+        });
+        expect(ekleme.statusCode, ekleme.body).toBe(422);
+        expect(hataKodu(ekleme)).toBe('kaynak_konu_gecersiz');
+        const mat = await materyal(s, s.grup.id, s.hoca.token, {
+          linkler: [link({ konu_id: konu === fizikKonusu ? uuidv7() : konu })],
+        });
+        expect(mat.statusCode, mat.body).toBe(422);
+      }
+      // Materyalde ders yok: kurumun herhangi bransindaki konu kabul edilir; konu temizlenebilir.
+      const mat = await materyal(s, s.grup.id, s.hoca.token, {
+        linkler: [link({ konu_id: fizikKonusu })],
+      });
+      expect(mat.statusCode, mat.body).toBe(201);
+      const dogru = await k.konuEkle(s.k.kurumId);
+      expect(
+        (await y.patch(s.k, s.hoca.token, `/kaynaklar/${id}`, { konu_id: dogru })).statusCode,
+      ).toBe(200);
+      expect(
+        (await y.patch(s.k, s.hoca.token, `/kaynaklar/${id}`, { konu_id: null })).statusCode,
+      ).toBe(200);
     });
 
     it('yumusak silme: satir kalir (silindi_at), ogrenciden ve personel listesinden kaybolur, tekrar silme 404', async () => {

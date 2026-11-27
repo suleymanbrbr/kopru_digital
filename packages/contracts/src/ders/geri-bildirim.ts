@@ -97,6 +97,26 @@ export const GeriBildirimOgrenciYanitSema = z.object({
   sonraki_imlec: z.string().nullable(),
 });
 
+export const GeriBildirimBenimSorguSema = GeriBildirimOgrenciSorguSema.extend({
+  sadece_degistirilebilir: z
+    .literal('true')
+    .optional()
+    .describe(
+      '`true`: yalnız hâlâ güncellenebilen (bitişten sonra 24 saat içindeki) geri bildirimler.',
+    ),
+});
+
+export const GeriBildirimBenimSatiriSema = GeriBildirimOgrenciSatiriSema.extend({
+  baslik: z.string().nullable().describe('Dersin başlığı.'),
+  son_verme_at: zaman.describe('Bu zamandan sonra geri bildirim güncellenemez (bitiş + 24 saat).'),
+  degistirilebilir: z.boolean().describe('`son_verme_at` henüz geçmediyse `true`.'),
+});
+
+export const GeriBildirimBenimYanitSema = z.object({
+  geri_bildirimler: z.array(GeriBildirimBenimSatiriSema),
+  sonraki_imlec: z.string().nullable(),
+});
+
 export const GeriBildirimOzetSorguSema = z
   .object({
     baslangic: tarih.describe('Kurum yerel tarihi (dahil).'),
