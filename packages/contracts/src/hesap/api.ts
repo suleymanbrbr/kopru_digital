@@ -269,6 +269,19 @@ export const UyeListeYanitSema = z.object({
   sonraki_imlec: z.uuid().nullable(),
 });
 
+/**
+ * Toplu ad cozme (duyuru okuyanlari gibi): uyelik kimlikleri -> gorunen ad, tek istek. Yalniz `duyuru.yaz`
+ * iznine sahip personel (kapsami `uyelik.oku` listesiyle ayni daralir); kapsam disi ya da bulunamayan
+ * kimlikler yanitta yer almaz. Ad olaylara girmez; bu uc kisisel veriyi yalniz yetkili istemciye doner.
+ */
+export const UYE_ADLARI_EN_FAZLA = 500;
+export const UyeAdlariIstegiSema = z.object({
+  uyelik_idleri: z.array(z.uuid()).min(1).max(UYE_ADLARI_EN_FAZLA),
+});
+export const UyeAdlariYanitiSema = z.object({
+  uyeler: z.array(z.object({ uyelik_id: z.uuid(), gorunen_ad: z.string().nullable() })),
+});
+
 export type KurumOlusturGirdi = z.infer<typeof KurumOlusturGirdiSema>;
 export type KurumSemaTipi = z.infer<typeof KurumSema>;
 export type TokenYanit = z.infer<typeof TokenYanitSema>;

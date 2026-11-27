@@ -1,8 +1,13 @@
 import {
+  DUYURU_EK_OKUMA_SCOPE,
   DUYURU_LISTE_VARSAYILAN,
   DuyuruAliciListesiSema,
+  DuyuruAliciSayisiIstegiSema,
+  DuyuruAliciSayisiYanitiSema,
   DuyuruAliciSorguSema,
   DuyuruDetaySema,
+  DuyuruEkYetkiIstegiSema,
+  DuyuruEkYetkiYanitiSema,
   DuyuruGuncelleSema,
   DuyuruOkunduYanitiSema,
   DuyuruOkuyanlarSema,
@@ -14,6 +19,7 @@ import {
   DuyuruYonetimSorguSema,
   duyuruKurumYolParamSema,
   duyuruYolParamSema,
+  RolSema,
   errorCodes,
   izinVarMi,
   type DuyuruHedefTuru,
@@ -21,9 +27,12 @@ import {
 import { AppError, withTenant, type ServicePlugin } from '@kopru/service-kit';
 import { sql } from 'drizzle-orm';
 
+import { duyuruEkleri, ekleriBirak, ekleriEsitle } from './duyuru-ek.js';
 import {
   DUYURU_KOLONLARI,
+  aliciCoz,
   duyuruKilitle,
+  duyuruModuluAcikMi,
   duyuruYayinla,
   hedefYetkisi,
   hedefiDogrula,
@@ -55,6 +64,7 @@ interface DuyuruAliciSatiri extends Record<string, unknown> {
   yayin_at: string;
   bitis_at: string | null;
   okundu_at: string | null;
+  ek_sayisi: number;
 }
 
 /** Duyuru uclari (`/v1/bildirim/kurumlar/:kurum_id/duyurular...`). */
@@ -81,6 +91,44 @@ export function duyuruYollari(secenek: { simdi: () => Date }): ServicePlugin {
     const gorunmez = () => new AppError(404, errorCodes.notFound, 'Duyuru bulunamadı.');
     const tarih = (s: string | null | undefined) => (s ? new Date(s).toISOString() : null);
 
+    const ekBaglami = (k: DuyuruKimligi & { kullaniciId: string }, correlationId: string) => ({
+      kurumId: k.kurumId,
+      kullaniciId: k.kullaniciId,
+      correlationId,
+    });
+    const duyuruOku = async (
+      tx: Parameters<typeof duyuruEkleri>[0],
+      kurumId: string,
+      id: string,
+    ) => {
+      const [d] = await tx.execute<DuyuruSatiri>(sql`
+        select ${DUYURU_KOLONLARI} from bildirim.duyurular where kurum_id = ${kurumId} and id = ${id}`);
+      if (!d) throw gorunmez();
+      return d;
+    };
+    /**
+     * Duyuruyu bu kimlik gorebilir mi? Yazar/yonetici her durumda; alici yalniz kendi (yayindaki, suresi
+     * gecmemis) duyurusunu. Tekil duyuru ve ek yetki ucu ayni kurali kullanir.
+     */
+    const gorebilirMi = async (
+      tx: Parameters<typeof duyuruEkleri>[0],
+      k: DuyuruKimligi,
+      d: DuyuruSatiri,
+      an: string,
+    ) => {
+      const yonetim = izinVarMi(k.rol, 'duyuru.yaz', 'grup') && yonetebilirMi(k, d);
+      const [a] = await tx.execute<{ okundu_at: string | null }>(sql`
+        select ${iso('okundu_at')} as okundu_at from bildirim.duyuru_alicilari
+         where kurum_id = ${k.kurumId} and duyuru_id = ${d.id} and alici_id = ${k.uyelikId}`);
+      const gorunur =
+        d.durum === 'yayinda' && (d.bitis_at === null || new Date(d.bitis_at).toISOString() > an);
+      return {
+        yonetim,
+        okundu_at: a?.okundu_at ?? null,
+        izinli: yonetim || (a !== undefined && gorunur),
+      };
+    };
+
     const yol = '/v1/bildirim/kurumlar/:kurum_id/duyurular';
 
     // --- Yazar / yonetici -------------------------------------------------------------------
@@ -106,17 +154,20 @@ export function duyuruYollari(secenek: { simdi: () => Date }): ServicePlugin {
         const satir = await withTenant(db, baglam(k), async (tx) => {
           await hedefiDogrula(tx, k.kurumId, b.hedef_turu, hedefId);
           await hedefYetkisi(tx, k, b.hedef_turu, hedefId, await kurumBugunu(tx, k.kurumId, an));
-          const [d] = await tx.execute<DuyuruSatiri>(sql`
+          const [d] = await tx.execute<{ id: string }>(sql`
             insert into bildirim.duyurular
               (id, kurum_id, baslik, govde, hedef_turu, hedef_id, hedef_roller, yazar_id, bitis_at, sabit,
                push_gonderildi, created_by)
             values (${yeniId()}, ${k.kurumId}, ${b.baslik}, ${b.govde}, ${b.hedef_turu}, ${hedefId},
                     ${metinDizisi(b.hedef_roller)}, ${k.uyelikId}, ${tarih(b.bitis_at)}::timestamptz, ${b.sabit},
                     ${b.push_gonderildi}, ${k.kullaniciId})
-            returning ${DUYURU_KOLONLARI}`);
-          return d;
+            returning id`);
+          if (!d) throw new Error('duyuru yazilamadi');
+          if (b.ekler.length > 0) {
+            await ekleriEsitle(tx, ekBaglami(k, request.correlationId), d.id, b.ekler);
+          }
+          return duyuruOku(tx, k.kurumId, d.id);
         });
-        if (!satir) throw new Error('duyuru yazilamadi');
         return reply.code(201).send(satir);
       },
     );
@@ -205,7 +256,11 @@ export function duyuruYollari(secenek: { simdi: () => Date }): ServicePlugin {
             b.hedef_turu = turu;
             b.hedef_id = hedefId;
           }
+          if (b.ekler !== undefined) {
+            await ekleriEsitle(tx, ekBaglami(k, request.correlationId), d.id, b.ekler);
+          }
           const atamalar = [
+            sql`updated_at = now()`,
             b.baslik !== undefined ? sql`baslik = ${b.baslik}` : null,
             b.govde !== undefined ? sql`govde = ${b.govde}` : null,
             b.hedef_turu !== undefined ? sql`hedef_turu = ${b.hedef_turu}` : null,
@@ -217,11 +272,10 @@ export function duyuruYollari(secenek: { simdi: () => Date }): ServicePlugin {
             b.bitis_at !== undefined ? sql`bitis_at = ${tarih(b.bitis_at)}::timestamptz` : null,
             b.push_gonderildi !== undefined ? sql`push_gonderildi = ${b.push_gonderildi}` : null,
           ].filter((x) => x !== null);
-          const [s] = await tx.execute<DuyuruSatiri>(sql`
+          await tx.execute(sql`
             update bildirim.duyurular set ${sql.join(atamalar, sql`, `)}
-             where kurum_id = ${k.kurumId} and id = ${d.id}
-            returning ${DUYURU_KOLONLARI}`);
-          if (!s) throw gorunmez();
+             where kurum_id = ${k.kurumId} and id = ${d.id}`);
+          const s = await duyuruOku(tx, k.kurumId, d.id);
           if (d.durum === 'yayinda' && b.bitis_at !== undefined) {
             await kutuGecerliligiAyarla(
               tx,
@@ -307,6 +361,7 @@ export function duyuruYollari(secenek: { simdi: () => Date }): ServicePlugin {
             update bildirim.duyurular set silindi_at = ${an.toISOString()}::timestamptz
              where kurum_id = ${k.kurumId} and id = ${d.id}`);
           await kutuGecerliligiAyarla(tx, k.kurumId, d.id, an);
+          await ekleriBirak(tx, ekBaglami(k, request.correlationId), d.id);
           return { id: d.id, silindi: true as const };
         });
       },
@@ -370,7 +425,10 @@ export function duyuruYollari(secenek: { simdi: () => Date }): ServicePlugin {
           const ogeler = await tx.execute<DuyuruAliciSatiri>(sql`
             select d.id, d.baslik, d.govde, d.hedef_turu, d.hedef_id, d.yazar_id, d.sabit,
                    ${iso('d.yayin_at')} as yayin_at, ${iso('d.bitis_at')} as bitis_at,
-                   ${iso('a.okundu_at')} as okundu_at
+                   ${iso('a.okundu_at')} as okundu_at,
+                   (select count(*)::int from bildirim.duyuru_ekleri e
+                      join bildirim.medya_dosya_kopyalari m on m.kurum_id = e.kurum_id and m.id = e.medya_dosya_id
+                     where e.kurum_id = d.kurum_id and e.duyuru_id = d.id and m.durum = 'hazir') as ek_sayisi
               from bildirim.duyuru_alicilari a
               join bildirim.duyurular d on d.kurum_id = a.kurum_id and d.id = a.duyuru_id
              where ${kosul}
@@ -405,14 +463,8 @@ export function duyuruYollari(secenek: { simdi: () => Date }): ServicePlugin {
             select ${DUYURU_KOLONLARI} from bildirim.duyurular
              where kurum_id = ${k.kurumId} and id = ${request.params.duyuru_id} and silindi_at is null`);
           if (!d) throw gorunmez();
-          const yonetim = izinVarMi(k.rol, 'duyuru.yaz', 'grup') && yonetebilirMi(k, d);
-          const [a] = await tx.execute<{ okundu_at: string | null }>(sql`
-            select ${iso('okundu_at')} as okundu_at from bildirim.duyuru_alicilari
-             where kurum_id = ${k.kurumId} and duyuru_id = ${d.id} and alici_id = ${k.uyelikId}`);
-          const gorunur =
-            d.durum === 'yayinda' &&
-            (d.bitis_at === null || new Date(d.bitis_at).toISOString() > an);
-          if (!yonetim && !(a && gorunur)) throw gorunmez();
+          const g = await gorebilirMi(tx, k, d, an);
+          if (!g.izinli) throw gorunmez();
           return {
             id: d.id,
             baslik: d.baslik,
@@ -423,8 +475,10 @@ export function duyuruYollari(secenek: { simdi: () => Date }): ServicePlugin {
             sabit: d.sabit,
             yayin_at: d.yayin_at,
             bitis_at: d.bitis_at,
-            okundu_at: a?.okundu_at ?? null,
-            yonetim: yonetim ? d : null,
+            okundu_at: g.okundu_at,
+            ek_sayisi: d.ek_sayisi,
+            ekler: await duyuruEkleri(tx, k.kurumId, d.id),
+            yonetim: g.yonetim ? d : null,
           };
         });
       },
@@ -448,6 +502,90 @@ export function duyuruYollari(secenek: { simdi: () => Date }): ServicePlugin {
           okunduIsaretle(tx, k, request.params.duyuru_id, secenek.simdi()),
         );
         return { duyuru_id: request.params.duyuru_id, okundu_at: okundu };
+      },
+    );
+
+    app.post(
+      `${yol}/alici-sayisi`,
+      {
+        schema: {
+          tags: ['bildirim'],
+          summary:
+            'Yayin oncesi alici sayisi: hedefe ve rollere gore kac kisiye gidecegi (yazar haric). Yetki ve hedef denetimi yayindakiyle ayni; `modul_acik=false` ise yayin 403 `modul_kapali` verir.',
+          params: duyuruKurumYolParamSema,
+          body: DuyuruAliciSayisiIstegiSema,
+          response: { 200: DuyuruAliciSayisiYanitiSema },
+        },
+      },
+      async (request) => {
+        const k = kimlik(request, request.params.kurum_id);
+        yazabilir(k);
+        const b = request.body;
+        const hedefId = b.hedef_turu === 'kurum' ? (b.hedef_id ?? k.kurumId) : (b.hedef_id ?? '');
+        const an = secenek.simdi();
+        return withTenant(db, baglam(k), async (tx) => {
+          await hedefiDogrula(tx, k.kurumId, b.hedef_turu, hedefId);
+          const bugun = await kurumBugunu(tx, k.kurumId, an);
+          await hedefYetkisi(tx, k, b.hedef_turu, hedefId, bugun);
+          const alicilar = await aliciCoz(
+            tx,
+            {
+              hedef_turu: b.hedef_turu,
+              hedef_id: hedefId,
+              hedef_roller: b.hedef_roller,
+              yazar_id: k.uyelikId,
+            },
+            k.kurumId,
+            bugun,
+          );
+          return {
+            alici_sayisi: alicilar.length,
+            modul_acik: await duyuruModuluAcikMi(tx, k.kurumId, b.hedef_turu, hedefId),
+          };
+        });
+      },
+    );
+
+    // --- Ic uc (api) ------------------------------------------------------------------------
+
+    app.post(
+      '/ic/duyuru-ekleri/yetki',
+      {
+        config: { servisScope: DUYURU_EK_OKUMA_SCOPE },
+        schema: {
+          tags: ['ic'],
+          summary:
+            'Ic uc (servis JWT, `scope=duyuru.ek.oku`): `api` ek okuma adresi vermeden once kullanicinin duyuruyu gorup goremeyecegini sorar; gorebiliyorsa ek listesi, degilse 404.',
+          body: DuyuruEkYetkiIstegiSema,
+          response: { 200: DuyuruEkYetkiYanitiSema },
+        },
+      },
+      async (request) => {
+        const g = request.body;
+        const rol = RolSema.safeParse(g.rol);
+        if (!rol.success) throw gorunmez();
+        const k = { kurumId: g.kurum_id, uyelikId: g.uyelik_id, rol: rol.data };
+        const an = secenek.simdi().toISOString();
+        return withTenant(
+          db,
+          { kurumId: g.kurum_id, kullaniciId: g.kullanici_id, roller: [rol.data] },
+          async (tx) => {
+            if (!izinVarMi(rol.data, 'duyuru.oku')) throw gorunmez();
+            const [d] = await tx.execute<DuyuruSatiri>(sql`
+              select ${DUYURU_KOLONLARI} from bildirim.duyurular
+               where kurum_id = ${g.kurum_id} and id = ${g.duyuru_id} and silindi_at is null`);
+            if (!d || !(await gorebilirMi(tx, k, d, an)).izinli) throw gorunmez();
+            const ekler = await duyuruEkleri(tx, g.kurum_id, d.id);
+            return {
+              ekler: ekler.map((e) => ({
+                medya_dosya_id: e.medya_dosya_id,
+                sira: e.sira,
+                mime_tipi: e.mime_tipi,
+                boyut_bayt: e.boyut_bayt,
+              })),
+            };
+          },
+        );
       },
     );
 

@@ -4,6 +4,64 @@
  */
 
 export interface paths {
+    "/ic/duyuru-ekleri/yetki": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ic uc (servis JWT, `scope=duyuru.ek.oku`): `api` ek okuma adresi vermeden once kullanicinin duyuruyu gorup goremeyecegini sorar; gorebiliyorsa ek listesi, degilse 404. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        duyuru_id: string;
+                        /** Format: uuid */
+                        kullanici_id: string;
+                        /** Format: uuid */
+                        kurum_id: string;
+                        rol: string;
+                        /** Format: uuid */
+                        uyelik_id: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ekler: {
+                                boyut_bayt: number;
+                                /** Format: uuid */
+                                medya_dosya_id: string;
+                                mime_tipi: string;
+                                sira: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ic/kvkk/veri": {
         parameters: {
             query?: never;
@@ -265,6 +323,7 @@ export interface paths {
                                 baslik: string;
                                 /** Format: date-time */
                                 bitis_at: string | null;
+                                ek_sayisi: number;
                                 govde: string;
                                 /** Format: uuid */
                                 hedef_id: string;
@@ -303,6 +362,15 @@ export interface paths {
                         baslik: string;
                         /** Format: date-time */
                         bitis_at?: string | null;
+                        /**
+                         * @description Hazır `duyuru_eki` dosyaları (çağıranın kendi yüklemeleri), sıralı. Yalnız taslakta.
+                         * @default []
+                         */
+                        ekler?: {
+                            ad: string;
+                            /** Format: uuid */
+                            medya_dosya_id: string;
+                        }[];
                         govde: string;
                         /** Format: uuid */
                         hedef_id?: string;
@@ -338,6 +406,7 @@ export interface paths {
                             dagitim_tamam: boolean;
                             /** @enum {string} */
                             durum: "taslak" | "yayinda" | "arsiv";
+                            ek_sayisi: number;
                             govde: string;
                             /** Format: uuid */
                             hedef_id: string;
@@ -396,6 +465,15 @@ export interface paths {
                             baslik: string;
                             /** Format: date-time */
                             bitis_at: string | null;
+                            ek_sayisi: number;
+                            ekler: {
+                                ad: string;
+                                boyut_bayt: number;
+                                /** Format: uuid */
+                                medya_dosya_id: string;
+                                mime_tipi: string;
+                                sira: number;
+                            }[];
                             govde: string;
                             /** Format: uuid */
                             hedef_id: string;
@@ -420,6 +498,7 @@ export interface paths {
                                 dagitim_tamam: boolean;
                                 /** @enum {string} */
                                 durum: "taslak" | "yayinda" | "arsiv";
+                                ek_sayisi: number;
                                 govde: string;
                                 /** Format: uuid */
                                 hedef_id: string;
@@ -493,6 +572,12 @@ export interface paths {
                         baslik?: string;
                         /** Format: date-time */
                         bitis_at?: string | null;
+                        /** @description Hazır `duyuru_eki` dosyaları (çağıranın kendi yüklemeleri), sıralı. Yalnız taslakta. */
+                        ekler?: {
+                            ad: string;
+                            /** Format: uuid */
+                            medya_dosya_id: string;
+                        }[];
                         govde?: string;
                         /** Format: uuid */
                         hedef_id?: string;
@@ -521,6 +606,7 @@ export interface paths {
                             dagitim_tamam: boolean;
                             /** @enum {string} */
                             durum: "taslak" | "yayinda" | "arsiv";
+                            ek_sayisi: number;
                             govde: string;
                             /** Format: uuid */
                             hedef_id: string;
@@ -583,6 +669,7 @@ export interface paths {
                             dagitim_tamam: boolean;
                             /** @enum {string} */
                             durum: "taslak" | "yayinda" | "arsiv";
+                            ek_sayisi: number;
                             govde: string;
                             /** Format: uuid */
                             hedef_id: string;
@@ -744,6 +831,7 @@ export interface paths {
                             dagitim_tamam: boolean;
                             /** @enum {string} */
                             durum: "taslak" | "yayinda" | "arsiv";
+                            ek_sayisi: number;
                             govde: string;
                             /** Format: uuid */
                             hedef_id: string;
@@ -761,6 +849,62 @@ export interface paths {
                             yayin_at: string | null;
                             /** Format: uuid */
                             yazar_id: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bildirim/kurumlar/{kurum_id}/duyurular/alici-sayisi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Yayin oncesi alici sayisi: hedefe ve rollere gore kac kisiye gidecegi (yazar haric). Yetki ve hedef denetimi yayindakiyle ayni; `modul_acik=false` ise yayin 403 `modul_kapali` verir. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kurum_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        hedef_id?: string;
+                        /**
+                         * @default [
+                         *       "ogrenci"
+                         *     ]
+                         */
+                        hedef_roller?: ("ogrenci" | "ogretmen")[];
+                        /** @enum {string} */
+                        hedef_turu: "grup" | "kademe" | "kurum";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            alici_sayisi: number;
+                            modul_acik: boolean;
                         };
                     };
                 };
@@ -812,6 +956,7 @@ export interface paths {
                                 dagitim_tamam: boolean;
                                 /** @enum {string} */
                                 durum: "taslak" | "yayinda" | "arsiv";
+                                ek_sayisi: number;
                                 govde: string;
                                 /** Format: uuid */
                                 hedef_id: string;

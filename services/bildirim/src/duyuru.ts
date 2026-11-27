@@ -54,6 +54,7 @@ export interface DuyuruSatiri extends Record<string, unknown> {
   alici_sayisi: number;
   okunan_sayisi: number;
   dagitim_tamam: boolean;
+  ek_sayisi: number;
   created_at: string;
   updated_at: string;
 }
@@ -63,6 +64,9 @@ export const DUYURU_KOLONLARI = sql`
   id, baslik, govde, hedef_turu, hedef_id, hedef_roller, yazar_id, durum,
   ${iso('yayin_at')} as yayin_at, ${iso('bitis_at')} as bitis_at, sabit, push_gonderildi,
   alici_sayisi, okunan_sayisi, (dagitim_tamam_at is not null) as dagitim_tamam,
+  (select count(*)::int from bildirim.duyuru_ekleri e
+     join bildirim.medya_dosya_kopyalari m on m.kurum_id = e.kurum_id and m.id = e.medya_dosya_id
+    where e.kurum_id = duyurular.kurum_id and e.duyuru_id = duyurular.id and m.durum = 'hazir') as ek_sayisi,
   ${iso('created_at')} as created_at, ${iso('updated_at')} as updated_at`;
 
 export const tekilAnahtar = (duyuruId: string) => `${DUYURU_SABLON_KODU}:${duyuruId}`;

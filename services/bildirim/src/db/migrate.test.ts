@@ -35,6 +35,7 @@ describe.skipIf(dbYok())('migrations (sifirdan)', () => {
       '0002_bildirim.sql',
       '0003_duyuru_dagitim.sql',
       '0004_ders_planlari.sql',
+      '0005_duyuru_ekleri.sql',
     ]);
     expect(await migrate({ url: ownerUrl })).toEqual([]);
     owner = postgres(ownerUrl, { max: 2, onnotice: () => undefined });
@@ -55,6 +56,7 @@ describe.skipIf(dbYok())('migrations (sifirdan)', () => {
         'cihazlar',
         'ders_planlari',
         'duyuru_alicilari',
+        'duyuru_ekleri',
         'duyurular',
         'gonderimler',
         'grup_kopyalari',
@@ -63,6 +65,7 @@ describe.skipIf(dbYok())('migrations (sifirdan)', () => {
         'kullanici_ayarlari',
         'kullanici_kopyalari',
         'kurum_kopyalari',
+        'medya_dosya_kopyalari',
         'modul_ayari_kopyalari',
         'sablonlar',
         'sms_kullanimlari',

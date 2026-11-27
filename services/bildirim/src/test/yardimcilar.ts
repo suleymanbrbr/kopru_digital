@@ -1,5 +1,11 @@
 import type { Rol } from '@kopru/contracts';
-import { createJwtVerifier, type Service, type VerifyJwt } from '@kopru/service-kit';
+import {
+  SERVIS_BELIRTECI_OMRU_SN,
+  createJwtVerifier,
+  createServisJwtVerifier,
+  type Service,
+  type VerifyJwt,
+} from '@kopru/service-kit';
 import { SignJWT, generateKeyPair } from 'jose';
 import { uuidv7 } from 'uuidv7';
 import { inject } from 'vitest';
@@ -25,6 +31,20 @@ export const natsYok = () => {
 const anahtar = await generateKeyPair('EdDSA');
 const keySet = () => Promise.resolve(anahtar.publicKey);
 export const kullaniciDogrulayici: VerifyJwt = createJwtVerifier({ keySet });
+export const servisDogrulayici = createServisJwtVerifier({ keySet, audience: 'bildirim' });
+
+/** `api` gibi bir servisin imzaladigi servis JWT'si (`sub=servis:api`, `aud=bildirim`). */
+export async function servisTokeni(
+  options: { scope?: string; audience?: string; sub?: string } = {},
+): Promise<string> {
+  return new SignJWT({ scope: options.scope ?? 'duyuru.ek.oku' })
+    .setProtectedHeader({ alg: 'EdDSA' })
+    .setSubject(options.sub ?? 'servis:api')
+    .setAudience(options.audience ?? 'bildirim')
+    .setIssuedAt()
+    .setExpirationTime(`${String(SERVIS_BELIRTECI_OMRU_SN)}s`)
+    .sign(anahtar.privateKey);
+}
 
 export interface Kimlik {
   kullaniciId: string;
@@ -70,6 +90,7 @@ export function testServisi(
   });
   return buildService(env, {
     verifyJwt: kullaniciDogrulayici,
+    verifyServisJwt: servisDogrulayici,
     ...(options.simdi ? { simdi: options.simdi } : {}),
   });
 }

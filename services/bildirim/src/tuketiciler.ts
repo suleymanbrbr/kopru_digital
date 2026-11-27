@@ -17,6 +17,7 @@ import {
 } from '@kopru/service-kit';
 import type { NatsConnection } from 'nats';
 
+import { medyaKopyaOlaylari, medyaKopyasiniIsle } from './duyuru-ek.js';
 import { sonradanKatilanaDagit } from './duyuru.js';
 import { ESLEMELER } from './eslemeler/index.js';
 import {
@@ -49,6 +50,7 @@ export interface TuketiciBagimliliklari {
  * Tuketicileri baslatir: `bildirim.kopya` (hesap kopyalari) ve `bildirim.uretim` (olaydan bildirim; olay
  * eslemeleri `eslemeler/index.ts` listesinden).
  *
+ * `bildirim.medya`: `medya.dosya.hazir/islenemedi/silindi` (duyuru ek dosyasi kopyasi, duyuru-ek.ts).
  * `bildirim.kullanici` (yalniz `sistemDb` verilirse): `hesap.kullanici.degisti/silindi` (KVKK, kvkk.ts).
  * TODO: abonelik olaylari (kurum kopyasinin abonelik alanlari) sonraki pakette.
  */
@@ -113,7 +115,14 @@ export async function tuketicileriBaslat(b: TuketiciBagimliliklari): Promise<Tuk
       await esleme.isle(tx, olay, baglam);
     },
   });
-  const tuketiciler = [kopya, uretim];
+  // Duyuru ek dosyalari: `medya.dosya.*` olaylarindan yerel dosya kopyasi (sahip, tur, durum, mime, boyut).
+  const medya = await startConsumer({
+    ...ortak,
+    tuketici: `bildirim.medya${ek}`,
+    olaylar: medyaKopyaOlaylari,
+    isle: medyaKopyasiniIsle,
+  });
+  const tuketiciler = [kopya, uretim, medya];
   if (b.sistemDb) {
     tuketiciler.push(
       await startConsumer({
