@@ -13,6 +13,8 @@ export const MOTIVASYON_IZINLI_YOLLAR: readonly RegExp[] = [
   // Ogrencinin kendi durumu ve seri takvimi
   new RegExp(`^${K}\\/benim$`),
   new RegExp(`^${K}\\/benim\\/seri$`),
+  // Rozet vitrini (PUT)
+  new RegExp(`^${K}\\/benim\\/rozet-vitrini$`),
   // Ogretmen/yonetici: ogrenci ozeti ve aldigi yildizlar
   new RegExp(`^${K}\\/ogrenciler\\/[^/]+\\/(ozet|haftanin-yildizlari)$`),
   // Odak oturumlari

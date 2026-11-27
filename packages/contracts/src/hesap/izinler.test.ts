@@ -78,7 +78,11 @@ describe('izin sozlugu', () => {
       expect(izinKapsami('ogrenci', izin)).toBeNull();
       expect(izinKapsami('veli', izin)).toBeNull();
     }
-    for (const izin of ['oyunlastirma.yaz', 'oyunlastirma.yildiz.ver', 'oyunlastirma.seri.duraklat'] as const) {
+    for (const izin of [
+      'oyunlastirma.yaz',
+      'oyunlastirma.yildiz.ver',
+      'oyunlastirma.seri.duraklat',
+    ] as const) {
       expect(izinModulu(izin)).toBe('oyunlastirma');
     }
   });

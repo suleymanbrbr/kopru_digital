@@ -298,9 +298,7 @@ describe.skipIf(dbYok())('motivasyon veritabani: roller, sema ve RLS (motivasyon
     const b = await o.sistem`select 1 from motivasyon.rozet_vitrini where ogrenci_id = ${ogrB}`;
     expect(b).toHaveLength(1);
     // baglam yoksa hicbir satir gorunmez
-    expect(
-      (await o.app.sql`select count(*)::int n from motivasyon.rozet_vitrini`)[0]?.n,
-    ).toBe(0);
+    expect((await o.app.sql`select count(*)::int n from motivasyon.rozet_vitrini`)[0]?.n).toBe(0);
   });
 
   it('haftanin yildizi: ogrenci haftada bir kez, hafta Pazartesi olmali', async () => {
