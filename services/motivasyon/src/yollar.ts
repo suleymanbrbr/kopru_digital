@@ -21,8 +21,8 @@ import { kvkkYollari } from './kvkk-yollari.js';
 import { odakYollari } from './odak-yollari.js';
 import { gunHesapla, iso, kurumBilgisi, modulAcikMi } from './ortak.js';
 import { seriYollari } from './seri-yollari.js';
-import { vitrinOku } from './vitrin.js';
 import { vitrinYollari } from './vitrin-yollari.js';
+import { vitrinOku } from './vitrin.js';
 import { yildizYollari } from './yildiz-yollari.js';
 
 function kimlik(request: { auth: AuthContext | null }, kurumId: string) {
