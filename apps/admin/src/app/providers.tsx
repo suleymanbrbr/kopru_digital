@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/reac
 import { useRouter } from 'next/navigation';
 import { ThemeProvider } from 'next-themes';
 import { useEffect, useState, type ReactNode } from 'react';
+import { z } from 'zod';
 
 import { YonetimHatasi } from '@/lib/api';
 import { KAPI_KODLARI } from '@/lib/hata';
@@ -45,7 +46,11 @@ function KapiDinleyici() {
   return null;
 }
 
-export function Providers({ children }: { children: ReactNode }) {
+// Zod 4 varsayilan olarak `Function("")` ile eval destegini dener; nonce tabanli CSP (script-src'de
+// `'unsafe-eval'` yok, S1-12) bu denemeyi konsol ihlali olarak raporlar. JIT kapatilir, davranis degismez.
+z.config({ jitless: true });
+
+export function Providers({ children, nonce }: { children: ReactNode; nonce?: string }) {
   const [istemci] = useState(
     () =>
       new QueryClient({
@@ -61,7 +66,13 @@ export function Providers({ children }: { children: ReactNode }) {
   );
 
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+    <ThemeProvider
+      nonce={nonce}
+      attribute="class"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange
+    >
       <QueryClientProvider client={istemci}>
         <KapiDinleyici />
         {children}

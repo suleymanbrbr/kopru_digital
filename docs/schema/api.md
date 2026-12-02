@@ -171,8 +171,11 @@ Profil: `G`. RLS: hayır.
 | `iptal_at` | timestamptz | evet | | |
 | `taklit_kayit_id` | uuid | evet | | Taklit oturumu ise `taklit_kayitlari.id` |
 | `ikinci_adim_at` | timestamptz | evet | | Platform kullanıcısının bu oturumda iki adımlı doğrulamayı tamamladığı an (0016); `/platform/*` her istekte bakar |
+| `belirtec_nesil` | integer | hayır | 0 | Oturum belirtecinin nesli; `POST /auth/token` her yenilemede artırır (0025, ADR 0004 notu 2026-11-27) |
+| `belirtec_degisti_at` | timestamptz | evet | | Son dönüşüm anı (tolerans penceresi için) |
+| `ilk_belirtec_sha256` | bytea | evet | | Nesil 0 (Better Auth) belirtecinin SHA-256'sı; dönmüş ilk belirtecin yeniden kullanımını tespit eder. Kısmi indeks `WHERE ilk_belirtec_sha256 IS NOT NULL` |
 
-Kısıtlar: `UNIQUE (belirtec_hash)`. İndeks: `(kullanici_id, iptal_at)`, `(expires_at)` (temizlik). Olaylar: yok.
+Kısıtlar: `UNIQUE (belirtec_hash)`. İndeks: `(kullanici_id, iptal_at)`, `(expires_at)` (temizlik). Olaylar: yok. Süresi 7 günden fazla dolmuş satırlar günlük bakımla silinir (`sistem/kimlik-temizlik.ts`; `otp_istekleri` 48 saat, `dogrulamalar` süre + 1 gün).
 
 #### `hesap.hesaplar`
 

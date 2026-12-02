@@ -1,3 +1,5 @@
+import './zod-ayar.js';
+
 export * from './error.js';
 export * from './event.js';
 export * from './hesap/api.js';

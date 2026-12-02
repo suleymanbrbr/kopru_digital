@@ -20,6 +20,7 @@ import { PlanKartlari } from './plan-kartlari';
 
 import { BosDurum } from '@/components/bos-durum';
 import { HataDurumu } from '@/components/hata-durumu';
+import { betiklereNonceEkle, cspNonceOku } from '@/sunucu/csp';
 import {
   BildirimKutusu,
   basari,
@@ -346,7 +347,7 @@ function AbonelikIcerigi() {
         {formIcerigi ? (
           <iframe
             title={t('abonelik.odeme.formBaslik')}
-            srcDoc={formIcerigi}
+            srcDoc={betiklereNonceEkle(formIcerigi, cspNonceOku())}
             sandbox="allow-scripts allow-forms allow-popups allow-top-navigation"
             className="h-[70dvh] w-full rounded-orta border border-kenar"
           />

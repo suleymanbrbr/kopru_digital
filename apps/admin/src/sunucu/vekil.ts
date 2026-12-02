@@ -154,8 +154,9 @@ export async function platformVekili(
   if (yontem !== 'GET' && !ayniKaynakMi(request)) {
     return hataYaniti('yasak', 'İstek kaynağı geçersiz.', 403);
   }
-  let oturum = cerez(request, OTURUM_CEREZI);
-  if (!oturum) return hataYaniti('yetkisiz', 'Oturum açmanız gerekiyor.', 401);
+  const ilkOturum = cerez(request, OTURUM_CEREZI);
+  if (!ilkOturum) return hataYaniti('yetkisiz', 'Oturum açmanız gerekiyor.', 401);
+  let oturum: string = ilkOturum;
   let oturumYenilendi = false;
 
   const yol = parcalar.join('/');

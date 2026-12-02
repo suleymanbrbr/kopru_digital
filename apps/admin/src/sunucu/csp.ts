@@ -1,12 +1,25 @@
 /**
  * Yonetim paneli icerik guvenligi politikasi ve sabit guvenlik basliklari (guvenlik denetimi S1).
  * Panel dis kaynak yuklemez: her sey kendi origin'inden; BFF disina baglanti yok.
- * Bilinen odun: Next.js onyukleme betikleri icin `script-src` `'unsafe-inline'` (nonce dinamik cizim ister).
+ * `script-src` istek basina nonce + `'strict-dynamic'` (S1-12; sayfalar kok duzende `connection()` ile dinamik
+ * cizilir). `style-src` `'unsafe-inline'` kalir: `style=""` ozellikleri nonce alamaz ve stil enjeksiyonu betik
+ * calistirmaz.
  */
-export function cspOlustur(uretim: boolean): string {
+
+/** Istek basina 128 bit rastgele nonce (base64). */
+export function nonceUret(): string {
+  return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+}
+
+export function cspOlustur(uretim: boolean, nonce: string): string {
   const yonergeler: Record<string, string[]> = {
     'default-src': ["'self'"],
-    'script-src': ["'self'", "'unsafe-inline'", ...(uretim ? [] : ["'unsafe-eval'"])],
+    'script-src': [
+      "'self'",
+      `'nonce-${nonce}'`,
+      "'strict-dynamic'",
+      ...(uretim ? [] : ["'unsafe-eval'"]),
+    ],
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:'],
     'font-src': ["'self'", 'data:'],

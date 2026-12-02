@@ -1,5 +1,6 @@
 import { t } from '@kopru/i18n';
 import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 
 import { Providers } from './providers';
@@ -21,9 +22,13 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function KokDuzen({ children }: { children: ReactNode }) {
+export default async function KokDuzen({ children }: { children: ReactNode }) {
+  // Istek basligini okumak sayfalari dinamik cizer: nonce tabanli CSP'nin Next.js onyukleme betiklerine nonce
+  // yazabilmesi icin gerekir (S1-12). Nonce, odeme formu iframe'i icin `<meta>` ile istemciye de verilir.
+  const nonce = (await headers()).get('x-nonce') ?? '';
   return (
     <html lang="tr" suppressHydrationWarning>
+      <head>{nonce ? <meta name="csp-nonce" content={nonce} /> : null}</head>
       <body className="antialiased">
         <a
           href="#icerik"
@@ -31,7 +36,7 @@ export default function KokDuzen({ children }: { children: ReactNode }) {
         >
           {t('nav.icerigeGec')}
         </a>
-        <Providers>{children}</Providers>
+        <Providers nonce={nonce}>{children}</Providers>
       </body>
     </html>
   );
