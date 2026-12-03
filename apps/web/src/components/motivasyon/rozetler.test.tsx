@@ -10,7 +10,7 @@ import { benimAnahtari } from '@/lib/motivasyon/veri';
 
 const KURUM = '0199a000-0000-7000-8000-000000000001';
 
-const istek = vi.fn();
+const istek = vi.fn<(yol: string, govde: unknown) => Promise<unknown>>();
 vi.mock('@/lib/hesap-istek', () => ({
   motivasyonIstek: (
     yol: string,
