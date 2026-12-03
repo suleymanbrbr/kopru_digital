@@ -502,7 +502,8 @@ function kurumdaIsle(kurumId: string, kalan: string[], istek: Istek): Yanit {
 
   // --- uyelikler: toplu ad cozme ---
   if (kaynak === 'uyelikler' && id === 'adlar' && yontem === 'POST') {
-    if (!k.yazabilir) return izinYok();
+    // Gercek uc `duyuru.yaz` ister: ogretmen de (kendi kapsaminda) cozer; ogrenci cozemez.
+    if (MOCK_KURUM_ROLLERI[kurumId] === 'ogrenci') return izinYok();
     const idler = new Set(Array.isArray(g.uyelik_idleri) ? g.uyelik_idleri.map(String) : []);
     return {
       durum: 200,
