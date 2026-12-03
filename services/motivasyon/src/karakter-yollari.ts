@@ -21,7 +21,7 @@ import {
   turDegistir,
   turleriListele,
 } from './karakter.js';
-import { kimlikAl, modulKontrol, ogrenciZorunlu, zamanBilgisi } from './odak-ortak.js';
+import { kimlikAl, modulKontrol, ogrenciYazabilir, zamanBilgisi } from './odak-ortak.js';
 
 export interface KarakterYolSecenekleri {
   simdi: () => Date;
@@ -51,7 +51,7 @@ export function karakterYollari({ simdi }: KarakterYolSecenekleri): ServicePlugi
       },
       async (request) => {
         const k = kimlikAl(request, request.params.kurum_id);
-        ogrenciZorunlu(k);
+        ogrenciYazabilir(k);
         return withTenant(db, ogr(k), async (tx) => {
           const z = await zamanBilgisi(tx, k.kurumId, simdi());
           await modulKontrol(tx, k.kurumId, k.uyelikId, z.gun);
@@ -73,7 +73,7 @@ export function karakterYollari({ simdi }: KarakterYolSecenekleri): ServicePlugi
       },
       async (request) => {
         const k = kimlikAl(request, request.params.kurum_id);
-        ogrenciZorunlu(k);
+        ogrenciYazabilir(k);
         const karakter = await withTenant(db, ogr(k), (tx) => karakterim(tx, k, simdi()));
         return { karakter };
       },
@@ -93,7 +93,7 @@ export function karakterYollari({ simdi }: KarakterYolSecenekleri): ServicePlugi
       },
       async (request, reply) => {
         const k = kimlikAl(request, request.params.kurum_id);
-        ogrenciZorunlu(k);
+        ogrenciYazabilir(k);
         const karakter = await withTenant(db, ogr(k), (tx) =>
           karakterSec(tx, k, request.body, simdi()),
         );
@@ -115,7 +115,7 @@ export function karakterYollari({ simdi }: KarakterYolSecenekleri): ServicePlugi
       },
       async (request) => {
         const k = kimlikAl(request, request.params.kurum_id);
-        ogrenciZorunlu(k);
+        ogrenciYazabilir(k);
         const karakter = await withTenant(db, ogr(k), (tx) =>
           turDegistir(tx, k, request.body.tur_kodu, simdi()),
         );
@@ -137,7 +137,7 @@ export function karakterYollari({ simdi }: KarakterYolSecenekleri): ServicePlugi
       },
       async (request) => {
         const k = kimlikAl(request, request.params.kurum_id);
-        ogrenciZorunlu(k);
+        ogrenciYazabilir(k);
         const karakter = await withTenant(db, ogr(k), (tx) =>
           adDegistir(tx, k, request.body.ad, simdi()),
         );
@@ -158,7 +158,7 @@ export function karakterYollari({ simdi }: KarakterYolSecenekleri): ServicePlugi
       },
       async (request) => {
         const k = kimlikAl(request, request.params.kurum_id);
-        ogrenciZorunlu(k);
+        ogrenciYazabilir(k);
         const kozmetikler = await withTenant(db, ogr(k), (tx) =>
           kozmetikleriListele(tx, k, simdi()),
         );
@@ -180,7 +180,7 @@ export function karakterYollari({ simdi }: KarakterYolSecenekleri): ServicePlugi
       },
       async (request) => {
         const k = kimlikAl(request, request.params.kurum_id);
-        ogrenciZorunlu(k);
+        ogrenciYazabilir(k);
         const karakter = await withTenant(db, ogr(k), (tx) =>
           kusan(tx, k, request.params.slot, request.body.kozmetik_kodu, simdi()),
         );
@@ -200,7 +200,7 @@ export function karakterYollari({ simdi }: KarakterYolSecenekleri): ServicePlugi
       },
       async (request) => {
         const k = kimlikAl(request, request.params.kurum_id);
-        ogrenciZorunlu(k);
+        ogrenciYazabilir(k);
         const karakter = await withTenant(db, ogr(k), (tx) =>
           cikar(tx, k, request.params.slot, simdi()),
         );

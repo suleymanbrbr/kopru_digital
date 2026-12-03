@@ -1,5 +1,5 @@
 import type { MotivasyonDurumu } from '../api/motivasyonTipleri';
-import { xpFarki, type XpFarki } from './xpFarki';
+import { xpFarklari, type XpFarki } from './xpFarki';
 
 /** Ekranin gosterecegi XP olayi: fark + yeni durum (karakter bilgisi icin). */
 export interface XpOlayi {
@@ -101,13 +101,16 @@ export class XpYoneticisi {
         this.son = d; // ilk okuma: taban kuruldu, olay yok
         return;
       }
-      const fark = xpFarki(taban, d);
+      const farklar = xpFarklari(taban, d);
       this.son = d;
-      if (fark) {
-        const olay: XpOlayi = { fark, durum: d };
-        this.dinleyiciler.forEach((f) => {
-          f(olay);
-        });
+      if (farklar.length > 0) {
+        // Her kazanim ayri olay: ekran katmani sirayla gosterir (art arda iki eylemde ikinci "+N" yutulmaz).
+        for (const fark of farklar) {
+          const olay: XpOlayi = { fark, durum: d };
+          this.dinleyiciler.forEach((f) => {
+            f(olay);
+          });
+        }
         return;
       }
       if (this.bekleyen) return; // yeni eylem geldi: tabani koruyup yeniden basla

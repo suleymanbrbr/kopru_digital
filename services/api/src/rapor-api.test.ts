@@ -548,6 +548,34 @@ describe.skipIf(dbYok())('panel rapor gostergeleri API', () => {
       const s2 = await y.kur({ ogrenciSayisi: 0 });
       const ogr = await k.ogrenciEkle(s2);
       expect((await al(s2, ogr.token, 'ogrenme', 'disa-aktar')).statusCode).toBe(403);
+
+      // Indirme denetim kaydina duser: kim (aktor), ne (rapor, donem, kapsam, satir sayilari), ne zaman, hangi
+      // IP; kisisel veri (ad, telefon) kayda girmez. Reddedilen (403) istek kayit birakmaz.
+      const kayitlar = await sistem<
+        {
+          aktor_kullanici_id: string;
+          hedef_turu: string;
+          hedef_id: string;
+          sonra: Record<string, unknown>;
+          created_at: Date;
+          ip: string | null;
+        }[]
+      >`select aktor_kullanici_id, hedef_turu, hedef_id, sonra, created_at, ip from hesap.denetim_kayitlari
+         where kurum_id = ${s.k.kurumId} and eylem = 'rapor.disa_aktar' order by created_at`;
+      expect(kayitlar).toHaveLength(2);
+      expect(kayitlar[0]).toMatchObject({
+        hedef_turu: 'kurum',
+        hedef_id: s.k.kurumId,
+        sonra: { rapor: 'panel', donem_gun: 7, kapsam: 'kurum' },
+      });
+      expect(kayitlar[0]?.created_at).toBeInstanceOf(Date);
+      expect(kayitlar[1]?.sonra).toMatchObject({ donem_gun: 7, kapsam: 'grup' });
+      expect(kayitlar[1]?.aktor_kullanici_id).not.toBe(kayitlar[0]?.aktor_kullanici_id);
+      const ham = JSON.stringify(kayitlar.map((r) => r.sonra));
+      expect(ham).not.toMatch(/@|\+90|[0-9]{10}/);
+      expect(
+        await sistem`select 1 from hesap.denetim_kayitlari where kurum_id = ${s2.k.kurumId} and eylem = 'rapor.disa_aktar'`,
+      ).toHaveLength(0);
     });
   });
 });

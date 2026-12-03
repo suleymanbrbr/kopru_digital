@@ -168,6 +168,14 @@ function OzetIcerigi({ kurumId, ogrenciId }: { kurumId: string; ogrenciId: strin
           <p className="mt-3 text-sm text-metin-ikincil">
             {t('motivasyon.yuva.bugunHafta', { bugun: d.bugun.xp, hafta: d.bu_hafta_xp })}
           </p>
+          <p className="mt-1 text-sm text-metin-ikincil" data-testid="ozet-vitrin">
+            {t('motivasyon.rozet.vitrinOgretmen')}:{' '}
+            {d.rozetler.vitrin.length === 0
+              ? t('motivasyon.rozet.vitrinOgretmenBos')
+              : d.rozetler.vitrin
+                  .flatMap((k) => d.rozetler.kazanilan.find((r) => r.kod === k)?.ad ?? [])
+                  .join(', ')}
+          </p>
         </div>
       </Kart>
 

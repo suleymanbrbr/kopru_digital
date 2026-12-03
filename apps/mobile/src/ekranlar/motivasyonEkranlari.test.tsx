@@ -156,7 +156,7 @@ describe('Karakterim (yuva)', () => {
     expect(metinler(r)).not.toMatch(/kaçırdın|kaybettin|başarısız/i);
   });
 
-  it('vitrin: en cok 3 rozet secilir, secim yerelde kalir', async () => {
+  it('vitrin: en cok 3 rozet secilir, secim sunucuya yazilir', async () => {
     const o = await ogrenciOrtami();
     const r = await ac(o, <Karakterim />);
     expect(metinler(r)).toContain('Vitrinde göstermek için en çok 3 rozet seç.');

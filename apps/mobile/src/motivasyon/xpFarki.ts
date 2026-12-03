@@ -41,6 +41,38 @@ export function xpFarki(onceki: MotivasyonDurumu, yeni: MotivasyonDurumu): XpFar
   };
 }
 
+/**
+ * Iki anlik arasindaki kazanimlar, sirayla gosterilecek haliyle. Art arda iki eylemin XP'si tek okumada
+ * gelse de "+N"ler ayri ayri gosterilsin diye fark, sunucunun yazdigi XP hareketlerine (`son_hareketler`,
+ * eskiden yeniye) bolunur; seviye atlama, evrim ve yeni rozet sonuncuya baglanir. Hareketlerin toplami
+ * toplam farka esit degilse (ters kayit, 20'den uzun pencere) bolunmez. Fark yoksa bos liste.
+ */
+export function xpFarklari(onceki: MotivasyonDurumu, yeni: MotivasyonDurumu): XpFarki[] {
+  const toplam = xpFarki(onceki, yeni);
+  if (!toplam) return [];
+  const bilinen = new Set(onceki.son_hareketler.map((h) => h.id));
+  const yeniHareketler = yeni.son_hareketler
+    .filter((h) => !bilinen.has(h.id) && h.xp > 0)
+    .reverse();
+  if (yeniHareketler.length <= 1 || yeniHareketler.reduce((t, h) => t + h.xp, 0) !== toplam.xp) {
+    return [toplam];
+  }
+  return yeniHareketler.map((h, i) =>
+    i === yeniHareketler.length - 1
+      ? { ...toplam, xp: h.xp }
+      : {
+          xp: h.xp,
+          seviyeAtladi: false,
+          eskiSeviye: onceki.seviye,
+          yeniSeviye: onceki.seviye,
+          evrim: false,
+          eskiAsama: toplam.eskiAsama,
+          yeniAsama: toplam.eskiAsama,
+          yeniRozetler: [],
+        },
+  );
+}
+
 /** Seviye ilerleme orani (0..1); son seviyede 1. */
 export function seviyeOrani(
   d: Pick<MotivasyonDurumu, 'toplam_xp' | 'seviye_baslangic_xp' | 'sonraki_seviye_xp'>,

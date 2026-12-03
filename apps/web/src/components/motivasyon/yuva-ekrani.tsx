@@ -117,7 +117,7 @@ function YuvaIcerigi() {
           </Kart>
           <SeriBolumu kurumId={kurumId} />
         </div>
-        <RozetlerKarti rozetler={durum.rozetler} />
+        <RozetlerKarti rozetler={durum.rozetler} kurumId={kurumId} />
         <KozmetikDolabi kurumId={kurumId} />
         <div className="grid gap-4 lg:grid-cols-2">
           <HareketlerKarti hareketler={durum.son_hareketler} />
