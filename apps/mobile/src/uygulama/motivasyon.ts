@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 import type { KozmetikSlotu, MotivasyonDurumu, Kozmetik } from '../api/motivasyonTipleri';
 import type { RuhHali, Beceriler, TurKodu } from '../karakter/tipler';
 import { ruhHaliSec } from '../motivasyon/ruhHali';
-import { vitrinDegistir, vitrinOku } from '../motivasyon/vitrin';
+import { vitrinSonraki, yerelVitrinOku, yerelVitrinSil } from '../motivasyon/vitrin';
 import { useAktif, useServisler } from './baglam';
 import { useModulAcik } from './operasyon';
 
@@ -153,24 +153,69 @@ export function useOdakDurumu() {
   );
 }
 
-/** Vitrin (3 rozet) yerelde saklanir. */
+/**
+ * Vitrin (3 rozet) sunucudadir (`benim.rozetler.vitrin`). Secim aninda ekranda degisir (iyimser), arkada
+ * sunucuya yazilir; hata olursa sunucudaki hal geri yuklenir. Eski surumde cihazda tutulan secim, sunucu
+ * vitrini bosken bir kez sunucuya tasinir ve yerelden silinir.
+ */
 export function useVitrin() {
-  const { yerelDepo } = useServisler();
+  const { adaptorler, yerelDepo } = useServisler();
   const uyelikId = useUyelikId() ?? '';
   const qc = useQueryClient();
-  const secim = useQuery({
-    queryKey: ['motivasyon', uyelikId, 'vitrin'],
-    queryFn: () => vitrinOku(yerelDepo, uyelikId),
-    enabled: !!uyelikId,
-    staleTime: Infinity,
+  const benim = useBenim();
+  const anahtar = ['motivasyon', uyelikId, 'benim'];
+  const kazanilan = benim.data?.rozetler.kazanilan;
+  const sunucuVitrin = benim.data?.rozetler.vitrin;
+
+  const yaz = useMutation({
     networkMode: 'always',
+    mutationFn: (kodlar: string[]) => adaptorler.motivasyon.vitrinYaz(kodlar),
+    onSuccess: (vitrin) => {
+      qc.setQueryData<MotivasyonDurumu>(anahtar, (d) =>
+        d ? { ...d, rozetler: { ...d.rozetler, vitrin } } : d,
+      );
+    },
+    onError: () => qc.invalidateQueries({ queryKey: anahtar }),
   });
+
+  // Tek seferlik tasima: cihazdaki eski secim, sunucu vitrini bos ve secilenler kazanilmissa.
+  const tasindi = useRef(false);
+  useEffect(() => {
+    if (tasindi.current || !uyelikId || !kazanilan || !sunucuVitrin) return;
+    tasindi.current = true;
+    const eski = yerelVitrinOku(yerelDepo, uyelikId);
+    if (eski.length === 0) return;
+    const gecerli = eski.filter((k) => kazanilan.some((r) => r.kod === k));
+    if (sunucuVitrin.length > 0 || gecerli.length === 0) {
+      yerelVitrinSil(yerelDepo, uyelikId);
+      return;
+    }
+    adaptorler.motivasyon
+      .vitrinYaz(gecerli)
+      .then((vitrin) => {
+        yerelVitrinSil(yerelDepo, uyelikId);
+        qc.setQueryData<MotivasyonDurumu>(anahtar, (d) =>
+          d ? { ...d, rozetler: { ...d.rozetler, vitrin } } : d,
+        );
+      })
+      .catch(() => {
+        tasindi.current = false; // sonraki acilista yeniden dene
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uyelikId, kazanilan, sunucuVitrin]);
+
+  const secim = sunucuVitrin ?? [];
   const degistir = (kod: string) => {
-    const s = vitrinDegistir(yerelDepo, uyelikId, kod);
-    qc.setQueryData(['motivasyon', uyelikId, 'vitrin'], s.secim);
+    const s = vitrinSonraki(secim, kod);
+    if (!s.dolu) {
+      qc.setQueryData<MotivasyonDurumu>(anahtar, (d) =>
+        d ? { ...d, rozetler: { ...d.rozetler, vitrin: s.secim } } : d,
+      );
+      yaz.mutate(s.secim);
+    }
     return s;
   };
-  return { secim: secim.data ?? [], degistir };
+  return { secim, degistir };
 }
 
 export interface KarakterGorunumu {

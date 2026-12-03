@@ -69,6 +69,9 @@ export async function kvkkVeri(
     rozetler: await oku(sql`
       select rozet_kodu, kazanildi_at from motivasyon.ogrenci_rozetleri
        where kurum_id = ${girdi.kurum_id} and ogrenci_id in ${ids} order by kazanildi_at`),
+    rozet_vitrini: await oku(sql`
+      select sira, rozet_kodu from motivasyon.rozet_vitrini
+       where kurum_id = ${girdi.kurum_id} and ogrenci_id in ${ids} order by ogrenci_id, sira`),
     odak_oturumlari: await oku(sql`
       select baslangic_at, bitis_at, planlanan_dk, gerceklesen_sn, durum, brans_kodu, cihaz
         from motivasyon.odak_oturumlari

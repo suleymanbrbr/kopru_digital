@@ -86,6 +86,7 @@ export function mockMotivasyon(sec: MockOperasyonSecenekleri): MockMotivasyon {
     kusan: Partial<Record<KozmetikSlotu, string>>;
   } | null = null;
   let karakterAyarlandi = false;
+  let vitrin: string[] = [];
   const rozetler: MotivasyonDurumu['rozetler']['kazanilan'] = [
     {
       kod: 'odev_bronz',
@@ -290,7 +291,11 @@ export function mockMotivasyon(sec: MockOperasyonSecenekleri): MockMotivasyon {
         { kod: 'sosyal', ad: 'Sosyal', puan: 2 },
         { kod: 'dil', ad: 'Dil', puan: 4 + Math.floor(odakDk / 30) },
       ],
-      rozetler: { kazanilan: rozetler, kilitli: kilitliler },
+      rozetler: {
+        kazanilan: rozetler,
+        kilitli: kilitliler,
+        vitrin: vitrin.filter((k) => rozetler.some((r) => r.kod === k)),
+      },
       karakter: (() => {
         const k = karakterDetay();
         if (!k) return null;
@@ -488,6 +493,19 @@ export function mockMotivasyon(sec: MockOperasyonSecenekleri): MockMotivasyon {
         Object.entries(karakter.kusan).filter(([s]) => s !== slot),
       );
       karakter = { ...karakter, kusan: kalan };
+    },
+
+    async vitrinYaz(kodlar) {
+      await gecik();
+      if (
+        kodlar.length > 3 ||
+        new Set(kodlar).size !== kodlar.length ||
+        !kodlar.every((k) => rozetler.some((r) => r.kod === k))
+      ) {
+        throw new ApiHata('dogrulama', undefined, { durum: 422, ayrinti: 'rozet_kazanilmamis' });
+      }
+      vitrin = [...kodlar];
+      return [...vitrin];
     },
 
     async odakAcik() {

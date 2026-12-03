@@ -11,7 +11,7 @@ import {
 } from '@kopru/contracts';
 import { withTenant, type ServicePlugin } from '@kopru/service-kit';
 
-import { kimlikAl, ogrenciZorunlu } from './odak-ortak.js';
+import { kimlikAl, ogrenciYazabilir } from './odak-ortak.js';
 import { acikOturum, odakBaslat, odakBitir, sonOturumlar } from './odak.js';
 
 export interface OdakYolSecenekleri {
@@ -44,7 +44,7 @@ export function odakYollari({ simdi }: OdakYolSecenekleri): ServicePlugin {
       },
       async (request, reply) => {
         const k = kimlikAl(request, request.params.kurum_id);
-        ogrenciZorunlu(k);
+        ogrenciYazabilir(k);
         const s = await withTenant(db, baglam(k), (tx) => odakBaslat(tx, k, request.body, simdi()));
         return reply.code(s.yeni ? 201 : 200).send(s.oturum);
       },
@@ -63,7 +63,7 @@ export function odakYollari({ simdi }: OdakYolSecenekleri): ServicePlugin {
       },
       async (request) => {
         const k = kimlikAl(request, request.params.kurum_id);
-        ogrenciZorunlu(k);
+        ogrenciYazabilir(k);
         const oturum = await withTenant(db, baglam(k), (tx) => acikOturum(tx, k, simdi()));
         return { oturum };
       },
@@ -82,7 +82,7 @@ export function odakYollari({ simdi }: OdakYolSecenekleri): ServicePlugin {
       },
       async (request) => {
         const k = kimlikAl(request, request.params.kurum_id);
-        ogrenciZorunlu(k);
+        ogrenciYazabilir(k);
         const oturumlar = await withTenant(db, baglam(k), (tx) =>
           sonOturumlar(tx, k, request.query.limit, simdi()),
         );
@@ -104,7 +104,7 @@ export function odakYollari({ simdi }: OdakYolSecenekleri): ServicePlugin {
       },
       async (request) => {
         const k = kimlikAl(request, request.params.kurum_id);
-        ogrenciZorunlu(k);
+        ogrenciYazabilir(k);
         return withTenant(db, baglam(k), (tx) =>
           odakBitir(tx, k, request.params.istemci_id, request.body, simdi()),
         );

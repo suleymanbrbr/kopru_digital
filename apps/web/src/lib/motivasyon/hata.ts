@@ -16,6 +16,8 @@ const KODLAR = new Set([
   'kozmetik_slot_uyusmuyor',
   'haftanin_yildizi_verilmis',
   'haftalik_limit_asildi',
+  'rozet_kazanilmamis',
+  'vitrin_gecersiz',
 ]);
 
 /**

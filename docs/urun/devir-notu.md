@@ -79,10 +79,10 @@ Blok 21–25 betikleri yukarıdaki satırlarda. Diğer tekrar çalıştırılabi
 
 9. **Motivasyon bloğu eksikleri.**
    - Ürün onayı bekleyenler: rozet adları ve eşikleri (33 yer tutucu), kozmetikler, karakter adı yasaklı listesi, seviye eğrisi. Eğri şartname hedeflerine oturtuldu (gün 1 → seviye 3, 1. hafta → 5, ~2 ay → 12, ~4,5 ay → 25, ~1 yıl → 40), ama sabit günlük hızda tek düzgün eğriye sığmadığı için 12. seviye civarında seviye başı maliyet bir kez düşüyor.
-   - Rozet vitrini (3 rozet) için sunucu ucu yok; mobilde cihazda tutuluyor, web'de yok.
-   - Yazma işlemleri (odak, karakter, yıldız, duraklatma) için sözlükte ayrı izin yok; rol ve kapsamla karar veriliyor.
+   - ~~Rozet vitrini~~ sunucuda (`motivasyon.rozet_vitrini`, `PUT /benim/rozet-vitrini`, `benim.rozetler.vitrin`); web yuvada seçer/gösterir, öğretmen özetinde görünür, mobil sunucuya geçti (cihazdaki eski seçim bir kez sunucuya taşınır).
+   - ~~Yazma izinleri~~ izin sözlüğü sürüm 13: `oyunlastirma.yaz` (öğrenci), `oyunlastirma.yildiz.ver`, `oyunlastirma.seri.duraklat`; davranış değişmedi.
    - Rive kararı açık: karakter statik SVG yer tutucu; kozmetikler çizilmiyor, etiket olarak gösteriliyor.
-   - XP bildirimi istemcinin `benim`'i yeniden çekmesiyle; art arda iki eylemde ikinci "+N" ayrı görünmeyebilir.
+   - XP bildirimi hâlâ istemcinin `benim`'i yeniden çekmesiyle (XP olay tüketicisiyle asenkron yazıldığından eylem yanıtında yok; yalnız odak bitirme yanıtında var), ama artık fark `son_hareketler`e (sunucunun yazdığı hareketler) bölünür: art arda iki eylem ayrı ayrı ve sırayla "+N" gösterir (web ve mobil). Hareket toplamı farkla tutmazsa (ters kayıt, 20'den uzun pencere) tek birleşik "+N" gösterilir.
    - `xp_hareketleri` bölümlenmedi.
    - Push (seri riski, rozet, seviye) bildirim bloğunda bağlandı (#54, #60).
    - Android, gerçek cihaz titreşimi, büyük yazı ve ekran okuyucu denenmedi.
@@ -97,7 +97,7 @@ Blok 21–25 betikleri yukarıdaki satırlarda. Diğer tekrar çalıştırılabi
 - Günde 5 push sınırı yeni bildirim tipleriyle daha sık devreye girecek; kategori önceliği ürün kararı. Ders hatırlatma yalnız öğrenciye, öğretmen sabah bildirimi alıyor.
 - Mobil soğuk açılış: oturum anlığıyla Release simülatörde ~1,35 sn (simctl yükü dahil); gerçek cihazda ölçülmedi.
 - Öğrenci Bugün'ünde "Günün hedefi 0/1 plan görevi" ile "Bugünkü görevler 0/3" farklı şeyleri sayıyor; ürün kararı.
-- Yönetici panelinde Excel indirmesi denetim kaydına yazılmıyor; kademe bazlı modül ayarı ekranı yok.
+- Panel Excel indirmesi `hesap.denetim_kayitlari`na `rapor.disa_aktar` olarak yazılıyor (aktör, kurum, dönem, kapsam, satır sayıları; kişisel veri yok; taklitte yazılmaz, `taklit.istek` kaydı tutar). Deneme Excel şablonu indirmesi (grup öğrenci adlarıyla ön dolu olabilir) henüz kayda yazılmıyor. Web `/moduller` kademe bazlı modül ayarını da yapar (api zaten destekliyordu).
 - e2e: tarihe bağlı test tuzakları #69 ile kapatıldı. Web e2e ve mobil jest koşu gününün İstanbul 12:00'sine sabitlenir (`E2E_SIMDI_ISO`, `TEST_SIMDI_ISO`; mock sunucuda `mockSimdi()`); kural `docs/gelistirme.md`'de. Kalan kırılgan testler (saatle ilgisiz): web `motivasyon.spec.ts` odak (5 worker'da paylaşılan mock durumundan +25 XP sızıyor), `hesap.spec.ts` "öğretmen: grup yazma aksiyonları gizli".
 
 12. **Abonelik ve platform bloğu eksikleri.**
