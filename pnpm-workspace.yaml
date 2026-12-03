@@ -8,7 +8,6 @@ packages:
 onlyBuiltDependencies:
   - esbuild
 
-
 # Guvenlik yamalari (pnpm audit --prod --audit-level=high, 2026-12-03): gecisli bagimliliklarda
 # yamali surume zorlama. Ust paketler yamali surume gecince kaldirilir.
 # - cross-spawn: GHSA-ghv9-86vm-4v8m (yalniz Windows; expo cli yolu)
