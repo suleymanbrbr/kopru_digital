@@ -1001,7 +1001,7 @@ describe.skipIf(dbYok())('ders kayitlari ve materyaller API', () => {
       expect(eski.statusCode).toBe(409);
       expect(hataKodu(eski)).toBe('surum_cakismasi');
       expect(
-        (eski.json() as { error: { details?: { guncel_surum?: number } } }).error.details,
+        eski.json<{ error: { details?: { guncel_surum?: number } } }>().error.details,
       ).toMatchObject({ guncel_surum: 2 });
       // `surum` verilmezse eski davranis (kilitsiz) korunur.
       expect(

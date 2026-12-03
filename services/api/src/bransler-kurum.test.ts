@@ -27,7 +27,7 @@ describe.skipIf(dbYok())('kuruma gore brans listesi', () => {
   }
   const liste = (token: string, q = '') =>
     t.service.app.inject({ url: `/v1/hesap/bransler${q}`, headers: bearer(token) });
-  const kodlar = (res: { json: <T>() => T }) => res.json<Liste>().bransler.map((b) => b.kod);
+  const kodlar = (res: { json: () => unknown }) => (res.json() as Liste).bransler.map((b) => b.kod);
 
   it('kurumda atanmis branslar ile aktif soru masasi olan branslar doner; kurumsuz cagri hepsini verir', async () => {
     const s = await y.kur({ ogrenciSayisi: 0 }); // hoca gruba `matematik` ile atanir
