@@ -1,3 +1,4 @@
+import { duyuruEkDeposu, ekleriCoz } from './duyuru-ek-mock';
 import { MOCK_KURUM_ROLLERI, mockKurumVerisi } from './hesap-mock';
 import { mockSimdi } from './mock-zaman';
 import type { MockIstek, MockYanit } from './vekil';
@@ -233,6 +234,8 @@ function depo(kurumId: string): MockDuyuru[] {
 const aktifMi = (d: MockDuyuru, an: number) =>
   d.durum === 'yayinda' && (d.bitis_at === null || Date.parse(d.bitis_at) > an);
 
+const ekSayisi = (id: string) => duyuruEkDeposu.get(id)?.length ?? 0;
+
 function yonetimGorunumu({
   inbox: _i,
   benOkudu: _b,
@@ -240,7 +243,7 @@ function yonetimGorunumu({
   silindi: _s,
   ...d
 }: MockDuyuru) {
-  return d;
+  return { ...d, ek_sayisi: ekSayisi(d.id) };
 }
 
 function aliciGorunumu(d: MockDuyuru) {
@@ -255,6 +258,7 @@ function aliciGorunumu(d: MockDuyuru) {
     yayin_at: d.yayin_at,
     bitis_at: d.bitis_at,
     okundu_at: d.benOkudu,
+    ek_sayisi: ekSayisi(d.id),
   };
 }
 
@@ -347,10 +351,32 @@ export function duyuruMock(kurumId: string, parcalar: string[], istek: MockIstek
         okuyanlar: [],
         silindi: false,
       };
+      const ekler = g.ekler === undefined ? [] : ekleriCoz(g.ekler);
+      if (ekler === null || ekler.length > 5)
+        return hata(400, 'dogrulama_hatasi', 'Geçersiz istek.');
+      duyuruEkDeposu.set(yeni.id, ekler);
       liste.unshift(yeni);
       return ok(yonetimGorunumu(yeni), 201);
     }
     return bulunamadi();
+  }
+
+  if (a === 'alici-sayisi' && istek.yontem === 'POST') {
+    if (!yazabilir) return izinYok();
+    const g = nesne(istek.govde);
+    const hedefTuru = HEDEFLER.find((h) => h === g.hedef_turu);
+    if (!hedefTuru) return hata(400, 'dogrulama_hatasi', 'Geçersiz istek.');
+    if (hedefTuru !== 'grup' && !yonetici) {
+      return hata(403, 'yasak', 'Bu hedefe duyuru yapma yetkiniz yok.');
+    }
+    const roller = Array.isArray(g.hedef_roller) ? g.hedef_roller.map(String) : ['ogrenci'];
+    const hedefId = typeof g.hedef_id === 'string' ? g.hedef_id : KURUM_HEDEF_ID;
+    const sayi = aliciSayisiniHesapla(kurumId, {
+      hedef_turu: hedefTuru,
+      hedef_id: hedefId,
+      hedef_roller: roller,
+    } as MockDuyuru);
+    return ok({ alici_sayisi: sayi, modul_acik: true });
   }
 
   if (a === 'yonetim' && istek.yontem === 'GET') {
@@ -376,7 +402,11 @@ export function duyuruMock(kurumId: string, parcalar: string[], istek: MockIstek
       const yonetimi = yazabilir && yonetebilir(d);
       const alici = d.inbox && aktifMi(d, an);
       if (!yonetimi && !alici) return bulunamadi();
-      return ok({ ...aliciGorunumu(d), yonetim: yonetimi ? yonetimGorunumu(d) : null });
+      return ok({
+        ...aliciGorunumu(d),
+        ekler: duyuruEkDeposu.get(d.id) ?? [],
+        yonetim: yonetimi ? yonetimGorunumu(d) : null,
+      });
     }
     if (!yazabilir) return izinYok();
     if (!yonetebilir(d)) return bulunamadi();
@@ -404,11 +434,19 @@ export function duyuruMock(kurumId: string, parcalar: string[], istek: MockIstek
       if (typeof g.sabit === 'boolean') d.sabit = g.sabit;
       if (g.bitis_at === null || typeof g.bitis_at === 'string') d.bitis_at = g.bitis_at;
       if (typeof g.push_gonderildi === 'boolean') d.push_gonderildi = g.push_gonderildi;
+      if (g.ekler !== undefined) {
+        const ekler = ekleriCoz(g.ekler);
+        if (ekler === null || ekler.length > 5) {
+          return hata(400, 'dogrulama_hatasi', 'Geçersiz istek.');
+        }
+        duyuruEkDeposu.set(d.id, ekler);
+      }
       d.updated_at = iso(an);
       return ok(yonetimGorunumu(d));
     }
     if (istek.yontem === 'DELETE') {
       d.silindi = true;
+      duyuruEkDeposu.delete(d.id);
       return ok({ id: d.id, silindi: true });
     }
     return bulunamadi();

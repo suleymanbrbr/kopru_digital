@@ -9674,6 +9674,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/hesap/kurumlar/{kurum_id}/duyurular/{duyuru_id}/ek-adresleri": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Duyuru eklerinin okuma adresleri (10 dk). Yetki bildirim servisinden sorulur: duyuruyu goremeyen 404. Bildirim ya da medya yanit vermezse `adresler_alinamadi`. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    duyuru_id: string;
+                    kurum_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            adresler_alinamadi: boolean;
+                            ekler: {
+                                adres: {
+                                    /** Format: uri */
+                                    asil_url: string;
+                                    /** Format: uuid */
+                                    dosya_id: string;
+                                    /** Format: date-time */
+                                    gecerlilik_bitis_at: string;
+                                    genislik: number | null;
+                                    /** Format: uri */
+                                    kucuk_url: string | null;
+                                    mime_tipi: string;
+                                    /** Format: uri */
+                                    orta_url: string | null;
+                                    sure_sn: number | null;
+                                    yukseklik: number | null;
+                                } | null;
+                                boyut_bayt: number;
+                                /** Format: uuid */
+                                medya_dosya_id: string;
+                                mime_tipi: string;
+                                sira: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/hesap/kurumlar/{kurum_id}/gruplar": {
         parameters: {
             query?: never;
@@ -10941,6 +11005,56 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/hesap/kurumlar/{kurum_id}/uyelikler/adlar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Toplu ad cozme: uyelik kimlikleri -> gorunen ad, tek istek (duyuru okuyanlari gibi). Yalniz `duyuru.yaz` yetkili personel; kapsam uye listesiyle ayni daralir (ogretmen: kendisi, atandigi gruplarin ogrencileri ve ogretmenleri). Kapsam disi ya da bulunamayan kimlikler yanitta yer almaz. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kurum_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        uyelik_idleri: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            uyeler: {
+                                gorunen_ad: string | null;
+                                /** Format: uuid */
+                                uyelik_id: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;

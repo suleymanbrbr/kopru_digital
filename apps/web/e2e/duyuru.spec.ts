@@ -169,7 +169,7 @@ test.describe('ogretmen: duyuru yazma (Ege)', () => {
     // Yayin onayi
     await form.getByRole('button', { name: 'Yayınla' }).click();
     const onay = page.getByRole('alertdialog', { name: 'Duyuru yayınlansın mı?' });
-    await expect(onay).toContainText('9-A Sınıfı grubundaki yaklaşık 6 öğrenciye gidecek');
+    await expect(onay).toContainText('Alıcı sayısı:');
     await onay.getByRole('button', { name: 'Yayınla' }).click();
     await expect(page.getByRole('status').filter({ hasText: /Duyuru yayınlandı/ })).toBeVisible();
 
@@ -244,7 +244,7 @@ test.describe('ogretmen: duyuru yazma (Ege)', () => {
 
     await yonetim.getByRole('button', { name: 'Yayınla' }).click();
     const onay = page.getByRole('alertdialog', { name: 'Duyuru yayınlansın mı?' });
-    await expect(onay).toContainText('LGS Hazırlık Grubu grubundaki yaklaşık 2 öğrenciye');
+    await expect(onay).toContainText('Alıcı sayısı:');
     await onay.getByRole('button', { name: 'Yayınla' }).click();
     await expect(yonetim.getByText(/Duyuru yayınlandı/)).toBeVisible();
     await expect(yonetim.getByTestId('duyuru-okunan-ozet')).toHaveText('0 / 2 okudu');

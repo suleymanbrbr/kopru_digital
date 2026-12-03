@@ -69,6 +69,17 @@ describe('formdanGovde', () => {
     });
   });
 
+  it('kademe hedefi kademe kimligi tasir ve ekler govdeye girer; kademe secilmediyse hata', () => {
+    const kademe = { ...gecerli, hedefTuru: 'kademe' as const, kademeId: GRUP, grupId: '' };
+    const g = DuyuruOlusturSema.parse(
+      formdanGovde(kademe, KURUM, [{ medya_dosya_id: KURUM, ad: 'program.pdf' }]),
+    );
+    expect(g).toMatchObject({ hedef_turu: 'kademe', hedef_id: GRUP });
+    expect(g.ekler).toEqual([{ medya_dosya_id: KURUM, ad: 'program.pdf' }]);
+    expect(formHatalari({ ...kademe, kademeId: '' }).kademe).toBe('duyurular.form.kademeGerekli');
+    expect(formHatalari(kademe)).toEqual({});
+  });
+
   it('baslik ve govdeyi kirpar', () => {
     const g = formdanGovde({ ...gecerli, baslik: '  A  ', govde: ' B\n' }, KURUM);
     expect(g.baslik).toBe('A');
@@ -105,14 +116,16 @@ describe('duyurudenForm', () => {
     alici_sayisi: 0,
     okunan_sayisi: 0,
     dagitim_tamam: true,
+    ek_sayisi: 0,
     created_at: '2026-11-18T10:00:00.000Z',
     updated_at: '2026-11-18T10:00:00.000Z',
   };
 
-  it('kademe hedefli taslakta grup bos birakilir; alanlar korunur', () => {
+  it('kademe hedefli taslakta kademe dolar, grup bos kalir; alanlar korunur', () => {
     expect(duyurudenForm(taslak)).toMatchObject({
-      hedefTuru: 'grup',
+      hedefTuru: 'kademe',
       grupId: '',
+      kademeId: KURUM,
       roller: ['ogretmen'],
       sabit: true,
       push: false,

@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-query';
 
 import type {
+  DuyuruAliciSayisiIstegi,
   DuyuruAliciSayfasi,
   DuyuruDetay,
   DuyuruGuncelle,
@@ -143,4 +144,43 @@ export function useDuyuruIslemleri() {
       onSuccess: yenile,
     }),
   };
+}
+
+/** Yayin oncesi alici sayisi (hedef tamamsa servisten sorulur). */
+export function useDuyuruAliciSayisi(istek: DuyuruAliciSayisiIstegi | null) {
+  const { adaptorler } = useServisler();
+  const uyelikId = useUyelikId();
+  return useQuery({
+    queryKey: ['duyuru', uyelikId, 'alici-sayisi', istek],
+    queryFn: () =>
+      istek === null
+        ? Promise.reject(new Error('hedef yok'))
+        : adaptorler.bildirim.duyuruAliciSayisi(istek),
+    enabled: !!uyelikId && istek !== null,
+    staleTime: 30_000,
+  });
+}
+
+/** Duyuru ekleri icin kisa omurlu (10 dk) okuma adresleri. */
+export function useDuyuruEkAdresleri(id: string, etkin: boolean) {
+  const { adaptorler } = useServisler();
+  const uyelikId = useUyelikId();
+  return useQuery({
+    queryKey: ['duyuru', uyelikId, 'ek-adresleri', id],
+    queryFn: () => adaptorler.bildirim.duyuruEkAdresleri(id),
+    enabled: !!uyelikId && etkin,
+    staleTime: 60_000,
+  });
+}
+
+/** Kademe hedefi secimi icin kurum kademeleri (yalniz yonetici/sahip). */
+export function useDuyuruKademeleri(etkin: boolean) {
+  const { adaptorler } = useServisler();
+  const uyelikId = useUyelikId();
+  return useQuery({
+    queryKey: ['duyuru', uyelikId, 'kademeler'],
+    queryFn: () => adaptorler.bildirim.duyuruKademeleri(),
+    enabled: !!uyelikId && etkin,
+    staleTime: 5 * 60_000,
+  });
 }

@@ -142,6 +142,49 @@ describe('Duyuru detayi', () => {
   });
 });
 
+describe('Duyuru ekleri, kademe hedefi ve alici sayisi', () => {
+  it('detayda ekler listelenir ve dokununca uygulama ici tarayicida acilir', async () => {
+    const o = await girisli(OGRENCI);
+    const r = await ac(o, <DuyuruDetay id={D1} />);
+    await bekle(60);
+    expect(var_(r, 'duyuru-ekler')).toBe(true);
+    expect(metinler(r)).toContain('telafi-programi.pdf · 240 KB');
+    await testIDDokun(r, 'duyuru-ek-0190f3a0-0000-7000-8000-0000000000e1');
+    expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith(
+      'https://ornek.com/ek/0190f3a0-0000-7000-8000-0000000000e1.pdf',
+    );
+  });
+
+  it('eki olmayan duyuruda ek bolumu yok', async () => {
+    const o = await girisli(OGRENCI);
+    const r = await ac(o, <DuyuruDetay id={D2} />);
+    await bekle(60);
+    expect(var_(r, 'duyuru-ekler')).toBe(false);
+  });
+
+  it('yonetici kademe secebilir (ogretmende kademe yok); alici sayisi gorunur ve onayda yer alir', async () => {
+    const og = await girisli(OGRETMEN);
+    const r1 = await ac(og, <DuyuruYaz />);
+    await bekle(60);
+    expect(var_(r1, 'duyuru-hedef-kademe-0190f3a0-0000-7000-8000-0000000000f1')).toBe(false);
+    temizle();
+    const o = ortamKur();
+    await o.giris('+905551110003', 'uyelik-yonetici-a');
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    const r2 = await ac(o, <DuyuruYaz />);
+    await bekle(60);
+    await yaz(r2, 'Başlık', 'Kademe duyurusu');
+    await act(async () => {
+      (bul(r2, 'duyuru-govde-girdi').props.onChangeText as (v: string) => void)('Metin');
+    });
+    await testIDDokun(r2, 'duyuru-hedef-kademe-0190f3a0-0000-7000-8000-0000000000f1');
+    await bekle(60);
+    expect(metinler(r2)).toContain('Bu duyuru 12 kişiye gidecek.');
+    await testIDDokun(r2, 'duyuru-yayinla-dugme');
+    expect(alert.mock.calls[0]![1]).toContain('Alıcı sayısı: 12.');
+  });
+});
+
 describe('Duyuru yazma (ogretmen)', () => {
   it('taslak kaydeder; yayinlayinca onay sorulur ve okunan/alici sayaci gorunur', async () => {
     const o = await girisli(OGRETMEN);

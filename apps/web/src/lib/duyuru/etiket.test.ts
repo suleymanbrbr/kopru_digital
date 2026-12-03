@@ -35,16 +35,10 @@ describe('duyuruHedefEtiketi ve yayinOnayMetni', () => {
     expect(duyuruHedefEtiketi({ hedef_turu: 'kademe', hedef_id: G }, adlar)).toBe('Kademe');
   });
 
-  it('kisi sayisi yalniz grup ve yalniz ogrenci aliciysa verilir', () => {
+  it('alici sayisi servisten geldiyse onay metnine eklenir; alinamadiysa eklenmez', () => {
     const temel = { baslik: 'Sınav', hedef: '9-A Sınıfı' };
-    expect(yayinOnayMetni({ ...temel, roller: ['ogrenci'], uyeSayisi: 6 })).toContain(
-      'yaklaşık 6 öğrenciye',
-    );
-    expect(yayinOnayMetni({ ...temel, roller: ['ogrenci', 'ogretmen'], uyeSayisi: 6 })).not.toMatch(
-      /yaklaşık/,
-    );
-    expect(yayinOnayMetni({ ...temel, roller: ['ogrenci'], uyeSayisi: null })).not.toMatch(
-      /yaklaşık/,
-    );
+    expect(yayinOnayMetni({ ...temel, aliciSayisi: 6 })).toContain('Alıcı sayısı: 6.');
+    expect(yayinOnayMetni({ ...temel, aliciSayisi: 0 })).toContain('Alıcı sayısı: 0.');
+    expect(yayinOnayMetni({ ...temel, aliciSayisi: null })).not.toMatch(/Alıcı sayısı/);
   });
 });

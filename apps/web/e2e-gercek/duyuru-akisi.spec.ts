@@ -174,7 +174,7 @@ test("gercek api + bildirim: ogretmen gruba duyuru yazar, ogrenci zilde ve Duyur
   await expect(hocaSayfa.getByRole('button', { name: 'Yeni duyuru' })).toBeVisible();
   await hocaSayfa.getByRole('button', { name: 'Yeni duyuru' }).click();
   const form = hocaSayfa.getByRole('dialog', { name: 'Yeni duyuru' });
-  // Ogretmen kurum hedefi secemez; kademe hedefi yok.
+  // Ogretmen kurum hedefi secemez; kademe hedefi yalnız yönetici/sahip içindir.
   await expect(form.getByLabel('Kime gidecek?')).toHaveCount(0);
   await form.getByLabel('Başlık').fill(baslik);
   await form
@@ -185,7 +185,7 @@ test("gercek api + bildirim: ogretmen gruba duyuru yazar, ogrenci zilde ve Duyur
   await goruntu(hocaSayfa, 'duyuru-formu-gercek');
   await form.getByRole('button', { name: 'Yayınla' }).click();
   const onay = hocaSayfa.getByRole('alertdialog', { name: 'Duyuru yayınlansın mı?' });
-  await expect(onay).toContainText(`${grupAdi} grubundaki yaklaşık 2 öğrenciye gidecek`);
+  await expect(onay).toContainText('Alıcı sayısı: 2.');
   await onay.getByRole('button', { name: 'Yayınla' }).click();
   await expect(
     hocaSayfa.getByRole('status').filter({ hasText: /Duyuru yayınlandı/ }),

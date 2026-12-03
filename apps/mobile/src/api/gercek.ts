@@ -389,7 +389,12 @@ export function gercekAdaptorler(sec: GercekAdaptorSecenekleri): Adaptorler {
     veriAl,
   });
 
-  const bildirim = bildirimAdaptoru({ bildirim: bildirimIstemcisi, etkinKurum, veriAl });
+  const bildirim = bildirimAdaptoru({
+    bildirim: bildirimIstemcisi,
+    hesap: yetkili,
+    etkinKurum,
+    veriAl,
+  });
   const abonelik = abonelikAdaptoru({ yetkili, ham, etkinKurum, veriAl });
 
   return {

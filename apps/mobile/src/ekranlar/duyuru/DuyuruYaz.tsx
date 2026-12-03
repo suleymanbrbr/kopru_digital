@@ -14,13 +14,20 @@ import { Ekran } from '../../ui/Ekran';
 import { Metin } from '../../ui/Metin';
 import { MetinGirdisi } from '../../ui/MetinGirdisi';
 import { useAktif } from '../../uygulama/baglam';
-import { useDuyuru, useDuyuruIslemleri } from '../../uygulama/duyuru';
+import {
+  useDuyuru,
+  useDuyuruAliciSayisi,
+  useDuyuruIslemleri,
+  useDuyuruKademeleri,
+} from '../../uygulama/duyuru';
 import { hataMesaji } from '../../uygulama/hatalar';
 import { grupEtiketi, useGruplar } from '../../uygulama/operasyon';
 import { CevrimdisiSerit } from '../CevrimdisiSerit';
 
 /** `kurum` secimi: yalniz yonetici ve sahip tum kuruma duyuru yapar. */
 const KURUM = 'kurum';
+/** Kademe secimi on eki (`kademe:<id>`): yalniz yonetici ve sahip. */
+const KADEME_ON_EKI = 'kademe:';
 
 /**
  * Basit duyuru yazma formu: baslik, govde (sayacli), hedef (ogretmen kendi gruplari; yonetici ve
@@ -43,7 +50,7 @@ function Form({ id, ilk }: { id?: string; ilk?: Duyuru }) {
         ? ilk.hedef_id
         : ilk.hedef_turu === 'kurum'
           ? KURUM
-          : null
+          : `${KADEME_ON_EKI}${ilk.hedef_id}`
       : null,
   );
   const [roller, setRoller] = useState<DuyuruAliciRol[]>(ilk?.hedef_roller ?? ['ogrenci']);
@@ -51,14 +58,35 @@ function Form({ id, ilk }: { id?: string; ilk?: Duyuru }) {
   const [push, setPush] = useState(ilk?.push_gonderildi ?? true);
   const [hata, setHata] = useState<string | null>(null);
 
+  const kademeler = useDuyuruKademeleri(yonetici);
+  const kademeListesi = kademeler.data ?? [];
   const grupListesi = gruplar.data ?? [];
+  const kademeSecili = hedef?.startsWith(KADEME_ON_EKI) === true;
   const hedefEtiketi =
     hedef === KURUM
       ? t('mobil.duyuru.yaz.hedefKurum')
-      : (() => {
-          const g = grupListesi.find((x) => x.id === hedef);
-          return g ? grupEtiketi(g) : '';
-        })();
+      : kademeSecili
+        ? (kademeListesi.find((k) => `${KADEME_ON_EKI}${k.id}` === hedef)?.ad ??
+          t('mobil.duyuru.yonetim.hedef.kademe'))
+        : (() => {
+            const g = grupListesi.find((x) => x.id === hedef);
+            return g ? grupEtiketi(g) : '';
+          })();
+  const rolSecimiAcik = yonetici && (hedef === KURUM || kademeSecili);
+  const hedefRolleri: DuyuruAliciRol[] = rolSecimiAcik ? roller : ['ogrenci'];
+  const aliciSorgusu = useDuyuruAliciSayisi(
+    hedef === null || roller.length === 0
+      ? null
+      : {
+          hedef_turu: hedef === KURUM ? 'kurum' : kademeSecili ? 'kademe' : 'grup',
+          ...(hedef === KURUM
+            ? {}
+            : { hedef_id: kademeSecili ? hedef.slice(KADEME_ON_EKI.length) : hedef }),
+          hedef_roller: hedefRolleri,
+        },
+  );
+  const aliciSayisi = aliciSorgusu.data?.alici_sayisi ?? null;
+  const modulKapali = aliciSorgusu.data?.modul_acik === false;
   const kayitta = islem.taslak.isPending || islem.guncelle.isPending || islem.yayinla.isPending;
   const gecerli =
     baslik.trim() !== '' && govde.trim() !== '' && hedef !== null && roller.length > 0;
@@ -68,9 +96,11 @@ function Form({ id, ilk }: { id?: string; ilk?: Duyuru }) {
     return {
       baslik: baslik.trim(),
       govde: govde.trim(),
-      hedef_turu: hedef === KURUM ? 'kurum' : 'grup',
-      ...(hedef === KURUM ? {} : { hedef_id: hedef }),
-      hedef_roller: hedef === KURUM ? roller : ['ogrenci'],
+      hedef_turu: hedef === KURUM ? 'kurum' : kademeSecili ? 'kademe' : 'grup',
+      ...(hedef === KURUM
+        ? {}
+        : { hedef_id: kademeSecili ? hedef.slice(KADEME_ON_EKI.length) : hedef }),
+      hedef_roller: hedefRolleri,
       sabit,
       push_gonderildi: push,
     };
@@ -107,9 +137,14 @@ function Form({ id, ilk }: { id?: string; ilk?: Duyuru }) {
       setHata(t('mobil.duyuru.yaz.eksik'));
       return;
     }
+    if (modulKapali) {
+      setHata(t('mobil.duyuru.yaz.modulKapali'));
+      return;
+    }
     Alert.alert(
       t('mobil.duyuru.yaz.onayBaslik'),
       t('mobil.duyuru.yaz.onay', { baslik: baslik.trim(), hedef: hedefEtiketi }) +
+        (aliciSayisi !== null ? ` ${t('mobil.duyuru.yaz.onayAlici', { n: aliciSayisi })}` : '') +
         (push ? t('mobil.duyuru.yaz.onayPush') : ''),
       [
         { text: t('ortak.iptal'), style: 'cancel' },
@@ -195,6 +230,17 @@ function Form({ id, ilk }: { id?: string; ilk?: Duyuru }) {
                 }}
               />
             ) : null}
+            {kademeListesi.map((k) => (
+              <Cip
+                key={k.id}
+                etiket={k.ad}
+                secili={hedef === `${KADEME_ON_EKI}${k.id}`}
+                testID={`duyuru-hedef-kademe-${k.id}`}
+                onPress={() => {
+                  setHedef(`${KADEME_ON_EKI}${k.id}`);
+                }}
+              />
+            ))}
             {grupListesi.map((g) => (
               <Cip
                 key={g.id}
@@ -209,7 +255,7 @@ function Form({ id, ilk }: { id?: string; ilk?: Duyuru }) {
           </View>
         </View>
 
-        {yonetici && hedef === KURUM ? (
+        {rolSecimiAcik ? (
           <View className="gap-2">
             <Metin varyant="etiket">{t('mobil.duyuru.yaz.roller')}</Metin>
             <View className="flex-row flex-wrap gap-2">
@@ -225,6 +271,23 @@ function Form({ id, ilk }: { id?: string; ilk?: Duyuru }) {
               ))}
             </View>
           </View>
+        ) : null}
+
+        {hedef !== null ? (
+          <Metin
+            varyant="ikincil"
+            className={modulKapali ? 'text-hata' : undefined}
+            accessibilityLiveRegion="polite"
+            testID="duyuru-alici-sayisi"
+          >
+            {modulKapali
+              ? t('mobil.duyuru.yaz.modulKapali')
+              : aliciSorgusu.isError
+                ? t('mobil.duyuru.yaz.aliciSayisiAlinamadi')
+                : aliciSayisi === null
+                  ? t('mobil.duyuru.yaz.aliciSayisiHesaplaniyor')
+                  : t('mobil.duyuru.yaz.aliciSayisi', { n: aliciSayisi })}
+          </Metin>
         ) : null}
 
         <Anahtar

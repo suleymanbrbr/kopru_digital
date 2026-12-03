@@ -8,6 +8,108 @@
   },
   "openapi": "3.0.3",
   "paths": {
+    "/ic/duyuru-ekleri/yetki": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "duyuru_id": {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  "kullanici_id": {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  "kurum_id": {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  "rol": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "uyelik_id": {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kurum_id",
+                  "duyuru_id",
+                  "kullanici_id",
+                  "uyelik_id",
+                  "rol"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "ekler": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "boyut_bayt": {
+                            "maximum": 9007199254740991,
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          "medya_dosya_id": {
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "type": "string"
+                          },
+                          "mime_tipi": {
+                            "type": "string"
+                          },
+                          "sira": {
+                            "maximum": 9007199254740991,
+                            "minimum": 0,
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "medya_dosya_id",
+                          "sira",
+                          "mime_tipi",
+                          "boyut_bayt"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "ekler"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Ic uc (servis JWT, `scope=duyuru.ek.oku`): `api` ek okuma adresi vermeden once kullanicinin duyuruyu gorup goremeyecegini sorar; gorebiliyorsa ek listesi, degilse 404.",
+        "tags": [
+          "ic"
+        ]
+      }
+    },
     "/ic/kvkk/veri": {
       "post": {
         "requestBody": {
@@ -551,6 +653,11 @@
                             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
                             "type": "string"
                           },
+                          "ek_sayisi": {
+                            "maximum": 9007199254740991,
+                            "minimum": 0,
+                            "type": "integer"
+                          },
                           "govde": {
                             "type": "string"
                           },
@@ -602,7 +709,8 @@
                           "sabit",
                           "yayin_at",
                           "bitis_at",
-                          "okundu_at"
+                          "okundu_at",
+                          "ek_sayisi"
                         ],
                         "type": "object"
                       },
@@ -658,6 +766,31 @@
                     "nullable": true,
                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
                     "type": "string"
+                  },
+                  "ekler": {
+                    "default": [],
+                    "description": "Hazır `duyuru_eki` dosyaları (çağıranın kendi yüklemeleri), sıralı. Yalnız taslakta.",
+                    "items": {
+                      "properties": {
+                        "ad": {
+                          "maxLength": 120,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "medya_dosya_id": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "medya_dosya_id",
+                        "ad"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 5,
+                    "type": "array"
                   },
                   "govde": {
                     "maxLength": 4000,
@@ -749,6 +882,11 @@
                       ],
                       "type": "string"
                     },
+                    "ek_sayisi": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
                     "govde": {
                       "type": "string"
                     },
@@ -824,6 +962,7 @@
                     "alici_sayisi",
                     "okunan_sayisi",
                     "dagitim_tamam",
+                    "ek_sayisi",
                     "created_at",
                     "updated_at"
                   ],
@@ -835,6 +974,96 @@
           }
         },
         "summary": "Duyuru taslagi olusturur. Ogretmen yalniz atandigi gruba; yonetici/sahip her hedefe yazar. Yayin ayri uctadir.",
+        "tags": [
+          "bildirim"
+        ]
+      }
+    },
+    "/v1/bildirim/kurumlar/{kurum_id}/duyurular/alici-sayisi": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kurum_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "hedef_id": {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  "hedef_roller": {
+                    "default": [
+                      "ogrenci"
+                    ],
+                    "items": {
+                      "enum": [
+                        "ogrenci",
+                        "ogretmen"
+                      ],
+                      "type": "string"
+                    },
+                    "maxItems": 2,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "hedef_turu": {
+                    "enum": [
+                      "grup",
+                      "kademe",
+                      "kurum"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "hedef_turu"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "alici_sayisi": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "modul_acik": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "alici_sayisi",
+                    "modul_acik"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Yayin oncesi alici sayisi: hedefe ve rollere gore kac kisiye gidecegi (yazar haric). Yetki ve hedef denetimi yayindakiyle ayni; `modul_acik=false` ise yayin 403 `modul_kapali` verir.",
         "tags": [
           "bildirim"
         ]
@@ -928,6 +1157,11 @@
                             ],
                             "type": "string"
                           },
+                          "ek_sayisi": {
+                            "maximum": 9007199254740991,
+                            "minimum": 0,
+                            "type": "integer"
+                          },
                           "govde": {
                             "type": "string"
                           },
@@ -1003,6 +1237,7 @@
                           "alici_sayisi",
                           "okunan_sayisi",
                           "dagitim_tamam",
+                          "ek_sayisi",
                           "created_at",
                           "updated_at"
                         ],
@@ -1131,6 +1366,48 @@
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
                       "type": "string"
                     },
+                    "ek_sayisi": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "ekler": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "ad": {
+                            "type": "string"
+                          },
+                          "boyut_bayt": {
+                            "maximum": 9007199254740991,
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          "medya_dosya_id": {
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "type": "string"
+                          },
+                          "mime_tipi": {
+                            "type": "string"
+                          },
+                          "sira": {
+                            "maximum": 9007199254740991,
+                            "minimum": 0,
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "medya_dosya_id",
+                          "sira",
+                          "ad",
+                          "mime_tipi",
+                          "boyut_bayt"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
                     "govde": {
                       "type": "string"
                     },
@@ -1205,6 +1482,11 @@
                             "arsiv"
                           ],
                           "type": "string"
+                        },
+                        "ek_sayisi": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
                         },
                         "govde": {
                           "type": "string"
@@ -1281,6 +1563,7 @@
                         "alici_sayisi",
                         "okunan_sayisi",
                         "dagitim_tamam",
+                        "ek_sayisi",
                         "created_at",
                         "updated_at"
                       ],
@@ -1298,7 +1581,9 @@
                     "yayin_at",
                     "bitis_at",
                     "okundu_at",
-                    "yonetim"
+                    "ek_sayisi",
+                    "yonetim",
+                    "ekler"
                   ],
                   "type": "object"
                 }
@@ -1350,6 +1635,30 @@
                     "nullable": true,
                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
                     "type": "string"
+                  },
+                  "ekler": {
+                    "description": "Hazır `duyuru_eki` dosyaları (çağıranın kendi yüklemeleri), sıralı. Yalnız taslakta.",
+                    "items": {
+                      "properties": {
+                        "ad": {
+                          "maxLength": 120,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "medya_dosya_id": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "medya_dosya_id",
+                        "ad"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 5,
+                    "type": "array"
                   },
                   "govde": {
                     "maxLength": 4000,
@@ -1431,6 +1740,11 @@
                       ],
                       "type": "string"
                     },
+                    "ek_sayisi": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
                     "govde": {
                       "type": "string"
                     },
@@ -1506,6 +1820,7 @@
                     "alici_sayisi",
                     "okunan_sayisi",
                     "dagitim_tamam",
+                    "ek_sayisi",
                     "created_at",
                     "updated_at"
                   ],
@@ -1583,6 +1898,11 @@
                       ],
                       "type": "string"
                     },
+                    "ek_sayisi": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
                     "govde": {
                       "type": "string"
                     },
@@ -1658,6 +1978,7 @@
                     "alici_sayisi",
                     "okunan_sayisi",
                     "dagitim_tamam",
+                    "ek_sayisi",
                     "created_at",
                     "updated_at"
                   ],
@@ -1897,6 +2218,11 @@
                       ],
                       "type": "string"
                     },
+                    "ek_sayisi": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
                     "govde": {
                       "type": "string"
                     },
@@ -1972,6 +2298,7 @@
                     "alici_sayisi",
                     "okunan_sayisi",
                     "dagitim_tamam",
+                    "ek_sayisi",
                     "created_at",
                     "updated_at"
                   ],

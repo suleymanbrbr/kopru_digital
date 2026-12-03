@@ -2,15 +2,18 @@
 
 import {
   DuyuruAliciListesiSema,
+  DuyuruAliciSayisiYanitiSema,
+  DuyuruEkAdresleriSema,
   DuyuruDetaySema,
   DuyuruOkunduYanitiSema,
   DuyuruOkuyanlarSema,
   DuyuruSema,
   DuyuruSilYanitiSema,
   DuyuruYonetimListesiSema,
-  UyeListeYanitSema,
+  UyeAdlariYanitiSema,
   type DuyuruDurum,
   type DuyuruGuncelle,
+  type DuyuruAliciSayisiIstegi,
   type DuyuruOlustur,
 } from '@kopru/contracts';
 import { t, type MessageKey } from '@kopru/i18n';
@@ -67,8 +70,9 @@ export function useDuyurularim(kurumId: string, yalnizOkunmamis: boolean, etkin 
   });
 }
 
-export function useDuyuruDetayi(kurumId: string, duyuruId: string) {
+export function useDuyuruDetayi(kurumId: string, duyuruId: string, etkin = true) {
   return useQuery({
+    enabled: etkin,
     queryKey: [...duyuruAnahtari(kurumId), 'detay', duyuruId],
     refetchOnMount: 'always',
     retry: yenidenDene,
@@ -173,39 +177,59 @@ export function useDuyuruOkuyanlari(kurumId: string, duyuruId: string, etkin: bo
   });
 }
 
-const UYE_SAYFA_ENFAZLA = 25;
-
 /**
- * Uyelik kimligi -> gorunen ad. Okuyanlar listesi yalniz uyelik kimligi verir; toplu "kimliklerle ad cozme"
- * ucu yok, bu yuzden kurumun ogrenci ve ogretmen uyeleri sayfa sayfa (200'luk) bir kez cekilip onbellege
- * alinir (kimlik basina istek yok). Rolun goremedigi liste (403) sessizce atlanir.
+ * Uyelik kimligi -> gorunen ad: okuyanlarin kimlikleri tek toplu istekle (`POST .../uyelikler/adlar`) cozulur
+ * (kimlik basina istek ya da tum uye listesini cekme yok). Kimlik kumesi degismedikce onbellekten gelir.
  */
-export function useUyeAdlari(kurumId: string, etkin: boolean) {
+export function useUyeAdlari(kurumId: string, idler: readonly string[], etkin: boolean) {
+  const siralu = [...new Set(idler)].sort();
   return useQuery({
-    queryKey: ['hesap', kurumId, 'uye-adlari-duyuru'],
-    enabled: etkin,
+    queryKey: ['hesap', kurumId, 'uye-adlari-duyuru', siralu],
+    enabled: etkin && siralu.length > 0,
     staleTime: 5 * 60_000,
     retry: yenidenDene,
     queryFn: async () => {
+      const yanit = await hesapIstek(`kurumlar/${kurumId}/uyelikler/adlar`, {
+        yontem: 'POST',
+        govde: { uyelik_idleri: siralu },
+        sema: UyeAdlariYanitiSema,
+      });
       const adlar = new Map<string, string>();
-      for (const rol of ['ogrenci', 'ogretmen'] as const) {
-        let imlec: string | undefined;
-        try {
-          for (let sayfa = 0; sayfa < UYE_SAYFA_ENFAZLA; sayfa += 1) {
-            const s = await hesapIstek(
-              `kurumlar/${kurumId}/uyelikler${sorguDizgesi({ rol, limit: 200, imlec })}`,
-              { sema: UyeListeYanitSema },
-            );
-            for (const u of s.uyeler) if (u.gorunen_ad) adlar.set(u.uyelik_id, u.gorunen_ad);
-            if (!s.sonraki_imlec) break;
-            imlec = s.sonraki_imlec;
-          }
-        } catch (hata) {
-          if (!(hata instanceof UygulamaHatasi) || hata.durum < 400 || hata.durum >= 500)
-            throw hata;
-        }
-      }
+      for (const u of yanit.uyeler) if (u.gorunen_ad) adlar.set(u.uyelik_id, u.gorunen_ad);
       return adlar;
     },
+  });
+}
+
+/** Yayin oncesi alici sayisi (hedef ve rollere gore, yazar haric). Eksik hedefte istek atilmaz. */
+export function useDuyuruAliciSayisi(kurumId: string, istek: DuyuruAliciSayisiIstegi | null) {
+  const anahtar = istek
+    ? JSON.stringify({ ...istek, hedef_roller: [...(istek.hedef_roller ?? [])].sort() })
+    : '';
+  return useQuery({
+    queryKey: [...duyuruAnahtari(kurumId), 'alici-sayisi', anahtar],
+    enabled: istek !== null,
+    staleTime: 30_000,
+    retry: yenidenDene,
+    queryFn: () =>
+      bildirimIstek(yol(kurumId, '/alici-sayisi'), {
+        yontem: 'POST',
+        govde: istek,
+        sema: DuyuruAliciSayisiYanitiSema,
+      }),
+  });
+}
+
+/** Duyuru eklerinin okuma adresleri (api vekili; yetki bildirimden sorulur). Adresler 10 dk gecerlidir. */
+export function useDuyuruEkAdresleri(kurumId: string, duyuruId: string, etkin: boolean) {
+  return useQuery({
+    queryKey: [...duyuruAnahtari(kurumId), 'ek-adresleri', duyuruId],
+    enabled: etkin,
+    staleTime: 60_000,
+    retry: yenidenDene,
+    queryFn: () =>
+      hesapIstek(`kurumlar/${kurumId}/duyurular/${duyuruId}/ek-adresleri`, {
+        sema: DuyuruEkAdresleriSema,
+      }),
   });
 }

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { EkListesiSema } from '../ogrenme/ek.js';
+
 /**
  * Duyuru kullanici sozlesmesi (docs/schema/bildirim.md "Duyurular"). Alanlar `snake_case`.
  * Yol onegi: `/v1/bildirim/kurumlar/{kurum_id}/duyurular...`.
@@ -7,12 +9,19 @@ import { z } from 'zod';
  * - Yazar/yonetici: `POST /duyurular` (taslak), `PATCH /duyurular/{id}`, `POST .../yayinla`, `POST .../arsivle`,
  *   `DELETE /duyurular/{id}`, `GET /duyurular/yonetim`, `GET .../okuyanlar`.
  * - Alici: `GET /duyurular` (duyurularim), `GET /duyurular/{id}`, `POST .../okundu`.
+ * - Yayin oncesi: `POST /duyurular/alici-sayisi` (hedefe gore kac kisiye gidecegi).
+ * - Ek dosya: taslakta `ekler` (hazir `duyuru_eki` medya dosyalari, en cok 5). Dosya baytlari `medya`dadir;
+ *   okuma adresleri `api`dan alinir (`GET /v1/hesap/kurumlar/{id}/duyurular/{duyuru_id}/ek-adresleri`), api
+ *   yetkiyi bildirim'in iç ucundan (`POST /ic/duyuru-ekleri/yetki`) sorar.
  */
 
 export const DUYURU_BASLIK_EN_FAZLA = 200;
 export const DUYURU_GOVDE_EN_FAZLA = 4000;
 export const DUYURU_LISTE_VARSAYILAN = 50;
 export const DUYURU_LISTE_EN_FAZLA = 100;
+/** Duyuru basina en cok ek sayisi. */
+export const DUYURU_EK_EN_FAZLA = 5;
+export const DUYURU_EK_AD_EN_FAZLA = 120;
 
 const zaman = z.iso.datetime({ offset: true });
 
@@ -40,6 +49,29 @@ const roller = z
   .max(DUYURU_ALICI_ROLLERI.length)
   .refine((r) => new Set(r).size === r.length, 'Roller yinelenemez');
 
+/** Taslaga eklenen dosya: medya kimligi + gorunen ad (dosya adi medyada tutulmaz; olaylara girmez). */
+export const DuyuruEkGirdiSema = z.object({
+  medya_dosya_id: z.uuid(),
+  ad: z.string().trim().min(1).max(DUYURU_EK_AD_EN_FAZLA),
+});
+export type DuyuruEkGirdi = z.infer<typeof DuyuruEkGirdiSema>;
+
+const ekGirdileri = z
+  .array(DuyuruEkGirdiSema)
+  .max(DUYURU_EK_EN_FAZLA)
+  .refine((e) => new Set(e.map((x) => x.medya_dosya_id)).size === e.length, 'Dosyalar yinelenemez')
+  .describe('Hazır `duyuru_eki` dosyaları (çağıranın kendi yüklemeleri), sıralı. Yalnız taslakta.');
+
+/** Yazar/yonetici gorunumundeki ek (adres yok; adresler api'den alinir). */
+export const DuyuruEkSema = z.object({
+  medya_dosya_id: z.uuid(),
+  sira: z.number().int().min(0),
+  ad: z.string(),
+  mime_tipi: z.string(),
+  boyut_bayt: z.number().int().min(0),
+});
+export type DuyuruEk = z.infer<typeof DuyuruEkSema>;
+
 export const DuyuruOlusturSema = z
   .object({
     baslik,
@@ -52,6 +84,7 @@ export const DuyuruOlusturSema = z
     bitis_at: zaman.nullable().optional(),
     /** `false`: yalniz kutu bildirimi (push yok). */
     push_gonderildi: z.boolean().default(true),
+    ekler: ekGirdileri.default([]),
   })
   .refine((v) => v.hedef_turu === 'kurum' || v.hedef_id !== undefined, {
     message: 'hedef_id grup ve kademe hedeflerinde zorunlu',
@@ -70,6 +103,7 @@ export const DuyuruGuncelleSema = z
     sabit: z.boolean().optional(),
     bitis_at: zaman.nullable().optional(),
     push_gonderildi: z.boolean().optional(),
+    ekler: ekGirdileri.optional(),
   })
   .refine((v) => Object.keys(v).length > 0, { message: 'En az bir alan verilmeli' });
 export type DuyuruGuncelle = z.infer<typeof DuyuruGuncelleSema>;
@@ -92,6 +126,7 @@ export const DuyuruSema = z.object({
   okunan_sayisi: z.number().int().min(0),
   /** `false`: alici kutusu bildirimleri henuz dagitiliyor (buyuk hedefler). */
   dagitim_tamam: z.boolean(),
+  ek_sayisi: z.number().int().min(0),
   created_at: zaman,
   updated_at: zaman,
 });
@@ -120,6 +155,7 @@ export const DuyuruAliciOgesiSema = z.object({
   yayin_at: zaman,
   bitis_at: zaman.nullable(),
   okundu_at: zaman.nullable(),
+  ek_sayisi: z.number().int().min(0),
 });
 export type DuyuruAliciOgesi = z.infer<typeof DuyuruAliciOgesiSema>;
 
@@ -140,6 +176,8 @@ export const DuyuruDetaySema = DuyuruAliciOgesiSema.extend({
   /** Taslak duyuruda `null` (yalniz yazar/yonetici gorur). */
   yayin_at: zaman.nullable(),
   yonetim: DuyuruSema.nullable(),
+  /** Ekler (sirali, medyada hazir olanlar). Adresler icin `ek-adresleri` (api). */
+  ekler: z.array(DuyuruEkSema),
 });
 export type DuyuruDetay = z.infer<typeof DuyuruDetaySema>;
 
@@ -161,3 +199,56 @@ export const DuyuruOkuyanlarSema = z.object({
   okunan_sayisi: z.number().int().min(0),
   alici_sayisi: z.number().int().min(0),
 });
+
+/**
+ * Yayin oncesi alici sayisi: hedefe ve rollere gore kac kisiye gidecegi (yazar haric). Yetki ve modul
+ * denetimi yayindakiyle aynidir; `modul_acik=false` ise yayin 403 `modul_kapali` verir.
+ */
+export const DuyuruAliciSayisiIstegiSema = z
+  .object({
+    hedef_turu: DuyuruHedefTuruSema,
+    hedef_id: z.uuid().optional(),
+    hedef_roller: roller.default(['ogrenci']),
+  })
+  .refine((v) => v.hedef_turu === 'kurum' || v.hedef_id !== undefined, {
+    message: 'hedef_id grup ve kademe hedeflerinde zorunlu',
+    path: ['hedef_id'],
+  });
+export type DuyuruAliciSayisiIstegi = z.input<typeof DuyuruAliciSayisiIstegiSema>;
+
+export const DuyuruAliciSayisiYanitiSema = z.object({
+  alici_sayisi: z.number().int().min(0),
+  modul_acik: z.boolean(),
+});
+export type DuyuruAliciSayisiYaniti = z.infer<typeof DuyuruAliciSayisiYanitiSema>;
+
+/**
+ * Ic uc (`POST /ic/duyuru-ekleri/yetki`, servis JWT `aud=bildirim`, `scope=duyuru.ek.oku`): `api` ek okuma
+ * adresi vermeden once, kullanicinin bu duyuruyu gorup goremeyecegini sorar. Kimlik `api`nin dogruladigi
+ * kullanici baglamidir. Gorebiliyorsa ek listesi doner; gormuyorsa 404.
+ */
+export const DUYURU_EK_OKUMA_SCOPE = 'duyuru.ek.oku';
+
+export const DuyuruEkYetkiIstegiSema = z.object({
+  kurum_id: z.uuid(),
+  duyuru_id: z.uuid(),
+  kullanici_id: z.uuid(),
+  uyelik_id: z.uuid(),
+  rol: z.string().min(1),
+});
+export type DuyuruEkYetkiIstegi = z.infer<typeof DuyuruEkYetkiIstegiSema>;
+
+export const DuyuruEkYetkiYanitiSema = z.object({
+  ekler: z.array(
+    z.object({
+      medya_dosya_id: z.uuid(),
+      sira: z.number().int().min(0),
+      mime_tipi: z.string(),
+      boyut_bayt: z.number().int().min(0),
+    }),
+  ),
+});
+export type DuyuruEkYetkiYaniti = z.infer<typeof DuyuruEkYetkiYanitiSema>;
+
+/** `api` uzerinden alinan ek listesi (adresli): ogrenme ek listesiyle ayni bicim. */
+export const DuyuruEkAdresleriSema = EkListesiSema;

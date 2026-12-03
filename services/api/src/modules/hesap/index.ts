@@ -1,5 +1,6 @@
 import { defineModule } from '../define-module.js';
 import { davetYollari } from './davet-yollari.js';
+import { duyuruEkYollari } from './duyuru-ek-yollari.js';
 import { grupYollari } from './grup-yollari.js';
 import { hesapYollari } from './hesap-yollari.js';
 import { kimlikYollari } from './kimlik-yollari.js';
@@ -20,6 +21,7 @@ export const hesapModule = defineModule(
     if (app.hasDecorator('kimlik')) {
       await app.register(hesapYollari);
       await app.register(grupYollari);
+      await app.register(duyuruEkYollari);
       await app.register(davetYollari());
       await app.register(oturumYollari);
       await app.register(kvkkYollari);
@@ -46,6 +48,7 @@ export {
   type YetkiBaglami,
 } from './kimlik.js';
 export { servisBelirteciUret, type ServisBelirteciIstegi } from './servis-belirteci.js';
+export { okumaAdresleriAl, type AdresSonucu } from './medya-okuma.js';
 // Gelistirme araclari (scripts/platform-belirteci.ts): JWT imza anahtari deposu ve audience.
 export { AnahtarDeposu } from './anahtarlar.js';
 export { JWT_AUDIENCE } from './erisim-belirteci.js';

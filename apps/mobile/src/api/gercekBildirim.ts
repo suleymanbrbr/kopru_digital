@@ -3,9 +3,12 @@ import type { ServisIstemcileri } from '@kopru/api-client';
 import type { BildirimAdapter } from './bildirimTipleri';
 
 type BilIstemci = ServisIstemcileri['bildirim'];
+type HesapIstemci = ServisIstemcileri['api'];
 
 export interface BildirimBagimliligi {
   bildirim: BilIstemci;
+  /** Api (hesap) istemcisi: kademe listesi ve duyuru ek adresleri. */
+  hesap: HesapIstemci;
   etkinKurum: () => string;
   veriAl: <T>(sonuc: { data?: T; error?: unknown; response: Response }) => T;
 }
@@ -15,7 +18,7 @@ export interface BildirimBagimliligi {
  * `{}` yollanir (service-kit bos JSON govdeyi reddeder); govdesiz DELETE'te govde yollanmaz.
  */
 export function bildirimAdaptoru(b: BildirimBagimliligi): BildirimAdapter {
-  const { bildirim, veriAl, etkinKurum } = b;
+  const { bildirim, hesap, veriAl, etkinKurum } = b;
   const kurumYolu = () => ({ kurum_id: etkinKurum() });
 
   return {
@@ -188,6 +191,29 @@ export function bildirimAdaptoru(b: BildirimBagimliligi): BildirimAdapter {
           body: {} as never,
         }),
       );
+    },
+    async duyuruAliciSayisi(g) {
+      return veriAl(
+        await bildirim.POST('/v1/bildirim/kurumlar/{kurum_id}/duyurular/alici-sayisi', {
+          params: { path: kurumYolu() },
+          body: g,
+        }),
+      );
+    },
+    async duyuruEkAdresleri(id) {
+      return veriAl(
+        await hesap.GET('/v1/hesap/kurumlar/{kurum_id}/duyurular/{duyuru_id}/ek-adresleri', {
+          params: { path: { ...kurumYolu(), duyuru_id: id } },
+        }),
+      );
+    },
+    async duyuruKademeleri() {
+      const d = veriAl(
+        await hesap.GET('/v1/hesap/kurumlar/{kurum_id}/kademeler', {
+          params: { path: kurumYolu() },
+        }),
+      );
+      return d.kademeler.map((k) => ({ id: k.id, ad: k.ad }));
     },
     async duyuruSil(id) {
       veriAl(

@@ -12,14 +12,18 @@ import { goreliZaman } from '@/lib/bildirim/zaman';
 import { duyuruHataMesaji, useDuyuruOkuyanlari, useUyeAdlari } from '@/lib/duyuru/veri';
 
 /**
- * Okuyanlar listesi (yazar/yonetici). Servis yalniz uyelik kimliklerini verir; adlar kurumun uye listesinden
- * (tek seferlik toplu cekim) cozulur. Liste acilmadan istek atilmaz.
+ * Okuyanlar listesi (yazar/yonetici). Servis yalniz uyelik kimliklerini verir; adlar tek toplu istekle
+ * (`POST .../uyelikler/adlar`) cozulur. Liste acilmadan istek atilmaz.
  */
 export function OkuyanlarBolumu({ kurumId, duyuru }: { kurumId: string; duyuru: Duyuru }) {
   const [acik, setAcik] = useState(false);
   const okuyanlar = useDuyuruOkuyanlari(kurumId, duyuru.id, acik);
-  const adlar = useUyeAdlari(kurumId, acik);
   const liste = okuyanlar.data?.okuyanlar ?? [];
+  const adlar = useUyeAdlari(
+    kurumId,
+    liste.map((o) => o.alici_id),
+    acik && liste.length > 0,
+  );
   const toplam = okuyanlar.data?.okunan_sayisi ?? 0;
 
   return (
@@ -72,7 +76,9 @@ export function OkuyanlarBolumu({ kurumId, duyuru }: { kurumId: string; duyuru: 
                 >
                   <span className="min-w-0 truncate font-medium">
                     {adlar.data?.get(o.alici_id) ??
-                      (adlar.isPending ? '…' : t('duyurular.okuyanBilinmiyor'))}
+                      (adlar.isPending && adlar.fetchStatus !== 'idle'
+                        ? '…'
+                        : t('duyurular.okuyanBilinmiyor'))}
                   </span>
                   <time dateTime={o.okundu_at} className="shrink-0 text-metin-ikincil">
                     {goreliZaman(o.okundu_at)}
