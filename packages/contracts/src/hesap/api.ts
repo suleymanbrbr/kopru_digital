@@ -128,6 +128,14 @@ export const BransSema = z.object({
   sira: z.number().int(),
 });
 export const BransListeYanitSema = z.object({ bransler: z.array(BransSema) });
+export const BransListeSorguSema = z.object({
+  kurum_id: z
+    .uuid()
+    .optional()
+    .describe(
+      'Etkin kurumun kimliği: yalnız o kurumda kullanılabilen (atanmış ya da soru masası olan; bireysel kurumda tümü) branşlar döner.',
+    ),
+});
 
 export const BenYanitSema = z.object({
   kullanici: BenKullaniciSema,

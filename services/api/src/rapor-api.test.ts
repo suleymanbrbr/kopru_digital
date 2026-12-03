@@ -462,6 +462,57 @@ describe.skipIf(dbYok())('panel rapor gostergeleri API', () => {
       expect(l.json<{ error: { code: string } }>().error.code).toBe('modul_kapali');
     });
 
+    it('grup duzeyinde kapali modul: kapali grubun verisi toplamlara girmez, grup satirinda gosterge null, alt liste suzgeci 403', async () => {
+      const { s, g2, o } = await tohumla();
+      // Grup A (s.grup: O1, O2) icin yoklama, odev ve soru_sor kapatilir; Grup B (O3) acik kalir.
+      await k.modulKapat(s, 'yoklama', 'grup');
+      await k.modulKapat(s, 'odev', 'grup');
+      await k.modulKapat(s, 'soru_sor', 'grup');
+
+      const d = await json<Ders>(s, s.k.token, 'ders', 'ozet');
+      expect(d.kurum.devam).toEqual({ pay: 1, payda: 1, oran: 1 }); // yalniz G2: O3 gec
+      expect(d.kurum.anladim).toEqual({ pay: 1, payda: 2, oran: 0.5 }); // geri bildirim acik: iki grup da sayilir
+      expect(d.gruplar.find((g) => g.grup_id === s.grup.id)?.devam).toBeNull();
+      expect(d.gruplar.find((g) => g.grup_id === s.grup.id)?.anladim).toEqual({
+        pay: 1,
+        payda: 1,
+        oran: 1,
+      });
+      expect(d.gruplar.find((g) => g.grup_id === g2)?.devam).toEqual({ pay: 1, payda: 1, oran: 1 });
+      expect(d.ogretmenler.find((x) => x.ogretmen_id === s.hoca.uyelikId)?.devam).toEqual({
+        pay: 0,
+        payda: 0,
+        oran: null,
+      });
+
+      const og = await json<Ogrenme>(s, s.k.token, 'ogrenme', 'ozet');
+      expect(og.kurum.odev).toEqual({ pay: 1, payda: 1, oran: 1 }); // yalniz O3'un odevi
+      expect(og.gruplar.find((g) => g.grup_id === s.grup.id)?.odev).toBeNull();
+      expect(og.gruplar.find((g) => g.grup_id === s.grup.id)?.soru).toBeNull();
+      expect(og.gruplar.find((g) => g.grup_id === g2)?.odev).toEqual({ pay: 1, payda: 1, oran: 1 });
+      expect(og.kurum.soru?.soru_sayisi).toBe(1); // yalniz O3'un sorusu
+      expect(og.kurum.plan).toEqual({ pay: 3, payda: 4, oran: 0.75 }); // plan modulu acik
+
+      const kapali = await al(s, s.k.token, 'ders', `devam?grup_id=${s.grup.id}`);
+      expect(kapali.statusCode).toBe(403);
+      expect(kapali.json<{ error: { code: string } }>().error.code).toBe('modul_kapali');
+      const acik = await json<{ satirlar: { ogrenci_id: string }[] }>(
+        s,
+        s.k.token,
+        'ders',
+        'devam',
+      );
+      expect(acik.satirlar.map((x) => x.ogrenci_id)).toEqual([o[2]]);
+      expect((await al(s, s.k.token, 'ogrenme', `odev?grup_id=${s.grup.id}`)).statusCode).toBe(403);
+      const soruListe = await json<{ satirlar: { ogrenci_id: string }[] }>(
+        s,
+        s.k.token,
+        'ogrenme',
+        'soru',
+      );
+      expect(soruListe.satirlar.map((x) => x.ogrenci_id)).toEqual([o[2]]);
+    });
+
     it('Excel: gercek .xlsx, panelle ayni sayilar, ogretmene yalniz kendi gruplari', async () => {
       const { s } = tohum;
       const res = await al(s, s.k.token, 'ogrenme', 'disa-aktar?donem=7');

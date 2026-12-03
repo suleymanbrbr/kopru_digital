@@ -221,6 +221,7 @@ export function mockKayit(sec: MockOperasyonSecenekleri, okuma: MockOperasyonOku
       return {
         kayitlar: dilim,
         sonrakiImlec: bas0 + SAYFA < hepsi.length ? String(bas0 + SAYFA) : null,
+        izlenmemisSayisi: hepsi.filter((s) => !s.izlendi).length,
       };
     },
 
@@ -350,6 +351,30 @@ export function mockKayit(sec: MockOperasyonSecenekleri, okuma: MockOperasyonOku
           bitis: d.bitis,
           sonVerme: new Date(Date.parse(d.bitis) + PENCERE_MS).toISOString(),
         }));
+    },
+
+    async geriBildirimlerim() {
+      await gecik();
+      const o = ben();
+      const t = simdi();
+      return [...geriBildirimler.values()]
+        .filter((g) => g.ogrenciId === o)
+        .flatMap((g) => {
+          const d = dersBul(g.dersId);
+          if (!d || Date.parse(d.bitis) + PENCERE_MS <= t) return [];
+          return [
+            {
+              dersId: g.dersId,
+              bransKodu: d.bransKodu,
+              baslik: d.baslik,
+              baslangic: d.baslangic,
+              sonVerme: new Date(Date.parse(d.bitis) + PENCERE_MS).toISOString(),
+              deger: g.deger,
+              konuId: g.konuId,
+              not: g.not,
+            },
+          ];
+        });
     },
 
     async geriBildirimVer(dersId, g) {

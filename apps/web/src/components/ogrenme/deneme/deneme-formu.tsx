@@ -1,6 +1,6 @@
 'use client';
 
-import { DenemeSema } from '@kopru/contracts';
+import { DenemeSema, type DenemeTipi } from '@kopru/contracts';
 import { t } from '@kopru/i18n';
 import { useMutation } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
@@ -33,9 +33,12 @@ const BOS: Hucre = { dogru: '', yanlis: '', bos: '' };
 export function DenemeFormu({
   kurumId,
   ogrenciModu,
+  duzelt,
   bitti,
 }: {
   kurumId: string;
+  /** Reddedilen sonucu duzeltme: alanlar on dolu, tur sabit, `PATCH` (surum ile iyimser kilit). */
+  duzelt?: DenemeTipi;
   /** `true`: ogrenci kendi sonucunu girer (ogretmen onayina duser, ogrenci secimi yok). */
   ogrenciModu: boolean;
   bitti: (mesaj: string) => void;
@@ -46,11 +49,18 @@ export function DenemeFormu({
   const yenile = useOgrenmeYenile(kurumId);
 
   const [ogrenciId, setOgrenciId] = useState('');
-  const [kod, setKod] = useState('');
-  const [ad, setAd] = useState('');
-  const [tarih, setTarih] = useState(() => bugunYerel(saatDilimi));
-  const [yayinevi, setYayinevi] = useState('');
-  const [hucreler, setHucreler] = useState<Record<string, Hucre>>({});
+  const [kod, setKod] = useState(duzelt?.kural_kodu ?? '');
+  const [ad, setAd] = useState(duzelt?.ad ?? '');
+  const [tarih, setTarih] = useState(() => duzelt?.sinav_tarihi ?? bugunYerel(saatDilimi));
+  const [yayinevi, setYayinevi] = useState(duzelt?.yayinevi ?? '');
+  const [hucreler, setHucreler] = useState<Record<string, Hucre>>(() =>
+    Object.fromEntries(
+      (duzelt?.bolumler ?? []).map((b) => [
+        `${duzelt?.kural_kodu ?? ''}:${b.bolum_kodu}`,
+        { dogru: String(b.dogru), yanlis: String(b.yanlis), bos: String(b.bos) },
+      ]),
+    ),
+  );
   const [hatalar, setHatalar] = useState<Record<string, string>>({});
   const [genelHata, setGenelHata] = useState<string | null>(null);
 
@@ -85,9 +95,10 @@ export function DenemeFormu({
 
   const kaydet = useMutation({
     mutationFn: () =>
-      ogrenmeIstek(`kurumlar/${kurumId}/denemeler`, {
+      ogrenmeIstek(`kurumlar/${kurumId}/denemeler${duzelt ? `/${duzelt.id}` : ''}`, {
+        ...(duzelt ? { yontem: 'PATCH' } : {}),
         govde: {
-          kural_kodu: aktifKod,
+          ...(duzelt ? { surum: duzelt.surum } : { kural_kodu: aktifKod }),
           ...(ogrenciModu ? {} : { ogrenci_id: ogrenciId }),
           ad: ad.trim(),
           sinav_tarihi: tarih,
@@ -106,9 +117,11 @@ export function DenemeFormu({
       setHucreler({});
       setAd('');
       bitti(
-        ogrenciModu
-          ? t('ogrenme.deneme.ogrenciGonderildi')
-          : t('ogrenme.deneme.kaydedildi', { net: netMetni(d.toplam_net) }),
+        duzelt
+          ? t('ogrenme.deneme.duzeltGonderildi')
+          : ogrenciModu
+            ? t('ogrenme.deneme.ogrenciGonderildi')
+            : t('ogrenme.deneme.kaydedildi', { net: netMetni(d.toplam_net) }),
       );
     },
     onError: (h) => {
@@ -130,7 +143,13 @@ export function DenemeFormu({
   return (
     <form
       noValidate
-      aria-label={ogrenciModu ? t('ogrenme.deneme.sonucGir') : t('ogrenme.deneme.tekGiris')}
+      aria-label={
+        duzelt
+          ? t('ogrenme.deneme.duzeltBaslik')
+          : ogrenciModu
+            ? t('ogrenme.deneme.sonucGir')
+            : t('ogrenme.deneme.tekGiris')
+      }
       onSubmit={(e) => {
         e.preventDefault();
         gonder();
@@ -150,6 +169,7 @@ export function DenemeFormu({
           {(o) => (
             <Secim
               {...o}
+              disabled={duzelt !== undefined}
               value={aktifKod}
               onChange={(e) => {
                 setKod(e.target.value);
@@ -304,9 +324,11 @@ export function DenemeFormu({
         <Dugme type="submit" disabled={kaydet.isPending || !kural}>
           {kaydet.isPending
             ? t('ortak.yukleniyor')
-            : ogrenciModu
-              ? t('ogrenme.deneme.onayaGonder')
-              : t('ogrenme.deneme.kaydet')}
+            : duzelt
+              ? t('ogrenme.deneme.duzeltGonder')
+              : ogrenciModu
+                ? t('ogrenme.deneme.onayaGonder')
+                : t('ogrenme.deneme.kaydet')}
         </Dugme>
       </div>
     </form>

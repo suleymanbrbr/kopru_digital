@@ -2517,6 +2517,11 @@ export const tr = {
       onayaGonder: 'Öğretmen onayına gönder',
       kaydedildi: 'Deneme kaydedildi. Toplam net: {net}.',
       ogrenciGonderildi: 'Sonucun öğretmenin onayına gönderildi.',
+      duzelt: 'Düzelt',
+      duzeltBaslik: 'Sonucu düzelt',
+      duzeltGonder: 'Düzelt ve yeniden gönder',
+      duzeltNotu: 'Düzelttiğin sonuç yeniden öğretmenin onayına gider.',
+      duzeltGonderildi: 'Düzeltmen öğretmenin onayına gönderildi.',
       bolumHata: {
         sayi: 'Sayılar 0 ya da daha büyük tam sayı olmalı.',
         asiyor: 'Doğru + yanlış en fazla {n} olabilir.',
@@ -2662,6 +2667,8 @@ export const tr = {
       kaynak_sorun_zaten_acik: 'Bu kayıt için zaten bir bildirimin var. Öğretmenin bakacak.',
       kaynak_ders_iptal: 'İptal edilmiş derse kayıt eklenemez.',
       kaynak_suresi_gecmis: 'Son erişim tarihi geçmiş bir kayıt için işlem yapılamaz.',
+      kaynak_konu_gecersiz:
+        'Seçilen konu bulunamadı ya da dersin branşına ait değil. Konuyu yeniden seç.',
       geri_bildirim_ders_bitmedi: 'Ders henüz bitmedi. Bittikten sonra geri bildirim verebilirsin.',
       geri_bildirim_yoklama_uygun_degil:
         'Bu ders için geri bildirim verilemez: derse katılmış görünmüyorsun.',
@@ -2796,6 +2803,7 @@ export const tr = {
       bosSuzgecAciklama: 'Süzgeçleri gevşetmeyi ya da temizlemeyi dene.',
       eklendi: 'Eklendi: {tarih}',
       izlenmedi: 'İzlenmedi',
+      izlenmemis: 'İzlemediğin {n} kayıt var.',
       izlendi: 'İzledin',
       izlendiIsaretli: 'İzledin olarak işaretli',
       bozuk: 'Açılmıyor olabilir',
@@ -3610,6 +3618,7 @@ export const tr = {
       takipForm: 'Takip sorusu',
       takipMetin: 'Neyi anlamadın?',
       takipYardim: 'Öğretmenin cevabında takıldığın yeri yaz.',
+      takipFoto: 'Fotoğraf ekle (isteğe bağlı, en çok 4)',
       takipGonder: 'Takip sorusunu gönder',
       takipGonderildi: 'Takip sorun gönderildi.',
       yenidenAcildi: 'Soru yeniden açıldı; takip sorun gönderildi.',
@@ -3746,6 +3755,7 @@ export const tr = {
     },
     hata: {
       kota_asildi: 'Soru hakkın doldu.',
+      depolama_kotasi_asildi: 'Kurumun depolama alanı dolu. Yöneticine haber ver.',
       brans_gecersiz:
         'Bu derste sana atanmış bir öğretmen ya da soru masası yok. Başka bir ders seç ya da yöneticine haber ver.',
       dosya_hazir_degil: 'Fotoğraflar henüz hazır değil. Birazdan yeniden dene.',
@@ -5668,6 +5678,7 @@ export const tr = {
         sorunZatenAcik: 'Bu kayıt için zaten bir bildirimin var.',
         urlGecersiz: 'Bağlantı geçerli değil. https:// ile başlayan bir adres olmalı.',
         suresiGecmis: 'Son erişim tarihi gelecekte olmalı.',
+        konuGecersiz: 'Seçilen konu bulunamadı ya da dersin branşına ait değil.',
         sifrelemeYok: 'Parola saklama bu kurulumda yapılandırılmamış. Parolasız ekleyebilirsin.',
         dersIptal: 'İptal edilmiş derse kayıt eklenemez.',
         dersBitmedi: 'Ders henüz bitmedi.',
@@ -5769,6 +5780,7 @@ export const tr = {
       },
       hata: {
         kota_asildi: 'Bugünkü soru hakkın doldu.',
+        depolama_kotasi_asildi: 'Kurumun depolama alanı dolu. Yöneticine haber ver.',
         dosya_islenemedi: 'Fotoğraf işlenemedi. Başka bir fotoğrafla dene.',
         mime_desteklenmiyor: 'Bu dosya biçimi desteklenmiyor.',
         dosya_cok_buyuk: 'Dosya çok büyük.',
@@ -5863,6 +5875,7 @@ export const tr = {
         anlamadim: 'Hâlâ anlamadım',
         anladimOnay: 'Güzel! Soru çözüldü olarak işaretlendi.',
         takipYaz: 'Neyi anlamadın?',
+        takipFoto: 'Fotoğraf (isteğe bağlı) {n}/{en}',
         takipIpucu: 'Takıldığın yeri yaz',
         takipGonder: 'Takip sorusunu gönder',
         takipHak: 'Kalan takip hakkın: {n}',

@@ -931,6 +931,9 @@ const MOCK_BRANSLER = [
   ['diger', 'Diğer', 999],
 ].map(([kod, ad, sira]) => ({ kod, ad, sira }));
 
+/** Mock kurumlarda atamasi olan branslar (`GET /bransler?kurum_id=`). */
+const MOCK_KURUM_BRANSLARI = ['matematik', 'fizik', 'kimya', 'biyoloji', 'turkce'];
+
 function kiracisiz(parcalar: string[], istek: Istek): Yanit {
   const d = depo();
   const { yontem } = istek;
@@ -939,6 +942,11 @@ function kiracisiz(parcalar: string[], istek: Istek): Yanit {
   if (parcalar[0] === 'ben') return kvkkMock(parcalar, istek, d);
 
   if (parcalar[0] === 'bransler' && yontem === 'GET') {
+    // `kurum_id` verilirse yalniz kurumda kullanilabilen (atanmis / soru masasi olan) branslar.
+    if (istek.sorgu.get('kurum_id')) {
+      const kod = new Set<string | number | undefined>(MOCK_KURUM_BRANSLARI);
+      return { durum: 200, govde: { bransler: MOCK_BRANSLER.filter((b) => kod.has(b.kod)) } };
+    }
     return { durum: 200, govde: { bransler: MOCK_BRANSLER } };
   }
 

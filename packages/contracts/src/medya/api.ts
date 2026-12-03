@@ -105,7 +105,8 @@ export const medyaHataKodlari = {
   turYetkisiYok: 'dosya_turu_yetkisi_yok',
   mimeDesteklenmiyor: 'mime_desteklenmiyor',
   dosyaCokBuyuk: 'dosya_cok_buyuk',
-  kotaAsildi: 'kota_asildi',
+  /** Depolama kotasi (413). Soru kotasindan (429 `kota_asildi`) ayri koddur. */
+  kotaAsildi: 'depolama_kotasi_asildi',
   kurumAskida: 'kurum_askida',
   istemciAnahtariCakisti: 'istemci_anahtari_cakisti',
   yuklemeSuresiDoldu: 'yukleme_suresi_doldu',

@@ -64,6 +64,8 @@ export interface KayitSayfasi {
   kayitlar: KayitSatiri[];
   /** Opak imlec; yoksa son sayfa. */
   sonrakiImlec: string | null;
+  /** Suzgece uyan, izlenmemis kayitlarin sayfa bagimsiz gercek sayisi. */
+  izlenmemisSayisi: number;
 }
 
 export interface IzledimSonucu {
@@ -116,6 +118,18 @@ export interface BekleyenGeriBildirim {
   sonVerme: string;
 }
 
+/** Ogrencinin sunucuda kayitli geri bildirimi (hâlâ degistirilebilir olanlar; "verdim" durumu). */
+export interface VerilenGeriBildirimKaydi {
+  dersId: string;
+  bransKodu: string;
+  baslik: string | null;
+  baslangic: string;
+  sonVerme: string;
+  deger: GeriBildirimDegeri;
+  konuId: string | null;
+  not: string | null;
+}
+
 export interface GeriBildirim {
   dersId: string;
   deger: GeriBildirimDegeri;
@@ -162,6 +176,8 @@ export interface KayitAdapter {
   kaynakEkle: (dersId: string, linkler: KaynakGirdisi[]) => Promise<DersKaynagi[]>;
 
   geriBildirimBekleyen: () => Promise<BekleyenGeriBildirim[]>;
+  /** Ogrencinin kendi verdigi, hâlâ degistirilebilir geri bildirimler (sunucu kaydi). */
+  geriBildirimlerim: () => Promise<VerilenGeriBildirimKaydi[]>;
   /** PUT: ayni ders icin tekrar gonderim gunceller (idempotent). */
   geriBildirimVer: (dersId: string, g: GeriBildirimGirdisi) => Promise<GeriBildirim>;
   dersGeriBildirimleri: (dersId: string) => Promise<DersGeriBildirimleri>;

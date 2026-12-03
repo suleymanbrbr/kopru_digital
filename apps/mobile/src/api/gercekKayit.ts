@@ -1,6 +1,7 @@
 import type { OperasyonBagimliligi } from './gercekOperasyon';
 import type {
   BekleyenGeriBildirim,
+  VerilenGeriBildirimKaydi,
   DersGeriBildirimleri,
   DersKaynagi,
   GeriBildirim,
@@ -132,7 +133,11 @@ export function kayitAdaptoru(b: OperasyonBagimliligi): KayitAdapter {
           },
         }),
       );
-      return { kayitlar: d.kayitlar.map(satirCevir), sonrakiImlec: d.sonraki_imlec };
+      return {
+        kayitlar: d.kayitlar.map(satirCevir),
+        sonrakiImlec: d.sonraki_imlec,
+        izlenmemisSayisi: d.izlenmemis_sayisi,
+      };
     },
 
     async kayit(id): Promise<KayitDetayi> {
@@ -248,6 +253,25 @@ export function kayitAdaptoru(b: OperasyonBagimliligi): KayitAdapter {
         baslangic: x.baslangic_at,
         bitis: x.bitis_at,
         sonVerme: x.son_verme_at,
+      }));
+    },
+
+    async geriBildirimlerim() {
+      const kurum_id = b.etkinKurum();
+      const d = veriAl(
+        await yetkili.GET('/v1/ders/kurumlar/{kurum_id}/geri-bildirimlerim', {
+          params: { path: { kurum_id }, query: { sadece_degistirilebilir: 'true', limit: 50 } },
+        }),
+      );
+      return d.geri_bildirimler.map((x): VerilenGeriBildirimKaydi => ({
+        dersId: x.ders_id,
+        bransKodu: x.brans_kodu,
+        baslik: x.baslik,
+        baslangic: x.ders_baslangic_at,
+        sonVerme: x.son_verme_at,
+        deger: x.deger,
+        konuId: x.konu_id,
+        not: x.not,
       }));
     },
 

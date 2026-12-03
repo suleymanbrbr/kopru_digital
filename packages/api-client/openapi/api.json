@@ -12118,6 +12118,12 @@
                             ],
                             "type": "string"
                           },
+                          "surum": {
+                            "description": "İyimser kilit sürümü (düzenlemede geri gönderilir).",
+                            "maximum": 9007199254740991,
+                            "minimum": -9007199254740991,
+                            "type": "integer"
+                          },
                           "tur": {
                             "enum": [
                               "kayit",
@@ -12153,6 +12159,7 @@
                           "ders_baslangic_at",
                           "brans_kodu",
                           "ogretmen_id",
+                          "surum",
                           "izleyen_sayisi",
                           "acik_sorun_sayisi",
                           "parola",
@@ -13361,6 +13368,183 @@
         ]
       }
     },
+    "/v1/ders/kurumlar/{kurum_id}/geri-bildirimlerim": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "imlec",
+            "required": false,
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "description": "`true`: yalnız hâlâ güncellenebilen (bitişten sonra 24 saat içindeki) geri bildirimler.",
+            "in": "query",
+            "name": "sadece_degistirilebilir",
+            "required": false,
+            "schema": {
+              "enum": [
+                "true"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kurum_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "geri_bildirimler": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "baslik": {
+                            "description": "Dersin başlığı.",
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "brans_kodu": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                            "type": "string"
+                          },
+                          "deger": {
+                            "enum": [
+                              "anladim",
+                              "kismen",
+                              "anlamadim"
+                            ],
+                            "type": "string"
+                          },
+                          "degistirilebilir": {
+                            "description": "`son_verme_at` henüz geçmediyse `true`.",
+                            "type": "boolean"
+                          },
+                          "ders_baslangic_at": {
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                            "type": "string"
+                          },
+                          "ders_bitis_at": {
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                            "type": "string"
+                          },
+                          "ders_id": {
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "type": "string"
+                          },
+                          "id": {
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "type": "string"
+                          },
+                          "konu_id": {
+                            "format": "uuid",
+                            "nullable": true,
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "type": "string"
+                          },
+                          "not": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "ogrenci_id": {
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "type": "string"
+                          },
+                          "ogretmen_id": {
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "type": "string"
+                          },
+                          "son_verme_at": {
+                            "description": "Bu zamandan sonra geri bildirim güncellenemez (bitiş + 24 saat).",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                            "type": "string"
+                          },
+                          "updated_at": {
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "ders_id",
+                          "ogrenci_id",
+                          "deger",
+                          "konu_id",
+                          "not",
+                          "created_at",
+                          "updated_at",
+                          "brans_kodu",
+                          "ders_baslangic_at",
+                          "ders_bitis_at",
+                          "ogretmen_id",
+                          "baslik",
+                          "son_verme_at",
+                          "degistirilebilir"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "sonraki_imlec": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "geri_bildirimler",
+                    "sonraki_imlec"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Ogrencinin kendi verdigi geri bildirimler (yeniden eskiye, imlecle sayfali; grubunda `geri_bildirim` modulu kapali olanlar haric). Her satirda dersin bilgisi, `son_verme_at` ve `degistirilebilir` bulunur; `sadece_degistirilebilir=true` yalniz 24 saatlik guncelleme penceresindekileri doner. Istemciler \"verdim\" durumunu buradan okur (cihazda tutmaz).",
+        "tags": [
+          "ders"
+        ]
+      }
+    },
     "/v1/ders/kurumlar/{kurum_id}/gruplar/{grup_id}/materyaller": {
       "post": {
         "parameters": [
@@ -13590,6 +13774,12 @@
                             ],
                             "type": "string"
                           },
+                          "surum": {
+                            "description": "İyimser kilit sürümü (düzenlemede geri gönderilir).",
+                            "maximum": 9007199254740991,
+                            "minimum": -9007199254740991,
+                            "type": "integer"
+                          },
                           "tur": {
                             "enum": [
                               "kayit",
@@ -13625,6 +13815,7 @@
                           "ders_baslangic_at",
                           "brans_kodu",
                           "ogretmen_id",
+                          "surum",
                           "izleyen_sayisi",
                           "acik_sorun_sayisi",
                           "parola",
@@ -13764,6 +13955,12 @@
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "izlenmemis_sayisi": {
+                      "description": "Süzgece uyan, öğrencinin henüz izlemediği kayıtların toplam sayısı (sayfa bağımsız).",
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
                     "kayitlar": {
                       "items": {
                         "additionalProperties": false,
@@ -13918,7 +14115,8 @@
                   },
                   "required": [
                     "kayitlar",
-                    "sonraki_imlec"
+                    "sonraki_imlec",
+                    "izlenmemis_sayisi"
                   ],
                   "type": "object"
                 }
@@ -14576,6 +14774,12 @@
                             ],
                             "type": "string"
                           },
+                          "surum": {
+                            "description": "İyimser kilit sürümü (düzenlemede geri gönderilir).",
+                            "maximum": 9007199254740991,
+                            "minimum": -9007199254740991,
+                            "type": "integer"
+                          },
                           "tur": {
                             "enum": [
                               "kayit",
@@ -14611,6 +14815,7 @@
                           "ders_baslangic_at",
                           "brans_kodu",
                           "ogretmen_id",
+                          "surum",
                           "izleyen_sayisi",
                           "acik_sorun_sayisi"
                         ],
@@ -14842,6 +15047,12 @@
                       ],
                       "type": "string"
                     },
+                    "surum": {
+                      "description": "İyimser kilit sürümü (düzenlemede geri gönderilir).",
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
                     "tur": {
                       "enum": [
                         "kayit",
@@ -14877,6 +15088,7 @@
                     "ders_baslangic_at",
                     "brans_kodu",
                     "ogretmen_id",
+                    "surum",
                     "izleyen_sayisi",
                     "acik_sorun_sayisi",
                     "parola",
@@ -14970,6 +15182,12 @@
                     "minLength": 1,
                     "nullable": true,
                     "type": "string"
+                  },
+                  "surum": {
+                    "description": "İyimser kilit: okunan `surum`; eskiyse 409 `surum_cakismasi`.",
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
+                    "type": "integer"
                   },
                   "url": {
                     "maxLength": 2000,
@@ -15103,6 +15321,12 @@
                       ],
                       "type": "string"
                     },
+                    "surum": {
+                      "description": "İyimser kilit sürümü (düzenlemede geri gönderilir).",
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
                     "tur": {
                       "enum": [
                         "kayit",
@@ -15138,6 +15362,7 @@
                     "ders_baslangic_at",
                     "brans_kodu",
                     "ogretmen_id",
+                    "surum",
                     "izleyen_sayisi",
                     "acik_sorun_sayisi",
                     "parola",
@@ -15150,7 +15375,7 @@
             "description": "Default Response"
           }
         },
-        "summary": "Kaynagi duzenle ya da gizle (`durum: gizli`). `bozuk` bir kaynak guncellenince `aktif`e doner ve acik bildirimler cozulur; `suresi_doldu` kaynagin son erisim tarihi uzatilinca `aktif`e doner. Yalniz ekleyen / grubuna atanmis ogretmen ya da sahip/yonetici.",
+        "summary": "Kaynagi duzenle ya da gizle (`durum: gizli`). Iyimser kilit: `surum` verilirse eskiyse 409 `surum_cakismasi`; `konu_id` mufredatla dogrulanir (422 `kaynak_konu_gecersiz`). `bozuk` bir kaynak guncellenince `aktif`e doner ve acik bildirimler cozulur; `suresi_doldu` kaynagin son erisim tarihi uzatilinca `aktif`e doner. Yalniz ekleyen / grubuna atanmis ogretmen ya da sahip/yonetici.",
         "tags": [
           "ders"
         ]
@@ -21424,6 +21649,19 @@
     },
     "/v1/hesap/bransler": {
       "get": {
+        "parameters": [
+          {
+            "description": "Etkin kurumun kimliği: yalnız o kurumda kullanılabilen (atanmış ya da soru masası olan; bireysel kurumda tümü) branşlar döner.",
+            "in": "query",
+            "name": "kurum_id",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -21467,7 +21705,7 @@
             "description": "Default Response"
           }
         },
-        "summary": "Aktif branslar (global referans listesi, `sira` ve `ad` sirasiyla). Kisisel veri icermez.",
+        "summary": "Aktif branslar (global referans listesi, `sira` ve `ad` sirasiyla). `kurum_id` (etkin kurum) verilirse yalniz o kurumda kullanilabilen branslar doner: grup atamasi ya da aktif soru masasi olan branslar; bireysel kurumda (atama akisi yok) tum aktif branslar. Kisisel veri icermez.",
         "tags": [
           "hesap"
         ]

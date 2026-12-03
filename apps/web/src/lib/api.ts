@@ -127,6 +127,7 @@ const kayitKodlari = new Set([
   'kaynak_sorun_zaten_acik',
   'kaynak_ders_iptal',
   'kaynak_suresi_gecmis',
+  'kaynak_konu_gecersiz',
   'geri_bildirim_ders_bitmedi',
   'geri_bildirim_yoklama_uygun_degil',
   'geri_bildirim_guncelleme_suresi_doldu',
@@ -134,6 +135,7 @@ const kayitKodlari = new Set([
 
 const soruKodlari = new Set([
   'kota_asildi',
+  'depolama_kotasi_asildi',
   'brans_gecersiz',
   'dosya_hazir_degil',
   'dosya_gecersiz',

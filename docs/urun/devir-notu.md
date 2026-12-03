@@ -39,11 +39,9 @@ Blok 21–25 betikleri yukarıdaki satırlarda. Diğer tekrar çalıştırılabi
    - **Öğrenme (#95):** ödev ve haftalık plan ekleri medyaya bağlandı (api 0024, medya 0005); mobilde deneme türü varsayılanı son kullanılan tür; mobilde reddedilen deneme düzeltme.
    - **Ortak (#94):** markdown ayrıştırıcı `@kopru/markdown` paketinde; web e2e durumlu mock'lar `mock_durum` çereziyle yalıtıldı.
    - **Kalanlar:**
-     - Mobil ders formunda branş listesi statik ve tarih alanı metin (tarih seçici yeni yerel modül ister).
+     - Mobil ders formunda tarih alanı metin (tarih seçici yeni yerel modül ister).
      - Duyuru formunda kademe hedefi yok (uç hazır).
-     - Rapor ve gösterge uçlarında grup düzeyi modül kapatma denetlenmiyor.
      - Mobilde misafir/telafi ekleme yok.
-     - Web'de öğrencinin reddedilen denemeyi düzeltmesi yok (api hazır).
      - Mobilde öğretmen ek yükleyemiyor (PDF seçici yerel modül ister).
      - Kademe ucunu `grup.oku` olan her rol okuyabiliyor.
      - 200 dersle web takvim ve 30 öğrenci tablo girişi süresi ölçülmedi.
@@ -57,13 +55,12 @@ Blok 21–25 betikleri yukarıdaki satırlarda. Diğer tekrar çalıştırılabi
      - **Otomatik kenar algılama yok** (şartname Faz 1). Mobilde sistem kamerası ve elle kırpma var; VisionKit tabanlı belge tarayıcı gerçek cihazla eklenmeli.
      - Fotoğraf boyutu gerçek telefon fotoğrafıyla ölçülmedi. Sentetik görselde 146 KB çıktı; hedef 250–400 KB.
      - Mobilde gerçek arka plan yüklemesi ve uygulama öldürülünce devam etme yalnız birim testte denendi.
-     - `GET /v1/hesap/bransler` tüm aktif branşları verir; kurumda atanmamış branş seçilirse 422 dönüyor (kuruma göre süzen uç yok).
-     - Takip sorusuna ek arayüzü yok (API destekliyor). Soru kotası ile medya depolama kotası aynı `kota_asildi` kodunu kullanıyor.
+     - Soru kotası `kota_asildi` (429), medya depolama kotası `depolama_kotasi_asildi` (413) olarak ayrıldı; istemciler eski medya kodunu yükleme bağlamında hâlâ depolama kotası sayar. Takip sorusu fotoğrafı web ve mobilde var (işaret/çizim yalnız ilk soruda; mobilde kırpma arayüzü yok).
+     - `GET /v1/hesap/bransler?kurum_id=` kurumda atanmış / soru masası olan branşları verir (bireysel kurumda tümü); web soru ve ders formu, mobil ders ve soru formu bunu kullanır. Öğrenciye özel (kendi grubunun branşları) süzme yok; finans/ödev/kitap formları hâlâ tüm listeyi kullanır.
      - Web'de Safari ses kaydı ve gerçek iPhone kamerası denenmedi.
    - Kayıtlar:
-     - Öğrencinin kendi geri bildirimlerini listeleyen uç yok; mobilde "verdim" durumu cihazda tutuluyor.
-     - Kayıtlarım'da izlenmemiş sayısı yok ("30+" gösteriliyor).
-     - Kaynak PATCH'inde iyimser kilit yok; `konu_id` müfredatla doğrulanmıyor.
+     - `GET .../geri-bildirimlerim` ile "verdim" durumu sunucudan okunur (mobilde yerel depo yalnız kuyruktaki iyimser kayıt). `izlenmemis_sayisi` Kayıtlarım yanıtında. Kaynak PATCH `surum` ile iyimser kilitli (isteğe bağlı), `konu_id` müfredat ve (derse bağlıysa) dersin branşıyla doğrulanır. Mobilde kaynak düzenleme ekranı yok, kilit yalnız web'de kullanılıyor.
+     - Rapor ve gösterge uçlarında grup/kademe düzeyi modül kapatma: kapalı grubun verisi toplamlara girmez, grup satırında gösterge `null`. Finans raporu (modül düzeyi grup kapatmaya uygun değil) ve "etkin öğrenci" sayısı kapalı modül öğrencilerini hâlâ sayar.
    - Medya:
      - Abonelik kotası medyaya bağlı değil; kota şimdilik `MEDYA_VARSAYILAN_KOTA_BAYT` (5 GiB).
      - Ogg ses yalnız sentetik dosyayla denendi.

@@ -31,6 +31,7 @@ import {
   dersKaynaklari,
   dersler,
   grupUyeleri,
+  konular,
 } from '../../db/schema.js';
 import {
   grupEtkinOgrencileri,
@@ -95,6 +96,36 @@ export function kaynakTemeli(k: KaynakSatiri, d: KaynakDers) {
     brans_kodu: d.brans_kodu,
     ogretmen_id: d.ders_ogretmen_id ?? k.ekleyen_id,
   };
+}
+
+/**
+ * `konu_id` mufredatla dogrulanir: global katalog ya da kurumun kendi konusu olmali (baska kurumun
+ * konusu ve olmayan kimlik 422 `kaynak_konu_gecersiz`); kaynak derse bagliysa konu dersin bransinda olmali.
+ */
+export async function konulariDogrula(
+  tx: Tx,
+  kurumId: string,
+  konuIdleri: readonly (string | null | undefined)[],
+  bransKodu: string | null,
+): Promise<void> {
+  const idler = [...new Set(konuIdleri.filter((k): k is string => !!k))];
+  if (idler.length === 0) return;
+  const satirlar = await tx
+    .select({ id: konular.id, brans: konular.brans_kodu, kurum: konular.kurum_id })
+    .from(konular)
+    .where(inArray(konular.id, idler));
+  const bulunan = new Map(satirlar.map((k) => [k.id, k]));
+  for (const id of idler) {
+    const k = bulunan.get(id);
+    if (!k || (k.kurum !== null && k.kurum !== kurumId) || (bransKodu && k.brans !== bransKodu)) {
+      throw new AppError(
+        422,
+        kaynakHataKodlari.konuGecersiz,
+        'Konu bulunamadı ya da dersin branşına ait değil.',
+        { alan: 'konu_id' },
+      );
+    }
+  }
 }
 
 /** Parolayi cozer (yetki kontrolu cagirana aittir). Kayitli parola yoksa `null`. */

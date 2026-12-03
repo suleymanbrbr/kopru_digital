@@ -59,6 +59,7 @@ const AYRINTI_MESAJLARI: Record<string, MessageKey> = {
   kaynak_sorun_zaten_acik: 'mobil.kayit.hata.sorunZatenAcik',
   kaynak_url_gecersiz: 'mobil.kayit.hata.urlGecersiz',
   kaynak_suresi_gecmis: 'mobil.kayit.hata.suresiGecmis',
+  kaynak_konu_gecersiz: 'mobil.kayit.hata.konuGecersiz',
   kaynak_sifreleme_yapilandirilmamis: 'mobil.kayit.hata.sifrelemeYok',
   kaynak_ders_iptal: 'mobil.kayit.hata.dersIptal',
   geri_bildirim_ders_bitmedi: 'mobil.kayit.hata.dersBitmedi',

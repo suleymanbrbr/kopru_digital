@@ -33,6 +33,7 @@ describe('izinli yollar', () => {
       ['kayitlarim', 'k', 'sorunlar'],
       ['geri-bildirim', 'bekleyen'],
       ['geri-bildirim', 'ozet'],
+      ['geri-bildirimlerim'],
       ['ogrenciler', 'o', 'geri-bildirimler'],
       ['dersler', 'd', 'kaynaklar'],
       ['dersler', 'd', 'geri-bildirim'],
@@ -48,6 +49,7 @@ describe('izinli yollar', () => {
       ['kayitlarim', 'k', 'izledim', 'x'],
       ['geri-bildirim'],
       ['geri-bildirim', 'bekleyen', 'x'],
+      ['geri-bildirimlerim', 'x'],
       ['ogrenciler', 'o'],
     ]) {
       expect(dersYoluIzinliMi(['kurumlar', K, ...son])).toBe(false);

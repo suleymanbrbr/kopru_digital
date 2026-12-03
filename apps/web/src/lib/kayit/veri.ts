@@ -2,6 +2,7 @@
 
 import {
   GeriBildirimBekleyenYanitSema,
+  GeriBildirimBenimYanitSema,
   GeriBildirimDersYanitSema,
   GeriBildirimKendiYanitSema,
   GeriBildirimOgrenciYanitSema,
@@ -149,6 +150,19 @@ export function useGeriBildirimBekleyen(kurumId: string, etkin: boolean) {
     queryFn: () =>
       dersIstek(`${kok(kurumId)}/geri-bildirim/bekleyen`, {
         sema: GeriBildirimBekleyenYanitSema,
+      }),
+  });
+}
+
+/** Ogrencinin kendi verdigi, hâlâ degistirilebilir geri bildirimleri (sunucu kaydi; "verdim" durumu). */
+export function useGeriBildirimlerim(kurumId: string, etkin: boolean) {
+  return useQuery({
+    queryKey: [...geriBildirimAnahtari(kurumId), 'benim'],
+    enabled: etkin,
+    retry: yenidenDene,
+    queryFn: () =>
+      dersIstek(`${kok(kurumId)}/geri-bildirimlerim?sadece_degistirilebilir=true&limit=50`, {
+        sema: GeriBildirimBenimYanitSema,
       }),
   });
 }
