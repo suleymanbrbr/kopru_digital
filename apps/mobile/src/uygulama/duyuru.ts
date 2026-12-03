@@ -152,7 +152,10 @@ export function useDuyuruAliciSayisi(istek: DuyuruAliciSayisiIstegi | null) {
   const uyelikId = useUyelikId();
   return useQuery({
     queryKey: ['duyuru', uyelikId, 'alici-sayisi', istek],
-    queryFn: () => adaptorler.bildirim.duyuruAliciSayisi(istek as DuyuruAliciSayisiIstegi),
+    queryFn: () =>
+      istek === null
+        ? Promise.reject(new Error('hedef yok'))
+        : adaptorler.bildirim.duyuruAliciSayisi(istek),
     enabled: !!uyelikId && istek !== null,
     staleTime: 30_000,
   });

@@ -82,12 +82,12 @@ describe.skipIf(dbYok())('duyuru ek dosyalari, alici sayisi, ic yetki ucu (bildi
                    values (${id}, ${kurumId}, ${sahip}, ${s.tur ?? 'duyuru_eki'}, ${s.durum ?? 'hazir'}, 'application/pdf', 1234, ${uuidv7()})`;
     return id;
   };
-  const dosyaOlaylari = async (kurumId: string) =>
+  const dosyaOlaylari = async (kurumId: string): Promise<{ subject: string; dosya_id: string }[]> =>
     (
       await o.sistem<{ subject: string; payload: { data: Record<string, unknown> } }[]>`
         select subject, payload from ortak.outbox where kurum_id = ${kurumId}
            and subject like 'evt.ortak.dosya.%' order by id`
-    ).map((r) => ({ subject: r.subject, ...r.payload.data }));
+    ).map((r) => ({ subject: r.subject, dosya_id: '', ...r.payload.data }));
 
   async function dunya() {
     const kurumId = uuidv7();

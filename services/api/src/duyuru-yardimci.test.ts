@@ -1,6 +1,5 @@
 import { randomInt } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 
 import { DUYURU_EK_OKUMA_SCOPE } from '@kopru/contracts';
 import { createLocalJWKSet, jwtVerify } from 'jose';
