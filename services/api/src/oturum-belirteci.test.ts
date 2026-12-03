@@ -1,7 +1,7 @@
 import postgres from 'postgres';
 import { afterAll, describe, expect, it } from 'vitest';
 
-import { belirtecCoz, belirtecUret } from './modules/hesap/oturum-belirteci.js';
+import { belirtecCoz, belirtecUret } from './modules/hesap/index.js';
 import { bearer, dbYok, otpIleGiris, testDb, testServisi, yeniIp } from './test/yardimcilar.js';
 
 interface TokenYaniti {
@@ -106,9 +106,13 @@ describe.skipIf(dbYok())('guvenlik: oturum belirteci donusumu (S1-11)', () => {
     expect((await yenile(sert, b1.oturum_belirteci ?? '')).statusCode).toBe(200);
   });
 
+  // Es zamanli yenilemeyi toleransli kurulum karsilar (uretim varsayilani); tolerans 0'da donusumden
+  // sonra gelen es zamanli istek tasarim geregi yeniden kullanim sayilir.
   it('yaris: ayni belirtecle es zamanli yenilemeler hepsi 200 ve ayni yeni belirteci alir; oturum yasar', async () => {
-    const g = await otpIleGiris(sert);
-    const sonuclar = await Promise.all(Array.from({ length: 6 }, () => yenile(sert, g.oturum)));
+    const g = await otpIleGiris(toleransli);
+    const sonuclar = await Promise.all(
+      Array.from({ length: 6 }, () => yenile(toleransli, g.oturum)),
+    );
     for (const s of sonuclar) expect(s.statusCode, s.body).toBe(200);
     const belirtecler = new Set(sonuclar.map((s) => s.json<TokenYaniti>().oturum_belirteci));
     expect(belirtecler.size).toBe(1);
@@ -116,7 +120,7 @@ describe.skipIf(dbYok())('guvenlik: oturum belirteci donusumu (S1-11)', () => {
     expect(satir?.belirtec_nesil).toBe(1);
     expect([...belirtecler][0]).toBe(satir?.belirtec);
     // Kazanan belirtec calisir.
-    expect((await yenile(sert, [...belirtecler][0] ?? '')).statusCode).toBe(200);
+    expect((await yenile(toleransli, [...belirtecler][0] ?? '')).statusCode).toBe(200);
   });
 
   it('tolerans: donusumden hemen sonra eski belirtec (yanit kaybi / ikinci sekme) iptal yerine guncel belirteci alir', async () => {

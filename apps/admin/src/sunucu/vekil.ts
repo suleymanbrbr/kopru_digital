@@ -228,7 +228,7 @@ export async function platformVekili(
 
   const cevap = yanitaCevir({ durum: ust.durum, govde: cevapGovde });
   if (yenilendi) cerezYaz(cevap, request, ERISIM_CEREZI, yenilendi.belirtec, yenilendi.omurSn - 30);
-  if ((oturum as string) !== ilkOturum) oturumCerezYaz(cevap, request, oturum);
+  if ((oturum) !== ilkOturum) oturumCerezYaz(cevap, request, oturum);
   if (taklitCerezi) taklitCereziYaz(cevap, request, taklitCerezi);
   if (/^taklit\/[^/]+\/sonlandir$/.test(yol) && ust.durum === 200) cerezSil(cevap, TAKLIT_CEREZI);
   return cevap;

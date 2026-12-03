@@ -57,7 +57,7 @@ const sha256 = (deger: string): Buffer => createHash('sha256').update(deger).dig
  * Cerezle gelen istek icin null: donusum yalniz Bearer kullanan istemcilerde (mobil, web/admin BFF) olur.
  */
 export function bearerBelirteci(baslik: string | undefined): string | null {
-  if (!baslik || baslik.slice(0, 7).toLowerCase() !== 'bearer ') return null;
+  if (baslik?.slice(0, 7).toLowerCase() !== 'bearer ') return null;
   let deger = baslik.slice(7).trim();
   try {
     deger = decodeURIComponent(deger);

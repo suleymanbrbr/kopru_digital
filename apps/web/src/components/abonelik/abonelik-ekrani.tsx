@@ -20,7 +20,6 @@ import { PlanKartlari } from './plan-kartlari';
 
 import { BosDurum } from '@/components/bos-durum';
 import { HataDurumu } from '@/components/hata-durumu';
-import { betiklereNonceEkle, cspNonceOku } from '@/sunucu/csp';
 import {
   BildirimKutusu,
   basari,
@@ -57,6 +56,7 @@ import {
 import { UygulamaHatasi, hataMesaji } from '@/lib/api';
 import { abonelikIstek } from '@/lib/hesap-istek';
 import { useSimdi } from '@/lib/simdi';
+import { betiklereNonceEkle, cspNonceOku } from '@/sunucu/csp';
 
 /** Aktivasyon yoklamasi: webhook/donus sonrasi birkac saniye surebilir. */
 const YOKLAMA_ARALIGI_MS = 2000;

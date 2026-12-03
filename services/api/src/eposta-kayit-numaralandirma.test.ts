@@ -83,7 +83,7 @@ describe.skipIf(dbYok())('guvenlik: hesap numaralandirma (S1-08)', () => {
     expect((await giris('saldirgan-parola-1')).statusCode).toBe(401);
 
     const baglanti = /eposta-dogrula\?belirtec=([^\s]+)/.exec(
-      eposta.mesajlar.find((m) => m.alici === adres && /doğrulayın/.test(m.konu))?.metin ?? '',
+      eposta.mesajlar.find((m) => m.alici === adres && m.konu.includes('doğrulayın'))?.metin ?? '',
     )?.[1];
     expect(baglanti).toBeDefined();
     const dogrula = await app.inject({
