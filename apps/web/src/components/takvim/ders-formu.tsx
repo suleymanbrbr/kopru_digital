@@ -302,7 +302,7 @@ function FormIcerigi({
               }}
             >
               <option value="">{t('operasyon.takvim.form.bransAtamadan')}</option>
-              <BransSecenekleri />
+              <BransSecenekleri kurumId={kurumId} />
             </Secim>
           )}
         </Alan>

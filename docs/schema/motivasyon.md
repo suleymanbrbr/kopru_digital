@@ -282,6 +282,10 @@ Tüm XP değerleri, tavanlar ve seri eşikleri bu tablolardadır, **platform yö
 
 Kazanılan rozetler. Profil: `K`. RLS: evet. Sütunlar: `ogrenci_id uuid`, `rozet_kodu text FK rozet_tanimlari(kod)`, `kazanildi_at timestamptz NOT NULL DEFAULT now()`, `kaynak_olay_id uuid NOT NULL`. Kısıtlar: `UNIQUE (ogrenci_id, rozet_kodu)` (rozet bir kez kazanılır). İndeks: `(kurum_id, ogrenci_id, kazanildi_at DESC)`. Olaylar: `motivasyon.rozet.kazanildi.v1` (yalnızca yeni eklemede).
 
+### `motivasyon.rozet_vitrini`
+
+Öğrencinin profilde seçtiği en çok 3 rozet (şartname: "profilde seçilen 3 rozet vitrinde"). Önceden yalnız mobilde cihazda tutuluyordu (migration `0009`). Profil: `K`. RLS: evet. PK `(ogrenci_id, sira)`; sütunlar `ogrenci_id uuid`, `sira smallint` (CHECK `BETWEEN 1 AND 3`), `kurum_id uuid`, `rozet_kodu text`, `created_at`, `updated_at`. Kısıtlar: `UNIQUE (ogrenci_id, rozet_kodu)`; bileşik FK `(ogrenci_id, rozet_kodu)` -> `ogrenci_rozetleri` (**yalnız kazanılmış rozet** vitrine girer); bileşik FK `(kurum_id, ogrenci_id)` -> `ogrenci_durumlari`. Kişisel veri yok (rozet kodu ve sıra); KVKK dışa aktarmaya `rozet_vitrini` olarak girer. Okuma `GET .../benim` ve `.../ogrenciler/{id}/ozet` yanıtında `rozetler.vitrin` (kod dizisi, vitrin sırasıyla); yazma `PUT .../benim/rozet-vitrini` (aşağıda).
+
 ## Karakter
 
 Gelişen yoldaş karakter: 3 tür x 5 aşama, 5 branş tabanlı beceri, kozmetikler. Aşama, öğrenci **seviyesine** bağlıdır (`karakter_asamalari.gereken_seviye`: 1, 5, 12, 25, 40). Ters XP kaydı seviyeyi düşürmediği için aşama geri dönmez.
@@ -472,7 +476,7 @@ Kod: `services/motivasyon/src/{seri,seri-isleri,seri-yollari,seri-komut}.ts`; AP
 
 ## Uygulama notları (paket M3: odak, haftanın yıldızı, karakter)
 
-Şemalar `packages/contracts/src/motivasyon/odak-karakter.ts`; kod `services/motivasyon/src/{odak,yildiz,karakter}*.ts`. Migration eklenmedi. Tüm uçlar `/v1/motivasyon/kurumlar/{kurum_id}/...` altındadır, yol kurumu JWT'deki kurumla uyuşmazsa 403; `oyunlastirma` kapalıysa (ya da kurum aktif değilse) 403 `modul_kapali`. İzin sözlüğünde yazma izni yoktur; karar rol + kapsamla verilir (sözlük değiştirilmedi).
+Şemalar `packages/contracts/src/motivasyon/odak-karakter.ts`; kod `services/motivasyon/src/{odak,yildiz,karakter}*.ts`. Migration eklenmedi. Tüm uçlar `/v1/motivasyon/kurumlar/{kurum_id}/...` altındadır, yol kurumu JWT'deki kurumla uyuşmazsa 403; `oyunlastirma` kapalıysa (ya da kurum aktif değilse) 403 `modul_kapali`. Yazma kararları izin sözlüğündendir (**sürüm 13**, `oyunlastirma.yaz`: yalnız öğrenci `kendi`; `oyunlastirma.yildiz.ver` ve `oyunlastirma.seri.duraklat`: öğretmen `grup`, sahip/yönetici `kurum`). Önceki rol + kapsam kararıyla birebir aynı sonucu verir (`vitrin.test.ts` matrisi ve `scripts/vitrin-akisi.sh` kanıtlar); sahip/yönetici/öğretmen/veli öğrenci yazma uçlarında, öğrenci/veli yıldız ve duraklatmada `403 izin_yok` alır.
 
 ### Uçlar
 
@@ -490,6 +494,7 @@ Kod: `services/motivasyon/src/{seri,seri-isleri,seri-yollari,seri-komut}.ts`; AP
 | PATCH | `/karakter/tur`, `/karakter/ad` | öğrenci | Tür tek sefer (409 `tur_degistirme_hakki_yok`), ad sınırsız |
 | GET | `/karakter/kozmetikler` | öğrenci | Tüm kozmetikler, sahiplik, kuşanım, açılma koşulu (rozet adıyla) |
 | PUT / DELETE | `/karakter/kusanimlar/{slot}` | öğrenci | Kuşan / çıkar |
+| PUT | `/benim/rozet-vitrini` | öğrenci (`oyunlastirma.yaz`) | Vitrinin tamamı `{ rozet_kodlari: [...] }` (sıra önemli, en çok 3, boş dizi vitrini boşaltır). Kazanılmamış rozet 422 `rozet_kazanilmamis`; tekrar eden kod ya da 3'ten fazlası 400; idempotent. Yanıt `{ vitrin }` |
 
 ### Odak kuralları
 

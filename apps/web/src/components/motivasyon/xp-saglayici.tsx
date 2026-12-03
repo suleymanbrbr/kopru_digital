@@ -13,9 +13,17 @@ import { Pencere } from '@/components/ui/pencere';
 import { useKurum } from '@/kurum/baglam';
 import { motivasyonIstek } from '@/lib/hesap-istek';
 import { benimAnahtari, motivasyonAnahtari, useBenim } from '@/lib/motivasyon/veri';
-import { XP_OLAYI, XP_YENIDEN_CEKME_MS, xpFarki, type XpFarki } from '@/lib/motivasyon/xp';
+import {
+  XP_OLAYI,
+  XP_YENIDEN_CEKME_MS,
+  xpFarklari,
+  xpKuyrugunuSinirla,
+  type XpFarki,
+} from '@/lib/motivasyon/xp';
 
 const ROZET_SURESI_MS = 3600;
+/** Arkasindan baska +N bekliyorsa rozetin ekranda kalma suresi. */
+const ROZET_ARDISIK_SURESI_MS = 1800;
 
 function hareketAzaltilmisMi(): boolean {
   return (
@@ -52,68 +60,97 @@ function XpDinleyici({ kurumId }: { kurumId: string }) {
   const benim = useBenim(kurumId);
   const [rozet, setRozet] = useState<UcanRozet | null>(null);
   const [kutlama, setKutlama] = useState<XpFarki | null>(null);
-  const sayac = useRef(0);
-  const aktif = useRef(false);
+  /** Gosterilmeyi bekleyen kazanimlar (sirayla, her biri kendi "+N"si ile). */
+  const kuyruk = useRef<XpFarki[]>([]);
+  const gosteriyor = useRef(false);
   const rozetZamani = useRef<number | undefined>(undefined);
+  const sayac = useRef(0);
 
-  const goster = useCallback((fark: XpFarki) => {
-    sayac.current += 1;
-    setRozet({ ...fark, id: sayac.current });
+  // Kuyruktan sirayla goster: arkasinda baska +N bekliyorsa rozet kisa kalir, sonuncusu tam sure kalir.
+  const goster = useCallback(function goster() {
+    const siradaki = kuyruk.current.shift();
     window.clearTimeout(rozetZamani.current);
-    rozetZamani.current = window.setTimeout(() => {
+    if (!siradaki) {
+      gosteriyor.current = false;
       setRozet(null);
-    }, ROZET_SURESI_MS);
-    if (fark.seviyeAtladi || fark.evrim) setKutlama(fark);
+      return;
+    }
+    gosteriyor.current = true;
+    sayac.current += 1;
+    setRozet({ ...siradaki, id: sayac.current });
+    if (siradaki.seviyeAtladi || siradaki.evrim) setKutlama(siradaki);
+    rozetZamani.current = window.setTimeout(
+      goster,
+      kuyruk.current.length > 0 ? ROZET_ARDISIK_SURESI_MS : ROZET_SURESI_MS,
+    );
   }, []);
 
   useEffect(() => {
-    let bitti = false;
+    const d = { bitti: false, calisiyor: false, yeniden: false };
+    // Awaitler arasinda degisebilir: TS daralmasini onlemek icin islevle okunur.
+    const bittiMi = () => d.bitti;
+    const yenidenMi = () => d.yeniden;
     let zamanlayici: number | undefined;
 
-    /** Sunucu XP'yi gecikmeli yazabilir: fark bulunana kadar artan araliklarla yeniden cek. */
-    const kontrol = (taban: MotivasyonOgrenciDurumu, deneme: number) => {
-      const bekle = XP_YENIDEN_CEKME_MS[deneme];
-      if (bekle === undefined) {
-        aktif.current = false;
-        return;
-      }
-      zamanlayici = window.setTimeout(() => {
-        void motivasyonIstek(`kurumlar/${kurumId}/benim`, { sema: MotivasyonOgrenciDurumuSema })
-          .then((yeni) => {
-            if (bitti) return;
-            const fark = xpFarki(taban, yeni);
-            if (!fark) {
-              kontrol(taban, deneme + 1);
-              return;
+    const bekle = (ms: number) =>
+      new Promise<void>((coz) => {
+        zamanlayici = window.setTimeout(coz, ms);
+      });
+
+    /**
+     * Sunucu XP'yi gecikmeli yazabilir: fark bulunana kadar artan araliklarla yeniden cekilir. Dongu
+     * calisirken yeni bir eylem gelirse (`yeniden`) fark bulundugunda taban guncellenip bir tur daha doner:
+     * art arda iki eylemin ikisi de gosterilir (ikincisi yutulmaz).
+     */
+    const dongu = async () => {
+      d.calisiyor = true;
+      try {
+        do {
+          d.yeniden = false;
+          const taban = qc.getQueryData<MotivasyonOgrenciDurumu>(benimAnahtari(kurumId));
+          if (!taban) break;
+          for (const ms of XP_YENIDEN_CEKME_MS) {
+            await bekle(ms);
+            if (bittiMi()) return;
+            let yeni: MotivasyonOgrenciDurumu;
+            try {
+              yeni = await motivasyonIstek(`kurumlar/${kurumId}/benim`, {
+                sema: MotivasyonOgrenciDurumuSema,
+              });
+            } catch {
+              break;
             }
+            if (bittiMi()) return;
+            const farklar = xpFarklari(taban, yeni);
+            if (farklar.length === 0) continue;
             qc.setQueryData(benimAnahtari(kurumId), yeni);
             void qc.invalidateQueries({
               queryKey: motivasyonAnahtari(kurumId),
               predicate: (q) => q.queryKey[2] !== 'benim',
             });
-            aktif.current = false;
-            goster(fark);
-          })
-          .catch(() => {
-            aktif.current = false;
-          });
-      }, bekle);
+            kuyruk.current = xpKuyrugunuSinirla([...kuyruk.current, ...farklar]);
+            if (!gosteriyor.current) goster();
+            break;
+          }
+        } while (yenidenMi() && !bittiMi());
+      } finally {
+        d.calisiyor = false;
+      }
     };
 
     const dinle = () => {
-      if (aktif.current) return;
-      const taban = qc.getQueryData<MotivasyonOgrenciDurumu>(benimAnahtari(kurumId));
-      if (!taban) return;
-      aktif.current = true;
-      kontrol(taban, 0);
+      if (d.calisiyor) {
+        d.yeniden = true;
+        return;
+      }
+      void dongu();
     };
     window.addEventListener(XP_OLAYI, dinle);
     return () => {
-      bitti = true;
+      d.bitti = true;
       window.removeEventListener(XP_OLAYI, dinle);
       window.clearTimeout(zamanlayici);
       window.clearTimeout(rozetZamani.current);
-      aktif.current = false;
     };
   }, [kurumId, qc, goster]);
 

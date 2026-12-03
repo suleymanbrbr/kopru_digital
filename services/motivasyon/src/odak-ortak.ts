@@ -1,14 +1,15 @@
 import { createHash } from 'node:crypto';
 
-import { errorCodes, type Rol } from '@kopru/contracts';
+import { errorCodes, izinVarMi, type Rol } from '@kopru/contracts';
 import { AppError, type AuthContext, type Tx } from '@kopru/service-kit';
 import { sql } from 'drizzle-orm';
 
 import { gunHesapla, kurumBilgisi, modulAcikMi, type Islem } from './ortak.js';
 
 /**
- * Odak, haftanin yildizi ve karakter uclarinin ortak yardimcilari. Yazma izinleri izin sozlugunde yoktur
- * (`oyunlastirma.oku` var, yazma yok): karar rol + kapsamla verilir (rapor: sozluk degistirilmedi).
+ * Odak, haftanin yildizi, karakter, vitrin ve duraklatma uclarinin ortak yardimcilari. Yazma kararlari izin
+ * sozlugundendir (surum 13): `oyunlastirma.yaz` (ogrenci kendi eylemleri), `oyunlastirma.yildiz.ver`,
+ * `oyunlastirma.seri.duraklat`.
  */
 
 export interface Kimlik {
@@ -30,8 +31,9 @@ export function kimlikAl(request: { auth: AuthContext | null }, kurumId: string)
   return { kullaniciId: a.kullaniciId, kurumId, uyelikId: a.uyelikId, rol: a.rol as Rol };
 }
 
-export function ogrenciZorunlu(k: Kimlik): void {
-  if (k.rol !== 'ogrenci') {
+/** Ogrencinin kendi motivasyon eylemleri: `oyunlastirma.yaz` (yalniz ogrencide, kapsam `kendi`). */
+export function ogrenciYazabilir(k: Kimlik): void {
+  if (!izinVarMi(k.rol, 'oyunlastirma.yaz', 'kendi')) {
     throw new AppError(403, errorCodes.izinYok, 'Bu uç yalnızca öğrenciler içindir.');
   }
 }

@@ -23,6 +23,8 @@ export const SORU_BILDIRIM_NEDENLERI: readonly SoruBildirimNedeni[] = [
 
 /** Sartname: soru basina en cok 3 fotograf; ses en cok 180 sn. */
 export const SORU_EN_FAZLA_FOTOGRAF = 3;
+/** Takip sorusu (mesaj) basina en cok 4 ek. */
+export const SORU_MESAJ_EN_FAZLA_EK = 4;
 export const SORU_SES_EN_FAZLA_SN = 180;
 export const SORU_METIN_EN_FAZLA = 4000;
 

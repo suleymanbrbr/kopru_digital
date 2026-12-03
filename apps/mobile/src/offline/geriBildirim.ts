@@ -19,7 +19,7 @@ export interface GeriBildirimYuku {
   not?: string | null;
 }
 
-/** Ekranda gosterilen "verdim" durumu (sunucuda ogrencinin kendi gecmisini listeleyen uc yoktur). */
+/** Ekranda gosterilen "verdim" durumu (sunucu kaydi `GET /geri-bildirimlerim`; yerel kopya yalniz kuyruktakiler icin). */
 export type VerilenGeriBildirim = Omit<GeriBildirimYuku, 'konuId' | 'not'> & {
   konuId: string | null;
   not: string | null;
@@ -35,7 +35,10 @@ export type VerilenGeriBildirim = Omit<GeriBildirimYuku, 'konuId' | 'not'> & {
 export function geriBildirimIsleyicisiKaydet(
   kuyruk: OfflineKuyruk,
   kayit: () => KayitAdapter,
-  secenek: { basarili?: () => void; reddedildi?: (yuk: GeriBildirimYuku) => void } = {},
+  secenek: {
+    basarili?: (yuk: GeriBildirimYuku) => void;
+    reddedildi?: (yuk: GeriBildirimYuku) => void;
+  } = {},
 ) {
   kuyruk.kaydet(GERI_BILDIRIM_TURU, async (is: KuyrukIsi) => {
     const yuk = is.yuk as GeriBildirimYuku;
@@ -54,7 +57,7 @@ export function geriBildirimIsleyicisiKaydet(
       }
       throw e;
     }
-    secenek.basarili?.();
+    secenek.basarili?.(yuk);
   });
 }
 

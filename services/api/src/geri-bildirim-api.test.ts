@@ -275,6 +275,72 @@ describe.skipIf(dbYok())('ders sonu geri bildirimi API', () => {
     });
   });
 
+  describe('kendi geri bildirimlerim', () => {
+    interface BenimYaniti {
+      geri_bildirimler: {
+        ders_id: string;
+        deger: string;
+        not: string | null;
+        baslik: string | null;
+        son_verme_at: string;
+        degistirilebilir: boolean;
+        ogrenci_id: string;
+      }[];
+      sonraki_imlec: string | null;
+    }
+    const benim = (s: Kurulum, token: string, q = '') =>
+      y.app.inject({ url: y.api(s.k, `/geri-bildirimlerim${q}`), headers: bearer(token) });
+
+    it('ogrenci yalniz kendi verdiklerini gorur (yeniden eskiye, imlecli); degistirilebilirlik 24 saat penceresine bagli', async () => {
+      const s = await y.kur({ ogrenciSayisi: 0 });
+      const o = await k.ogrenciEkle(s);
+      const diger = await k.ogrenciEkle(s);
+      const yeni = await k.bitmisDers(s, [o.uyelikId, diger.uyelikId], 60);
+      const eski = await k.bitmisDers(s, [o.uyelikId, diger.uyelikId], 3 * 24 * 60);
+      const verilmemis = await k.bitmisDers(s, [o.uyelikId], 30);
+      expect(verilmemis.id).toBeTruthy();
+      expect(
+        (await ver(s, o.token, eski.id, { deger: 'anlamadim', not: 'Zordu' })).statusCode,
+      ).toBe(200);
+      expect((await ver(s, o.token, yeni.id, { deger: 'anladim' })).statusCode).toBe(200);
+      expect((await ver(s, diger.token, yeni.id, { deger: 'kismen' })).statusCode).toBe(200);
+
+      const tumu = await benim(s, o.token);
+      expect(tumu.statusCode, tumu.body).toBe(200);
+      const govde = tumu.json<BenimYaniti>();
+      expect(govde.geri_bildirimler.map((g) => g.ders_id)).toEqual([yeni.id, eski.id]);
+      expect(govde.geri_bildirimler.every((g) => g.ogrenci_id === o.uyelikId)).toBe(true);
+      expect(govde.geri_bildirimler.map((g) => g.degistirilebilir)).toEqual([true, false]);
+      expect(govde.geri_bildirimler[1]).toMatchObject({ deger: 'anlamadim', not: 'Zordu' });
+      expect(govde.sonraki_imlec).toBeNull();
+
+      const sadece = (await benim(s, o.token, '?sadece_degistirilebilir=true')).json<BenimYaniti>();
+      expect(sadece.geri_bildirimler.map((g) => g.ders_id)).toEqual([yeni.id]);
+
+      const ilkSayfa = (await benim(s, o.token, '?limit=1')).json<BenimYaniti>();
+      expect(ilkSayfa.geri_bildirimler.map((g) => g.ders_id)).toEqual([yeni.id]);
+      const ikinci = (
+        await benim(s, o.token, `?limit=1&imlec=${ilkSayfa.sonraki_imlec ?? ''}`)
+      ).json<BenimYaniti>();
+      expect(ikinci.geri_bildirimler.map((g) => g.ders_id)).toEqual([eski.id]);
+      expect(ikinci.sonraki_imlec).toBeNull();
+      expect((await benim(s, o.token, '?imlec=bozuk')).statusCode).toBe(400);
+    });
+
+    it('personel 403; grup duzeyinde kapaliyken liste bos; baska kurumun ogrencisi bu kurumdan okuyamaz', async () => {
+      const { s, o, ders } = await kurulum();
+      expect((await ver(s, o.token, ders.id, { deger: 'anladim' })).statusCode).toBe(200);
+      for (const token of [s.hoca.token, s.k.token]) {
+        expect((await benim(s, token)).statusCode).toBe(403);
+      }
+      expect((await benim(s, o.token)).json<BenimYaniti>().geri_bildirimler).toHaveLength(1);
+      const yabanci = await y.kurumluKullanici();
+      expect((await benim(s, yabanci.token)).statusCode).toBe(403);
+      await k.modulKapat(s, 'geri_bildirim', 'grup');
+      expect((await benim(s, o.token)).json<BenimYaniti>().geri_bildirimler).toHaveLength(0);
+    });
+  });
+
   describe('personel gorunumleri', () => {
     it('ders karti: ogretmen kendi dersinin geri bildirimlerini ad, deger, konu, not ve sayilarla gorur; baska ogretmen 404', async () => {
       const s = await y.kur({ ogrenciSayisi: 0 });

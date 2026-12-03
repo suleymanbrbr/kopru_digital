@@ -18,14 +18,17 @@ import { oranHesapla, yoklamasiAlinanOgrenciler } from '../ders/index.js';
 import {
   donemAlani,
   gorunenAdlar,
+  kapaliGruplariBul,
   kapsamdakiGruplar,
   kapsamdakiOgrenciler,
+  kimliklerDisindaKosulu,
   modulAcikMi,
   raporDonemi,
   requirePermission,
   type RaporDonemBilgisi,
   type YetkiBaglami,
 } from '../hesap/index.js';
+import { ogrencilerIcinModulKapali } from './deneme-deposu.js';
 
 /**
  * Yonetici paneli: ogrenme modulunun gostergeleri (odev, plan, soru) ve etkin ogrenci sayisi.
@@ -45,7 +48,10 @@ import {
  *    plan gorevi tamamlayan veya soru soran ogrenci sayisi.
  *  - Kirilimlar: ogrenci tabanli gostergelerde grup = ogrencinin etkin grup uyeligi (birden cok grupta
  *    olan ogrenci her grupta sayilir); kurum satiri kapsamdaki etkin ogrencilerin tumudur (grupsuz dahil).
- *  - Modul kapali (`odev` / `haftalik_plan` / `soru_sor`, kurum duzeyi) ise ilgili gosterge `null`.
+ *  - Modul kapali (`odev` / `haftalik_plan` / `soru_sor`, kurum duzeyi) ise ilgili gosterge `null`. Kademe ya da
+ *    grup duzeyinde kapaliysa: etkin gruplarinin hepsinde (ya da kademesinde) kapali ogrencilerin verisi kurum ve
+ *    ogretmen toplamlarina girmez (yazma kuraliyla ayni, `ogrencilerIcinModulKapali`), kapali grubun satirinda
+ *    gosterge `null` olur (ADR 0004).
  */
 
 const kurumParamSema = z.object({ kurum_id: z.uuid() });
@@ -100,6 +106,31 @@ const planPenceresi = (d: RaporDonemBilgisi) => sql`
   and pg.gun >= ${d.baslangic}::date and pg.gun <= ${d.bitis}::date
   and (pg.gun < ${d.bitis}::date or pg.durum <> 'bekliyor')`;
 
+interface ModulSinirlari {
+  /** Etkin gruplarinin hepsinde (ya da kademesinde) modulu kapali ogrenciler. */
+  ogrenciler: Set<string>;
+  /** Modulu (kademe ve kurum duzeyi dahil) kapali gruplar. */
+  gruplar: Set<string>;
+}
+
+/** Kademe/grup duzeyi modul kapatma: ADR 0004; ogrenci kurali yazma yollariyla (deneme-deposu) ayni. */
+async function modulSinirlari(
+  tx: Tx,
+  y: YetkiBaglami,
+  modul: ModulKodu,
+  acik: boolean,
+): Promise<ModulSinirlari> {
+  if (!acik) return { ogrenciler: new Set(), gruplar: new Set() };
+  const adaylar = await tx.execute<{ id: string; kademe_id: string | null }>(
+    sql`select id, kademe_id from hesap.uyelikler where id in ${kapsamdakiOgrenciler(tx, y)}`,
+  );
+  const [ogrenciler, gruplar] = await Promise.all([
+    ogrencilerIcinModulKapali(tx, y.kurumId, adaylar, modul),
+    kapaliGruplariBul(tx, y.kurumId, modul),
+  ]);
+  return { ogrenciler, gruplar };
+}
+
 export async function ogrenmeRaporOzeti(
   tx: Tx,
   y: YetkiBaglami,
@@ -112,6 +143,11 @@ export async function ogrenmeRaporOzeti(
     modulAcikMi(tx, y.kurumId, 'haftalik_plan'),
     modulAcikMi(tx, y.kurumId, 'soru_sor'),
   ]);
+  const [odevSinir, planSinir, soruSinir] = await Promise.all([
+    modulSinirlari(tx, y, 'odev', odevAcik),
+    modulSinirlari(tx, y, 'haftalik_plan', planAcik),
+    modulSinirlari(tx, y, 'soru_sor', soruAcik),
+  ]);
 
   const odev = odevAcik
     ? await tx.execute<KirilimSatiri>(
@@ -122,7 +158,8 @@ export async function ogrenmeRaporOzeti(
                 (oo.durum in ('teslim_edildi', 'incelendi', 'tekrar_istendi'))::int as bir, null::int as sn
               from ogrenme.ogrenci_odevleri oo join ogrenme.odevler o on o.id = oo.odev_id
               where oo.kurum_id = ${y.kurumId}::uuid and ${odevPenceresi(d)}
-                and oo.ogrenci_id in ${ogrenciler}`,
+                and oo.ogrenci_id in ${ogrenciler}
+                and ${kimliklerDisindaKosulu(sql`oo.ogrenci_id`, odevSinir.ogrenciler)}`,
           ODEV_OZET,
         ),
       )
@@ -136,7 +173,8 @@ export async function ogrenmeRaporOzeti(
                 (pg.durum = 'tamam')::int as bir, null::int as sn
               from ogrenme.plan_gorevleri pg join ogrenme.haftalik_planlar hp on hp.id = pg.plan_id
               where pg.kurum_id = ${y.kurumId}::uuid and ${planPenceresi(d)}
-                and pg.ogrenci_id in ${ogrenciler}`,
+                and pg.ogrenci_id in ${ogrenciler}
+                and ${kimliklerDisindaKosulu(sql`pg.ogrenci_id`, planSinir.ogrenciler)}`,
           ODEV_OZET,
         ),
       )
@@ -152,7 +190,8 @@ export async function ogrenmeRaporOzeti(
               from ogrenme.sorular s
               where s.kurum_id = ${y.kurumId}::uuid
                 and s.created_at >= ${d.alt}::timestamptz and s.created_at < ${d.ust}::timestamptz
-                and s.ogrenci_id in ${ogrenciler}`,
+                and s.ogrenci_id in ${ogrenciler}
+                and ${kimliklerDisindaKosulu(sql`s.ogrenci_id`, soruSinir.ogrenciler)}`,
           SORU_OZET,
         ),
       )
@@ -187,13 +226,16 @@ export async function ogrenmeRaporOzeti(
     satirlar: KirilimSatiri[] | null,
     tur: KirilimSatiri['tur'],
     k: string | null,
+    sinir: ModulSinirlari,
   ) => {
     if (satirlar === null) return null;
+    if (tur === 'grup' && k !== null && sinir.gruplar.has(k)) return null;
     const s = bul(satirlar, tur, k);
     return { pay: s.a, payda: s.b, oran: oranHesapla(s.a, s.b) };
   };
   const soruGostergesi = (tur: KirilimSatiri['tur'], k: string | null) => {
     if (soru === null) return null;
+    if (tur === 'grup' && k !== null && soruSinir.gruplar.has(k)) return null;
     const s = bul(soru, tur, k);
     return {
       soru_sayisi: s.a,
@@ -203,8 +245,8 @@ export async function ogrenmeRaporOzeti(
     };
   };
   const gosterge = (tur: KirilimSatiri['tur'], k: string | null) => ({
-    odev: oranli(odev, tur, k),
-    plan: oranli(plan, tur, k),
+    odev: oranli(odev, tur, k, odevSinir),
+    plan: oranli(plan, tur, k, planSinir),
     soru: soruGostergesi(tur, k),
   });
   const anahtarlar = (
@@ -242,10 +284,21 @@ interface Suzgec {
   ogretmenId?: string | undefined;
 }
 
-async function modulKapisi(tx: Tx, y: YetkiBaglami, modul: ModulKodu): Promise<void> {
+/** Kurum duzeyi kapali: 403. Grup/kademe duzeyi: suzgeci kapali bir grupsa 403, kapali ogrenciler listeden duser. */
+async function modulKapisi(
+  tx: Tx,
+  y: YetkiBaglami,
+  modul: ModulKodu,
+  grupId?: string,
+): Promise<ModulSinirlari> {
   if (!(await modulAcikMi(tx, y.kurumId, modul))) {
     throw new AppError(403, errorCodes.modulKapali, 'Bu özellik kurumunuzda kapalı.');
   }
+  const sinir = await modulSinirlari(tx, y, modul, true);
+  if (grupId && sinir.gruplar.has(grupId)) {
+    throw new AppError(403, errorCodes.modulKapali, 'Bu özellik bu grup için kapalı.');
+  }
+  return sinir;
 }
 
 /** Ogrenci satirina grup suzgeci (grup kapsamda olmali; ogrenci grubun etkin uyesi). */
@@ -257,7 +310,7 @@ const grupSuzgeci = (tx: Tx, y: YetkiBaglami, kolon: SQL, grupId?: string): SQL 
     : sql``;
 
 async function odevListesi(tx: Tx, y: YetkiBaglami, donem: RaporDonemi, f: Suzgec) {
-  await modulKapisi(tx, y, 'odev');
+  const sinir = await modulKapisi(tx, y, 'odev', f.grupId);
   const d = await raporDonemi(tx, y.kurumId, donem);
   const satirlar = await tx.execute<{
     ogrenci_odev_id: string;
@@ -274,6 +327,7 @@ async function odevListesi(tx: Tx, y: YetkiBaglami, donem: RaporDonemi, f: Suzge
     from ogrenme.ogrenci_odevleri oo join ogrenme.odevler o on o.id = oo.odev_id
     where oo.kurum_id = ${y.kurumId}::uuid and ${odevPenceresi(d)} and oo.durum = 'atandi'
       and oo.ogrenci_id in ${kapsamdakiOgrenciler(tx, y)}
+      and ${kimliklerDisindaKosulu(sql`oo.ogrenci_id`, sinir.ogrenciler)}
       ${grupSuzgeci(tx, y, sql`oo.ogrenci_id`, f.grupId)}
       ${f.ogretmenId ? sql`and o.veren_id = ${f.ogretmenId}::uuid` : sql``}
     order by coalesce(oo.son_teslim_at, o.son_teslim_at), oo.id
@@ -292,7 +346,7 @@ async function odevListesi(tx: Tx, y: YetkiBaglami, donem: RaporDonemi, f: Suzge
 }
 
 async function planListesi(tx: Tx, y: YetkiBaglami, donem: RaporDonemi, f: Suzgec) {
-  await modulKapisi(tx, y, 'haftalik_plan');
+  const sinir = await modulKapisi(tx, y, 'haftalik_plan', f.grupId);
   const d = await raporDonemi(tx, y.kurumId, donem);
   const satirlar = await tx.execute<{
     ogrenci_id: string;
@@ -312,6 +366,7 @@ async function planListesi(tx: Tx, y: YetkiBaglami, donem: RaporDonemi, f: Suzge
     from ogrenme.plan_gorevleri pg join ogrenme.haftalik_planlar hp on hp.id = pg.plan_id
     where pg.kurum_id = ${y.kurumId}::uuid and ${planPenceresi(d)}
       and pg.ogrenci_id in ${kapsamdakiOgrenciler(tx, y)}
+      and ${kimliklerDisindaKosulu(sql`pg.ogrenci_id`, sinir.ogrenciler)}
       ${grupSuzgeci(tx, y, sql`pg.ogrenci_id`, f.grupId)}
       ${f.ogretmenId ? sql`and hp.hazirlayan_id = ${f.ogretmenId}::uuid` : sql``}
     group by pg.ogrenci_id
@@ -340,7 +395,7 @@ async function planListesi(tx: Tx, y: YetkiBaglami, donem: RaporDonemi, f: Suzge
 }
 
 async function soruListesi(tx: Tx, y: YetkiBaglami, donem: RaporDonemi, f: Suzgec) {
-  await modulKapisi(tx, y, 'soru_sor');
+  const sinir = await modulKapisi(tx, y, 'soru_sor', f.grupId);
   const d = await raporDonemi(tx, y.kurumId, donem);
   const satirlar = await tx.execute<{
     soru_id: string;
@@ -360,6 +415,7 @@ async function soruListesi(tx: Tx, y: YetkiBaglami, donem: RaporDonemi, f: Suzge
     where s.kurum_id = ${y.kurumId}::uuid
       and s.created_at >= ${d.alt}::timestamptz and s.created_at < ${d.ust}::timestamptz
       and s.ogrenci_id in ${kapsamdakiOgrenciler(tx, y)}
+      and ${kimliklerDisindaKosulu(sql`s.ogrenci_id`, sinir.ogrenciler)}
       ${grupSuzgeci(tx, y, sql`s.ogrenci_id`, f.grupId)}
       ${f.ogretmenId ? sql`and s.ilk_cevaplayan_id = ${f.ogretmenId}::uuid` : sql``}
     order by (s.ilk_cevap_at - s.created_at) desc nulls first, s.id

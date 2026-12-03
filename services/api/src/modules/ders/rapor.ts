@@ -14,6 +14,8 @@ import { z } from 'zod';
 import {
   donemAlani,
   gorunenAdlar,
+  kimliklerDisindaKosulu,
+  kapaliGruplariBul,
   kapsamdakiGruplar,
   kapsamdakiOgrenciler,
   modulAcikMi,
@@ -34,7 +36,9 @@ import {
  *    `anladim` / tum geri bildirimler (`anladim`, `kismen`, `anlamadim`). Hesap, `/geri-bildirim/ozet`
  *    ile ayni olcutu (ders bitis gunu) kullanir; orada ogretmen/brans, burada grup kirilimi da vardir.
  *  - Kirilimlar: grup = dersin grubu; ogretmen = dersin ogretmeni. Kurum satiri kapsamdaki tum dersler.
- *  - Modul kapali (`yoklama` / `geri_bildirim`, kurum duzeyi) ise ilgili gosterge `null`.
+ *  - Modul kapali (`yoklama` / `geri_bildirim`, kurum duzeyi) ise ilgili gosterge `null`. Grup (ve kademe)
+ *    duzeyinde kapaliysa o grubun dersleri kurum ve ogretmen toplamlarina girmez, grup satirinda gosterge
+ *    `null` olur (ADR 0004; okuma uclarindaki "kapali grubun verisi disarida" kalibi).
  */
 
 const kurumParamSema = z.object({ kurum_id: z.uuid() });
@@ -83,6 +87,10 @@ export async function dersRaporOzeti(
     modulAcikMi(tx, y.kurumId, 'yoklama'),
     modulAcikMi(tx, y.kurumId, 'geri_bildirim'),
   ]);
+  const [yoklamaKapali, geriBildirimKapali] = await Promise.all([
+    yoklamaAcik ? kapaliGruplariBul(tx, y.kurumId, 'yoklama') : new Set<string>(),
+    geriBildirimAcik ? kapaliGruplariBul(tx, y.kurumId, 'geri_bildirim') : new Set<string>(),
+  ]);
 
   const devam = yoklamaAcik
     ? await tx.execute<OranSatiri>(
@@ -93,6 +101,7 @@ export async function dersRaporOzeti(
           where yk.kurum_id = ${y.kurumId}::uuid and d.durum <> 'iptal'
             and d.baslangic_at >= ${d.alt}::timestamptz and d.baslangic_at < ${d.ust}::timestamptz
             and yk.ogrenci_id in ${ogrenciler}
+            and ${kimliklerDisindaKosulu(sql`d.grup_id`, yoklamaKapali)}
             and ${grupKapsamKosulu(tx, y, sql`d.grup_id`)}`),
       )
     : null;
@@ -105,12 +114,19 @@ export async function dersRaporOzeti(
           where gb.kurum_id = ${y.kurumId}::uuid
             and d.bitis_at >= ${d.alt}::timestamptz and d.bitis_at < ${d.ust}::timestamptz
             and gb.ogrenci_id in ${ogrenciler}
+            and ${kimliklerDisindaKosulu(sql`d.grup_id`, geriBildirimKapali)}
             and ${grupKapsamKosulu(tx, y, sql`d.grup_id`)}`),
       )
     : null;
 
-  const bul = (satirlar: OranSatiri[] | null, tur: OranSatiri['tur'], anahtar: string | null) => {
+  const bul = (
+    satirlar: OranSatiri[] | null,
+    tur: OranSatiri['tur'],
+    anahtar: string | null,
+    kapali: ReadonlySet<string>,
+  ) => {
     if (satirlar === null) return null;
+    if (tur === 'grup' && anahtar !== null && kapali.has(anahtar)) return null;
     const s = satirlar.find((x) => x.tur === tur && x.anahtar === anahtar);
     return oranli(s?.pay ?? 0, s?.payda ?? 0);
   };
@@ -122,8 +138,8 @@ export async function dersRaporOzeti(
     ),
   ];
   const gosterge = (tur: OranSatiri['tur'], anahtar: string | null) => ({
-    devam: bul(devam, tur, anahtar),
-    anladim: bul(anladim, tur, anahtar),
+    devam: bul(devam, tur, anahtar, yoklamaKapali),
+    anladim: bul(anladim, tur, anahtar, geriBildirimKapali),
   });
   return {
     ...donemAlani(d, y),
@@ -142,6 +158,8 @@ export async function yoklamasiAlinanOgrenciler(
   y: YetkiBaglami,
   d: Pick<RaporDonemBilgisi, 'yediAlt'>,
 ): Promise<string[]> {
+  // Grubunda `yoklama` modulu kapali olan dersler "yoklamasi alinan" sayilmaz.
+  const kapali = await kapaliGruplariBul(tx, y.kurumId, 'yoklama');
   const satirlar = await tx.execute<{ ogrenci_id: string }>(sql`
     select distinct yk.ogrenci_id
     from ders.yoklamalar yk
@@ -149,6 +167,7 @@ export async function yoklamasiAlinanOgrenciler(
     where yk.kurum_id = ${y.kurumId}::uuid and yk.durum in ('geldi', 'gec') and dd.durum <> 'iptal'
       and dd.baslangic_at >= ${d.yediAlt}::timestamptz and dd.baslangic_at <= now()
       and yk.ogrenci_id in ${kapsamdakiOgrenciler(tx, y)}
+      and ${kimliklerDisindaKosulu(sql`dd.grup_id`, kapali)}
       and ${grupKapsamKosulu(tx, y, sql`dd.grup_id`)}`);
   return satirlar.map((s) => s.ogrenci_id);
 }
@@ -176,7 +195,16 @@ async function ogrenciListesi(
   if (!(await modulAcikMi(tx, y.kurumId, gosterge === 'devam' ? 'yoklama' : 'geri_bildirim'))) {
     throw new AppError(403, errorCodes.modulKapali, 'Bu özellik kurumunuzda kapalı.');
   }
-  const ek = sql`${suzgec.grupId ? sql`and d.grup_id = ${suzgec.grupId}::uuid` : sql``}
+  const kapali = await kapaliGruplariBul(
+    tx,
+    y.kurumId,
+    gosterge === 'devam' ? 'yoklama' : 'geri_bildirim',
+  );
+  if (suzgec.grupId && kapali.has(suzgec.grupId)) {
+    throw new AppError(403, errorCodes.modulKapali, 'Bu özellik bu grup için kapalı.');
+  }
+  const ek = sql`and ${kimliklerDisindaKosulu(sql`d.grup_id`, kapali)}
+    ${suzgec.grupId ? sql`and d.grup_id = ${suzgec.grupId}::uuid` : sql``}
     ${suzgec.ogretmenId ? sql`and d.ogretmen_id = ${suzgec.ogretmenId}::uuid` : sql``}`;
   const satirlar = await tx.execute<{
     ogrenci_id: string;

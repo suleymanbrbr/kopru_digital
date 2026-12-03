@@ -58,6 +58,23 @@ export const MotivasyonBeceriSema = z.object({
   puan: z.number().int().min(0),
 });
 
+/** Vitrinde en cok bu kadar rozet (sartname: profilde secilen 3 rozet). */
+export const ROZET_VITRIN_ENFAZLA = 3;
+
+/** `PUT .../benim/rozet-vitrini`: vitrinin tamami (sira onemli; bos dizi vitrini bosaltir). */
+export const RozetVitriniYazIstegiSema = z
+  .object({
+    rozet_kodlari: z.array(z.string().min(1).max(64)).max(ROZET_VITRIN_ENFAZLA),
+  })
+  .refine((g) => new Set(g.rozet_kodlari).size === g.rozet_kodlari.length, {
+    message: 'Rozet kodları tekrar edemez.',
+    path: ['rozet_kodlari'],
+  });
+export const RozetVitriniYanitiSema = z.object({
+  vitrin: z.array(z.string()).max(ROZET_VITRIN_ENFAZLA),
+});
+export type RozetVitriniYazIstegi = z.infer<typeof RozetVitriniYazIstegiSema>;
+
 export const MotivasyonKazanilanRozetSema = z.object({
   kod: z.string(),
   ad: z.string(),
@@ -130,6 +147,8 @@ export const MotivasyonOgrenciDurumuSema = z.object({
   rozetler: z.object({
     kazanilan: z.array(MotivasyonKazanilanRozetSema),
     kilitli: z.array(MotivasyonKilitliRozetSema),
+    /** Vitrin: ogrencinin sectigi (en cok 3) kazanilmis rozetin kodu, vitrin sirasiyla. */
+    vitrin: z.array(z.string()).max(ROZET_VITRIN_ENFAZLA),
   }),
   karakter: MotivasyonKarakterSema.nullable(),
   seri: MotivasyonSeriOzetiSema,

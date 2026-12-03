@@ -1,9 +1,16 @@
 import { t, type MessageKey } from '@kopru/i18n';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 
-import { SORU_BILDIRIM_NEDENLERI, type SoruBildirimNedeni } from '../../api/soruTipleri';
+import {
+  SORU_BILDIRIM_NEDENLERI,
+  SORU_MESAJ_EN_FAZLA_EK,
+  type SoruBildirimNedeni,
+} from '../../api/soruTipleri';
+import { galeridenAl, kameradanAl } from '../../foto/al';
+import { fotoHazirla } from '../../foto/hazirla';
+import { yeniIstekId } from '../../lib/kimlik';
 import { bransAdi } from '../../ogrenme/konu';
 import { GonderimKartlari } from '../../soru/GonderimKartlari';
 import { MesajKarti, Kucukresim } from '../../soru/Mesaj';
@@ -71,22 +78,62 @@ function BildirFormu({ id, kapat }: { id: string; kapat: () => void }) {
   );
 }
 
+/** Takip sorusu: metin + en cok 4 fotograf (istege bagli; sikistirilir, kuyruga alinip yuklenir). */
 function TakipFormu({ id, hak }: { id: string; hak: number }) {
   const { gonderim } = useServisler();
   const [metin, setMetin] = useState('');
   const [mesgul, setMesgul] = useState(false);
+  const [fotolar, setFotolar] = useState<{ id: string; uri: string; en: number; boy: number }[]>(
+    [],
+  );
+  const [hata, setHata] = useState<string | null>(null);
   const bos = metin.trim().length === 0;
+  const kalan = SORU_MESAJ_EN_FAZLA_EK - fotolar.length;
+
+  async function ekle(s: Awaited<ReturnType<typeof galeridenAl>>) {
+    if (s.durum === 'izin' || s.durum === 'yok') {
+      setHata(t('mobil.soru.ogrenci.kameraYok'));
+      return;
+    }
+    if (s.durum !== 'tamam') return;
+    setHata(null);
+    try {
+      const hazirlar: { id: string; uri: string; en: number; boy: number }[] = [];
+      for (const f of s.fotograflar.slice(0, Math.max(0, kalan))) {
+        const h = await fotoHazirla(f.uri, { genislik: f.genislik, yukseklik: f.yukseklik });
+        hazirlar.push({ id: yeniIstekId(), uri: h.uri, en: h.genislik, boy: h.yukseklik });
+      }
+      setFotolar((l) => [...l, ...hazirlar]);
+    } catch {
+      setHata(t('mobil.soru.hata.dosya_islenemedi'));
+    }
+  }
+
   async function yolla() {
     if (bos) return;
     setMesgul(true);
+    const dosyalar: Parameters<typeof gonderim.baslat>[0]['dosyalar'] = {};
+    fotolar.forEach((f, i) => {
+      dosyalar[`f${String(i)}`] = {
+        tur: 'soru_fotografi',
+        mimeTipi: 'image/jpeg',
+        yerelUri: f.uri,
+      };
+    });
     await gonderim.baslat({
       tur: 'takip',
       hedefId: id,
       baslik: t('mobil.soru.detay.takipSorusu'),
-      govde: { tur: 'takip', soruId: id, metin: metin.trim(), ekler: [] },
-      dosyalar: {},
+      govde: {
+        tur: 'takip',
+        soruId: id,
+        metin: metin.trim(),
+        ekler: fotolar.map((_, i) => ({ tur: 'fotograf' as const, dosya: `f${String(i)}` })),
+      },
+      dosyalar,
     });
     setMetin('');
+    setFotolar([]);
     setMesgul(false);
   }
   return (
@@ -100,6 +147,57 @@ function TakipFormu({ id, hak }: { id: string; hak: number }) {
         maxLength={1000}
         style={{ minHeight: 64, textAlignVertical: 'top' }}
       />
+      <View className="gap-2" testID="takip-fotolar">
+        <Metin varyant="etiket">
+          {t('mobil.soru.detay.takipFoto', { n: fotolar.length, en: SORU_MESAJ_EN_FAZLA_EK })}
+        </Metin>
+        <View className="flex-row flex-wrap gap-2">
+          {fotolar.map((f, i) => (
+            <View key={f.id} className="gap-1" style={{ width: 88 }}>
+              <Image
+                source={{ uri: f.uri }}
+                style={{ width: 88, aspectRatio: f.en / f.boy, borderRadius: 8 }}
+                accessibilityLabel={t('mobil.soru.ogrenci.fotografEtiketi', { n: i + 1 })}
+              />
+              <Dugme
+                varyant="hayalet"
+                etiket={t('mobil.soru.ogrenci.fotografSil')}
+                accessibilityLabel={`${t('mobil.soru.ogrenci.fotografSil')}: ${t('mobil.soru.ogrenci.fotografEtiketi', { n: i + 1 })}`}
+                onPress={() => {
+                  setFotolar((l) => l.filter((x) => x.id !== f.id));
+                }}
+              />
+            </View>
+          ))}
+        </View>
+        {kalan > 0 ? (
+          <View className="flex-row gap-2">
+            <Dugme
+              className="flex-1"
+              varyant="ikincil"
+              etiket={t('mobil.soru.ogrenci.kameraIleCek')}
+              onPress={() => {
+                void kameradanAl().then(ekle);
+              }}
+              testID="takip-kamera"
+            />
+            <Dugme
+              className="flex-1"
+              varyant="ikincil"
+              etiket={t('mobil.soru.ogrenci.galeridenSec')}
+              onPress={() => {
+                void galeridenAl(kalan).then(ekle);
+              }}
+              testID="takip-galeri"
+            />
+          </View>
+        ) : null}
+        {hata ? (
+          <Metin varyant="ikincil" className="text-hata" accessibilityRole="alert">
+            {hata}
+          </Metin>
+        ) : null}
+      </View>
       <Metin varyant="kucuk">{t('mobil.soru.detay.takipHak', { n: hak })}</Metin>
       <Dugme
         etiket={t('mobil.soru.detay.takipGonder')}

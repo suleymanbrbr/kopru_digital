@@ -271,8 +271,14 @@ export function servisleriKur(): Servisler {
   odakRef.current = odak;
 
   geriBildirimIsleyicisiKaydet(kuyruk, () => adaptorler.kayit, {
-    basarili: () => {
-      void queryClient.invalidateQueries({ queryKey: ['geri-bildirim'] });
+    basarili: (yuk) => {
+      // Sunucu kaydi yenilenince iyimser yerel kopya silinir (kart arada eski haline donmesin).
+      void queryClient.invalidateQueries({ queryKey: ['geri-bildirim'] }).then(() => {
+        const kapsam = oturum.depo.al();
+        if (kapsam.asama === 'giris' && kapsam.aktif) {
+          geriBildirimDeposu.kaldir(kapsam.aktif.uyelik.uyelikId, yuk.dersId);
+        }
+      });
       void xp.eylemTamam();
     },
     reddedildi: (yuk) => {

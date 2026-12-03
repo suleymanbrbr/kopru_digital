@@ -26,6 +26,7 @@ import { BolumKapisi } from '@/components/kabuk/bolum-yer-tutucu';
 import { SayfaBasligi } from '@/components/kabuk/sayfa-basligi';
 import { OgrenciSecimi, Sekmeler } from '@/components/ogrenme/ortak';
 import { Alan } from '@/components/operasyon/ortak';
+import { Dugme } from '@/components/ui/button';
 import { Rozet } from '@/components/ui/rozet';
 import { Secim } from '@/components/ui/secim';
 import { useKurum } from '@/kurum/baglam';
@@ -361,6 +362,8 @@ const ONAY_TONU = { bekliyor: 'uyari', onaylandi: 'basari', reddedildi: 'hata' }
 
 function DenemelerimListesi({ kurumId }: { kurumId: string }) {
   const veri = useDenemelerim(kurumId, '');
+  const [duzeltilen, setDuzeltilen] = useState<DenemeTipi | null>(null);
+  const [mesaj, setMesaj] = useState<string | null>(null);
   if (veri.isPending) return <ListeIskeleti satir={3} />;
   if (veri.isError) {
     return (
@@ -376,6 +379,37 @@ function DenemelerimListesi({ kurumId }: { kurumId: string }) {
       aria-label={t('ogrenme.deneme.denemelerim')}
       className="rounded-buyuk border border-kenar bg-yuzey"
     >
+      {mesaj ? (
+        <p role="status" className="px-4 pt-3 text-sm text-basari">
+          {mesaj}
+        </p>
+      ) : null}
+      {duzeltilen ? (
+        <div className="flex flex-col gap-2 p-4">
+          <p className="text-sm text-metin-ikincil">{t('ogrenme.deneme.duzeltNotu')}</p>
+          <DenemeFormu
+            key={duzeltilen.id}
+            kurumId={kurumId}
+            ogrenciModu
+            duzelt={duzeltilen}
+            bitti={(m) => {
+              setDuzeltilen(null);
+              setMesaj(m);
+            }}
+          />
+          <div className="flex justify-end">
+            <Dugme
+              type="button"
+              gorunum="ikincil"
+              onClick={() => {
+                setDuzeltilen(null);
+              }}
+            >
+              {t('ortak.vazgec')}
+            </Dugme>
+          </div>
+        </div>
+      ) : null}
       {veri.denemeler.length === 0 ? (
         <BosDurum
           className="py-14"
@@ -405,6 +439,22 @@ function DenemelerimListesi({ kurumId }: { kurumId: string }) {
                 <p className="rounded-orta bg-hata-yumusak px-3 py-2 text-sm text-hata">
                   {t('ogrenme.deneme.redNedeniGoster', { neden: d.red_nedeni })}
                 </p>
+              ) : null}
+              {d.onay_durumu === 'reddedildi' ? (
+                <div>
+                  <Dugme
+                    type="button"
+                    gorunum="ikincil"
+                    boyut="sm"
+                    onClick={() => {
+                      setMesaj(null);
+                      setDuzeltilen(d);
+                    }}
+                  >
+                    {t('ogrenme.deneme.duzelt')}
+                    <span className="sr-only"> {d.ad}</span>
+                  </Dugme>
+                </div>
               ) : null}
             </li>
           ))}

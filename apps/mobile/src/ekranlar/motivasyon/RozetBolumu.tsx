@@ -99,7 +99,7 @@ interface Props {
 }
 
 /**
- * Rozetler: vitrin (secilen en cok 3 rozet, yerelde saklanir), kazanilanlar ve ilerlemeli kilitliler.
+ * Rozetler: vitrin (secilen en cok 3 rozet, sunucuda saklanir), kazanilanlar ve ilerlemeli kilitliler.
  * Gizli rozetler kazanilana kadar sunucudan gelmez.
  */
 export function RozetBolumu({ rozetler, vitrin, vitrinDegistir }: Props) {

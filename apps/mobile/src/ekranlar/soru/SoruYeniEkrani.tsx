@@ -1,6 +1,6 @@
 import { t } from '@kopru/i18n';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, Image, View } from 'react-native';
 
 import { SORU_EN_FAZLA_FOTOGRAF } from '../../api/soruTipleri';
@@ -21,7 +21,7 @@ import { Kart } from '../../ui/Kart';
 import { Metin } from '../../ui/Metin';
 import { MetinGirdisi } from '../../ui/MetinGirdisi';
 import { useAktif, useServisler } from '../../uygulama/baglam';
-import { useSaatDilimi } from '../../uygulama/operasyon';
+import { useKurumBransler, useSaatDilimi } from '../../uygulama/operasyon';
 import { useGonderimler, useSoruKotasi } from '../../uygulama/soru';
 import { bekleyenSoruSayisi } from '../../yukleme/gonderim';
 import { KONU_SECIMI_BOS, KonuSecici, type KonuSecimi } from '../KonuSecici';
@@ -72,7 +72,10 @@ export function SoruYeniEkrani() {
   const [denendi, setDenendi] = useState(false);
 
   // Son secilen ders (acilistaki degeri) basa alinir; secim degisince siralama oynamaz.
-  const [siralama] = useState(() => bransSirasi(secim.bransKodu));
+  // Liste kurumda kullanilabilen branslardir (atanmamis brans secilince 422 alinirdi); yanit gelene kadar yedek liste.
+  const kurumBransleri = useKurumBransler();
+  const [ilkSon] = useState(() => secim.bransKodu);
+  const siralama = useMemo(() => bransSirasi(ilkSon, kurumBransleri), [ilkSon, kurumBransleri]);
   const kota = kotaSorgu.data
     ? kotaGorunumu(kotaSorgu.data, bekleyenSoruSayisi(gonderimler), tz)
     : null;

@@ -49,7 +49,12 @@ export { servisBelirteciUret, type ServisBelirteciIstegi } from './servis-belirt
 // Gelistirme araclari (scripts/platform-belirteci.ts): JWT imza anahtari deposu ve audience.
 export { AnahtarDeposu } from './anahtarlar.js';
 export { JWT_AUDIENCE } from './erisim-belirteci.js';
-export { modulAcikMi, type ModulBaglami } from './modul-ayarlari.js';
+export {
+  kimliklerDisindaKosulu,
+  kapaliGruplariBul,
+  modulAcikMi,
+  type ModulBaglami,
+} from './modul-ayarlari.js';
 export {
   LogSmsGonderici,
   YakalayanSmsGonderici,

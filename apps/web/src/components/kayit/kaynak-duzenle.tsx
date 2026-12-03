@@ -102,10 +102,18 @@ function Form({
 
   const kaydet = useMutation({
     mutationFn: (govde: Record<string, unknown>) =>
-      dersIstek(`kurumlar/${kurumId}/kaynaklar/${k.id}`, { yontem: 'PATCH', govde }),
+      // Iyimser kilit: okudugumuz surum gonderilir (baskasi araya girdiyse 409 `surum_cakismasi`).
+      dersIstek(`kurumlar/${kurumId}/kaynaklar/${k.id}`, {
+        yontem: 'PATCH',
+        govde: { ...govde, surum: k.surum },
+      }),
     onSuccess: async () => {
       await yenile();
       bitti();
+    },
+    // Cakismada guncel kayit yeniden okunur; kullanici formu yenilenen halle tekrar gonderir.
+    onError: () => {
+      void yenile();
     },
   });
 

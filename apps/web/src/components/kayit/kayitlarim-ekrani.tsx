@@ -48,6 +48,7 @@ type Satir = z.infer<typeof KayitlarimSatiriSema>;
 interface Sayfa {
   kayitlar: Satir[];
   sonraki_imlec: string | null;
+  izlenmemis_sayisi: number;
 }
 
 export function KayitlarimEkrani() {
@@ -71,6 +72,8 @@ function KayitlarimIcerigi() {
   const q = useKayitlarim(kurumId, suzgec, !gecersiz);
   const [bildirim, setBildirim] = useState<Bildirim>(null);
   const suzuldu = suzgecSayisi(suzgec) > 0;
+  /** Sunucunun sayfadan bagimsiz sayisi (suzgece uyan izlenmemis kayitlar). */
+  const izlenmemis = q.data?.pages[0]?.izlenmemis_sayisi ?? 0;
 
   return (
     <>
@@ -81,6 +84,11 @@ function KayitlarimIcerigi() {
       <div className="mb-4 empty:hidden">
         <BildirimKutusu bildirim={bildirim} />
       </div>
+      {izlenmemis > 0 ? (
+        <p className="mb-3 text-sm font-medium" data-testid="izlenmemis-sayisi">
+          {t('kayitGeriBildirim.kayitlarim.izlenmemis', { n: izlenmemis })}
+        </p>
+      ) : null}
       {kayitParam ? (
         <BildirimdenGelen
           kurumId={kurumId}
@@ -259,16 +267,23 @@ function KayitAyrintisi({
   const onbellegiIsle = () => {
     qc.setQueriesData<InfiniteData<Sayfa>>(
       { queryKey: [...kayitAnahtari(kurumId), 'kayitlarim'] },
-      (veri) =>
-        veri && 'pages' in veri
-          ? {
-              ...veri,
-              pages: veri.pages.map((s) => ({
-                ...s,
-                kayitlar: s.kayitlar.map((x) => (x.id === k.id ? { ...x, izlendi: true } : x)),
-              })),
-            }
-          : veri,
+      (veri) => {
+        if (!veri || !('pages' in veri)) return veri;
+        // Sunucu sayisi tum sayfalar icin ayni; bu kayit ilk kez izleniyorsa her sayfada bir azalir.
+        const yeniIzleme = veri.pages.some((s) =>
+          s.kayitlar.some((x) => x.id === k.id && !x.izlendi),
+        );
+        return {
+          ...veri,
+          pages: veri.pages.map((s) => ({
+            ...s,
+            izlenmemis_sayisi: yeniIzleme
+              ? Math.max(0, s.izlenmemis_sayisi - 1)
+              : s.izlenmemis_sayisi,
+            kayitlar: s.kayitlar.map((x) => (x.id === k.id ? { ...x, izlendi: true } : x)),
+          })),
+        };
+      },
     );
   };
   const izledim = useMutation({

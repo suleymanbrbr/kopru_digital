@@ -1,5 +1,6 @@
+import { t, type MessageKey } from '@kopru/i18n';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 
 import type { KayitSuzgeci } from '../api/kayitTipleri';
 import type { VerilenGeriBildirim } from '../offline/geriBildirim';
@@ -84,12 +85,46 @@ export function useGeriBildirimBekleyen() {
   });
 }
 
-/** Yerel "verdim" kayitlari (degistirilebilir sure icinde olanlar). */
+function dersAdi(baslik: string | null, bransKodu: string): string {
+  if (baslik) return baslik;
+  const anahtar = `mobil.brans.${bransKodu}` as MessageKey;
+  const ad = t(anahtar);
+  return ad === anahtar ? t('mobil.ders.adsiz') : ad;
+}
+
+/**
+ * "Verdim" durumu: kaynak sunucudur (`GET /geri-bildirimlerim`, degistirilebilir olanlar). Yerel depo yalniz
+ * henuz sunucuya ulasmamis (kuyruktaki) iyimser kayitlari tutar ve ayni derste sunucu kaydinin onune gecer;
+ * kuyruk basarili olunca yerel kayit silinir.
+ */
 export function useVerilenGeriBildirimler(): readonly VerilenGeriBildirim[] {
-  const { geriBildirimDeposu } = useServisler();
+  const { geriBildirimDeposu, adaptorler } = useServisler();
   const uyelikId = useUyelikId();
-  return useSyncExternalStore(
+  const aktif = useAktif();
+  const acik = useModulAcik('geri_bildirim');
+  const yerel = useSyncExternalStore(
     (cb) => geriBildirimDeposu.abone(cb),
     () => geriBildirimDeposu.al(uyelikId),
   );
+  const sorgu = useQuery({
+    queryKey: ['geri-bildirim', uyelikId, 'benim'],
+    queryFn: () => adaptorler.kayit.geriBildirimlerim(),
+    enabled: !!uyelikId && acik && aktif?.uyelik.rol === 'ogrenci',
+  });
+  const sunucu = sorgu.data;
+  return useMemo(() => {
+    const yerelIdler = new Set(yerel.map((v) => v.dersId));
+    const sunucudan = (sunucu ?? [])
+      .filter((x) => !yerelIdler.has(x.dersId))
+      .map((x): VerilenGeriBildirim => ({
+        dersId: x.dersId,
+        dersBaslik: dersAdi(x.baslik, x.bransKodu),
+        dersBaslangic: x.baslangic,
+        sonVerme: x.sonVerme,
+        deger: x.deger,
+        konuId: x.konuId,
+        not: x.not,
+      }));
+    return [...sunucudan, ...yerel];
+  }, [sunucu, yerel]);
 }
