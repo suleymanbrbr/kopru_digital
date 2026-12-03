@@ -16,6 +16,7 @@ import {
 import { geceIsiZamanla } from './modules/finans/index.js';
 import { kaynakSuresiniDoldur } from './sistem/ders-kaynak-sure-sonu.js';
 import { dersSaatlikIs } from './sistem/ders-seri-uret.js';
+import { kimlikKayitlariniTemizle } from './sistem/kimlik-temizlik.js';
 import { kvkkSilmeIsle } from './sistem/kvkk-silme.js';
 import { medyaKopyaTuketiciBaslat } from './sistem/medya-kopya-tuketici.js';
 import { soruKotaSayaclariniTemizle, soruOtomatikCoz } from './sistem/soru-isleri.js';
@@ -89,13 +90,18 @@ await runWorker({
     };
     void calistir();
     const zamanlayici = setInterval(() => void calistir(), DERS_SERI_ARALIGI_MS);
-    // Gunluk bakim: 400 gunden eski kota sayaclari ve eski `processed_events` satirlari.
+    // Gunluk bakim: 400 gunden eski kota sayaclari, eski `processed_events` satirlari ve eski kimlik kayitlari.
     const gunluk = async () => {
       try {
         await metrikler.isiOlc('gunluk-bakim', async () => {
           const sayac = await soruKotaSayaclariniTemizle(db);
           const olay = await islenmisOlaylariTemizle(db);
           if (sayac > 0 || olay > 0) log.info({ sayac, olay }, 'eski kayıtlar temizlendi');
+          // OTP/e-posta giriş sayaçları, süresi geçmiş doğrulama kayıtları ve oturum satırları (S1-14).
+          const kimlik = await kimlikKayitlariniTemizle(db);
+          if (kimlik.otpIstekleri + kimlik.dogrulamalar + kimlik.oturumlar > 0) {
+            log.info(kimlik, 'eski kimlik kayıtları temizlendi');
+          }
         });
       } catch (err) {
         log.error({ err }, 'günlük temizlik başarısız');

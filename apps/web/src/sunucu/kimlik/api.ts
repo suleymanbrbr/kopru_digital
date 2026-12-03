@@ -138,7 +138,10 @@ export function apiKimlik(): KimlikAdaptoru {
         aktifUyelikId: token.uyelik_id,
         rizaGerekli: ben.onay_gerekli,
       };
-      return { oturum };
+      return {
+        oturum,
+        ...(token.oturum_belirteci ? { oturumBelirteci: token.oturum_belirteci } : {}),
+      };
     },
 
     async kurumBaglami(_oturumBelirteci, erisimBelirteci, kurumId) {
@@ -159,7 +162,7 @@ export function apiKimlik(): KimlikAdaptoru {
     },
 
     async rizaMetni(oturumBelirteci) {
-      const { access_token: erisim } = await erisimAl(oturumBelirteci);
+      const { access_token: erisim, oturum_belirteci: yeni } = await erisimAl(oturumBelirteci);
       const veri = await cagir(() =>
         istemci().GET('/v1/hesap/rizalar/guncel', { headers: bearer(erisim) }),
       );
@@ -167,16 +170,19 @@ export function apiKimlik(): KimlikAdaptoru {
       const bekleyen = veri.metinler.filter((m) => !m.kabul_edildi);
       const gosterilecek = bekleyen.length > 0 ? bekleyen : veri.metinler;
       return {
-        surum: [...new Set(gosterilecek.map((m) => m.surum))].join(', '),
-        // Her metnin basligi kendi bolumunde gosterilir; ust baslik yok.
-        baslik: '',
-        bolumler: gosterilecek.map((m) => ({ baslik: m.baslik, metin: m.govde_markdown })),
-        metinIdleri: bekleyen.map((m) => m.id),
+        metin: {
+          surum: [...new Set(gosterilecek.map((m) => m.surum))].join(', '),
+          // Her metnin basligi kendi bolumunde gosterilir; ust baslik yok.
+          baslik: '',
+          bolumler: gosterilecek.map((m) => ({ baslik: m.baslik, metin: m.govde_markdown })),
+          metinIdleri: bekleyen.map((m) => m.id),
+        },
+        ...(yeni ? { oturumBelirteci: yeni } : {}),
       };
     },
 
     async rizaKabul(oturumBelirteci, kabul) {
-      const { access_token: erisim } = await erisimAl(oturumBelirteci);
+      const { access_token: erisim, oturum_belirteci: yeni } = await erisimAl(oturumBelirteci);
       for (const rizaMetniId of kabul.metinIdleri) {
         await cagir(() =>
           istemci().POST('/v1/hesap/rizalar', {
@@ -185,7 +191,7 @@ export function apiKimlik(): KimlikAdaptoru {
           }),
         );
       }
-      return { oturumBelirteci };
+      return { oturumBelirteci: yeni ?? oturumBelirteci };
     },
 
     async cikis(oturumBelirteci) {

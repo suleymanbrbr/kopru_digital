@@ -12,6 +12,9 @@ export interface OturumSonlandirBaglami {
   hedefOturumId?: string;
   /** Denetim kaydinin `sonra` alanina (kisisel veri yok). */
   ayrinti?: Record<string, unknown>;
+  /** Varsayilan eylem/neden yerine (ornegin sistem tarafindan zorunlu iptal) denetim metni. */
+  eylem?: string;
+  neden?: string;
 }
 
 /**
@@ -28,10 +31,12 @@ export async function oturumSonlandirSistem(
   const silinen = await withSistem(
     sistemDb,
     {
-      eylem: tek ? 'hesap.oturum_sonlandir' : 'hesap.oturumlar_tumunu_kapat',
-      neden: tek
-        ? 'Kullanıcı kendi oturumunu sonlandırdı'
-        : 'Kullanıcı kendi oturumlarını sonlandırdı',
+      eylem: baglam.eylem ?? (tek ? 'hesap.oturum_sonlandir' : 'hesap.oturumlar_tumunu_kapat'),
+      neden:
+        baglam.neden ??
+        (tek
+          ? 'Kullanıcı kendi oturumunu sonlandırdı'
+          : 'Kullanıcı kendi oturumlarını sonlandırdı'),
       aktorKullaniciId: baglam.kullaniciId,
       hedefTuru: tek ? 'oturum' : 'kullanici',
       hedefId: baglam.hedefOturumId ?? baglam.kullaniciId,

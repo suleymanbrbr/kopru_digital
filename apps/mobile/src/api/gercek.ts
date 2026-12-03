@@ -302,9 +302,11 @@ export function gercekAdaptorler(sec: GercekAdaptorSecenekleri): Adaptorler {
       if (response.status === 401) await depo.sil();
       throw apiHatasiOlustur(response.status, error);
     }
+    // Oturum belirteci her yenilemede donusur (S1-11): yenisi eskinin yerine saklanir. Eski belirtec
+    // tolerans suresinden sonra tekrar sunulursa api oturumu iptal eder.
     await depo.yaz({
       erisim: data.access_token,
-      yenileme: b.yenileme,
+      yenileme: data.oturum_belirteci ?? b.yenileme,
       erisimBitis: simdi() + data.expires_in * 1000,
     });
     return data.access_token;
@@ -482,7 +484,7 @@ export function gercekAdaptorler(sec: GercekAdaptorSecenekleri): Adaptorler {
         aktif = { kurumId: hedef.kurum_id, uyelikId: hedef.uyelik_id };
         await depo.yaz({
           erisim: d.access_token,
-          yenileme: oturum.yenileme,
+          yenileme: d.oturum_belirteci ?? oturum.yenileme,
           erisimBitis: simdi() + d.expires_in * 1000,
         });
 

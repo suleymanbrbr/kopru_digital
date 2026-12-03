@@ -4,9 +4,14 @@
  * Politika `proxy.ts` icinde her sayfa yanitina eklenir; calisma zamani ortamini okur
  * (`WEB_CSP_EK_KAYNAKLAR`: bosluk/virgulle ayrilmis origin listesi; S3 uyumlu depolamanin genel adresi gibi).
  *
- * Bilinen odun: Next.js'in satir ici onyukleme betikleri icin `script-src` `'unsafe-inline'` icerir (nonce,
- * sayfalari dinamik cizmeyi gerektirir). Dis betik kaynagi, `eval`, `<object>`, baska siteye form gonderme,
- * `<base>` degistirme ve cerceveleme kapali; betik yalniz kendi origin'imizden ve odeme saglayicisindan yuklenir.
+ * `script-src` istek basina uretilen nonce + `'strict-dynamic'` kullanir (S1-12): satir ici betik yalniz nonce'u
+ * olanlar calisir; nonce'lu betigin yukledigi betikler guvenilir sayilir. Bunun icin sayfalar dinamik cizilir
+ * (kok duzende `headers()`), ki Next.js nonce'u onyukleme betiklerine yazabilsin. `'self'` ve odeme host'lari
+ * `strict-dynamic` bilmeyen eski tarayicilar icin yedektir (CSP3 tarayicilarda yok sayilir).
+ *
+ * `style-src` `'unsafe-inline'` KALIR: React/Tailwind `style=""` ozellikleri nonce alamaz ve stil enjeksiyonu
+ * betik calistirmaz (betik kaynagi nonce'la kilitli; `object`, `base`, form hedefi ve cerceveleme kapali).
+ * Dis betik kaynagi, `eval` (uretimde) kapali.
  */
 
 /** Odeme formu (iyzico) `srcdoc` iframe'inde calisir ve ust sayfanin politikasini miras alir. */
@@ -14,6 +19,8 @@ const ODEME_KAYNAKLARI = ['https://*.iyzipay.com', 'https://*.iyzico.com'];
 
 export interface CspSecenekleri {
   uretim: boolean;
+  /** Istek basina rastgele nonce (base64). */
+  nonce: string;
   /** Medya depolamasi vb. ek origin'ler (img, media, connect). */
   ekKaynaklar?: readonly string[];
 }
@@ -28,13 +35,34 @@ export function ekKaynaklariOku(ham: string | undefined, uretim: boolean): strin
   return liste;
 }
 
-export function cspOlustur({ uretim, ekKaynaklar = [] }: CspSecenekleri): string {
+/** Istek basina 128 bit rastgele nonce (base64). */
+export function nonceUret(): string {
+  return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+}
+
+/**
+ * Odeme saglayicisinin form HTML'indeki `<script>` etiketlerine nonce ekler (iframe `srcdoc` ust sayfanin
+ * politikasini miras alir; nonce'suz satir ici betik calismaz). Yalniz kendi api'mizin dondurdugu icerik icin.
+ */
+export function betiklereNonceEkle(html: string, nonce: string): string {
+  if (!/^[A-Za-z0-9+/=]+$/.test(nonce)) return html;
+  return html.replace(/<script(?![^>]*\snonce=)/gi, `<script nonce="${nonce}"`);
+}
+
+/** Tarayicida: kok duzenin `<meta name="csp-nonce">` ile verdigi nonce (yoksa bos). */
+export function cspNonceOku(): string {
+  if (typeof document === 'undefined') return '';
+  return document.querySelector('meta[name="csp-nonce"]')?.getAttribute('content') ?? '';
+}
+
+export function cspOlustur({ uretim, nonce, ekKaynaklar = [] }: CspSecenekleri): string {
   const ek = [...ekKaynaklar];
   const yonergeler: Record<string, string[]> = {
     'default-src': ["'self'"],
     'script-src': [
       "'self'",
-      "'unsafe-inline'",
+      `'nonce-${nonce}'`,
+      "'strict-dynamic'",
       ...(uretim ? [] : ["'unsafe-eval'"]),
       ...ODEME_KAYNAKLARI,
     ],

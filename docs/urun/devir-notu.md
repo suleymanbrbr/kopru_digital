@@ -111,7 +111,7 @@ Blok 21–25 betikleri yukarıdaki satırlarda. Diğer tekrar çalıştırılabi
     - Üretimde: admin ayrı alt alan adında, `API_PLATFORM_IP_IZINLI`, motivasyon `PLATFORM_IP_IZINLI`, `ADMIN_GUVENILEN_PROXY_SAYISI` ve `API_TRUST_PROXY` ayarlanmalı (staging işi).
 
 13. **Production hazırlığı ve koçluk eksikleri.**
-    - Güvenlik: kayıt ucu hesap numaralandırmaya açık (S1-08), yenileme belirtecinde yeniden kullanım tespiti yok (S1-11), CSP'de `'unsafe-inline'` (S1-12), `hesap.otp_istekleri` temizlenmiyor (S1-14). Ayrıntı `docs/isletim/guvenlik-denetimi.md`. Dış pentest yapılmadı.
+    - Güvenlik: S1-08 (kayıt numaralandırma), S1-11 (oturum belirteci dönüşümü + yeniden kullanım tespiti), S1-12 (nonce CSP), S1-14 (kimlik tablosu temizliği) kapatıldı; ayrıntı `docs/isletim/guvenlik-denetimi.md` ve ADR 0004 notu (2026-11-27). Üretimde `EPOSTA_KAYIT_DOGRULAMALI` varsayılan açık (e-posta girişi doğrulama ister). Mobilde yanıtı kaybolan yenilemeden 30 sn sonra dönen istemci oturumu düşer (yeniden OTP). Dış pentest yapılmadı.
     - Dağıtım: gerçek sunucuda Kamal `path_prefix`, pre-deploy hook ve TLS/yük dengeleyici denenmedi. Disk/WAL/yedek yaşı alarmları exporter ister.
     - Mağaza: EAS proje kimliği, Apple/Google hesapları, inceleme için demo hesap yok; RevenueCat aydınlatma metnine ve KVKK envanterine eklenmeli; 13 yaş altı hedeflenirse çocuk politikaları.
     - KVKK kararları (proje sahibi onayı bekliyor, `docs/schema/kvkk-silme.md`): 30 gün soğuma, rıza kaydının saklanması, 18 yaş altı için veli onayı gerekmemesi.

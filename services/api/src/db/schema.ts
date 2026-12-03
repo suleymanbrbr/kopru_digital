@@ -113,6 +113,11 @@ export const oturumlar = hesap.table('oturumlar', {
   taklit_kayit_id: uuid('taklit_kayit_id'),
   /** Platform kullanicisinin ikinci adimi bu oturumda tamamladigi an (0016). */
   ikinci_adim_at: tstz('ikinci_adim_at'),
+  /** Oturum belirtecinin kacinci nesil oldugu (0025); her yenilemede artar. */
+  belirtec_nesil: integer('belirtec_nesil').notNull().default(0),
+  belirtec_degisti_at: tstz('belirtec_degisti_at'),
+  /** Nesil 0 belirtecinin SHA-256'si (donusumden sonra yeniden kullanim tespiti icin). */
+  ilk_belirtec_sha256: bytea('ilk_belirtec_sha256'),
 });
 
 export const hesaplar = hesap.table('hesaplar', {

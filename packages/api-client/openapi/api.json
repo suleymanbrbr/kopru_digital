@@ -267,6 +267,7 @@
     },
     "/auth/eposta/kayit": {
       "post": {
+        "description": "Uretimde (EPOSTA_KAYIT_DOGRULAMALI) kayitli/kayitsiz her adres icin ayni yanit `{dogrulama_gerekli: true}`; oturum e-posta dogrulandiktan sonra `/auth/eposta/giris` ile alinir. Gelistirme/testte oturum hemen doner.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -305,6 +306,9 @@
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "dogrulama_gerekli": {
+                      "type": "boolean"
+                    },
                     "kullanici": {
                       "additionalProperties": false,
                       "properties": {
@@ -347,9 +351,7 @@
                     }
                   },
                   "required": [
-                    "oturum_belirteci",
-                    "kullanici",
-                    "yeni_kullanici"
+                    "dogrulama_gerekli"
                   ],
                   "type": "object"
                 }
@@ -562,6 +564,9 @@
                       "format": "uuid",
                       "nullable": true,
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "oturum_belirteci": {
                       "type": "string"
                     },
                     "rol": {

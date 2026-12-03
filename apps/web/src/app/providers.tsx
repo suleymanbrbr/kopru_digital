@@ -3,11 +3,16 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from 'next-themes';
 import { useState, type ReactNode } from 'react';
+import { z } from 'zod';
 
 import { PlatformMesaji } from '@/components/platform-mesaji';
 import { OturumSaglayici } from '@/oturum/saglayici';
 
-export function Providers({ children }: { children: ReactNode }) {
+// Zod 4 varsayilan olarak `Function("")` ile eval destegini dener; nonce tabanli CSP (script-src'de
+// `'unsafe-eval'` yok, S1-12) bu denemeyi konsol ihlali olarak raporlar. JIT kapatilir, davranis degismez.
+z.config({ jitless: true });
+
+export function Providers({ children, nonce }: { children: ReactNode; nonce?: string }) {
   const [istemci] = useState(
     () =>
       new QueryClient({
@@ -18,7 +23,13 @@ export function Providers({ children }: { children: ReactNode }) {
   );
 
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+    <ThemeProvider
+      nonce={nonce}
+      attribute="class"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange
+    >
       <QueryClientProvider client={istemci}>
         <PlatformMesaji />
         <OturumSaglayici>{children}</OturumSaglayici>

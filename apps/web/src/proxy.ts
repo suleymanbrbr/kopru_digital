@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { OTURUM_CEREZI } from '@/sunucu/bff';
-import { cspOlustur, ekKaynaklariOku } from '@/sunucu/csp';
+import { cspOlustur, ekKaynaklariOku, nonceUret } from '@/sunucu/csp';
 
 /** Oturumsuz da acilabilen sayfalar: giris, davet kabulu (sayfa kendi yonlendirmesini yapar), e-posta dogrulama. */
 function acikYol(yol: string): boolean {
@@ -14,16 +14,24 @@ function acikYol(yol: string): boolean {
  * istemcide `/api/oturum/yenile` ile dogrulanir.
  */
 export function proxy(request: NextRequest) {
-  const yanit = yonlendir(request);
   const uretim = process.env.NODE_ENV === 'production';
-  yanit.headers.set(
-    'Content-Security-Policy',
-    cspOlustur({ uretim, ekKaynaklar: ekKaynaklariOku(process.env.WEB_CSP_EK_KAYNAKLAR, uretim) }),
-  );
+  const nonce = nonceUret();
+  const csp = cspOlustur({
+    uretim,
+    nonce,
+    ekKaynaklar: ekKaynaklariOku(process.env.WEB_CSP_EK_KAYNAKLAR, uretim),
+  });
+  // Next.js nonce'u istek basligindaki CSP'den okuyup onyukleme betiklerine yazar; `x-nonce` kok duzenin
+  // odeme formu iframe'i icin okudugu kopyadir (S1-12).
+  const istekBasliklari = new Headers(request.headers);
+  istekBasliklari.set('x-nonce', nonce);
+  istekBasliklari.set('Content-Security-Policy', csp);
+  const yanit = yonlendir(request, istekBasliklari);
+  yanit.headers.set('Content-Security-Policy', csp);
   return yanit;
 }
 
-function yonlendir(request: NextRequest): NextResponse {
+function yonlendir(request: NextRequest, istekBasliklari: Headers): NextResponse {
   const cerezVar = request.cookies.has(OTURUM_CEREZI);
   const { pathname } = request.nextUrl;
 
@@ -33,7 +41,7 @@ function yonlendir(request: NextRequest): NextResponse {
   if (cerezVar && pathname === '/giris') {
     return NextResponse.redirect(new URL('/kurum-sec', request.url));
   }
-  return NextResponse.next();
+  return NextResponse.next({ request: { headers: istekBasliklari } });
 }
 
 export const config = {

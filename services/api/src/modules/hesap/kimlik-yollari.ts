@@ -5,6 +5,7 @@ import {
   EpostaDogrulamaGonderYanitSema,
   EpostaGirisGirdiSema,
   EpostaKayitGirdiSema,
+  EpostaKayitYanitSema,
   OtpDogrulaGirdiSema,
   OtpGonderGirdiSema,
   OtpGonderYanitSema,
@@ -21,9 +22,16 @@ import { uuidv7 } from 'uuidv7';
 import { z } from 'zod';
 
 import { kullanicilar, oturumlar, otpIstekleri } from '../../db/schema.js';
+import { oturumSonlandirSistem } from '../../sistem/oturum-sonlandir.js';
 import { baYaniti, webBasliklari } from './ba-yardimci.js';
-import { OTP_GECERLILIK_SN } from './better-auth.js';
+import { OTP_GECERLILIK_SN, epostaKayitDogrulamali } from './better-auth.js';
 import { ERISIM_BELIRTECI_OMRU_SN, erisimBelirteciUret } from './erisim-belirteci.js';
+import {
+  belirteciDonustur,
+  bearerBelirteci,
+  eskiBelirteciDegerlendir,
+  type YenilemeSonucu,
+} from './oturum-belirteci.js';
 import { telefonuNormallestir } from './telefon.js';
 import { uyelikSec, uyelikleriGetir } from './uyelik-deposu.js';
 
@@ -203,8 +211,10 @@ export const kimlikYollari: ServicePlugin = (app) => {
       schema: {
         tags: ['kimlik'],
         summary: 'E-posta ve parola ile kayit',
+        description:
+          'Uretimde (EPOSTA_KAYIT_DOGRULAMALI) kayitli/kayitsiz her adres icin ayni yanit `{dogrulama_gerekli: true}`; oturum e-posta dogrulandiktan sonra `/auth/eposta/giris` ile alinir. Gelistirme/testte oturum hemen doner.',
         body: EpostaKayitGirdiSema,
-        response: { 200: OturumYanitSema },
+        response: { 200: EpostaKayitYanitSema },
       },
     },
     async (request, reply) => {
@@ -219,10 +229,13 @@ export const kimlikYollari: ServicePlugin = (app) => {
         asResponse: true,
       });
       const { govde, oturumBelirteci } = await baYaniti(yanit, reply);
+      // Numaralandirma korumasi: kayitli/kayitsiz fark etmeksizin ayni govde, oturum yok.
+      if (epostaKayitDogrulamali(kimlik.env)) return { dogrulama_gerekli: true };
       const user = (govde as { user?: Record<string, unknown> } | null)?.user;
       if (!user || !oturumBelirteci)
         throw new AppError(401, errorCodes.unauthorized, 'Oturum açılamadı.');
       return {
+        dogrulama_gerekli: false,
         oturum_belirteci: oturumBelirteci,
         kullanici: kullaniciOzeti(user),
         yeni_kullanici: true,
@@ -329,14 +342,36 @@ export const kimlikYollari: ServicePlugin = (app) => {
     async (request, reply) => {
       // Oturum satiri signOut ile silinir; once `sid`i al, sonra erisim belirteclerini iptal listesine yaz.
       const oturum = await auth.api.getSession({ headers: webBasliklari(request) });
+      // Belirtec donusumunden hemen sonra (tolerans) eski belirtecle gelen cikis de oturumu kapatmali:
+      // Better Auth eski belirteci tanimaz ve signOut sessizce hicbir sey yapmazdi.
+      const bearerHam = bearerBelirteci(request.headers.authorization);
+      const eski =
+        !oturum && bearerHam
+          ? await eskiBelirteciDegerlendir(
+              {
+                db,
+                sir: kimlik.env.BETTER_AUTH_SECRET,
+                toleransSn: kimlik.env.OTURUM_YENILEME_TOLERANS_SN,
+              },
+              bearerHam,
+            )
+          : null;
       const yanit = await auth.api.signOut({ headers: webBasliklari(request), asResponse: true });
       await baYaniti(yanit, reply);
-      if (oturum) {
+      const sid = oturum?.session.id ?? (eski && eski.tur !== 'yok' ? eski.kimlik.sid : undefined);
+      if (eski && eski.tur !== 'yok') {
+        await oturumSonlandirSistem(kimlik.sistemDb, {
+          kullaniciId: eski.kimlik.kullaniciId,
+          oturumIdleri: [eski.kimlik.sid],
+          hedefOturumId: eski.kimlik.sid,
+        });
+      }
+      if (sid) {
         try {
-          await app.iptal.iptalEt(oturum.session.id);
+          await app.iptal.iptalEt(sid);
         } catch (err) {
           // Cikis basarili sayilir (oturum silindi, yenileme yok); kalan pencere <= 15 dk (ADR 0008).
-          request.log.error({ err, sid: oturum.session.id }, 'erişim belirteci iptali yazılamadı');
+          request.log.error({ err, sid }, 'erişim belirteci iptali yazılamadı');
         }
       }
       return { cikis: true as const };
@@ -360,10 +395,49 @@ export const kimlikYollari: ServicePlugin = (app) => {
       },
     },
     async (request) => {
+      const gecersiz = () =>
+        new AppError(401, errorCodes.unauthorized, 'Oturumunuz geçersiz veya süresi dolmuş.');
+      // Oturum belirteci donusumu (S1-11): Bearer ile gelen belirtec her yenilemede degisir; donusmus eski
+      // belirtec tekrar sunulursa oturum tamamen iptal edilir (tolerans: bkz. `oturum-belirteci.ts`).
+      const donusum = {
+        db,
+        sir: kimlik.env.BETTER_AUTH_SECRET,
+        toleransSn: kimlik.env.OTURUM_YENILEME_TOLERANS_SN,
+      };
+      const bearerHam = bearerBelirteci(request.headers.authorization);
       const oturum = await auth.api.getSession({ headers: webBasliklari(request) });
-      if (!oturum)
-        throw new AppError(401, errorCodes.unauthorized, 'Oturumunuz geçersiz veya süresi dolmuş.');
-      const kullaniciId = oturum.user.id;
+      let sonuc: YenilemeSonucu;
+      if (oturum) {
+        sonuc = bearerHam
+          ? await belirteciDonustur(donusum, oturum.session.id, oturum.user.id)
+          : {
+              tur: 'gecerli',
+              kimlik: { sid: oturum.session.id, kullaniciId: oturum.user.id },
+              belirtec: null,
+            };
+      } else {
+        sonuc = bearerHam ? await eskiBelirteciDegerlendir(donusum, bearerHam) : { tur: 'yok' };
+      }
+      if (sonuc.tur === 'yeniden_kullanim') {
+        const { sid, kullaniciId: hedefKullanici } = sonuc.kimlik;
+        request.log.warn({ sid }, 'oturum belirteci yeniden kullanıldı: oturum iptal ediliyor');
+        try {
+          await app.iptal.iptalEt(sid);
+        } catch (err) {
+          request.log.error({ err, sid }, 'erişim belirteci iptali yazılamadı');
+        }
+        await oturumSonlandirSistem(kimlik.sistemDb, {
+          kullaniciId: hedefKullanici,
+          oturumIdleri: [sid],
+          hedefOturumId: sid,
+          eylem: 'hesap.oturum_belirteci_yeniden_kullanildi',
+          neden:
+            'Dönüştürülmüş oturum belirteci tekrar sunuldu (olası çalıntı): oturum iptal edildi',
+        });
+        throw gecersiz();
+      }
+      if (sonuc.tur === 'yok') throw gecersiz();
+      const kullaniciId = sonuc.kimlik.kullaniciId;
       const uyelikler = await uyelikleriGetir(db, kullaniciId);
       const [kayit] = await db.orm
         .select({
@@ -371,7 +445,7 @@ export const kimlikYollari: ServicePlugin = (app) => {
           ikinci_adim_at: oturumlar.ikinci_adim_at,
         })
         .from(oturumlar)
-        .where(eq(oturumlar.id, oturum.session.id));
+        .where(eq(oturumlar.id, sonuc.kimlik.sid));
       const secim = uyelikSec(uyelikler, {
         uyelikId: request.body.uyelik_id,
         kurumId: request.body.kurum_id,
@@ -393,7 +467,7 @@ export const kimlikYollari: ServicePlugin = (app) => {
           etkin_uyelik_id: secim?.uyelik_id ?? null,
           son_kullanim_at: new Date(),
         })
-        .where(eq(oturumlar.id, oturum.session.id));
+        .where(eq(oturumlar.id, sonuc.kimlik.sid));
       // Platform kullanicisi: `plat` claim'i (yalniz bilgi; /platform/* her istekte veritabanindan dogrular).
       const [platSatir] = await db.orm
         .select({ rol: kullanicilar.platform_rolu })
@@ -416,7 +490,7 @@ export const kimlikYollari: ServicePlugin = (app) => {
         kimlik.audience,
         {
           kullaniciId,
-          sessionId: oturum.session.id,
+          sessionId: sonuc.kimlik.sid,
           kurumId: secim?.kurum_id ?? null,
           uyelikId: secim?.uyelik_id ?? null,
           rol: secim?.rol ?? null,
@@ -430,6 +504,7 @@ export const kimlikYollari: ServicePlugin = (app) => {
       );
       const yanit: TokenYanit = {
         access_token: accessToken,
+        ...(sonuc.belirtec ? { oturum_belirteci: sonuc.belirtec } : {}),
         token_type: 'Bearer',
         expires_in: ERISIM_BELIRTECI_OMRU_SN,
         kurum_id: secim?.kurum_id ?? null,
