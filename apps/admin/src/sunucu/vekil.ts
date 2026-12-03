@@ -157,7 +157,6 @@ export async function platformVekili(
   const ilkOturum = cerez(request, OTURUM_CEREZI);
   if (!ilkOturum) return hataYaniti('yetkisiz', 'Oturum açmanız gerekiyor.', 401);
   let oturum: string = ilkOturum;
-  let oturumYenilendi = false;
 
   const yol = parcalar.join('/');
   const govdesiz = yontem === 'GET';
@@ -174,7 +173,6 @@ export async function platformVekili(
       // Oturum belirteci her yenilemede donusur (S1-11): sonraki cagri ve cerez yeni degeri kullanir.
       if (sonuc.oturumBelirteci) {
         oturum = sonuc.oturumBelirteci;
-        oturumYenilendi = true;
       }
       return null;
     }
@@ -230,7 +228,7 @@ export async function platformVekili(
 
   const cevap = yanitaCevir({ durum: ust.durum, govde: cevapGovde });
   if (yenilendi) cerezYaz(cevap, request, ERISIM_CEREZI, yenilendi.belirtec, yenilendi.omurSn - 30);
-  if (oturumYenilendi) oturumCerezYaz(cevap, request, oturum);
+  if ((oturum as string) !== ilkOturum) oturumCerezYaz(cevap, request, oturum);
   if (taklitCerezi) taklitCereziYaz(cevap, request, taklitCerezi);
   if (/^taklit\/[^/]+\/sonlandir$/.test(yol) && ust.durum === 200) cerezSil(cevap, TAKLIT_CEREZI);
   return cevap;
