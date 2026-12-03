@@ -1,6 +1,6 @@
 # Devir notu
 
-Tarih: 27 Kasım 2026. Bu not production hazırlığı bloğunun (hafta 38–40; PR #77–#87) ve koçluk özelliklerinin (günlük soru takibi, öğretmen değerlendirmeleri) ardından güncellendi. Yeni bir oturum önce `CLAUDE.md`'yi, sonra bu notu okur.
+Tarih: 3 Aralık 2026. Bu not production hazırlığı bloğunun (hafta 38–40; PR #77–#87), koçluk özelliklerinin (günlük soru takibi, öğretmen değerlendirmeleri) ve açık eksik turlarının (#91–#102: küçük düzeltmeler, güvenlik bulguları S1-08/11/12/14, duyuru eki ve kademe hedefi, rozet vitrini, rapor modül denetimi) ardından güncellendi. Yeni bir oturum önce `CLAUDE.md`'yi, sonra bu notu okur.
 
 ## Şu an ne var
 
@@ -78,11 +78,11 @@ Blok 21–25 betikleri yukarıdaki satırlarda. Diğer tekrar çalıştırılabi
    - ~~Rozet vitrini~~ sunucuda (`motivasyon.rozet_vitrini`, `PUT /benim/rozet-vitrini`, `benim.rozetler.vitrin`); web yuvada seçer/gösterir, öğretmen özetinde görünür, mobil sunucuya geçti (cihazdaki eski seçim bir kez sunucuya taşınır).
    - ~~Yazma izinleri~~ izin sözlüğü sürüm 13: `oyunlastirma.yaz` (öğrenci), `oyunlastirma.yildiz.ver`, `oyunlastirma.seri.duraklat`; davranış değişmedi.
    - Rive kararı açık: karakter statik SVG yer tutucu; kozmetikler çizilmiyor, etiket olarak gösteriliyor.
-   - XP bildirimi hâlâ istemcinin `benim`'i yeniden çekmesiyle (XP olay tüketicisiyle asenkron yazıldığından eylem yanıtında yok; yalnız odak bitirme yanıtında var), ama artık fark `son_hareketler`e (sunucunun yazdığı hareketler) bölünür: art arda iki eylem ayrı ayrı ve sırayla "+N" gösterir (web ve mobil). Hareket toplamı farkla tutmazsa (ters kayıt, 20'den uzun pencere) tek birleşik "+N" gösterilir.
+   - XP bildirimi hâlâ istemcinin `benim`'i yeniden çekmesiyle (XP olay tüketicisiyle asenkron yazıldığından eylem yanıtında yok; yalnız odak bitirme yanıtında var), ama artık fark `son_hareketler`e (sunucunun yazdığı hareketler) bölünür: art arda iki eylem ayrı ayrı ve sırayla "+N" gösterir (web ve mobil). Hareket toplamı farkla tutmazsa (ters kayıt, 20'den uzun pencere) tek birleşik "+N" gösterilir. Ardışık kazanım kuyruğu en çok 2 ayrı "+N" gösterir, fazlası birleşir (`xpKuyrugunuSinirla`).
    - `xp_hareketleri` bölümlenmedi.
    - Push (seri riski, rozet, seviye) bildirim bloğunda bağlandı (#54, #60).
    - Android, gerçek cihaz titreşimi, büyük yazı ve ekran okuyucu denenmedi.
-10. **CI.** Mobil jest testleri yalnız ayrı `mobil` işinde koşar (#51). `verify` içinde diğer testlerle aynı anda koşunca çekirdek açlığından takılıyordu. Birleştirmeden sonra `main` koşusunu da kontrol edin: PR CI'ı yeşil olup `main`'de düşen durumlar yaşandı.
+10. **CI.** Mobil jest testleri yalnız ayrı `mobil` işinde koşar (#51). `verify` içinde diğer testlerle aynı anda koşunca çekirdek açlığından takılıyordu. Birleştirmeden sonra `main` koşusunu da kontrol edin: PR CI'ı yeşil olup `main`'de düşen durumlar yaşandı. Geçişli bağımlılıklardaki yüksek/kritik güvenlik açıkları `pnpm-workspace.yaml` `overrides` ile yamalı sürüme zorlanıyor (#100: cross-spawn, ws, minimatch); üst paketler yamalı sürüme geçince kaldırılmalı.
 
 11. **Bildirim bloğu eksikleri.**
 
