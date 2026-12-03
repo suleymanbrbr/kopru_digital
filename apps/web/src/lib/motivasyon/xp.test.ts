@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { seviyeIlerlemesi, xpFarki, xpFarklari, xpOlasiMi, yuzde } from './xp';
+import {
+  seviyeIlerlemesi,
+  xpFarki,
+  xpFarklari,
+  xpKuyrugunuSinirla,
+  xpOlasiMi,
+  yuzde,
+  type XpFarki,
+} from './xp';
 
 const an = (toplam_xp: number, seviye: number, asama?: number) => ({
   toplam_xp,
@@ -140,5 +148,33 @@ describe('xpOlasiMi', () => {
     expect(xpOlasiMi('hesap', 'POST', `${k}/sorular`)).toBe(false);
     expect(xpOlasiMi('motivasyon', 'POST', `${k}/odak-oturumlari`)).toBe(false);
     expect(xpOlasiMi('ogrenme', 'POST', `${k}/odevler/o1/yayinla`)).toBe(false);
+  });
+});
+
+describe('xpKuyrugunuSinirla', () => {
+  const f = (xp: number, o: Partial<XpFarki> = {}): XpFarki => ({
+    xp,
+    seviyeAtladi: false,
+    yeniSeviye: 3,
+    evrim: false,
+    yeniAsama: null,
+    ...o,
+  });
+
+  it('sinira kadar aynen birakir', () => {
+    expect(xpKuyrugunuSinirla([f(5), f(10)])).toEqual([f(5), f(10)]);
+  });
+
+  it('fazlasini tek kazanimda birlestirir; seviye ve evrim korunur', () => {
+    const sonuc = xpKuyrugunuSinirla([
+      f(5),
+      f(10),
+      f(15, { seviyeAtladi: true, yeniSeviye: 4 }),
+      f(20, { yeniSeviye: 4, evrim: true, yeniAsama: 2 }),
+    ]);
+    expect(sonuc).toEqual([
+      f(5),
+      f(45, { seviyeAtladi: true, yeniSeviye: 4, evrim: true, yeniAsama: 2 }),
+    ]);
   });
 });

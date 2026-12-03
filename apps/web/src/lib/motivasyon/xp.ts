@@ -116,3 +116,28 @@ export const XP_OLAYI = 'kopru:xp-olasi';
 
 /** `benim` yeniden cekme araligi (ms): sunucu XP'yi olay isleyicisiyle gecikmeli yazabilir. */
 export const XP_YENIDEN_CEKME_MS: readonly number[] = [900, 2000, 4000, 7000];
+
+/** Ekranda sirayla gosterilmeyi bekleyebilecek en fazla ayri kazanim; fazlasi tek "+N" olur. */
+export const XP_KUYRUK_SINIRI = 2;
+
+/**
+ * Bekleyen kazanimlari sinirlar: `sinir`dan fazlaysa ilk `sinir - 1` ayri kalir, geri kalani tek kazanimda
+ * birlesir (XP toplanir; seviye/evrim sonuncunun degeriyle, herhangi birinde olduysa korunur). Art arda
+ * cok sayida eylemde (ornegin bir haftalik plani doldurmak) kuyrugun dakikalarca surmesini onler.
+ */
+export function xpKuyrugunuSinirla(
+  kuyruk: readonly XpFarki[],
+  sinir = XP_KUYRUK_SINIRI,
+): XpFarki[] {
+  if (kuyruk.length <= sinir) return [...kuyruk];
+  const ayri = kuyruk.slice(0, sinir - 1);
+  const kalan = kuyruk.slice(sinir - 1);
+  const birlesik: XpFarki = {
+    xp: kalan.reduce((t, f) => t + f.xp, 0),
+    seviyeAtladi: kalan.some((f) => f.seviyeAtladi),
+    yeniSeviye: kalan.reduce((a, f) => Math.max(a, f.yeniSeviye), 0),
+    evrim: kalan.some((f) => f.evrim),
+    yeniAsama: kalan.reduce<number | null>((a, f) => f.yeniAsama ?? a, null),
+  };
+  return [...ayri, birlesik];
+}

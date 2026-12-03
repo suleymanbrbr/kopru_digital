@@ -13,7 +13,13 @@ import { Pencere } from '@/components/ui/pencere';
 import { useKurum } from '@/kurum/baglam';
 import { motivasyonIstek } from '@/lib/hesap-istek';
 import { benimAnahtari, motivasyonAnahtari, useBenim } from '@/lib/motivasyon/veri';
-import { XP_OLAYI, XP_YENIDEN_CEKME_MS, xpFarklari, type XpFarki } from '@/lib/motivasyon/xp';
+import {
+  XP_OLAYI,
+  XP_YENIDEN_CEKME_MS,
+  xpFarklari,
+  xpKuyrugunuSinirla,
+  type XpFarki,
+} from '@/lib/motivasyon/xp';
 
 const ROZET_SURESI_MS = 3600;
 /** Arkasindan baska +N bekliyorsa rozetin ekranda kalma suresi. */
@@ -122,7 +128,7 @@ function XpDinleyici({ kurumId }: { kurumId: string }) {
               queryKey: motivasyonAnahtari(kurumId),
               predicate: (q) => q.queryKey[2] !== 'benim',
             });
-            kuyruk.current.push(...farklar);
+            kuyruk.current = xpKuyrugunuSinirla([...kuyruk.current, ...farklar]);
             if (!gosteriyor.current) goster();
             break;
           }
