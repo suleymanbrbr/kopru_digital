@@ -22,8 +22,8 @@ import {
   takvimOzeti,
   takvimSatirlari,
 } from './seriMetni';
-import { VITRIN_ENFAZLA, vitrinDegistir, vitrinOku } from './vitrin';
-import { seviyeOrani, xpFarki } from './xpFarki';
+import { VITRIN_ENFAZLA, vitrinSonraki, yerelVitrinOku, yerelVitrinSil } from './vitrin';
+import { seviyeOrani, xpFarki, xpFarklari } from './xpFarki';
 import { XpYoneticisi, type XpOlayi } from './xpYonetici';
 
 function durum(d: Partial<MotivasyonDurumu> = {}): MotivasyonDurumu {
@@ -37,7 +37,7 @@ function durum(d: Partial<MotivasyonDurumu> = {}): MotivasyonDurumu {
     bu_hafta_xp: 100,
     bugun: { gun: '2026-11-12', xp: 0, tavanlar: [] },
     beceriler: [],
-    rozetler: { kazanilan: [], kilitli: [] },
+    rozetler: { kazanilan: [], kilitli: [], vitrin: [] },
     karakter: {
       tur_kodu: 'kivilcim',
       ad: 'Közü',
@@ -136,17 +136,17 @@ describe('XP farki ve kutlama tetikleme', () => {
   });
 
   it('yeni rozet adlari; zaten sahip olunan sayilmaz', () => {
-    const once = durum({ rozetler: { kazanilan: [rozet('a', 'A')], kilitli: [] } });
+    const once = durum({ rozetler: { kazanilan: [rozet('a', 'A')], kilitli: [], vitrin: [] } });
     const sonra = durum({
       toplam_xp: 105,
-      rozetler: { kazanilan: [rozet('a', 'A'), rozet('b', 'Meraklı')], kilitli: [] },
+      rozetler: { kazanilan: [rozet('a', 'A'), rozet('b', 'Meraklı')], kilitli: [], vitrin: [] },
     });
     expect(xpFarki(once, sonra)?.yeniRozetler).toEqual(['Meraklı']);
   });
 
   it('adim plani: xp -> seviye -> rozet; evrim seviye kartinin yerine gecer ve <= 4 sn', () => {
     const f = xpFarki(
-      durum({ rozetler: { kazanilan: [], kilitli: [] } }),
+      durum({ rozetler: { kazanilan: [], kilitli: [], vitrin: [] } }),
       durum({
         toplam_xp: 400,
         seviye: 5,
@@ -157,7 +157,7 @@ describe('XP farki ve kutlama tetikleme', () => {
           sonraki_asama_seviyesi: 12,
           kusanilanlar: [],
         },
-        rozetler: { kazanilan: [rozet('b', 'B')], kilitli: [] },
+        rozetler: { kazanilan: [rozet('b', 'B')], kilitli: [], vitrin: [] },
       }),
     );
     if (!f) throw new Error('fark bekleniyordu');
@@ -258,6 +258,57 @@ describe('XpYoneticisi', () => {
     const b = y.eylemTamam();
     await Promise.all([a, b]);
     expect(olaylar.map((o) => o.fark.xp)).toEqual([5, 25]);
+  });
+});
+
+describe('art arda kazanimlar ayri ayri', () => {
+  const h = (id: string, xp: number) => ({
+    id,
+    kural_kodu: 'odev_teslim',
+    xp,
+    gun: '2026-11-12',
+    kismi: false,
+    created_at: '2026-11-12T09:00:00.000Z',
+  });
+
+  it('tek okumada gelen iki eylem iki ayri "+N" olur (eskiden yeniye), seviye sonuncuda', () => {
+    const once = durum({ toplam_xp: 100, son_hareketler: [h('a', 5)] });
+    const sonra = durum({
+      toplam_xp: 125,
+      seviye: 4,
+      son_hareketler: [h('c', 15), h('b', 10), h('a', 5)],
+    });
+    const f = xpFarklari(once, sonra);
+    expect(f.map((x) => x.xp)).toEqual([10, 15]);
+    expect(f[0]?.seviyeAtladi).toBe(false);
+    expect(f[1]?.seviyeAtladi).toBe(true);
+  });
+
+  it('hareket bilgisi toplami tutmuyorsa ya da tek hareketse tek fark', () => {
+    const once = durum({ toplam_xp: 100, son_hareketler: [] });
+    expect(xpFarklari(once, durum({ toplam_xp: 115, son_hareketler: [h('x', 15)] }))).toHaveLength(
+      1,
+    );
+    const f = xpFarklari(once, durum({ toplam_xp: 130, son_hareketler: [h('b', 5), h('a', 10)] }));
+    expect(f.map((x) => x.xp)).toEqual([30]);
+    expect(xpFarklari(once, once)).toEqual([]);
+  });
+
+  it('XpYoneticisi: tek okumada iki hareket iki olay yayinlar', async () => {
+    const olaylar: XpOlayi[] = [];
+    const y = new XpYoneticisi({
+      getir: () =>
+        Promise.resolve(
+          durum({ toplam_xp: 125, son_hareketler: [h('c', 15), h('b', 10), h('a', 5)] }),
+        ),
+      etkin: () => true,
+      gecikmeler: [0],
+      bekle: () => Promise.resolve(),
+    });
+    y.abone((o) => olaylar.push(o));
+    y.gozlemle(durum({ toplam_xp: 100, son_hareketler: [h('a', 5)] }));
+    await y.eylemTamam();
+    expect(olaylar.map((o) => o.fark.xp)).toEqual([10, 15]);
   });
 });
 
@@ -403,24 +454,25 @@ describe('seri takvimi metinleri', () => {
   });
 });
 
-describe('rozet vitrini (yerel)', () => {
+describe('rozet vitrini', () => {
   it('en cok 3 rozet; dolunca ekleme reddedilir, cikarinca yer acilir', () => {
-    const kv = bellekKv();
-    expect(vitrinOku(kv, 'u1')).toEqual([]);
-    for (const k of ['a', 'b', 'c']) expect(vitrinDegistir(kv, 'u1', k).dolu).toBe(false);
-    expect(vitrinDegistir(kv, 'u1', 'd')).toEqual({ secim: ['a', 'b', 'c'], dolu: true });
     expect(VITRIN_ENFAZLA).toBe(3);
-    expect(vitrinDegistir(kv, 'u1', 'b').secim).toEqual(['a', 'c']);
-    expect(vitrinDegistir(kv, 'u1', 'd').secim).toEqual(['a', 'c', 'd']);
+    expect(vitrinSonraki([], 'a')).toEqual({ secim: ['a'], dolu: false });
+    expect(vitrinSonraki(['a', 'b', 'c'], 'd')).toEqual({ secim: ['a', 'b', 'c'], dolu: true });
+    expect(vitrinSonraki(['a', 'b', 'c'], 'b').secim).toEqual(['a', 'c']);
+    expect(vitrinSonraki(['a', 'c'], 'd').secim).toEqual(['a', 'c', 'd']);
   });
 
-  it('uyelik kapsamli ve bozuk veriye dayanikli', () => {
+  it('eski cihaz secimi uyelik kapsamli okunur, bozuk veriye dayanikli, silinir', () => {
     const kv = bellekKv();
-    vitrinDegistir(kv, 'u1', 'a');
-    expect(vitrinOku(kv, 'u2')).toEqual([]);
+    kv.set('kopru.motivasyon.vitrin.u1', JSON.stringify(['a', 'b']));
+    expect(yerelVitrinOku(kv, 'u1')).toEqual(['a', 'b']);
+    expect(yerelVitrinOku(kv, 'u2')).toEqual([]);
     kv.set('kopru.motivasyon.vitrin.u3', '{bozuk');
-    expect(vitrinOku(kv, 'u3')).toEqual([]);
+    expect(yerelVitrinOku(kv, 'u3')).toEqual([]);
     kv.set('kopru.motivasyon.vitrin.u4', JSON.stringify(['a', 1, 'b', 'c', 'd']));
-    expect(vitrinOku(kv, 'u4')).toEqual(['a', 'b', 'c']);
+    expect(yerelVitrinOku(kv, 'u4')).toEqual(['a', 'b', 'c']);
+    yerelVitrinSil(kv, 'u1');
+    expect(yerelVitrinOku(kv, 'u1')).toEqual([]);
   });
 });

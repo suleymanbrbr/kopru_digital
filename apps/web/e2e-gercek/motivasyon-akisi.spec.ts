@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect as temelExpect, test, type Page } from '@playwright/test';
 
 import { benzersizTelefon, ortamSorunu, otpSiniriniTemizle, sonOtpKodu } from './yardimcilar';
 import { ogrenmeOrtaminiKur } from './yardimcilar-ogrenme';
@@ -12,6 +12,9 @@ import { api, belirtecAl } from './yardimcilar-operasyon';
  * `olaylari-yeniden-yayimla` ya da yeni kurum). Ortam: `API_URL`, `MOTIVASYON_URL`, `E2E_WEB_PORT`.
  * `EKRAN_KAYDET=<dizin>` verilirse yuva, odak, bugun, grup goruntuleri (acik/koyu, masaustu ve dar) yazilir.
  */
+
+// Gercek servisler ve yogun makinede sayfalar 5 sn'den yavas acilabilir.
+const expect = temelExpect.configure({ timeout: 20_000 });
 
 let atlamaNedeni: string | null = null;
 test.beforeAll(async () => {
@@ -251,5 +254,19 @@ test('gercek api: karakter, odak, plan gorevi +XP, seri; ogretmen yildiz ve dura
   await git(ogr, 'Karakterim', 'Yuva');
   await ogr.reload();
   await expect(ogr.getByTestId('yildizlarim')).toContainText('Plan görevlerini zamanında yapıyor.');
+
+  // Rozet vitrini sunucuda: haftanin yildizi rozeti (yildiz_bronz) vitrine eklenir, sayfa yenilense de kalir,
+  // ogretmen ogrenci ozetinde gorur. Kazanilmis rozet kartinda "Vitrine ekle" dugmesi vardir.
+  await expect(ogr.getByTestId('rozet-vitrin')).toContainText('Vitrinin boş');
+  await ogr.getByTestId('vitrin-yildiz_bronz').click();
+  await expect(ogr.getByTestId('rozet-vitrin-liste')).toContainText('Bronz');
+  await expect(ogr.getByTestId('vitrin-yildiz_bronz')).toHaveAttribute('aria-pressed', 'true');
+  await ogr.reload();
+  await expect(ogr.getByTestId('rozet-vitrin-liste').getByRole('listitem')).toHaveCount(1);
+  await goruntu(ogr, 'rozet-vitrini');
+  await dar(ogr, 'rozet-vitrini');
+  await page.reload();
+  await expect(page.getByTestId('ozet-vitrin')).not.toContainText('Vitrin boş');
+  await goruntu(page, 'ogrenci-ozeti-vitrin');
   await ogrContext.close();
 });

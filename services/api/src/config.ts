@@ -98,6 +98,17 @@ export const envSchema = base.safeExtend({
   REVENUECAT_SANDBOX_KABUL: z.stringbool().optional(),
   /** e-Arsiv entegratoru. `log`: gercek entegrator gelene kadar hicbir yere gonderilmez. */
   EARSIV_SAGLAYICI: z.enum(['log']).default('log'),
+  /**
+   * Oturum belirteci donusumunde (S1-11) bir onceki belirtecin hala kabul edildigi tolerans (sn): ayni anda
+   * iki istek / yanit kaybi sonrasi yeniden deneme yanlislikla "calinti" sayilmasin. 0: tolerans yok.
+   */
+  OTURUM_YENILEME_TOLERANS_SN: z.coerce.number().int().min(0).max(300).default(30),
+  /**
+   * E-posta kaydinda hesap numaralandirmayi kapatir (S1-08): kayit HER ZAMAN ayni yaniti doner ve oturum yalniz
+   * e-posta dogrulandiktan sonra giris ile alinir. Varsayilan: uretimde acik, gelistirme/testte kapali (betikler
+   * ve e2e yardimcilari kayit yanitindaki oturumu kullanir). Kapaliyken kayitli adres 409 doner.
+   */
+  EPOSTA_KAYIT_DOGRULAMALI: z.stringbool().optional(),
   /** Platform kullanicisinin ikinci adim dogrulamasinin oturumda gecerli kaldigi sure (sn). */
   PLATFORM_IKINCI_ADIM_OMRU_SN: z.coerce.number().int().min(60).max(86_400).default(28_800),
 });

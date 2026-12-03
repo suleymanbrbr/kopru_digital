@@ -124,8 +124,8 @@ async function grupYetkisi(
   grupId: string,
   bugun: string,
 ): Promise<void> {
-  const kurumKapsami = izinVarMi(k.rol, 'oyunlastirma.oku', 'kurum');
-  const grupKapsami = izinVarMi(k.rol, 'oyunlastirma.oku', 'grup');
+  const kurumKapsami = izinVarMi(k.rol, 'oyunlastirma.seri.duraklat', 'kurum');
+  const grupKapsami = izinVarMi(k.rol, 'oyunlastirma.seri.duraklat', 'grup');
   if (!grupKapsami) {
     throw new AppError(403, errorCodes.izinYok, 'Seri duraklatma yetkiniz yok.');
   }

@@ -25,11 +25,20 @@ import { bransAdi } from '@/lib/bransler';
 import { cn } from '@/lib/cn';
 import { dersIstek } from '@/lib/hesap-istek';
 import { GERI_BILDIRIM_DEGERLERI, degistirilebilirMi } from '@/lib/kayit/geri-bildirim';
-import { useGeriBildirimBekleyen } from '@/lib/kayit/veri';
+import {
+  useGeriBildirimBekleyen,
+  useGeriBildirimlerim,
+  useGeriBildirimYenile,
+} from '@/lib/kayit/veri';
 import { useSaatDilimi } from '@/lib/operasyon-verisi';
 import { gunEtiketi, saatAraligi, yerelTarih, yerelSaat } from '@/lib/saat';
 
 type BekleyenDers = z.infer<typeof GeriBildirimBekleyenDersSema>;
+
+/** Karttaki bir ders: bekleyen (`verilen` yok) ya da zaten cevaplanmis ve hâlâ degistirilebilir. */
+type Oge = BekleyenDers & {
+  verilen: { deger: GeriBildirimDeger; konu_id: string | null; not: string | null } | null;
+};
 
 /**
  * Ogrenci "Bugun": bekleyen ders sonu geri bildirimi. Tek dokunusla cevaplanir; konu ve not istege
@@ -40,22 +49,40 @@ export function BugunGeriBildirimKarti() {
   const kurumId = uyelik.kurumId;
   const etkin = rol === 'ogrenci' && acikModuller.includes('geri_bildirim');
   const q = useGeriBildirimBekleyen(kurumId, etkin);
+  const benim = useGeriBildirimlerim(kurumId, etkin);
+  const yenile = useGeriBildirimYenile(kurumId);
   /**
    * Ilk cevaptan sonra liste sabitlenir: cevaplanan ders sunucunun bekleyen listesinden dusse de kartta
    * ayni sirada kalir (degistirmek icin); sira atlamaz.
    */
-  const [sabit, setSabit] = useState<BekleyenDers[] | null>(null);
+  const [sabit, setSabit] = useState<Oge[] | null>(null);
   const dersler = useMemo(() => {
-    const liste = q.data?.dersler ?? [];
+    // Bekleyenler + (sunucuda kayitli) cevaplananlar: sayfa yenilense de degistirme hakki kaybolmaz.
+    const liste: Oge[] = [
+      ...(q.data?.dersler ?? []).map((d) => ({ ...d, verilen: null })),
+      ...(benim.data?.geri_bildirimler ?? []).map((g): Oge => ({
+        ders_id: g.ders_id,
+        grup_id: '',
+        ogretmen_id: g.ogretmen_id,
+        brans_kodu: g.brans_kodu,
+        baslik: g.baslik,
+        konu_id: null,
+        baslangic_at: g.ders_baslangic_at,
+        bitis_at: g.ders_bitis_at,
+        son_verme_at: g.son_verme_at,
+        verilen: { deger: g.deger, konu_id: g.konu_id, not: g.not },
+      })),
+    ].sort((a, b) => Date.parse(b.son_verme_at) - Date.parse(a.son_verme_at));
     if (sabit === null) return liste;
     const kimlikler = new Set(sabit.map((d) => d.ders_id));
     return [...sabit, ...liste.filter((d) => !kimlikler.has(d.ders_id))];
-  }, [q.data, sabit]);
+  }, [q.data, benim.data, sabit]);
 
   if (!etkin || q.isPending || q.isError || dersler.length === 0) return null;
 
   const cevaplandi = () => {
     setSabit((onceki) => onceki ?? dersler);
+    void yenile();
   };
 
   return (
@@ -81,14 +108,14 @@ function GeriBildirimOgesi({
   cevaplandi,
 }: {
   kurumId: string;
-  ders: BekleyenDers;
+  ders: Oge;
   cevaplandi: () => void;
 }) {
   const { saatDilimi } = useSaatDilimi(kurumId);
-  const [deger, setDeger] = useState<GeriBildirimDeger | null>(null);
+  const [deger, setDeger] = useState<GeriBildirimDeger | null>(d.verilen?.deger ?? null);
   const [ayrintiAcik, setAyrintiAcik] = useState(false);
-  const [konuId, setKonuId] = useState<string | null>(null);
-  const [not, setNot] = useState('');
+  const [konuId, setKonuId] = useState<string | null>(d.verilen?.konu_id ?? null);
+  const [not, setNot] = useState(d.verilen?.not ?? '');
   const [ayrintiKaydedildi, setAyrintiKaydedildi] = useState(false);
   const degistirilebilir = degistirilebilirMi(d.son_verme_at);
 

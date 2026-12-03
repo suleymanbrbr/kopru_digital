@@ -239,7 +239,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** E-posta ve parola ile kayit */
+        /**
+         * E-posta ve parola ile kayit
+         * @description Uretimde (EPOSTA_KAYIT_DOGRULAMALI) kayitli/kayitsiz her adres icin ayni yanit `{dogrulama_gerekli: true}`; oturum e-posta dogrulandiktan sonra `/auth/eposta/giris` ile alinir. Gelistirme/testte oturum hemen doner.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -265,7 +268,8 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            kullanici: {
+                            dogrulama_gerekli: boolean;
+                            kullanici?: {
                                 dil: string;
                                 eposta: string | null;
                                 gorunen_ad: string | null;
@@ -274,8 +278,8 @@ export interface paths {
                                 telefon_e164: string | null;
                             };
                             /** @description Opak oturum belirteci. `POST /auth/token` için Bearer olarak gönderilir. */
-                            oturum_belirteci: string;
-                            yeni_kullanici: boolean;
+                            oturum_belirteci?: string;
+                            yeni_kullanici?: boolean;
                         };
                     };
                 };
@@ -432,6 +436,7 @@ export interface paths {
                             expires_in: number;
                             /** Format: uuid */
                             kurum_id: string | null;
+                            oturum_belirteci?: string;
                             /** @enum {string|null} */
                             rol: "sahip" | "yonetici" | "ogretmen" | "ogrenci" | "veli" | null;
                             roller: ("sahip" | "yonetici" | "ogretmen" | "ogrenci" | "veli")[];
@@ -4937,6 +4942,8 @@ export interface paths {
                                 parola_var: boolean;
                                 /** @enum {string} */
                                 saglayici: "zoom" | "drive" | "youtube" | "onedrive" | "diger";
+                                /** @description İyimser kilit sürümü (düzenlemede geri gönderilir). */
+                                surum: number;
                                 /** @enum {string} */
                                 tur: "kayit" | "materyal";
                                 /** Format: date-time */
@@ -5411,6 +5418,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/ders/kurumlar/{kurum_id}/geri-bildirimlerim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ogrencinin kendi verdigi geri bildirimler (yeniden eskiye, imlecle sayfali; grubunda `geri_bildirim` modulu kapali olanlar haric). Her satirda dersin bilgisi, `son_verme_at` ve `degistirilebilir` bulunur; `sadece_degistirilebilir=true` yalniz 24 saatlik guncelleme penceresindekileri doner. Istemciler "verdim" durumunu buradan okur (cihazda tutmaz). */
+        get: {
+            parameters: {
+                query?: {
+                    imlec?: string;
+                    limit?: number;
+                    /** @description `true`: yalnız hâlâ güncellenebilen (bitişten sonra 24 saat içindeki) geri bildirimler. */
+                    sadece_degistirilebilir?: "true";
+                };
+                header?: never;
+                path: {
+                    kurum_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            geri_bildirimler: {
+                                /** @description Dersin başlığı. */
+                                baslik: string | null;
+                                brans_kodu: string;
+                                /** Format: date-time */
+                                created_at: string;
+                                /** @enum {string} */
+                                deger: "anladim" | "kismen" | "anlamadim";
+                                /** @description `son_verme_at` henüz geçmediyse `true`. */
+                                degistirilebilir: boolean;
+                                /** Format: date-time */
+                                ders_baslangic_at: string;
+                                /** Format: date-time */
+                                ders_bitis_at: string;
+                                /** Format: uuid */
+                                ders_id: string;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                konu_id: string | null;
+                                not: string | null;
+                                /** Format: uuid */
+                                ogrenci_id: string;
+                                /** Format: uuid */
+                                ogretmen_id: string;
+                                /**
+                                 * Format: date-time
+                                 * @description Bu zamandan sonra geri bildirim güncellenemez (bitiş + 24 saat).
+                                 */
+                                son_verme_at: string;
+                                /** Format: date-time */
+                                updated_at: string;
+                            }[];
+                            sonraki_imlec: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/ders/kurumlar/{kurum_id}/gruplar/{grup_id}/materyaller": {
         parameters: {
             query?: never;
@@ -5507,6 +5592,8 @@ export interface paths {
                                 parola_var: boolean;
                                 /** @enum {string} */
                                 saglayici: "zoom" | "drive" | "youtube" | "onedrive" | "diger";
+                                /** @description İyimser kilit sürümü (düzenlemede geri gönderilir). */
+                                surum: number;
                                 /** @enum {string} */
                                 tur: "kayit" | "materyal";
                                 /** Format: date-time */
@@ -5561,6 +5648,8 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            /** @description Süzgece uyan, öğrencinin henüz izlemediği kayıtların toplam sayısı (sayfa bağımsız). */
+                            izlenmemis_sayisi: number;
                             kayitlar: {
                                 baslik: string;
                                 bozuk: boolean;
@@ -5884,6 +5973,8 @@ export interface paths {
                                 parola_var: boolean;
                                 /** @enum {string} */
                                 saglayici: "zoom" | "drive" | "youtube" | "onedrive" | "diger";
+                                /** @description İyimser kilit sürümü (düzenlemede geri gönderilir). */
+                                surum: number;
                                 /** @enum {string} */
                                 tur: "kayit" | "materyal";
                                 /** Format: date-time */
@@ -5967,6 +6058,8 @@ export interface paths {
                             parola_var: boolean;
                             /** @enum {string} */
                             saglayici: "zoom" | "drive" | "youtube" | "onedrive" | "diger";
+                            /** @description İyimser kilit sürümü (düzenlemede geri gönderilir). */
+                            surum: number;
                             /** @enum {string} */
                             tur: "kayit" | "materyal";
                             /** Format: date-time */
@@ -6010,7 +6103,7 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        /** Kaynagi duzenle ya da gizle (`durum: gizli`). `bozuk` bir kaynak guncellenince `aktif`e doner ve acik bildirimler cozulur; `suresi_doldu` kaynagin son erisim tarihi uzatilinca `aktif`e doner. Yalniz ekleyen / grubuna atanmis ogretmen ya da sahip/yonetici. */
+        /** Kaynagi duzenle ya da gizle (`durum: gizli`). Iyimser kilit: `surum` verilirse eskiyse 409 `surum_cakismasi`; `konu_id` mufredatla dogrulanir (422 `kaynak_konu_gecersiz`). `bozuk` bir kaynak guncellenince `aktif`e doner ve acik bildirimler cozulur; `suresi_doldu` kaynagin son erisim tarihi uzatilinca `aktif`e doner. Yalniz ekleyen / grubuna atanmis ogretmen ya da sahip/yonetici. */
         patch: {
             parameters: {
                 query?: never;
@@ -6039,6 +6132,8 @@ export interface paths {
                         ogrenci_idleri?: string[];
                         /** @description `null`: parolayı kaldır. */
                         parola?: string | null;
+                        /** @description İyimser kilit: okunan `surum`; eskiyse 409 `surum_cakismasi`. */
+                        surum?: number;
                         url?: string;
                     };
                 };
@@ -6087,6 +6182,8 @@ export interface paths {
                             parola_var: boolean;
                             /** @enum {string} */
                             saglayici: "zoom" | "drive" | "youtube" | "onedrive" | "diger";
+                            /** @description İyimser kilit sürümü (düzenlemede geri gönderilir). */
+                            surum: number;
                             /** @enum {string} */
                             tur: "kayit" | "materyal";
                             /** Format: date-time */
@@ -8718,10 +8815,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Aktif branslar (global referans listesi, `sira` ve `ad` sirasiyla). Kisisel veri icermez. */
+        /** Aktif branslar (global referans listesi, `sira` ve `ad` sirasiyla). `kurum_id` (etkin kurum) verilirse yalniz o kurumda kullanilabilen branslar doner: grup atamasi ya da aktif soru masasi olan branslar; bireysel kurumda (atama akisi yok) tum aktif branslar. Kisisel veri icermez. */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Etkin kurumun kimliği: yalnız o kurumda kullanılabilen (atanmış ya da soru masası olan; bireysel kurumda tümü) branşlar döner. */
+                    kurum_id?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;

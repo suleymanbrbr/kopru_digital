@@ -63,6 +63,18 @@ export const OturumYanitSema = z.object({
   yeni_kullanici: z.boolean(),
 });
 
+/**
+ * E-posta kaydı yanıtı. `dogrulama_gerekli: true` (üretim varsayılanı): kayıtlı/kayıtsız her adres için aynı
+ * yanıt, oturum yok; hesap sahibi e-postadaki bağlantıyla doğrular ve `/auth/eposta/giris` ile oturum açar
+ * (hesap numaralandırma kapalı, S1-08). `false` (yalnız geliştirme/test): `OturumYanitSema` alanları da döner.
+ */
+export const EpostaKayitYanitSema = z.object({
+  dogrulama_gerekli: z.boolean(),
+  oturum_belirteci: OturumYanitSema.shape.oturum_belirteci.optional(),
+  kullanici: KullaniciOzetSema.optional(),
+  yeni_kullanici: z.boolean().optional(),
+});
+
 export const UyelikOzetSema = z.object({
   uyelik_id: z.uuid(),
   kurum_id: z.uuid(),
@@ -79,6 +91,12 @@ export const TokenGirdiSema = z.object({
 });
 export const TokenYanitSema = z.object({
   access_token: z.string(),
+  /**
+   * Dönüştürülmüş (rotated) oturum belirteci: Bearer ile gönderilen oturum belirteci yenilemede değişir ve
+   * istemci bunu eskisinin yerine saklamalıdır. Eski belirteç kısa bir toleranstan sonra tekrar sunulursa
+   * oturum iptal edilir (çalıntı belirteç tespiti). Çerezle çağrıda dönmez.
+   */
+  oturum_belirteci: z.string().optional(),
   token_type: z.literal('Bearer'),
   expires_in: z.number().int(),
   kurum_id: z.uuid().nullable(),
@@ -128,6 +146,14 @@ export const BransSema = z.object({
   sira: z.number().int(),
 });
 export const BransListeYanitSema = z.object({ bransler: z.array(BransSema) });
+export const BransListeSorguSema = z.object({
+  kurum_id: z
+    .uuid()
+    .optional()
+    .describe(
+      'Etkin kurumun kimliği: yalnız o kurumda kullanılabilen (atanmış ya da soru masası olan; bireysel kurumda tümü) branşlar döner.',
+    ),
+});
 
 export const BenYanitSema = z.object({
   kullanici: BenKullaniciSema,

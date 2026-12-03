@@ -92,6 +92,7 @@ describe('gercek kimlik adaptoru', () => {
     yanitlar['POST /auth/token'] = () =>
       json({
         access_token: 'erisim-1',
+        oturum_belirteci: 'oturum-2',
         token_type: 'Bearer',
         expires_in: 900,
         kurum_id: UUID_B,
@@ -132,7 +133,11 @@ describe('gercek kimlik adaptoru', () => {
         uyelikler: [],
       });
 
-    const { oturum } = await apiKimlik().oturumAl('oturum-1', { uyelikId: UUID_A });
+    const { oturum, oturumBelirteci } = await apiKimlik().oturumAl('oturum-1', {
+      uyelikId: UUID_A,
+    });
+    // S1-11: api donusturulmus oturum belirtecini dondurur; BFF cerezi bununla gunceller.
+    expect(oturumBelirteci).toBe('oturum-2');
 
     expect(oturum).toMatchObject({
       erisimBelirteci: 'erisim-1',
@@ -201,7 +206,7 @@ describe('gercek kimlik adaptoru', () => {
       json({ riza_id: UUID_A, karar: 'kabul', onay_gerekli: false });
 
     const adaptor = apiKimlik();
-    const riza = await adaptor.rizaMetni('oturum-1');
+    const { metin: riza } = await adaptor.rizaMetni('oturum-1');
     expect(riza.metinIdleri).toEqual([UUID_A, UUID_B]);
     expect(riza.bolumler.map((b) => b.baslik)).toEqual(['KVKK', 'Açık rıza']);
 

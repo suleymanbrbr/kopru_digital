@@ -1,4 +1,5 @@
 import type postgres from 'postgres';
+import { uuidv7 } from 'uuidv7';
 import { expect } from 'vitest';
 
 import { type Kurulum, type Uye, type dersYardimcilari } from './ders-yardimcilar.js';
@@ -63,9 +64,18 @@ export function kaynakYardimcilari(y: DersY, sistem: postgres.Sql) {
     expect(res.statusCode, res.body).toBe(200);
   };
 
+  /** Kurumun kendi mufredat konusu (global katalogu kirletmez); `kaynak.konu_id` bununla dogrulanir. */
+  async function konuEkle(kurumId: string, bransKodu = 'matematik', ad = 'Test konusu') {
+    const id = uuidv7();
+    await sistem`
+      insert into ogrenme.konular (id, kurum_id, brans_kodu, seviye, ad)
+      values (${id}, ${kurumId}, ${bransKodu}, 'unite', ${ad})`;
+    return id;
+  }
+
   const olaylar = (kurumId: string, subject: string) =>
     sistem<{ payload: { data: Record<string, unknown> } }[]>`
       select payload from ortak.outbox where kurum_id = ${kurumId} and subject = ${subject} order by created_at, id`;
 
-  return { ogrenciEkle, dersZamanla, bitmisDers, modulKapat, olaylar };
+  return { ogrenciEkle, dersZamanla, bitmisDers, modulKapat, konuEkle, olaylar };
 }

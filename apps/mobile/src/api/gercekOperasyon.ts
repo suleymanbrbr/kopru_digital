@@ -136,6 +136,14 @@ export function operasyonAdaptorleri(b: OperasyonBagimliligi): {
       return liste;
     },
 
+    async bransler() {
+      const kurum_id = b.etkinKurum();
+      const d = veriAl(
+        await yetkili.GET('/v1/hesap/bransler', { params: { query: { kurum_id } } }),
+      );
+      return d.bransler.map((x) => x.kod);
+    },
+
     async dersOlustur(g) {
       const kurum_id = b.etkinKurum();
       const ortak = {

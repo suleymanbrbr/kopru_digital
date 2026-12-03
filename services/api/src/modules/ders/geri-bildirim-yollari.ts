@@ -1,6 +1,8 @@
 import {
   GERI_BILDIRIM_PENCERE_SAAT,
   GeriBildirimBekleyenYanitSema,
+  GeriBildirimBenimSorguSema,
+  GeriBildirimBenimYanitSema,
   GeriBildirimDersYanitSema,
   GeriBildirimGirdiSema,
   GeriBildirimKaydetYanitSema,
@@ -288,6 +290,82 @@ export const geriBildirimYollari: ServicePlugin = (app) => {
               bitis_at: d.bitis_at.toISOString(),
               son_verme_at: new Date(d.bitis_at.getTime() + PENCERE_MS).toISOString(),
             })),
+        };
+      });
+    },
+  );
+
+  app.get(
+    '/kurumlar/:kurum_id/geri-bildirimlerim',
+    {
+      ...ver,
+      schema: {
+        tags: ['ders'],
+        summary:
+          'Ogrencinin kendi verdigi geri bildirimler (yeniden eskiye, imlecle sayfali; grubunda `geri_bildirim` modulu kapali olanlar haric). Her satirda dersin bilgisi, `son_verme_at` ve `degistirilebilir` bulunur; `sadece_degistirilebilir=true` yalniz 24 saatlik guncelleme penceresindekileri doner. Istemciler "verdim" durumunu buradan okur (cihazda tutmaz).',
+        params: kurumParam,
+        querystring: GeriBildirimBenimSorguSema,
+        response: { 200: GeriBildirimBenimYanitSema },
+      },
+    },
+    async (request) => {
+      const y = yetkiAl(request);
+      ogrenciOlmali(y);
+      const { limit, imlec, sadece_degistirilebilir: sadece } = request.query;
+      const simdi = Date.now();
+      return withTenant(db, kiraci(y), async (tx) => {
+        const kosullar = [
+          eq(geriBildirimler.ogrenci_id, y.uyelikId),
+          eq(dersler.kurum_id, y.kurumId),
+        ];
+        if (sadece) kosullar.push(gt(dersler.bitis_at, new Date(simdi - PENCERE_MS)));
+        if (imlec) {
+          const [at, id] = imlecCoz(imlec, 2) as [string, string];
+          kosullar.push(
+            sql`(${geriBildirimler.created_at}, ${geriBildirimler.id}) < (${at}::timestamptz, ${id}::uuid)`,
+          );
+        }
+        const satirlar = await tx
+          .select({
+            g: geriBildirimler,
+            imlec_at: sql<string>`to_char(${geriBildirimler.created_at} at time zone 'UTC', ${sql.raw(MIKROSANIYE_ISO)})`,
+            baslik: dersler.baslik,
+            brans_kodu: dersler.brans_kodu,
+            baslangic_at: dersler.baslangic_at,
+            bitis_at: dersler.bitis_at,
+            ogretmen_id: dersler.ogretmen_id,
+            grup_id: dersler.grup_id,
+          })
+          .from(geriBildirimler)
+          .innerJoin(dersler, eq(dersler.id, geriBildirimler.ders_id))
+          .where(and(...kosullar))
+          .orderBy(desc(geriBildirimler.created_at), desc(geriBildirimler.id))
+          .limit(limit + 1);
+        const sayfa = satirlar.slice(0, limit);
+        const son = sayfa.at(-1);
+        const kapali = await kapaliGruplar(
+          tx,
+          y,
+          'geri_bildirim',
+          sayfa.map((s) => s.grup_id),
+        );
+        return {
+          geri_bildirimler: sayfa
+            .filter((s) => !kapali.has(s.grup_id))
+            .map((s) => {
+              const sonVerme = s.bitis_at.getTime() + PENCERE_MS;
+              return {
+                ...yanit(s.g),
+                baslik: s.baslik,
+                brans_kodu: s.brans_kodu,
+                ders_baslangic_at: s.baslangic_at.toISOString(),
+                ders_bitis_at: s.bitis_at.toISOString(),
+                ogretmen_id: s.ogretmen_id,
+                son_verme_at: new Date(sonVerme).toISOString(),
+                degistirilebilir: sonVerme > simdi,
+              };
+            }),
+          sonraki_imlec: satirlar.length > limit && son ? imlecYaz(son.imlec_at, son.g.id) : null,
         };
       });
     },

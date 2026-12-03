@@ -236,6 +236,8 @@ export interface DersAdapter {
   /** [baslangic, bitis) araligindaki dersler (tum sayfalar). */
   dersler: (baslangic: string, bitis: string) => Promise<Ders[]>;
   gruplar: () => Promise<DersGrubu[]>;
+  /** Etkin kurumda kullanilabilen (atanmis / soru masasi olan) brans kodlari; kurumsuz liste yedegi istemcidedir. */
+  bransler: () => Promise<string[]>;
   dersOlustur: (g: YeniDersGirdisi) => Promise<DersOlusturSonucu>;
   dersTasi: (ders: Ders, g: DersTasiGirdisi) => Promise<DersIslemSonucu>;
   dersIptal: (ders: Ders, g: DersIptalGirdisi) => Promise<DersIslemSonucu>;

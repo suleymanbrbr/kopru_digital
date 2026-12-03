@@ -275,6 +275,8 @@ interface KurumDurumu {
   buHaftaXp: number;
   beceriler: Record<string, number>;
   karakter: Karakter | null;
+  /** Rozet vitrini (en cok 3 kazanilmis rozet kodu). */
+  vitrin: string[];
   /** 35 gun: eskiden yeniye; son eleman bugun. */
   gunler: GunDurumu[];
   gunTarihi: string;
@@ -324,6 +326,7 @@ function kurumKur(): KurumDurumu {
     buHaftaXp: 85,
     beceriler: { sayisal: 420, sozel: 260, fen: 310, sosyal: 90, dil: 150 },
     karakter: null,
+    vitrin: [],
     gunler: gunlerKur(),
     gunTarihi: g,
     mevcutSeri: 15,
@@ -467,6 +470,7 @@ function durumGovdesi(d: KurumDurumu, ogrenciId: string) {
         ilerleme: Math.min(d.sayaclar[r.sayac_kodu] ?? 0, r.esik - 1),
         esik: r.esik,
       })),
+      vitrin: d.vitrin.filter((k) => kazanildi.has(k)),
     },
     karakter: karakterOzeti(d, seviye),
     seri: {
@@ -1048,6 +1052,19 @@ export function motivasyonMock(istek: MockIstek): MockYanit {
   // Ogrenci
   if (alt === 'benim' && istek.yontem === 'GET') {
     return ogrenci ? ok(durumGovdesi(d, benId(kurumId))) : izinYok();
+  }
+  if (alt === 'benim/rozet-vitrini' && istek.yontem === 'PUT') {
+    if (!ogrenci) return izinYok();
+    const kodlar = (istek.govde as { rozet_kodlari?: unknown } | undefined)?.rozet_kodlari;
+    if (!Array.isArray(kodlar) || kodlar.length > 3 || new Set(kodlar).size !== kodlar.length) {
+      return hata(400, 'dogrulama_hatasi', 'Vitrinde en çok 3 farklı rozet olabilir.');
+    }
+    const kazanildi = new Set(kazanilanRozetler(d).map((r) => r.kod));
+    if (!kodlar.every((k): k is string => typeof k === 'string' && kazanildi.has(k))) {
+      return hata(422, 'rozet_kazanilmamis', 'Vitrine yalnızca kazandığın rozetleri koyabilirsin.');
+    }
+    d.vitrin = kodlar;
+    return ok({ vitrin: d.vitrin });
   }
   if (alt === 'benim/seri' && istek.yontem === 'GET')
     return ogrenci ? ok(seriGovdesi(d)) : izinYok();

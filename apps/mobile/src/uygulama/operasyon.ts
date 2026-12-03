@@ -77,6 +77,19 @@ export function useGruplar() {
   });
 }
 
+/** Kurumda kullanilabilen branslar (api); yanit gelene kadar/hata olursa `undefined` (istemci yedek listeyi kullanir). */
+export function useKurumBransler(): readonly string[] | undefined {
+  const { adaptorler } = useServisler();
+  const uyelikId = useUyelikId();
+  const q = useQuery({
+    queryKey: ['bransler', uyelikId],
+    queryFn: () => adaptorler.ders.bransler(),
+    enabled: !!uyelikId,
+    staleTime: 60 * 60_000,
+  });
+  return q.data && q.data.length > 0 ? q.data : undefined;
+}
+
 /** Grubun gorunen adi: birebirde ogrencinin adi. */
 export function grupEtiketi(g: DersGrubu): string {
   return g.tur === 'birebir' && g.ogrenciAd ? g.ogrenciAd : g.ad;

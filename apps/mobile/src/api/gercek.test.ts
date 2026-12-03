@@ -210,6 +210,31 @@ describe('gercek adaptor: giris ve belirtec yonetimi', () => {
     expect((await depo.oku())?.erisimBitis).toBe(zaman.t + 900_000);
   });
 
+  it('donusturulmus oturum belirteci (S1-11) eskisinin yerine saklanir ve sonraki yenilemede kullanilir', async () => {
+    const depo = bellekBelirtecDeposu();
+    let sayac = 0;
+    const { adaptorler, cagrilar, zaman } = kur((c) => {
+      if (c.yol === '/auth/token') {
+        sayac += 1;
+        return tokenYaniti(`erisim-${String(sayac)}`, {
+          oturum_belirteci: `oturum-${String(sayac + 1)}`,
+        });
+      }
+      if (c.yol === '/v1/hesap/ben') return json(benYaniti);
+      return json(rizaYaniti(true));
+    }, depo);
+    await depo.yaz({ erisim: 'eski-erisim', yenileme: 'oturum-1', erisimBitis: zaman.t + 10_000 });
+
+    await adaptorler.auth.oturumBilgisi();
+    expect((await depo.oku())?.yenileme).toBe('oturum-2');
+    // Erisim belirteci tekrar dolunca yeni oturum belirteci gonderilir (eskisi degil).
+    zaman.t += 899_000;
+    await adaptorler.auth.oturumBilgisi();
+    const token = tokenCagrilari(cagrilar);
+    expect(token.map((x) => x.yetki)).toEqual(['Bearer oturum-1', 'Bearer oturum-2']);
+    expect((await depo.oku())?.yenileme).toBe('oturum-3');
+  });
+
   it('401 alinca oturum belirteciyle yeniler ve istegi bir kez tekrarlar', async () => {
     const depo = bellekBelirtecDeposu();
     const { adaptorler, cagrilar, zaman } = kur((c) => {

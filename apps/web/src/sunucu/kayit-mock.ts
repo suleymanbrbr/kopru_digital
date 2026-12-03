@@ -37,6 +37,8 @@ interface Kaynak {
   olusturma: string;
   guncelleme: string;
   bransKodu: string | null;
+  /** Iyimser kilit (`surum`): her duzenlemede artar. */
+  surum: number;
 }
 
 interface Sorun {
@@ -115,6 +117,7 @@ function kaynakYap(ek: Partial<Kaynak> & Pick<Kaynak, 'baslik' | 'url' | 'saglay
     olusturma: onceki(0, 2),
     guncelleme: onceki(0, 2),
     bransKodu: 'matematik',
+    surum: 1,
     ...ek,
   };
 }
@@ -351,6 +354,7 @@ function temel(b: Baglam, k: Kaynak): Kayit {
 function kaynakSatiri(d: Depo, b: Baglam, k: Kaynak): Kayit {
   return {
     ...temel(b, k),
+    surum: k.surum,
     izleyen_sayisi: izleyenler(d, b, k).length,
     acik_sorun_sayisi: sanalAcikSorun(d, k),
   };
@@ -491,6 +495,11 @@ function ekle(
 
 function guncelle(d: Depo, b: Baglam, k: Kaynak, g: Kayit, uygunAlicilar: string[]): MockYanit {
   if (Object.keys(g).length === 0) return dogrulama('En az bir alan verilmeli.');
+  if (typeof g.surum === 'number' && g.surum !== k.surum) {
+    return hata(409, 'surum_cakismasi', 'Kaynak siz okuduktan sonra değişti.', {
+      guncel_surum: k.surum,
+    });
+  }
   if (typeof g.baslik === 'string') {
     if (g.baslik.trim().length === 0) return dogrulama();
     k.baslik = g.baslik.trim();
@@ -523,6 +532,7 @@ function guncelle(d: Depo, b: Baglam, k: Kaynak, g: Kayit, uygunAlicilar: string
   if (g.durum === 'gizli') k.durum = 'gizli';
   else if (g.durum === 'aktif') k.durum = 'aktif';
   k.guncelleme = new Date(mockSimdi()).toISOString();
+  k.surum += 1;
   return { durum: 200, govde: kaynakDetayi(d, b, k) };
 }
 
@@ -661,7 +671,11 @@ function kayitlarim(d: Depo, b: Baglam, parca: string[], istek: MockIstek): Mock
     const { dilim, sonraki: s } = sayfala(liste, sorgu);
     return {
       durum: 200,
-      govde: { kayitlar: dilim.map((k) => kayitlarimSatiri(d, b, k)), sonraki_imlec: s },
+      govde: {
+        kayitlar: dilim.map((k) => kayitlarimSatiri(d, b, k)),
+        sonraki_imlec: s,
+        izlenmemis_sayisi: liste.filter((k) => !d.izlemeler.get(k.id)?.has(ad)).length,
+      },
     };
   }
   const k = d.kaynaklar.find((x) => x.id === id && ogrenciGorunur(b, x));
@@ -884,6 +898,33 @@ function ogrenciGeriBildirimleri(dp: Depo, b: Baglam, ogrenciId: string, q: URLS
   };
 }
 
+function benimGeriBildirimlerim(dp: Depo, b: Baglam, q: URLSearchParams): MockYanit {
+  const ad = adOf(b, b.ogrenciId) ?? '';
+  const simdi = mockSimdi();
+  const liste = dp.geriBildirimler
+    .filter((g) => g.ogrenciAd === ad)
+    .map((g) => ({ g, sonVerme: Date.parse(g.dersBitis) + PENCERE_MS }))
+    .filter((x) => q.get('sadece_degistirilebilir') !== 'true' || x.sonVerme > simdi)
+    .sort((x, y) => Date.parse(y.g.olusturma) - Date.parse(x.g.olusturma));
+  const { dilim, sonraki: s } = sayfala(liste, q);
+  return {
+    durum: 200,
+    govde: {
+      geri_bildirimler: dilim.map(({ g, sonVerme }) => ({
+        ...geriBildirimSema(b, g),
+        baslik: b.dersler.find((d) => d.id === g.dersId)?.baslik ?? null,
+        brans_kodu: g.bransKodu,
+        ders_baslangic_at: g.dersBaslangic,
+        ders_bitis_at: g.dersBitis,
+        ogretmen_id: idOf(b, g.ogretmenAd) ?? uid(),
+        son_verme_at: new Date(sonVerme).toISOString(),
+        degistirilebilir: sonVerme > simdi,
+      })),
+      sonraki_imlec: s,
+    },
+  };
+}
+
 function ozet(dp: Depo, b: Baglam, q: URLSearchParams): MockYanit {
   const bas = q.get('baslangic');
   const bit = q.get('bitis');
@@ -955,6 +996,9 @@ export function kayitMock(istek: MockIstek): MockYanit | null {
 
   if (ana === 'geri-bildirim' && id === 'bekleyen' && yontem === 'GET') {
     return personel ? izinYok() : bekleyen(dp, b);
+  }
+  if (ana === 'geri-bildirimlerim' && yontem === 'GET') {
+    return personel ? izinYok() : benimGeriBildirimlerim(dp, b, istek.sorgu);
   }
   if (ana === 'geri-bildirim' && id === 'ozet' && yontem === 'GET') {
     return b.rol === 'sahip' || b.rol === 'yonetici' ? ozet(dp, b, istek.sorgu) : izinYok();

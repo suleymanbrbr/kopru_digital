@@ -56,6 +56,11 @@ const HATA_ESLEME: Record<string, { status: number; code: string; message: strin
     code: errorCodes.kodGecersiz,
     message: 'Bağlantı geçersiz veya süresi dolmuş.',
   },
+  EMAIL_NOT_VERIFIED: {
+    status: 403,
+    code: errorCodes.forbidden,
+    message: 'E-posta adresinizi doğrulayın. Doğrulama bağlantısı e-postanıza gönderildi.',
+  },
   USER_ALREADY_EXISTS: {
     status: 409,
     code: errorCodes.conflict,

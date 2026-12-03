@@ -205,14 +205,14 @@ describe.skipIf(s3Yok())('yukleme akisi (gercek PostgreSQL + S3)', () => {
   });
 
   describe('kota ve kurum durumu', () => {
-    it('kota asilirsa 413 kota_asildi; rezervasyon atomik', async () => {
+    it('kota asilirsa 413 depolama_kotasi_asildi; rezervasyon atomik', async () => {
       const k = yeniKimlik('ogrenci');
       await sistem`insert into medya.kurum_kopyalari (kurum_id, medya_kota_bayt) values (${k.kurumId}, 2500)`;
       expect((await izinIste(k, { boyut_bayt: 1000 })).statusCode).toBe(201);
       expect((await izinIste(k, { boyut_bayt: 1000 })).statusCode).toBe(201);
       const r = await izinIste(k, { boyut_bayt: 1000 });
       expect(r.statusCode).toBe(413);
-      expect(j(r).error.code).toBe('kota_asildi');
+      expect(j(r).error.code).toBe('depolama_kotasi_asildi');
       // basarisiz istek kayit birakmaz
       const [n] = await sistem<{ n: number }[]>`
         select count(*)::int n from medya.dosyalar where kurum_id = ${k.kurumId}`;

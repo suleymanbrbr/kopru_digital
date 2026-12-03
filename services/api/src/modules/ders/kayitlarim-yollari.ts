@@ -75,6 +75,19 @@ export const kayitlarimYollari: ServicePlugin = (app) => {
         ];
         // Izlendi bayragi: izlenmemis (0) once. Imlec (izlendi, olusturma, id) uclusudur.
         const izlendi = sql<number>`(${dersKaynagiIzlemeleri.id} is not null)::int`;
+        // Sayfadan bagimsiz gercek sayi (imlec eklenmeden once, ayni gorunurluk ve suzgecle).
+        const [izlenmemis] = await tx
+          .select({ n: sql<number>`count(*)::int` })
+          .from(dersKaynaklari)
+          .leftJoin(dersler, eq(dersler.id, dersKaynaklari.ders_id))
+          .leftJoin(
+            dersKaynagiIzlemeleri,
+            and(
+              eq(dersKaynagiIzlemeleri.kaynak_id, dersKaynaklari.id),
+              eq(dersKaynagiIzlemeleri.ogrenci_id, y.uyelikId),
+            ),
+          )
+          .where(and(...kosullar, sql`${dersKaynagiIzlemeleri.id} is null`));
         if (imlec) {
           const [i, at, id] = imlecCoz(imlec, 3) as [string, string, string];
           const bayrak = Number(i);
@@ -114,6 +127,7 @@ export const kayitlarimYollari: ServicePlugin = (app) => {
           kayitlar: sayfa.map((s) => ogrenciSatiri(s.k, s, s.izledi_at)),
           sonraki_imlec:
             satirlar.length > limit && son ? imlecYaz(son.izlendi, son.imlec_at, son.k.id) : null,
+          izlenmemis_sayisi: izlenmemis?.n ?? 0,
         };
       });
     },

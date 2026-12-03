@@ -14,6 +14,8 @@ export const kaynakHataKodlari = {
   sorunZatenAcik: 'kaynak_sorun_zaten_acik',
   dersIptal: 'kaynak_ders_iptal',
   suresiGecmis: 'kaynak_suresi_gecmis',
+  konuGecersiz: 'kaynak_konu_gecersiz',
+  surumCakismasi: 'surum_cakismasi',
 } as const;
 
 export const KAYNAK_URL_MAKS = 2000;
@@ -87,6 +89,12 @@ export const KaynakGuncelleGirdiSema = z
     konu_id: z.uuid().nullable().optional(),
     gorunurluk: kaynakGorunurlukSema.optional(),
     ogrenci_idleri: z.array(z.uuid()).max(500).optional(),
+    surum: z
+      .number()
+      .int()
+      .min(1)
+      .optional()
+      .describe('İyimser kilit: okunan `surum`; eskiyse 409 `surum_cakismasi`.'),
     durum: z
       .enum(['aktif', 'gizli'])
       .optional()
@@ -151,6 +159,7 @@ const kaynakTemel = {
 
 export const KaynakSema = z.object({
   ...kaynakTemel,
+  surum: z.number().int().describe('İyimser kilit sürümü (düzenlemede geri gönderilir).'),
   izleyen_sayisi: z.number().int(),
   acik_sorun_sayisi: z.number().int(),
 });
@@ -182,6 +191,12 @@ export const KayitlarimSatiriSema = z.object({
 export const KayitlarimYanitSema = z.object({
   kayitlar: z.array(KayitlarimSatiriSema),
   sonraki_imlec: z.string().nullable(),
+  izlenmemis_sayisi: z
+    .number()
+    .int()
+    .describe(
+      'Süzgece uyan, öğrencinin henüz izlemediği kayıtların toplam sayısı (sayfa bağımsız).',
+    ),
 });
 
 export const KayitlarimDetaySema = KayitlarimSatiriSema.extend({

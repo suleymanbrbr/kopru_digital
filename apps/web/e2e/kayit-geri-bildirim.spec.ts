@@ -199,6 +199,34 @@ test.describe('kayit ve geri bildirim akisi', () => {
     await expect(kart.getByText('Ayrıntı da kaydedildi.')).toBeVisible();
   });
 
+  test('ogrenci: verdigi geri bildirim sayfa yenilenince sunucudan gelir ve degistirilebilir kalir', async ({
+    page,
+  }) => {
+    await girisYap(page, 'Atlas');
+    const bolge = page.getByRole('region', { name: 'Dersin nasıldı?' });
+    await expect(bolge).toBeVisible();
+    const kart = bolge.getByTestId('geri-bildirim-ogesi').first();
+    await kart.getByRole('button', { name: 'Anlamadım' }).click();
+    await expect(kart.getByRole('button', { name: 'Anlamadım' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.reload();
+    const yenilenen = page
+      .getByRole('region', { name: 'Dersin nasıldı?' })
+      .getByTestId('geri-bildirim-ogesi')
+      .first();
+    await expect(yenilenen.getByRole('button', { name: 'Anlamadım' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await yenilenen.getByRole('button', { name: 'Anladım' }).click();
+    await expect(yenilenen.getByRole('button', { name: 'Anladım' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
   test('ogretmen: ders detayinda ogrenci geri bildirimlerini gorur', async ({ page }) => {
     await girisYap(page, 'Ege');
     await menu(page, 'Takvim');

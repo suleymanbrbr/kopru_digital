@@ -934,11 +934,19 @@
                             "type": "object"
                           },
                           "type": "array"
+                        },
+                        "vitrin": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 3,
+                          "type": "array"
                         }
                       },
                       "required": [
                         "kazanilan",
-                        "kilitli"
+                        "kilitli",
+                        "vitrin"
                       ],
                       "type": "object"
                     },
@@ -1096,6 +1104,75 @@
           }
         },
         "summary": "Ogrencinin kendi motivasyon durumu: XP, seviye, bugunku tavanlar, beceriler, rozetler, karakter, seri ve son hareketler. Modul kapaliysa 403 modul_kapali.",
+        "tags": [
+          "motivasyon"
+        ]
+      }
+    },
+    "/v1/motivasyon/kurumlar/{kurum_id}/benim/rozet-vitrini": {
+      "put": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kurum_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "rozet_kodlari": {
+                    "items": {
+                      "maxLength": 64,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 3,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "rozet_kodlari"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "vitrin": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "maxItems": 3,
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "vitrin"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Rozet vitrinini ayarla (ogrenci; `oyunlastirma.yaz`). Govde vitrinin tamami (sira onemli, en cok 3, bos dizi vitrini bosaltir). Kazanilmamis rozet 422 rozet_kazanilmamis; modul kapaliysa 403 modul_kapali.",
         "tags": [
           "motivasyon"
         ]
@@ -3948,11 +4025,19 @@
                             "type": "object"
                           },
                           "type": "array"
+                        },
+                        "vitrin": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 3,
+                          "type": "array"
                         }
                       },
                       "required": [
                         "kazanilan",
-                        "kilitli"
+                        "kilitli",
+                        "vitrin"
                       ],
                       "type": "object"
                     },

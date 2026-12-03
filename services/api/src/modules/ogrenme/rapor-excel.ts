@@ -6,10 +6,12 @@ import {
   type OgrenmeRaporOzetSema,
   type RaporOrani,
 } from '@kopru/contracts';
-import { AppError, withTenant, type ServicePlugin } from '@kopru/service-kit';
+import { AppError, saltOkunurMu, withTenant, type ServicePlugin } from '@kopru/service-kit';
 import ExcelJS from 'exceljs';
+import { uuidv7 } from 'uuidv7';
 import { z } from 'zod';
 
+import { denetimKayitlari } from '../../db/schema.js';
 import { dersRaporOzeti } from '../ders/index.js';
 import { hesapRaporOzeti, requirePermission, type YetkiBaglami } from '../hesap/index.js';
 import { XLSX_TURU } from './deneme-excel.js';
@@ -171,7 +173,31 @@ export const raporExcelYollari: ServicePlugin = (app) => {
           const hesap = await hesapRaporOzeti(tx, y, donem);
           const ders = await dersRaporOzeti(tx, y, donem);
           const ogrenme = await ogrenmeRaporOzeti(tx, y, donem);
-          return raporExcelUret(hesap, ders, ogrenme);
+          const buf = await raporExcelUret(hesap, ders, ogrenme);
+          // Indirme denetim kaydina duser. Kisisel veri girmez: yalniz ne indirildigi, donem, kapsam ve
+          // satir sayilari. Taklit (salt okunur) islemde yazma yapilmaz; kaydi `taklit.istek` tutar.
+          if (!saltOkunurMu()) {
+            await tx.insert(denetimKayitlari).values({
+              id: uuidv7(),
+              kurum_id: y.kurumId,
+              created_by: y.kullaniciId,
+              aktor_kullanici_id: y.kullaniciId,
+              aktor_uyelik_id: y.uyelikId,
+              eylem: 'rapor.disa_aktar',
+              hedef_turu: 'kurum',
+              hedef_id: y.kurumId,
+              once: null,
+              sonra: {
+                rapor: 'panel',
+                donem_gun: Number(donem),
+                kapsam: y.kapsam,
+                grup_sayisi: hesap.gruplar.length,
+                ogretmen_sayisi: hesap.ogretmenler.length,
+              },
+              ip: request.ip,
+            });
+          }
+          return buf;
         },
       );
       return reply

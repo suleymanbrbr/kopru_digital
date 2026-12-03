@@ -113,9 +113,9 @@ export function useFotograflar(enFazla = SORU_EN_FAZLA_FOTOGRAF) {
     setFotograflar((onceki) => onceki.filter((x) => x.anahtar !== anahtar));
   }, []);
 
-  const hazirMi =
-    fotograflar.length > 0 &&
-    fotograflar.every((f) => f.dosyaId !== null && f.isaret?.dosyaId !== null);
+  /** Secilen (varsa) tum fotograflar yuklendi; fotograf yoksa da `true` (takip sorusunda foto istege bagli). */
+  const yuklemeTamam = fotograflar.every((f) => f.dosyaId !== null && f.isaret?.dosyaId !== null);
+  const hazirMi = fotograflar.length > 0 && yuklemeTamam;
 
   const temizle = useCallback(() => {
     for (const f of ref.current) {
@@ -127,7 +127,18 @@ export function useFotograflar(enFazla = SORU_EN_FAZLA_FOTOGRAF) {
     setHatalar([]);
   }, []);
 
-  return { fotograflar, hatalar, isleniyor, ekle, guncelle, kaldir, temizle, hazirMi, enFazla };
+  return {
+    fotograflar,
+    hatalar,
+    isleniyor,
+    ekle,
+    guncelle,
+    kaldir,
+    temizle,
+    hazirMi,
+    yuklemeTamam,
+    enFazla,
+  };
 }
 
 export type FotoDeposu = ReturnType<typeof useFotograflar>;
@@ -136,7 +147,7 @@ export type FotoDeposu = ReturnType<typeof useFotograflar>;
  * Fotograf secimi: dosya sec, surukle-birak, mobil tarayicida kamera (`capture`). Secilen her fotograf
  * hemen JPEG'e cevrilir ve yuklenir (ilerleme, hata, yeniden dene); kirp/dondur ve isaret ekleme buradadir.
  */
-export function FotoSecici({ depo }: { depo: FotoDeposu }) {
+export function FotoSecici({ depo, isaretsiz = false }: { depo: FotoDeposu; isaretsiz?: boolean }) {
   const dosyaGirdisi = useRef<HTMLInputElement>(null);
   const kameraGirdisi = useRef<HTMLInputElement>(null);
   const [surukleniyor, setSurukleniyor] = useState(false);
@@ -234,7 +245,13 @@ export function FotoSecici({ depo }: { depo: FotoDeposu }) {
       {depo.fotograflar.length > 0 ? (
         <ul className="grid gap-3 sm:grid-cols-3" aria-label={t('soruSor.foto.liste')}>
           {depo.fotograflar.map((f, i) => (
-            <FotografOgesi key={f.anahtar} foto={f} sira={i + 1} depo={depo} />
+            <FotografOgesi
+              key={f.anahtar}
+              foto={f}
+              sira={i + 1}
+              depo={depo}
+              isaretsiz={isaretsiz}
+            />
           ))}
         </ul>
       ) : null}
@@ -242,7 +259,17 @@ export function FotoSecici({ depo }: { depo: FotoDeposu }) {
   );
 }
 
-function FotografOgesi({ foto, sira, depo }: { foto: Foto; sira: number; depo: FotoDeposu }) {
+function FotografOgesi({
+  foto,
+  sira,
+  depo,
+  isaretsiz,
+}: {
+  foto: Foto;
+  sira: number;
+  depo: FotoDeposu;
+  isaretsiz: boolean;
+}) {
   const [duzenle, setDuzenle] = useState(false);
   const [isaretAc, setIsaretAc] = useState(false);
   const [hata, setHata] = useState(false);
@@ -300,19 +327,21 @@ function FotografOgesi({ foto, sira, depo }: { foto: Foto; sira: number; depo: F
           {t('soruSor.foto.duzenle')}
           <span className="sr-only"> {sira}</span>
         </Dugme>
-        <Dugme
-          type="button"
-          gorunum="ikincil"
-          boyut="sm"
-          disabled={foto.dosyaId === null}
-          onClick={() => {
-            setIsaretAc(true);
-          }}
-        >
-          <PenLine aria-hidden />
-          {foto.isaret ? t('soruSor.foto.isaretiDegistir') : t('soruSor.foto.isaretEkle')}
-          <span className="sr-only"> {sira}</span>
-        </Dugme>
+        {isaretsiz ? null : (
+          <Dugme
+            type="button"
+            gorunum="ikincil"
+            boyut="sm"
+            disabled={foto.dosyaId === null}
+            onClick={() => {
+              setIsaretAc(true);
+            }}
+          >
+            <PenLine aria-hidden />
+            {foto.isaret ? t('soruSor.foto.isaretiDegistir') : t('soruSor.foto.isaretEkle')}
+            <span className="sr-only"> {sira}</span>
+          </Dugme>
+        )}
         <Dugme
           type="button"
           gorunum="hayalet"

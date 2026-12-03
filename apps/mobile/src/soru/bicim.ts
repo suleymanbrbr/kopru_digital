@@ -76,6 +76,7 @@ export function durumAdi(d: SoruDurumu): string {
 
 const HATA_KODLARI = new Set([
   'kota_asildi',
+  'depolama_kotasi_asildi',
   'dosya_islenemedi',
   'mime_desteklenmiyor',
   'dosya_cok_buyuk',
@@ -134,7 +135,7 @@ export const SORU_BRANS_KODLARI = [
 ] as const;
 
 /** Son secilen ders basa alinir (onerilen). */
-export function bransSirasi(son: string | null): string[] {
-  const hepsi: string[] = [...SORU_BRANS_KODLARI];
+export function bransSirasi(son: string | null, kurumda?: readonly string[]): string[] {
+  const hepsi: string[] = kurumda ? [...kurumda] : [...SORU_BRANS_KODLARI];
   return son && hepsi.includes(son) ? [son, ...hepsi.filter((k) => k !== son)] : hepsi;
 }

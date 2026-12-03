@@ -168,7 +168,7 @@ Olay zarfında özne sürümü olmadığından sıralama `son_olay_at` (olay `oc
 | `GET /v1/dosyalar/{id}` | kullanıcı JWT (sahip) | Durum; `hazir` ise 10 dk presigned GET (asıl, küçük, orta) |
 | `POST /ic/okuma-adresleri` | servis JWT (`aud=medya`, `scope=medya.okuma`) | `contracts/medya/ic-api.ts` |
 
-Hata kodları: 403 `dosya_turu_yetkisi_yok`, 403 `kurum_askida`, 415 `mime_desteklenmiyor`, 413 `dosya_cok_buyuk`, 413 `kota_asildi`, 409 `istemci_anahtari_cakisti`, 409 `yukleme_suresi_doldu`, 409 `yukleme_bulunamadi` (PUT bitince `tamam` yeniden denenir), 422 `boyut_uyusmazligi` / `mime_uyusmazligi`, 503 `depolama_yapilandirilmamis`.
+Hata kodları: 403 `dosya_turu_yetkisi_yok`, 403 `kurum_askida`, 415 `mime_desteklenmiyor`, 413 `dosya_cok_buyuk`, 413 `depolama_kotasi_asildi` (soru kotasının 429 `kota_asildi` kodundan ayrı), 409 `istemci_anahtari_cakisti`, 409 `yukleme_suresi_doldu`, 409 `yukleme_bulunamadi` (PUT bitince `tamam` yeniden denenir), 422 `boyut_uyusmazligi` / `mime_uyusmazligi`, 503 `depolama_yapilandirilmamis`.
 
 ## Açık sorular (bu servis)
 

@@ -52,7 +52,12 @@ export { okumaAdresleriAl, type AdresSonucu } from './medya-okuma.js';
 // Gelistirme araclari (scripts/platform-belirteci.ts): JWT imza anahtari deposu ve audience.
 export { AnahtarDeposu } from './anahtarlar.js';
 export { JWT_AUDIENCE } from './erisim-belirteci.js';
-export { modulAcikMi, type ModulBaglami } from './modul-ayarlari.js';
+export {
+  kimliklerDisindaKosulu,
+  kapaliGruplariBul,
+  modulAcikMi,
+  type ModulBaglami,
+} from './modul-ayarlari.js';
 export {
   LogSmsGonderici,
   YakalayanSmsGonderici,
@@ -88,3 +93,4 @@ export {
   uyeOlunanGruplar,
 } from './kapsam.js';
 export { donemAlani, hesapRaporOzeti, raporDonemi, type RaporDonemBilgisi } from './rapor.js';
+export { belirtecCoz, belirtecUret } from './oturum-belirteci.js';

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { seviyeIlerlemesi, xpFarki, xpOlasiMi, yuzde } from './xp';
+import {
+  seviyeIlerlemesi,
+  xpFarki,
+  xpFarklari,
+  xpKuyrugunuSinirla,
+  xpOlasiMi,
+  yuzde,
+  type XpFarki,
+} from './xp';
 
 const an = (toplam_xp: number, seviye: number, asama?: number) => ({
   toplam_xp,
@@ -41,6 +49,50 @@ describe('xpFarki', () => {
 
   it('XP ayni kalsa da seviye artmissa farki doner (xp 0)', () => {
     expect(xpFarki(an(100, 3), an(100, 4))).toMatchObject({ xp: 0, seviyeAtladi: true });
+  });
+});
+
+describe('xpFarklari (art arda kazanimlar ayri ayri)', () => {
+  const h = (id: string, xp: number) => ({ id, xp });
+  const anH = (
+    toplam_xp: number,
+    seviye: number,
+    son_hareketler: { id: string; xp: number }[],
+  ) => ({
+    toplam_xp,
+    seviye,
+    son_hareketler,
+  });
+
+  it('iki eylemin XP\'si tek yanitta gelse de iki ayri "+N" olur (eskiden yeniye)', () => {
+    const once = anH(100, 3, [h('a', 5)]);
+    // Liste yeniden eskiye: c (odev 15) en yeni, b (plan 10) ondan once.
+    const sonra = anH(125, 3, [h('c', 15), h('b', 10), h('a', 5)]);
+    expect(xpFarklari(once, sonra).map((f) => f.xp)).toEqual([10, 15]);
+  });
+
+  it('seviye atlama ve evrim son kazanima baglanir', () => {
+    const once = { ...anH(95, 3, [h('a', 5)]), karakter: { asama: 1 } };
+    const sonra = { ...anH(120, 4, [h('c', 15), h('b', 10), h('a', 5)]), karakter: { asama: 2 } };
+    const f = xpFarklari(once, sonra);
+    expect(f).toHaveLength(2);
+    expect(f[0]).toMatchObject({ xp: 10, seviyeAtladi: false, evrim: false });
+    expect(f[1]).toMatchObject({ xp: 15, seviyeAtladi: true, yeniSeviye: 4, evrim: true });
+  });
+
+  it('tek hareket ya da hareket bilgisi yoksa tek fark; toplam tutmuyorsa bolunmez', () => {
+    expect(xpFarklari(an(100, 3), an(115, 3))).toHaveLength(1);
+    expect(xpFarklari(anH(100, 3, []), anH(115, 3, [h('x', 15)]))).toHaveLength(1);
+    // Hareketlerin toplami (10 + 5) farka (30) esit degil: tek fark.
+    const f = xpFarklari(anH(100, 3, []), anH(130, 3, [h('b', 5), h('a', 10)]));
+    expect(f).toHaveLength(1);
+    expect(f[0]?.xp).toBe(30);
+  });
+
+  it('ters kayit ya da fark yoksa bos', () => {
+    expect(xpFarklari(undefined, an(100, 3))).toEqual([]);
+    expect(xpFarklari(anH(100, 3, [h('a', 5)]), anH(100, 3, [h('a', 5)]))).toEqual([]);
+    expect(xpFarklari(an(120, 3), an(100, 3))).toEqual([]);
   });
 });
 
@@ -96,5 +148,33 @@ describe('xpOlasiMi', () => {
     expect(xpOlasiMi('hesap', 'POST', `${k}/sorular`)).toBe(false);
     expect(xpOlasiMi('motivasyon', 'POST', `${k}/odak-oturumlari`)).toBe(false);
     expect(xpOlasiMi('ogrenme', 'POST', `${k}/odevler/o1/yayinla`)).toBe(false);
+  });
+});
+
+describe('xpKuyrugunuSinirla', () => {
+  const f = (xp: number, o: Partial<XpFarki> = {}): XpFarki => ({
+    xp,
+    seviyeAtladi: false,
+    yeniSeviye: 3,
+    evrim: false,
+    yeniAsama: null,
+    ...o,
+  });
+
+  it('sinira kadar aynen birakir', () => {
+    expect(xpKuyrugunuSinirla([f(5), f(10)])).toEqual([f(5), f(10)]);
+  });
+
+  it('fazlasini tek kazanimda birlestirir; seviye ve evrim korunur', () => {
+    const sonuc = xpKuyrugunuSinirla([
+      f(5),
+      f(10),
+      f(15, { seviyeAtladi: true, yeniSeviye: 4 }),
+      f(20, { yeniSeviye: 4, evrim: true, yeniAsama: 2 }),
+    ]);
+    expect(sonuc).toEqual([
+      f(5),
+      f(45, { seviyeAtladi: true, yeniSeviye: 4, evrim: true, yeniAsama: 2 }),
+    ]);
   });
 });

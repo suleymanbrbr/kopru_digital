@@ -56,6 +56,7 @@ import {
 import { UygulamaHatasi, hataMesaji } from '@/lib/api';
 import { abonelikIstek } from '@/lib/hesap-istek';
 import { useSimdi } from '@/lib/simdi';
+import { betiklereNonceEkle, cspNonceOku } from '@/sunucu/csp';
 
 /** Aktivasyon yoklamasi: webhook/donus sonrasi birkac saniye surebilir. */
 const YOKLAMA_ARALIGI_MS = 2000;
@@ -346,7 +347,7 @@ function AbonelikIcerigi() {
         {formIcerigi ? (
           <iframe
             title={t('abonelik.odeme.formBaslik')}
-            srcDoc={formIcerigi}
+            srcDoc={betiklereNonceEkle(formIcerigi, cspNonceOku())}
             sandbox="allow-scripts allow-forms allow-popups allow-top-navigation"
             className="h-[70dvh] w-full rounded-orta border border-kenar"
           />

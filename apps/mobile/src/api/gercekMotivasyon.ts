@@ -119,6 +119,16 @@ export function motivasyonAdaptoru(b: MotivasyonBagimliligi): MotivasyonAdapter 
       );
     },
 
+    async vitrinYaz(rozetKodlari) {
+      const d = veriAl(
+        await motivasyon.PUT('/v1/motivasyon/kurumlar/{kurum_id}/benim/rozet-vitrini', {
+          params: { path: { kurum_id: etkinKurum() } },
+          body: { rozet_kodlari: rozetKodlari },
+        }),
+      );
+      return d.vitrin;
+    },
+
     async odakAcik() {
       const d = veriAl(
         await motivasyon.GET('/v1/motivasyon/kurumlar/{kurum_id}/odak-oturumlari/acik', {

@@ -462,6 +462,57 @@ describe.skipIf(dbYok())('panel rapor gostergeleri API', () => {
       expect(l.json<{ error: { code: string } }>().error.code).toBe('modul_kapali');
     });
 
+    it('grup duzeyinde kapali modul: kapali grubun verisi toplamlara girmez, grup satirinda gosterge null, alt liste suzgeci 403', async () => {
+      const { s, g2, o } = await tohumla();
+      // Grup A (s.grup: O1, O2) icin yoklama, odev ve soru_sor kapatilir; Grup B (O3) acik kalir.
+      await k.modulKapat(s, 'yoklama', 'grup');
+      await k.modulKapat(s, 'odev', 'grup');
+      await k.modulKapat(s, 'soru_sor', 'grup');
+
+      const d = await json<Ders>(s, s.k.token, 'ders', 'ozet');
+      expect(d.kurum.devam).toEqual({ pay: 1, payda: 1, oran: 1 }); // yalniz G2: O3 gec
+      expect(d.kurum.anladim).toEqual({ pay: 1, payda: 2, oran: 0.5 }); // geri bildirim acik: iki grup da sayilir
+      expect(d.gruplar.find((g) => g.grup_id === s.grup.id)?.devam).toBeNull();
+      expect(d.gruplar.find((g) => g.grup_id === s.grup.id)?.anladim).toEqual({
+        pay: 1,
+        payda: 1,
+        oran: 1,
+      });
+      expect(d.gruplar.find((g) => g.grup_id === g2)?.devam).toEqual({ pay: 1, payda: 1, oran: 1 });
+      expect(d.ogretmenler.find((x) => x.ogretmen_id === s.hoca.uyelikId)?.devam).toEqual({
+        pay: 0,
+        payda: 0,
+        oran: null,
+      });
+
+      const og = await json<Ogrenme>(s, s.k.token, 'ogrenme', 'ozet');
+      expect(og.kurum.odev).toEqual({ pay: 1, payda: 1, oran: 1 }); // yalniz O3'un odevi
+      expect(og.gruplar.find((g) => g.grup_id === s.grup.id)?.odev).toBeNull();
+      expect(og.gruplar.find((g) => g.grup_id === s.grup.id)?.soru).toBeNull();
+      expect(og.gruplar.find((g) => g.grup_id === g2)?.odev).toEqual({ pay: 1, payda: 1, oran: 1 });
+      expect(og.kurum.soru?.soru_sayisi).toBe(1); // yalniz O3'un sorusu
+      expect(og.kurum.plan).toEqual({ pay: 3, payda: 4, oran: 0.75 }); // plan modulu acik
+
+      const kapali = await al(s, s.k.token, 'ders', `devam?grup_id=${s.grup.id}`);
+      expect(kapali.statusCode).toBe(403);
+      expect(kapali.json<{ error: { code: string } }>().error.code).toBe('modul_kapali');
+      const acik = await json<{ satirlar: { ogrenci_id: string }[] }>(
+        s,
+        s.k.token,
+        'ders',
+        'devam',
+      );
+      expect(acik.satirlar.map((x) => x.ogrenci_id)).toEqual([o[2]]);
+      expect((await al(s, s.k.token, 'ogrenme', `odev?grup_id=${s.grup.id}`)).statusCode).toBe(403);
+      const soruListe = await json<{ satirlar: { ogrenci_id: string }[] }>(
+        s,
+        s.k.token,
+        'ogrenme',
+        'soru',
+      );
+      expect(soruListe.satirlar.map((x) => x.ogrenci_id)).toEqual([o[2]]);
+    });
+
     it('Excel: gercek .xlsx, panelle ayni sayilar, ogretmene yalniz kendi gruplari', async () => {
       const { s } = tohum;
       const res = await al(s, s.k.token, 'ogrenme', 'disa-aktar?donem=7');
@@ -497,6 +548,34 @@ describe.skipIf(dbYok())('panel rapor gostergeleri API', () => {
       const s2 = await y.kur({ ogrenciSayisi: 0 });
       const ogr = await k.ogrenciEkle(s2);
       expect((await al(s2, ogr.token, 'ogrenme', 'disa-aktar')).statusCode).toBe(403);
+
+      // Indirme denetim kaydina duser: kim (aktor), ne (rapor, donem, kapsam, satir sayilari), ne zaman, hangi
+      // IP; kisisel veri (ad, telefon) kayda girmez. Reddedilen (403) istek kayit birakmaz.
+      const kayitlar = await sistem<
+        {
+          aktor_kullanici_id: string;
+          hedef_turu: string;
+          hedef_id: string;
+          sonra: Record<string, unknown>;
+          created_at: Date;
+          ip: string | null;
+        }[]
+      >`select aktor_kullanici_id, hedef_turu, hedef_id, sonra, created_at, ip from hesap.denetim_kayitlari
+         where kurum_id = ${s.k.kurumId} and eylem = 'rapor.disa_aktar' order by created_at`;
+      expect(kayitlar).toHaveLength(2);
+      expect(kayitlar[0]).toMatchObject({
+        hedef_turu: 'kurum',
+        hedef_id: s.k.kurumId,
+        sonra: { rapor: 'panel', donem_gun: 7, kapsam: 'kurum' },
+      });
+      expect(kayitlar[0]?.created_at).toBeInstanceOf(Date);
+      expect(kayitlar[1]?.sonra).toMatchObject({ donem_gun: 7, kapsam: 'grup' });
+      expect(kayitlar[1]?.aktor_kullanici_id).not.toBe(kayitlar[0]?.aktor_kullanici_id);
+      const ham = JSON.stringify(kayitlar.map((r) => r.sonra));
+      expect(ham).not.toMatch(/@|\+90|[0-9]{10}/);
+      expect(
+        await sistem`select 1 from hesap.denetim_kayitlari where kurum_id = ${s2.k.kurumId} and eylem = 'rapor.disa_aktar'`,
+      ).toHaveLength(0);
     });
   });
 });

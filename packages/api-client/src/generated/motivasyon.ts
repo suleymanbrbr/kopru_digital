@@ -353,6 +353,7 @@ export interface paths {
                                     kod: string;
                                     sayac_kodu: string;
                                 }[];
+                                vitrin: string[];
                             };
                             seri: {
                                 /** Format: date */
@@ -389,6 +390,52 @@ export interface paths {
             };
         };
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/motivasyon/kurumlar/{kurum_id}/benim/rozet-vitrini": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Rozet vitrinini ayarla (ogrenci; `oyunlastirma.yaz`). Govde vitrinin tamami (sira onemli, en cok 3, bos dizi vitrini bosaltir). Kazanilmamis rozet 422 rozet_kazanilmamis; modul kapaliysa 403 modul_kapali. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kurum_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        rozet_kodlari: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            vitrin: string[];
+                        };
+                    };
+                };
+            };
+        };
         post?: never;
         delete?: never;
         options?: never;
@@ -1597,6 +1644,7 @@ export interface paths {
                                     kod: string;
                                     sayac_kodu: string;
                                 }[];
+                                vitrin: string[];
                             };
                             seri: {
                                 /** Format: date */

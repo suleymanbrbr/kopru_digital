@@ -74,11 +74,14 @@ export async function girisIstegi(
   return getir(`${apiAdresi()}/auth/${yol}`, { yontem: 'POST', govde, gelen });
 }
 
-/** Oturum belirtecini kisa omurlu erisim belirtecine cevirir (`POST /auth/token`). */
+/**
+ * Oturum belirtecini kisa omurlu erisim belirtecine cevirir (`POST /auth/token`). Oturum belirteci donusur
+ * (S1-11): `oturumBelirteci` donerse oturum cerezi yeni degerle yazilmalidir.
+ */
 export async function erisimAl(
   oturumBelirteci: string,
   gelen: Headers,
-): Promise<{ belirtec: string; omurSn: number } | UstYanit> {
+): Promise<{ belirtec: string; omurSn: number; oturumBelirteci?: string } | UstYanit> {
   if (mockModu()) {
     return (
       mockErisimAl(oturumBelirteci) ?? {
@@ -93,11 +96,14 @@ export async function erisimAl(
     govde: {},
     gelen,
   });
-  const g = yanit.govde as { access_token?: unknown; expires_in?: unknown } | undefined;
+  const g = yanit.govde as
+    { access_token?: unknown; expires_in?: unknown; oturum_belirteci?: unknown } | undefined;
   if (yanit.durum === 200 && typeof g?.access_token === 'string') {
     return {
       belirtec: g.access_token,
       omurSn: typeof g.expires_in === 'number' ? g.expires_in : 900,
+      // Oturum belirteci her yenilemede donusur (S1-11): cagiran cerezi bununla guncellemeli.
+      ...(typeof g.oturum_belirteci === 'string' ? { oturumBelirteci: g.oturum_belirteci } : {}),
     };
   }
   return yanit;

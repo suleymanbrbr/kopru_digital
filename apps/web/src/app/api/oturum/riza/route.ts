@@ -8,7 +8,11 @@ export async function GET(request: NextRequest) {
   const oturum = oturumGerekli(request);
   if ('yanit' in oturum) return oturum.yanit;
   try {
-    return NextResponse.json(await kimlik().rizaMetni(oturum.belirtec));
+    const { metin, oturumBelirteci } = await kimlik().rizaMetni(oturum.belirtec);
+    const yanit = NextResponse.json(metin);
+    // Oturum belirteci her yenilemede donusur: cerez yeni degerle guncellenir (S1-11).
+    if (oturumBelirteci) cerezYaz(yanit, request, oturumBelirteci);
+    return yanit;
   } catch (hata) {
     return hatayiCevir(hata);
   }

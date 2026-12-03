@@ -44,7 +44,7 @@ export function SoruFormu({ sorularimaGit }: { sorularimaGit?: () => void }) {
   const [gonderilen, setGonderilen] = useState<Gonderilen | null>(null);
   /** Ayni istek yeniden denendiginde ayni kayit doner (soru cogalmaz); basarida yenilenir. */
   const istekId = useRef(crypto.randomUUID());
-  const bransSecenekleri = useBransler();
+  const bransSecenekleri = useBransler(kurumId);
 
   const gonder = useMutation({
     mutationFn: () =>

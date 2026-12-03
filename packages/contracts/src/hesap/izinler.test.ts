@@ -20,7 +20,7 @@ describe('izin sozlugu', () => {
   });
 
   it('sahip ogrenciye ozgu yazma izinleri haric tum izinlere kurum kapsaminda sahiptir; yonetici rol.yonet ve kurum.kapat de haric', () => {
-    const ogrenciyeOzgu = new Set(['plan.gerceklesen.yaz', 'gunluk_soru.yaz']);
+    const ogrenciyeOzgu = new Set(['plan.gerceklesen.yaz', 'gunluk_soru.yaz', 'oyunlastirma.yaz']);
     expect(
       IZIN_KODLARI.filter((k) => !ogrenciyeOzgu.has(k)).every(
         (k) => izinKapsami('sahip', k) === 'kurum',
@@ -45,7 +45,7 @@ describe('izin sozlugu', () => {
   });
 
   it('finans izinleri: ogretmen grup kapsaminda satar/tahsil eder, sablon yonetemez; ogrenci yalniz kendi', () => {
-    expect(IZIN_SOZLUGU_SURUMU).toBe(12);
+    expect(IZIN_SOZLUGU_SURUMU).toBe(13);
     expect(izinKapsami('sahip', 'rapor.oku')).toBe('kurum');
     expect(izinKapsami('yonetici', 'rapor.oku')).toBe('kurum');
     expect(izinKapsami('ogretmen', 'rapor.oku')).toBe('grup');
@@ -64,6 +64,27 @@ describe('izin sozlugu', () => {
     expect(izinKapsami('ogrenci', 'finans.paket.yaz')).toBeNull();
     expect(izinKapsami('veli', 'finans.oku')).toBeNull();
     expect(izinModulu('finans.paket.yaz')).toBe('finans');
+  });
+
+  it('motivasyon yazma izinleri (surum 13): ogrenci kendi eylemleri, yildiz ve duraklatma personelde', () => {
+    expect(izinKapsami('ogrenci', 'oyunlastirma.yaz')).toBe('kendi');
+    for (const rol of ['sahip', 'yonetici', 'ogretmen', 'veli'] as const) {
+      expect(izinKapsami(rol, 'oyunlastirma.yaz')).toBeNull();
+    }
+    for (const izin of ['oyunlastirma.yildiz.ver', 'oyunlastirma.seri.duraklat'] as const) {
+      expect(izinKapsami('sahip', izin)).toBe('kurum');
+      expect(izinKapsami('yonetici', izin)).toBe('kurum');
+      expect(izinKapsami('ogretmen', izin)).toBe('grup');
+      expect(izinKapsami('ogrenci', izin)).toBeNull();
+      expect(izinKapsami('veli', izin)).toBeNull();
+    }
+    for (const izin of [
+      'oyunlastirma.yaz',
+      'oyunlastirma.yildiz.ver',
+      'oyunlastirma.seri.duraklat',
+    ] as const) {
+      expect(izinModulu(izin)).toBe('oyunlastirma');
+    }
   });
 
   it('plan izinleri: hedefler ogretmen/yonetim, gerceklesen yalniz ogrenci', () => {

@@ -171,8 +171,11 @@ Profil: `G`. RLS: hayır.
 | `iptal_at` | timestamptz | evet | | |
 | `taklit_kayit_id` | uuid | evet | | Taklit oturumu ise `taklit_kayitlari.id` |
 | `ikinci_adim_at` | timestamptz | evet | | Platform kullanıcısının bu oturumda iki adımlı doğrulamayı tamamladığı an (0016); `/platform/*` her istekte bakar |
+| `belirtec_nesil` | integer | hayır | 0 | Oturum belirtecinin nesli; `POST /auth/token` her yenilemede artırır (0025, ADR 0004 notu 2026-11-27) |
+| `belirtec_degisti_at` | timestamptz | evet | | Son dönüşüm anı (tolerans penceresi için) |
+| `ilk_belirtec_sha256` | bytea | evet | | Nesil 0 (Better Auth) belirtecinin SHA-256'sı; dönmüş ilk belirtecin yeniden kullanımını tespit eder. Kısmi indeks `WHERE ilk_belirtec_sha256 IS NOT NULL` |
 
-Kısıtlar: `UNIQUE (belirtec_hash)`. İndeks: `(kullanici_id, iptal_at)`, `(expires_at)` (temizlik). Olaylar: yok.
+Kısıtlar: `UNIQUE (belirtec_hash)`. İndeks: `(kullanici_id, iptal_at)`, `(expires_at)` (temizlik). Olaylar: yok. Süresi 7 günden fazla dolmuş satırlar günlük bakımla silinir (`sistem/kimlik-temizlik.ts`; `otp_istekleri` 48 saat, `dogrulamalar` süre + 1 gün).
 
 #### `hesap.hesaplar`
 
@@ -456,6 +459,10 @@ Global tohum tabloları. Faz 1'de özel rol yoktur. RLS: hayır. `packages/izinl
 - `hesap.rol_izinleri` (`G`): `rol_kodu text` FK `roller(kod)`, `izin_kodu text` FK `izinler(kod)`, `kapsam text CHECK IN ('kendi','grup','sube','kurum')`. `UNIQUE (rol_kodu, izin_kodu)`. Tek kapsam satırı; en geniş kapsam yazılır, dar kapsamlar ondan türer.
 
 Olaylar: yok. Değişiklik `pv` sürümünü artırır.
+
+**Sürüm 13** (12 → 13, motivasyon yazma izinleri; `motivasyon` servisi karar için kullanır): `oyunlastirma.yaz` (**yalnız öğrenci `kendi`**: odak, karakter, kozmetik, rozet vitrini; sahip/yönetici de yazamaz), `oyunlastirma.yildiz.ver` (öğretmen `grup`; sahip/yönetici `kurum`) ve `oyunlastirma.seri.duraklat` (aynı). Üçü de `oyunlastirma` modülüne bağlıdır; veli hiçbirinde yok. Daha önce bu kararlar rol + kapsamla veriliyordu; sonuç değişmedi.
+
+**Panel Excel denetimi:** `GET /v1/ogrenme/kurumlar/{kurum_id}/rapor/disa-aktar` başarılı olunca `hesap.denetim_kayitlari`na `eylem = 'rapor.disa_aktar'`, `hedef_turu = 'kurum'`, `hedef_id = kurum_id`, `sonra = { rapor: 'panel', donem_gun, kapsam, grup_sayisi, ogretmen_sayisi }` yazılır (aktör, zaman ve IP kolonlarıyla). Ad, telefon, e-posta girmez. Finans Excel'i (`finans.disa_aktar`) zaten kayda yazıyordu.
 
 ### Rıza (KVKK)
 
@@ -880,7 +887,7 @@ Uygulama (migration `0013`, şemadan farklar):
 - Görünürlük kuralı 6 (modül) grup düzeyinde çözülür: aday gruplar için `hesap.modul_acik_mi` birer kez çağrılır, kapalı grupların kaynakları listeden elenir (satır başına fonksiyon çağrısı yok).
 - Süre sonu işi worker'ın saatlik ders işine bağlıdır (`services/api/src/sistem/ders-kaynak-sure-sonu.ts`): kurumları yalnız okuyan sorguyla bulur, her kurum için `withSistem` denetimi yazar, satırları `FOR UPDATE SKIP LOCKED` ile seçer (çoklu worker güvenli, idempotent; iş yoksa yazı yok).
 - `bozuk` kaynak öğretmen tarafından güncellenince (herhangi bir PATCH) ya da tüm açık bildirimler çözülünce `aktif` olur; `suresi_doldu` kaynak son erişim tarihi uzatılınca `aktif` olur. `gizli` durumu yalnız öğretmen/yönetici değiştirir.
-- Uçlar: öğrenci `GET /kayitlarim`, `GET /kayitlarim/{id}`, `POST /kayitlarim/{id}/izledim`, `POST /kayitlarim/{id}/sorunlar`; personel `POST /dersler/{id}/kaynaklar`, `POST /gruplar/{id}/materyaller`, `GET /kaynaklar`, `GET|PATCH|DELETE /kaynaklar/{id}`, `GET /kaynaklar/{id}/izlemeler`, `GET /kaynaklar/{id}/sorunlar`, `POST /kaynaklar/{id}/sorunlar/coz`. Hata kodları: `422 kaynak_url_gecersiz`, `422 kaynak_alici_gecersiz`, `422 kaynak_suresi_gecmis`, `409 kaynak_ders_iptal`, `409 kaynak_sorun_zaten_acik`, `503 kaynak_sifreleme_yapilandirilmamis`.
+- Uçlar: öğrenci `GET /kayitlarim`, `GET /kayitlarim/{id}`, `POST /kayitlarim/{id}/izledim`, `POST /kayitlarim/{id}/sorunlar`; personel `POST /dersler/{id}/kaynaklar`, `POST /gruplar/{id}/materyaller`, `GET /kaynaklar`, `GET|PATCH|DELETE /kaynaklar/{id}`, `GET /kaynaklar/{id}/izlemeler`, `GET /kaynaklar/{id}/sorunlar`, `POST /kaynaklar/{id}/sorunlar/coz`. Ek: `GET /kayitlarim` yanıtında `izlenmemis_sayisi` (süzgece uyan, sayfa bağımsız); `PATCH /kaynaklar/{id}` isteğe bağlı `surum` ile iyimser kilit (`409 surum_cakismasi`) ve `konu_id` müfredatla doğrulanır (`422 kaynak_konu_gecersiz`); öğrenci `GET /geri-bildirimlerim` (kendi geri bildirimleri, imleçli, `sadece_degistirilebilir=true`). Hata kodları: `422 kaynak_url_gecersiz`, `422 kaynak_alici_gecersiz`, `422 kaynak_suresi_gecmis`, `409 kaynak_ders_iptal`, `409 kaynak_sorun_zaten_acik`, `503 kaynak_sifreleme_yapilandirilmamis`.
 - `ders.kaynak.eklendi.v1` şemadan sapar: `baslik` olay yükünde yoktur (serbest metin), `brans_kodu` vardır; `ogrenci_idleri` her zaman çözümlenmiş alıcılardır (bkz. `olaylar.md`).
 
 ### `ders.ders_kaynagi_alicilari`

@@ -37,6 +37,7 @@ import {
   alicilariYaz,
   hedefOgrenciler,
   kayitModuluAcikOlmali,
+  konulariDogrula,
   personelGorunurKosul,
   kaynakEklendiOlayiYaz,
   kaynakTemeli,
@@ -134,6 +135,7 @@ async function detayYaniti(tx: Tx, k: KaynakSatiri, d: KaynakDers, parola?: stri
   const alicilar = k.gorunurluk === 'secili_ogrenciler' ? await hedefOgrenciler(tx, k) : null;
   return {
     ...kaynakTemeli(k, d),
+    surum: k.surum,
     izleyen_sayisi: sayi?.izleyen ?? 0,
     acik_sorun_sayisi: sayi?.sorun ?? 0,
     parola: parola === undefined ? parolaOku(k) : parola,
@@ -198,6 +200,7 @@ async function kaynaklariEkle(
     if (k.gorunurluk !== 'ogretmen') await kaynakEklendiOlayiYaz(tx, baglam, k, bilgi.brans_kodu);
     sonuc.push({
       ...kaynakTemeli(k, bilgi),
+      surum: k.surum,
       izleyen_sayisi: 0,
       acik_sorun_sayisi: 0,
       parola: a.hazir[i]?.parola ?? null,
@@ -259,6 +262,12 @@ export const kaynakYollari: ServicePlugin = (app) => {
           );
         }
         await kayitModuluAcikOlmali(tx, y, ders.grup_id);
+        await konulariDogrula(
+          tx,
+          y.kurumId,
+          hazir.map((h) => h.konu_id),
+          ders.brans_kodu,
+        );
         if (ders.durum === 'iptal') {
           throw new AppError(
             409,
@@ -317,6 +326,12 @@ export const kaynakYollari: ServicePlugin = (app) => {
           );
         }
         await kayitModuluAcikOlmali(tx, y, grup.id);
+        await konulariDogrula(
+          tx,
+          y.kurumId,
+          hazir.map((h) => h.konu_id),
+          null,
+        );
         return kaynaklariEkle(tx, y, request.ip, baglam, {
           ders: null,
           grupId: grup.id,
@@ -384,6 +399,7 @@ export const kaynakYollari: ServicePlugin = (app) => {
         return {
           kaynaklar: sayfa.map((s) => ({
             ...kaynakTemeli(s.k, s),
+            surum: s.k.surum,
             izleyen_sayisi: sayilar.get(s.k.id)?.izleyen ?? 0,
             acik_sorun_sayisi: sayilar.get(s.k.id)?.sorun ?? 0,
           })),
@@ -514,7 +530,7 @@ export const kaynakYollari: ServicePlugin = (app) => {
       schema: {
         tags: ['ders'],
         summary:
-          'Kaynagi duzenle ya da gizle (`durum: gizli`). `bozuk` bir kaynak guncellenince `aktif`e doner ve acik bildirimler cozulur; `suresi_doldu` kaynagin son erisim tarihi uzatilinca `aktif`e doner. Yalniz ekleyen / grubuna atanmis ogretmen ya da sahip/yonetici.',
+          'Kaynagi duzenle ya da gizle (`durum: gizli`). Iyimser kilit: `surum` verilirse eskiyse 409 `surum_cakismasi`; `konu_id` mufredatla dogrulanir (422 `kaynak_konu_gecersiz`). `bozuk` bir kaynak guncellenince `aktif`e doner ve acik bildirimler cozulur; `suresi_doldu` kaynagin son erisim tarihi uzatilinca `aktif`e doner. Yalniz ekleyen / grubuna atanmis ogretmen ya da sahip/yonetici.',
         params: kaynakParam,
         body: KaynakGuncelleGirdiSema,
         response: { 200: KaynakDetaySema },
@@ -536,6 +552,15 @@ export const kaynakYollari: ServicePlugin = (app) => {
       return withTenant(db, kiraci(y), async (tx) => {
         const { k, d } = await personelKaynagiBul(tx, y, request.params.id, true);
         await kayitModuluAcikOlmali(tx, y, k.grup_id);
+        if (g.surum !== undefined && g.surum !== k.surum) {
+          throw new AppError(
+            409,
+            kaynakHataKodlari.surumCakismasi,
+            'Kaynak siz okuduktan sonra değişti; yenileyip tekrar deneyin.',
+            { guncel_surum: k.surum },
+          );
+        }
+        if (g.konu_id) await konulariDogrula(tx, y.kurumId, [g.konu_id], d.brans_kodu);
 
         const yeniGorunurluk =
           g.gorunurluk ?? (k.gorunurluk as 'ogretmen' | 'grup' | 'secili_ogrenciler');
@@ -623,7 +648,9 @@ export const kaynakYollari: ServicePlugin = (app) => {
           k.id,
           { durum: k.durum, gorunurluk: k.gorunurluk },
           {
-            alanlar: Object.keys(g).filter((a) => g[a as keyof typeof g] !== undefined),
+            alanlar: Object.keys(g).filter(
+              (a) => a !== 'surum' && g[a as keyof typeof g] !== undefined,
+            ),
             durum,
             gorunurluk: guncel.gorunurluk,
           },

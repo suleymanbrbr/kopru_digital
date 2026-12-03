@@ -31,6 +31,7 @@ describe('motivasyon izinli yollar', () => {
     const uclar: [string[], string][] = [
       [['benim'], 'GET'],
       [['benim', 'seri'], 'GET'],
+      [['benim', 'rozet-vitrini'], 'PUT'],
       [['ogrenciler', 'o', 'ozet'], 'GET'],
       [['ogrenciler', 'o', 'haftanin-yildizlari'], 'GET'],
       [['odak-oturumlari'], 'POST'],

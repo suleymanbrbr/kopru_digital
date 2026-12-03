@@ -7,6 +7,7 @@ import {
   type DenemeKuraliTipi,
   type DenemeSatirHatasi,
   type DenemeTipi,
+  type ModulKodu,
 } from '@kopru/contracts';
 import { AppError, publishInTx, type Tx } from '@kopru/service-kit';
 import { and, asc, desc, eq, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
@@ -244,13 +245,14 @@ export async function denemeBul(tx: Tx, y: YetkiBaglami, id: string, kilit = fal
 // --- Modul ve ayar ---------------------------------------------------------------------------
 
 /**
- * `deneme` modulu ogrencinin kademesinde ya da etkin gruplarinin HEPSINDE kapaliysa yazma 403
+ * `modul` (varsayilan `deneme`) ogrencinin kademesinde ya da etkin gruplarinin HEPSINDE kapaliysa yazma 403
  * `modul_kapali` (kurum duzeyi `requirePermission` icinde zaten denetlenir). Grupsuz ogrenci yalniz kademeye bakar.
  */
 export async function ogrencilerIcinModulKapali(
   tx: Tx,
   kurumId: string,
   ogrenciler: readonly { id: string; kademe_id: string | null }[],
+  modul: ModulKodu = 'deneme',
 ): Promise<Set<string>> {
   const kapali = new Set<string>();
   if (ogrenciler.length === 0) return kapali;
@@ -262,10 +264,10 @@ export async function ogrencilerIcinModulKapali(
   const kademeOnbellek = new Map<string, boolean>();
   const grupOnbellek = new Map<string, boolean>();
   for (const k of new Set(ogrenciler.flatMap((o) => (o.kademe_id ? [o.kademe_id] : [])))) {
-    kademeOnbellek.set(k, await modulAcikMi(tx, kurumId, 'deneme', { kademeId: k }));
+    kademeOnbellek.set(k, await modulAcikMi(tx, kurumId, modul, { kademeId: k }));
   }
   for (const g of new Set(uyeler.map((u) => u.grup_id))) {
-    grupOnbellek.set(g, await modulAcikMi(tx, kurumId, 'deneme', { grupId: g }));
+    grupOnbellek.set(g, await modulAcikMi(tx, kurumId, modul, { grupId: g }));
   }
   for (const o of ogrenciler) {
     if (o.kademe_id && kademeOnbellek.get(o.kademe_id) === false) {

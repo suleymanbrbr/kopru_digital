@@ -21,6 +21,8 @@ import { kvkkYollari } from './kvkk-yollari.js';
 import { odakYollari } from './odak-yollari.js';
 import { gunHesapla, iso, kurumBilgisi, modulAcikMi } from './ortak.js';
 import { seriYollari } from './seri-yollari.js';
+import { vitrinYollari } from './vitrin-yollari.js';
+import { vitrinOku } from './vitrin.js';
 import { yildizYollari } from './yildiz-yollari.js';
 
 function kimlik(request: { auth: AuthContext | null }, kurumId: string) {
@@ -188,6 +190,7 @@ export async function ogrenciDurumuOku(
         ...r,
       })) as MotivasyonOgrenciDurumu['rozetler']['kazanilan'],
       kilitli: kilitli.map((r) => ({ ...r })) as MotivasyonOgrenciDurumu['rozetler']['kilitli'],
+      vitrin: await vitrinOku(tx, kurumId, ogrenciId),
     },
     karakter: k
       ? {
@@ -327,6 +330,7 @@ export function yollariOlustur(secenek: YolSecenekleri = {}): ServicePlugin {
     app.register(odakYollari({ simdi }));
     app.register(yildizYollari({ simdi }));
     app.register(karakterYollari({ simdi }));
+    app.register(vitrinYollari({ simdi }));
     app.register(kvkkYollari);
 
     return seriYollari({ simdi })(app, {});
