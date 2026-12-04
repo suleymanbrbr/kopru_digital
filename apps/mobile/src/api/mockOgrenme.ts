@@ -200,6 +200,29 @@ export function mockOgrenme(sec: MockOperasyonSecenekleri): OgrenmeAdapter {
 
   const DENIZ = 'uyelik-ogrenci-a';
 
+  // Ek kumeleri degistirilebilir (PUT .../ekler): odev kimligi / plan kimligi -> ekler.
+  const odevEkDepo: Record<string, Ek[]> = JSON.parse(JSON.stringify(EK_TOHUMU)) as Record<
+    string,
+    Ek[]
+  >;
+  const planEkDepo: Record<string, Ek[]> = {};
+  /** Verilen kimlik listesini mevcut ekler (korunanlar) ve yeni yuklemelerle esitler. */
+  const ekleriEsitle = (mevcut: Ek[], idler: string[]): Ek[] =>
+    idler
+      .map((id, sira) => {
+        const var_ = mevcut.find((e) => e.medyaDosyaId === id);
+        return (
+          var_ ?? {
+            medyaDosyaId: id,
+            sira,
+            mimeTipi: 'application/pdf',
+            boyutBayt: 204_800,
+            adres: `https://dosya.mock.kopru.test/yeni/${id}.pdf`,
+          }
+        );
+      })
+      .map((e, sira) => ({ ...e, sira }));
+
   // --- Odev tohumu ---------------------------------------------------------------------------
   const odevSablonlari: OdevSablonu[] = [
     {
@@ -269,7 +292,7 @@ export function mockOgrenme(sec: MockOperasyonSecenekleri): OgrenmeAdapter {
       gecTeslim: false,
       incelemeSonucu: null,
       incelemeNotu: null,
-      ekSayisi: EK_TOHUMU[odev.id]?.length ?? 0,
+      ekSayisi: odevEkDepo[odev.id]?.length ?? 0,
       ...ek,
     };
   }
@@ -643,7 +666,7 @@ export function mockOgrenme(sec: MockOperasyonSecenekleri): OgrenmeAdapter {
         odevId = odevler.find((o) => o.id === id)?.id;
       }
       if (!odevId) throw bulunamadi();
-      return kopya({ ekler: EK_TOHUMU[odevId] ?? [], adreslerAlinamadi: false });
+      return kopya({ ekler: odevEkDepo[odevId] ?? [], adreslerAlinamadi: false });
     },
 
     async planEkleri(planId, kaynak): Promise<EkListesi> {
@@ -656,10 +679,30 @@ export function mockOgrenme(sec: MockOperasyonSecenekleri): OgrenmeAdapter {
         if (!p) throw bulunamadi();
       }
       const buHafta = p.hafta === haftaBaslangici(bugun);
-      return kopya({
-        ekler: p.ogrenciId === DENIZ && buHafta ? PLAN_EK_TOHUMU : [],
-        adreslerAlinamadi: false,
-      });
+      planEkDepo[p.id] ??= p.ogrenciId === DENIZ && buHafta ? kopya(PLAN_EK_TOHUMU) : [];
+      return kopya({ ekler: planEkDepo[p.id] ?? [], adreslerAlinamadi: false });
+    },
+
+    async odevEkleriKaydet(odevId, medyaIdleri): Promise<EkListesi> {
+      await gecik();
+      personelOlmali();
+      const o = odevler.find((x) => x.id === odevId);
+      if (!o) throw bulunamadi();
+      if (o.durum === 'kapali') throw cakisma('odev_kapali');
+      odevEkDepo[odevId] = ekleriEsitle(odevEkDepo[odevId] ?? [], medyaIdleri);
+      return kopya({ ekler: odevEkDepo[odevId] ?? [], adreslerAlinamadi: false });
+    },
+
+    async planEkleriKaydet(planId, medyaIdleri): Promise<EkListesi> {
+      await gecik();
+      personelOlmali();
+      const p = planlar.find((x) => x.id === planId);
+      if (!p) throw bulunamadi();
+      const buHafta = p.hafta === haftaBaslangici(bugun);
+      planEkDepo[p.id] ??= p.ogrenciId === DENIZ && buHafta ? kopya(PLAN_EK_TOHUMU) : [];
+      const yeni = ekleriEsitle(planEkDepo[p.id] ?? [], medyaIdleri);
+      planEkDepo[p.id] = yeni;
+      return kopya({ ekler: yeni, adreslerAlinamadi: false });
     },
 
     // --- Plan (ogrenci) ---

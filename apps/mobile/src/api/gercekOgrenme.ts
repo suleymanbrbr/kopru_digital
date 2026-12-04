@@ -377,6 +377,28 @@ export function ogrenmeAdaptoru(b: OperasyonBagimliligi): OgrenmeAdapter {
       return ekListesiCevir(d);
     },
 
+    async odevEkleriKaydet(odevId, medya_dosya_idleri) {
+      const kurum_id = b.etkinKurum();
+      const d = veriAl(
+        await yetkili.PUT('/v1/ogrenme/kurumlar/{kurum_id}/odevler/{id}/ekler', {
+          params: { path: { kurum_id, id: odevId } },
+          body: { medya_dosya_idleri },
+        }),
+      );
+      return ekListesiCevir(d);
+    },
+
+    async planEkleriKaydet(planId, medya_dosya_idleri) {
+      const kurum_id = b.etkinKurum();
+      const d = veriAl(
+        await yetkili.PUT('/v1/ogrenme/kurumlar/{kurum_id}/planlar/{id}/ekler', {
+          params: { path: { kurum_id, id: planId } },
+          body: { medya_dosya_idleri },
+        }),
+      );
+      return ekListesiCevir(d);
+    },
+
     // --- Odev (ogrenci) ---
     odevlerim: () =>
       sayfalariTopla(async (imlec) => {

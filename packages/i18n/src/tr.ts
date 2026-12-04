@@ -4242,6 +4242,17 @@ export const tr = {
       yuklemeBekle: 'Dosyalar yükleniyor; bitince kaydedebilirsin.',
       yuklemeHatasi: 'Bazı dosyalar yüklenemedi. Yeniden dene ya da kaldır.',
     },
+    /** Mevcut ödev / plan eklerini düzenleme (öğretmen). */
+    ek: {
+      duzenle: 'Ekleri düzenle',
+      mevcutBaslik: 'Mevcut ekler',
+      yeniBaslik: 'Yeni ek ekle',
+      kaldirilacak: 'Kaldırılacak',
+      geriAl: 'Geri al',
+      geriAlEtiket: 'Ek {sira} kaldırmayı geri al',
+      kaydet: 'Ekleri kaydet',
+      kaydedildi: 'Ekler güncellendi.',
+    },
     /** Abonelik (yalnız sahip), limit / askı deneyimi ve platform mesajı. */
     abonelik: {
       baslik: 'Abonelik',
@@ -4695,6 +4706,18 @@ export const tr = {
       kapsamSonrakiler: 'Bu ve sonraki dersler',
       kapsamSonrakilerSaat: 'Bu ve sonraki dersler (yalnız saat değişir)',
       kapat: 'Kapat',
+      katilimciEkle: 'Katılımcı ekle',
+      katilimciBaslik: 'Derse katılımcı ekle',
+      katilimciAciklama:
+        'Grubun üyesi olmayan bir öğrenciyi bu derse misafir ya da telafi katılımcısı olarak ekle.',
+      katilimciTuru: 'Katılım türü',
+      katilimciMisafir: 'Misafir (tek seferlik katılım)',
+      katilimciTelafi: 'Telafi (kaçırdığı dersin yerine)',
+      katilimciOgrenci: 'Öğrenci',
+      katilimciYok: 'Eklenebilecek öğrenci yok.',
+      katilimciOgrenciGerekli: 'Bir öğrenci seç.',
+      katilimciKaydet: 'Ekle',
+      katilimciEklendi: 'Katılımcı derse eklendi.',
     },
     yoklama: {
       kartBaslik: 'Yoklama al',
@@ -5781,6 +5804,28 @@ export const tr = {
           kullanici: 'Bağlantıda kullanıcı bilgisi olamaz.',
           uzun: 'Bağlantı en çok 2000 karakter olabilir.',
         },
+      },
+      duzenle: {
+        baslik: 'Kaydı düzenle',
+        dugme: 'Düzenle',
+        dugmeEtiket: '{baslik} kaydını düzenle',
+        baslikAlani: 'Başlık',
+        baslikBos: 'Başlık boş olamaz.',
+        urlGecersiz: 'Bağlantı geçerli değil. https:// ile başlayan bir adres olmalı.',
+        parola: 'Parola (isteğe bağlı)',
+        parolaIpucu: 'Parolayı boşaltırsan kaldırılır. Parola şifreli saklanır.',
+        tarihGecmis: 'Son erişim tarihi bugünden önce olamaz.',
+        suresizYap: 'Süresiz yap',
+        gorunurluk: 'Kimler görsün?',
+        gorunurlukGrup: 'Grubun öğrencileri',
+        gorunurlukOgretmen: 'Yalnız öğretmenler',
+        seciliOgrenciler:
+          'Bu kayıt seçili öğrencilere gösteriliyor. Öğrenci seçimini web uygulamasından değiştirebilirsin.',
+        kaydet: 'Değişiklikleri kaydet',
+        cakismaBaslik: 'Kayıt bu arada değişti',
+        cakismaMesaj:
+          'Başka biri ya da başka bir cihaz bu kaydı sen düzenlerken değiştirdi. Değişikliklerin kaydedilmedi. Güncel halini yükleyip düzenlemeyi yeniden yapabilirsin.',
+        yenidenYukle: 'Güncel halini yükle',
       },
       ogretmen: {
         panel: 'Kayıt ve geri bildirim',

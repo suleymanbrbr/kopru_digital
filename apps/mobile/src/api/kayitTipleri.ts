@@ -92,6 +92,29 @@ export interface DersKaynagi {
   dersBaslangic: string | null;
 }
 
+export type KaynakGorunurluk = 'ogretmen' | 'grup' | 'secili_ogrenciler';
+
+/** Tekil kaynak okumasi (duzenleme): parola duz metin, `surum` iyimser kilit icin geri gonderilir. */
+export interface KaynakDetayi extends DersKaynagi {
+  grupId: string;
+  konuId: string | null;
+  gorunurluk: KaynakGorunurluk;
+  /** `secili_ogrenciler` alicilari; aksi `null`. */
+  ogrenciIdleri: string[] | null;
+  parola: string | null;
+  surum: number;
+}
+
+/** Yalniz verilen alanlar gonderilir. `parola: null` parolayi kaldirir, `gecerlilikBitis: null` suresiz yapar. */
+export interface KaynakGuncelleGirdisi {
+  baslik?: string;
+  url?: string;
+  parola?: string | null;
+  gecerlilikBitis?: string | null;
+  /** Mobilde yalniz `grup` / `ogretmen` (secili ogrenciler web'de duzenlenir). */
+  gorunurluk?: Exclude<KaynakGorunurluk, 'secili_ogrenciler'>;
+}
+
 export interface KaynakIzlemesi {
   hedefSayisi: number;
   izleyenler: { ogrenciId: string; ad: string; izlediAt: string }[];
@@ -174,6 +197,16 @@ export interface KayitAdapter {
   }) => Promise<DersKaynagi[]>;
   kaynakIzlemeleri: (kaynakId: string) => Promise<KaynakIzlemesi>;
   kaynakEkle: (dersId: string, linkler: KaynakGirdisi[]) => Promise<DersKaynagi[]>;
+  kaynakDetayi: (kaynakId: string) => Promise<KaynakDetayi>;
+  /**
+   * `PATCH .../kaynaklar/:id`; `surum` (okunan) iyimser kilit olarak gider: baskasi araya girdiyse 409
+   * `surum_cakismasi`. Cevrimdisi kuyruga girmez.
+   */
+  kaynakGuncelle: (
+    kaynakId: string,
+    surum: number,
+    g: KaynakGuncelleGirdisi,
+  ) => Promise<KaynakDetayi>;
 
   geriBildirimBekleyen: () => Promise<BekleyenGeriBildirim[]>;
   /** Ogrencinin kendi verdigi, hâlâ degistirilebilir geri bildirimler (sunucu kaydi). */

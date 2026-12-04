@@ -37,7 +37,7 @@ const DURUM: Record<YuklemeDurumu, EkSecimDurumu['durum']> = {
  * oldugunda yapilir.
  */
 export function useEkSecimi(
-  tur: Extract<MedyaTuru, 'odev_eki' | 'duyuru_eki'>,
+  tur: Extract<MedyaTuru, 'odev_eki' | 'plan_eki' | 'duyuru_eki'>,
   mevcutSayisi = 0,
   enFazla = EK_EN_FAZLA_DOSYA,
 ) {

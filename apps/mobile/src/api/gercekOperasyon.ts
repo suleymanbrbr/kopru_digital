@@ -228,6 +228,38 @@ export function operasyonAdaptorleri(b: OperasyonBagimliligi): {
       return { etkilenen: r.etkilenen_ders_idleri.length, ogrenciCakismasi: false };
     },
 
+    async katilimciEkle(d, g) {
+      const kurum_id = b.etkinKurum();
+      veriAl(
+        await yetkili.POST('/v1/ders/kurumlar/{kurum_id}/dersler/{id}/katilimcilar', {
+          params: { path: { kurum_id, id: d.id } },
+          body: { ogrenci_id: g.ogrenciId, tur: g.tur },
+        }),
+      );
+    },
+
+    async ogrenciAdaylari() {
+      const kurum_id = b.etkinKurum();
+      const sonuc: { ogrenciId: string; ad: string }[] = [];
+      let imlec: string | undefined;
+      for (let s = 0; s < 5; s++) {
+        const d = veriAl(
+          await yetkili.GET('/v1/hesap/kurumlar/{kurum_id}/uyelikler', {
+            params: {
+              path: { kurum_id },
+              query: { rol: 'ogrenci', limit: 200, ...(imlec ? { imlec } : {}) },
+            },
+          }),
+        );
+        for (const u of d.uyeler) {
+          if (u.durum === 'aktif') sonuc.push({ ogrenciId: u.uyelik_id, ad: u.gorunen_ad ?? '' });
+        }
+        if (!d.sonraki_imlec) break;
+        imlec = d.sonraki_imlec;
+      }
+      return sonuc.sort((x, y) => x.ad.localeCompare(y.ad, 'tr'));
+    },
+
     async yoklamaBekleyen() {
       const kurum_id = b.etkinKurum();
       const sonuc: BekleyenYoklamaDersi[] = [];
