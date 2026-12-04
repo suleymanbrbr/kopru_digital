@@ -438,6 +438,7 @@ export function ogrenmeAdaptoru(b: OperasyonBagimliligi): OgrenmeAdapter {
             son_teslim_at: g.sonTeslim,
             ...(g.hedefSoruSayisi ? { hedef_soru_sayisi: g.hedefSoruSayisi } : {}),
             fotograf_gerekli: false,
+            ...(g.ekDosyaIdleri?.length ? { ek_dosya_idleri: g.ekDosyaIdleri } : {}),
           },
         }),
       );

@@ -5,6 +5,9 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import type { Odev, OdevSablonu, OdevTuru } from '../api/ogrenmeTipleri';
+import { EK_EN_FAZLA_BAYT, EK_EN_FAZLA_DOSYA, MB } from '../ek/denetim';
+import { EkSecici } from '../ek/EkSecici';
+import { useEkSecimi } from '../ek/useEkSecimi';
 import { bugunTarihi, tarihEkle, tarihGecerliMi, yerelDenUtc } from '../lib/saat';
 import { bransAdi } from '../ogrenme/konu';
 import { odevBasligiOner, varsayilanSonTeslim } from '../ogrenme/odev';
@@ -56,6 +59,7 @@ export function OdevVerEkrani() {
   const [denendi, setDenendi] = useState(false);
   const [hata, setHata] = useState<string | null>(null);
   const [sonuc, setSonuc] = useState<Odev | null>(null);
+  const ekDepo = useEkSecimi('odev_eki');
 
   const liste = gruplar.data ?? [];
   // Varsayilan hedef: ilk sinif grubu, yoksa ilk grup.
@@ -95,10 +99,12 @@ export function OdevVerEkrani() {
             ? yerelDenUtc(ozelTarih, '23:59', tz)
             : varsayilanSonTeslim(bugun, tz, Number(teslim)),
         ...(tur !== 'serbest' && sayiDegeri ? { hedefSoruSayisi: sayiDegeri } : {}),
+        ...(ekDepo.hazirIdler.length > 0 ? { ekDosyaIdleri: ekDepo.hazirIdler } : {}),
       }),
     onSuccess: (o) => {
       setHata(null);
       setSonuc(o);
+      ekDepo.temizle();
       void qc.invalidateQueries({ queryKey: ['odev'] });
     },
     onError: (e) => {
@@ -116,6 +122,12 @@ export function OdevVerEkrani() {
   function gonder() {
     setDenendi(true);
     if (!gecerli) return;
+    if (ekDepo.yukleniyor || ekDepo.hataVar) {
+      setHata(
+        ekDepo.hataVar ? t('mobil.ekSecici.yuklemeHatasi') : t('mobil.ekSecici.yuklemeBekle'),
+      );
+      return;
+    }
     setHata(null);
     ver.mutate();
   }
@@ -277,6 +289,16 @@ export function OdevVerEkrani() {
         hata={denendi ? hatalar.baslik : null}
       />
 
+      <View className="gap-2" testID="odev-ek-alani">
+        <Metin varyant="etiket" accessibilityRole="header">
+          {t('ogrenme.ek.baslik')}
+        </Metin>
+        <Metin varyant="kucuk">
+          {t('ogrenme.ek.odevAciklama', { n: EK_EN_FAZLA_DOSYA, mb: EK_EN_FAZLA_BAYT / MB })}
+        </Metin>
+        <EkSecici depo={ekDepo} disabled={ver.isPending} />
+      </View>
+
       {hata ? (
         <Metin varyant="ikincil" className="text-hata" accessibilityLiveRegion="polite">
           {hata}
@@ -286,6 +308,7 @@ export function OdevVerEkrani() {
         buyuk
         etiket={t('mobil.ogrenme.odev.gonder')}
         yukleniyor={ver.isPending}
+        disabled={ekDepo.yukleniyor}
         onPress={gonder}
       />
     </Ekran>

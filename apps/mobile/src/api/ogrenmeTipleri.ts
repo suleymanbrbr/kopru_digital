@@ -106,6 +106,8 @@ export interface OdevVerGirdisi {
   /** Teslim aninin UTC ISO degeri. */
   sonTeslim: string;
   hedefSoruSayisi?: number;
+  /** Hazir `odev_eki` medya dosyalari (PDF/fotograf), en cok `EK_EN_FAZLA_DOSYA`. */
+  ekDosyaIdleri?: string[];
 }
 
 export interface OdevOgrenciSatiri {

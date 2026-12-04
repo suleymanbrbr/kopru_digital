@@ -13,12 +13,20 @@ import type {
 } from '../api/operasyonTipleri';
 import { useHareketAzalt } from '../hooks/useHareketAzalt';
 import { cakisanDersleriOku } from '../lib/cakisma';
-import { saatAraligi, saatGecerliMi, tarihGecerliMi, yerelSaat, yerelTarih } from '../lib/saat';
+import {
+  bugunTarihi,
+  saatAraligi,
+  saatGecerliMi,
+  tarihGecerliMi,
+  yerelSaat,
+  yerelTarih,
+} from '../lib/saat';
 import { Dugme } from '../ui/Dugme';
 import { Ekran } from '../ui/Ekran';
 import { Metin } from '../ui/Metin';
 import { MetinGirdisi } from '../ui/MetinGirdisi';
 import { Secici } from '../ui/Secici';
+import { TarihSaatSecici } from '../ui/TarihSaatSecici';
 import { useServisler } from '../uygulama/baglam';
 import { hataMesaji } from '../uygulama/hatalar';
 import { CakismaOnayi } from './CakismaOnayi';
@@ -208,22 +216,30 @@ export function DersIslemleri({ ders, ad, tz, grupTuru, yoklamaAcik, kapat }: Pr
           <View className="gap-4">
             {kapsamSecici}
             {kapsam === 'yalniz_bu' ? (
-              <MetinGirdisi
+              <TarihSaatSecici
                 etiket={t('mobil.ders.yeniGun')}
-                value={yeniGun}
-                onChangeText={setYeniGun}
-                placeholder={t('mobil.ders.gunIpucu')}
-                autoCapitalize="none"
+                mod="tarih"
+                deger={yeniGun}
+                onDegis={setYeniGun}
+                tz={tz}
+                gun={bugunTarihi(tz)}
                 hata={denendi ? tarihHata : null}
+                testID="tasi-gun"
               />
             ) : null}
-            <MetinGirdisi
+            <TarihSaatSecici
               etiket={t('mobil.ders.yeniSaat')}
-              value={yeniSaat}
-              onChangeText={setYeniSaat}
-              placeholder={t('mobil.ders.saatIpucu')}
-              autoCapitalize="none"
+              mod="saat"
+              deger={yeniSaat}
+              onDegis={setYeniSaat}
+              tz={tz}
+              gun={
+                kapsam === 'yalniz_bu' && tarihGecerliMi(yeniGun)
+                  ? yeniGun
+                  : yerelTarih(ders.baslangic, tz)
+              }
               hata={denendi ? saatHata : null}
+              testID="tasi-saat"
             />
             {cakisanlar ? (
               <CakismaOnayi

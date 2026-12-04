@@ -1,10 +1,17 @@
-import { DUYURU_BASLIK_EN_FAZLA, DUYURU_GOVDE_EN_FAZLA } from '@kopru/contracts';
+import {
+  DUYURU_BASLIK_EN_FAZLA,
+  DUYURU_EK_EN_FAZLA,
+  DUYURU_GOVDE_EN_FAZLA,
+  type DuyuruEk,
+} from '@kopru/contracts';
 import { t } from '@kopru/i18n';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, TextInput, View } from 'react-native';
 
 import type { Duyuru, DuyuruAliciRol, DuyuruOlustur } from '../../api/bildirimTipleri';
+import { EkSecici } from '../../ek/EkSecici';
+import { useEkSecimi } from '../../ek/useEkSecimi';
 import { useTema } from '../../tema/TemaSaglayici';
 import { Anahtar } from '../../ui/Anahtar';
 import { Cip } from '../../ui/Cip';
@@ -34,7 +41,16 @@ const KADEME_ON_EKI = 'kademe:';
  * sahip grup ya da tum kurum), sabitle, anlik bildirim anahtari. "Taslak kaydet" ya da onayli
  * "Yayinla". `id` verilirse mevcut taslak duzenlenir.
  */
-function Form({ id, ilk }: { id?: string; ilk?: Duyuru }) {
+function Form({
+  id,
+  ilk,
+  ilkEkler = [],
+}: {
+  id?: string;
+  ilk?: Duyuru;
+  /** Duzenlenen taslagin mevcut ekleri (kaydedilince tam kume yazilir). */
+  ilkEkler?: DuyuruEk[];
+}) {
   const router = useRouter();
   const { renkler } = useTema();
   const aktif = useAktif();
@@ -57,6 +73,8 @@ function Form({ id, ilk }: { id?: string; ilk?: Duyuru }) {
   const [sabit, setSabit] = useState(ilk?.sabit ?? false);
   const [push, setPush] = useState(ilk?.push_gonderildi ?? true);
   const [hata, setHata] = useState<string | null>(null);
+  const [mevcutEkler, setMevcutEkler] = useState<DuyuruEk[]>(ilkEkler);
+  const ekDepo = useEkSecimi('duyuru_eki', mevcutEkler.length, DUYURU_EK_EN_FAZLA);
 
   const kademeler = useDuyuruKademeleri(yonetici);
   const kademeListesi = kademeler.data ?? [];
@@ -88,11 +106,19 @@ function Form({ id, ilk }: { id?: string; ilk?: Duyuru }) {
   const aliciSayisi = aliciSorgusu.data?.alici_sayisi ?? null;
   const modulKapali = aliciSorgusu.data?.modul_acik === false;
   const kayitta = islem.taslak.isPending || islem.guncelle.isPending || islem.yayinla.isPending;
+  const ekBekliyor = ekDepo.yukleniyor;
   const gecerli =
     baslik.trim() !== '' && govde.trim() !== '' && hedef !== null && roller.length > 0;
 
   function govdeOlustur(): DuyuruOlustur | null {
     if (hedef === null) return null;
+    // Duzenlemede tam kume yazilir (kaldirilan ek de gider); yeni taslakta yalniz ek varsa.
+    const ekler = [
+      ...mevcutEkler.map((e) => ({ medya_dosya_id: e.medya_dosya_id, ad: e.ad })),
+      ...ekDepo.secimler.flatMap((s) =>
+        s.dosyaId ? [{ medya_dosya_id: s.dosyaId, ad: s.ad.slice(0, 200) }] : [],
+      ),
+    ];
     return {
       baslik: baslik.trim(),
       govde: govde.trim(),
@@ -103,6 +129,7 @@ function Form({ id, ilk }: { id?: string; ilk?: Duyuru }) {
       hedef_roller: hedefRolleri,
       sabit,
       push_gonderildi: push,
+      ...(id || ekler.length > 0 ? { ekler } : {}),
     };
   }
 
@@ -113,13 +140,21 @@ function Form({ id, ilk }: { id?: string; ilk?: Duyuru }) {
       setHata(t('mobil.duyuru.yaz.eksik'));
       return null;
     }
+    if (ekDepo.yukleniyor || ekDepo.hataVar) {
+      setHata(
+        ekDepo.hataVar ? t('mobil.ekSecici.yuklemeHatasi') : t('mobil.ekSecici.yuklemeBekle'),
+      );
+      return null;
+    }
     setHata(null);
     try {
       if (id) {
         const d = await islem.guncelle.mutateAsync({ id, g });
+        ekDepo.temizle();
         return d.id;
       }
       const d = await islem.taslak.mutateAsync(g);
+      ekDepo.temizle();
       return d.id;
     } catch (e) {
       setHata(hataMesaji(e));
@@ -290,6 +325,35 @@ function Form({ id, ilk }: { id?: string; ilk?: Duyuru }) {
           </Metin>
         ) : null}
 
+        <View className="gap-2" testID="duyuru-ek-alani">
+          <Metin varyant="etiket" accessibilityRole="header">
+            {t('duyurular.form.ekBaslik')}
+          </Metin>
+          <Metin varyant="kucuk">
+            {t('duyurular.form.ekAciklama', { en: DUYURU_EK_EN_FAZLA })}
+          </Metin>
+          {mevcutEkler.map((e) => (
+            <View
+              key={e.medya_dosya_id}
+              className="flex-row items-center justify-between gap-2 rounded-orta border border-kenar bg-yuzey p-3"
+              testID="duyuru-mevcut-ek"
+            >
+              <Metin varyant="etiket" className="flex-1" numberOfLines={1}>
+                {e.ad}
+              </Metin>
+              <Dugme
+                varyant="hayalet"
+                etiket={t('ogrenme.ek.kaldir')}
+                accessibilityLabel={t('duyurular.ekKaldirEtiket', { ad: e.ad })}
+                onPress={() => {
+                  setMevcutEkler((o) => o.filter((x) => x.medya_dosya_id !== e.medya_dosya_id));
+                }}
+              />
+            </View>
+          ))}
+          <EkSecici depo={ekDepo} disabled={kayitta} />
+        </View>
+
         <Anahtar
           etiket={t('mobil.duyuru.yaz.sabitle')}
           aciklama={t('mobil.duyuru.yaz.sabitleAciklama')}
@@ -312,7 +376,7 @@ function Form({ id, ilk }: { id?: string; ilk?: Duyuru }) {
           <Dugme
             etiket={t('mobil.duyuru.yaz.yayinla')}
             testID="duyuru-yayinla-dugme"
-            disabled={kayitta}
+            disabled={kayitta || ekBekliyor}
             yukleniyor={islem.yayinla.isPending}
             onPress={yayinla}
           />
@@ -320,7 +384,7 @@ function Form({ id, ilk }: { id?: string; ilk?: Duyuru }) {
             varyant="ikincil"
             etiket={t('mobil.duyuru.yaz.taslakKaydet')}
             testID="duyuru-taslak-dugme"
-            disabled={kayitta}
+            disabled={kayitta || ekBekliyor}
             yukleniyor={islem.taslak.isPending || islem.guncelle.isPending}
             onPress={() => {
               void kaydet();
@@ -347,7 +411,9 @@ export function DuyuruYaz({ id }: { id?: string }) {
           }}
         />
       ) : null}
-      {duzenlenen.data?.yonetim ? <Form id={id} ilk={duzenlenen.data.yonetim} /> : null}
+      {duzenlenen.data?.yonetim ? (
+        <Form id={id} ilk={duzenlenen.data.yonetim} ilkEkler={duzenlenen.data.ekler} />
+      ) : null}
     </Ekran>
   );
 }

@@ -17,13 +17,11 @@ import { Kart } from '../ui/Kart';
 import { Metin } from '../ui/Metin';
 import { MetinGirdisi } from '../ui/MetinGirdisi';
 import { Secici } from '../ui/Secici';
+import { TarihSaatSecici } from '../ui/TarihSaatSecici';
 import { useServisler } from '../uygulama/baglam';
 import { hataMesaji } from '../uygulama/hatalar';
 import { grupEtiketi, useGruplar, useKurumBransler, useSaatDilimi } from '../uygulama/operasyon';
 import { CakismaOnayi } from './CakismaOnayi';
-
-/** Saat alani: sabit genislik (NativeWind `w-28` bu olcekte tanimli degildi); buyuk yazida da `16:00` sigar. */
-const SAAT_KUTUSU = { width: 132, flexShrink: 0 } as const;
 
 const SON_GRUP = 'kopru.ders.sonGrup';
 const SON_SAAT = 'kopru.ders.sonSaat';
@@ -219,29 +217,27 @@ export function DersFormu({ tarih }: Props) {
         ) : null}
       </View>
 
-      <View className="flex-row gap-3">
-        <View className="flex-1">
-          <MetinGirdisi
-            etiket={t('mobil.ders.gun')}
-            value={gun}
-            onChangeText={setGun}
-            placeholder={t('mobil.ders.gunIpucu')}
-            keyboardType="numbers-and-punctuation"
-            autoCapitalize="none"
-            hata={gonderildi ? hatalar.gun : null}
-          />
-        </View>
-        <View style={SAAT_KUTUSU}>
-          <MetinGirdisi
-            etiket={t('mobil.ders.saat')}
-            value={saat}
-            onChangeText={setSaat}
-            placeholder={t('mobil.ders.saatIpucu')}
-            keyboardType="numbers-and-punctuation"
-            autoCapitalize="none"
-            hata={gonderildi ? hatalar.saat : null}
-          />
-        </View>
+      <View className="gap-3">
+        <TarihSaatSecici
+          etiket={t('mobil.ders.gun')}
+          mod="tarih"
+          deger={gun}
+          onDegis={setGun}
+          tz={tz}
+          gun={bugunTarihi(tz)}
+          hata={gonderildi ? hatalar.gun : null}
+          testID="ders-gun"
+        />
+        <TarihSaatSecici
+          etiket={t('mobil.ders.saat')}
+          mod="saat"
+          deger={saat}
+          onDegis={setSaat}
+          tz={tz}
+          gun={tarihGecerliMi(gun) ? gun : bugunTarihi(tz)}
+          hata={gonderildi ? hatalar.saat : null}
+          testID="ders-saat"
+        />
       </View>
       <View className="flex-row flex-wrap gap-2">
         <Dugme
@@ -275,14 +271,21 @@ export function DersFormu({ tarih }: Props) {
         onDegis={setHaftalik}
       />
       {haftalik ? (
-        <MetinGirdisi
+        <TarihSaatSecici
           etiket={t('mobil.ders.bitis')}
-          value={bitis}
-          onChangeText={setBitis}
-          placeholder={t('mobil.ders.gunIpucu')}
-          keyboardType="numbers-and-punctuation"
-          autoCapitalize="none"
+          mod="tarih"
+          deger={bitis}
+          onDegis={setBitis}
+          tz={tz}
+          gun={tarihGecerliMi(gun) ? gun : bugunTarihi(tz)}
           hata={gonderildi ? hatalar.bitis : null}
+          temizle={{
+            etiket: t('mobil.ders.bitisTemizle'),
+            onTemizle: () => {
+              setBitis('');
+            },
+          }}
+          testID="ders-bitis"
         />
       ) : null}
       {haftalik ? <Metin varyant="kucuk">{t('mobil.ders.bitisAciklama')}</Metin> : null}

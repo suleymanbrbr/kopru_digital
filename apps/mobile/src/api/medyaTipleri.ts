@@ -3,9 +3,18 @@
  * -> `durum` ile `hazir` beklenir. Ayni `istemciAnahtari` ayni kaydi (ve yeni PUT adresi) dondurur.
  */
 
-/** Mobilden yuklenen soru-sor dosya turleri (`MEDYA_TUR_KURALLARI` ile ayni adlar). */
+/**
+ * Mobilden yuklenen dosya turleri (`MEDYA_TUR_KURALLARI` ile ayni adlar): soru-sor dosyalari ve
+ * ogretmenin odev/duyuru ekleri.
+ */
 export type MedyaTuru =
-  'soru_fotografi' | 'soru_cevap_fotografi' | 'soru_cizim' | 'soru_ses' | 'gunluk_soru_fotografi';
+  | 'soru_fotografi'
+  | 'soru_cevap_fotografi'
+  | 'soru_cizim'
+  | 'soru_ses'
+  | 'gunluk_soru_fotografi'
+  | 'odev_eki'
+  | 'duyuru_eki';
 
 export type MedyaDurumu =
   'yukleme_bekliyor' | 'yuklendi' | 'isleniyor' | 'hazir' | 'islenemedi' | 'silindi';

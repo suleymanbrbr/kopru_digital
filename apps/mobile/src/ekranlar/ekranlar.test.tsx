@@ -18,6 +18,7 @@ import KurumSec from '../app/(onboarding)/kurum-sec';
 import { testBildirimYoneticisi } from '../bildirim/sahtePlatform';
 import { bellekBelirtecDeposu } from '../depo/belirtecDeposu';
 import { bellekKv } from '../depo/kv';
+import { bugunTarihi, yerelDenUtc } from '../lib/saat';
 import { sahteMagazaOlustur } from '../magaza';
 import { OdakYoneticisi } from '../motivasyon/odak';
 import { XpYoneticisi } from '../motivasyon/xpYonetici';
@@ -223,6 +224,24 @@ async function dokun(r: ReactTestRenderer, etiket: string) {
   await bekle();
 }
 
+/** Saat alanini acar (`Saat: <simdiki>`), yerel secicide Istanbul saatiyle `yeni` ani secer. */
+async function saatSec(r: ReactTestRenderer, yeni: string) {
+  const alan = r.root.findAll(
+    (n) =>
+      typeof n.props.accessibilityLabel === 'string' &&
+      n.props.accessibilityLabel.startsWith('Saat: ') &&
+      typeof n.props.onPress === 'function',
+  )[0];
+  if (!alan) throw new Error('saat alani bulunamadi');
+  await dokun(r, alan.props.accessibilityLabel as string);
+  const secici = r.root.findAll((n) => (n.type as unknown) === 'DateTimePickerMock')[0];
+  if (!secici) throw new Error('saat secici acilmadi');
+  const an = new Date(yerelDenUtc(bugunTarihi('Europe/Istanbul'), yeni, 'Europe/Istanbul'));
+  await act(async () => {
+    (secici.props.onValueChange as (e: unknown, d: Date) => void)({ nativeEvent: {} }, an);
+  });
+}
+
 async function yaz(r: ReactTestRenderer, etiket: string, deger: string) {
   const girdi = r.root.findAll(
     (n) => n.props.accessibilityLabel === etiket && typeof n.props.onChangeText === 'function',
@@ -301,7 +320,7 @@ describe('mock modda yeni ekranlar render edilir', () => {
     const olustur = jest.spyOn(o.adaptorler.ders, 'dersOlustur');
     const r = await ac(o, <DersFormu />);
     await dokun(r, 'Elif Kaya · Birebir');
-    await yaz(r, 'Saat', '11:00'); // Mert ile 11:00 dersi var
+    await saatSec(r, '11:00'); // Mert ile 11:00 dersi var
     await dokun(r, 'Haftalık dersleri kaydet');
     expect(bul(r, 'cakisma-onayi')).toBeDefined();
     expect(metinler(r)).toContain('Bu saatte başka dersin var');
@@ -323,7 +342,7 @@ describe('mock modda yeni ekranlar render edilir', () => {
     expect(metinler(r)).not.toContain('birden fazla');
     await dokun(r, 'Fizik');
     expect(metinler(r)).not.toContain('ters gitti');
-    await yaz(r, 'Saat', '19:00');
+    await saatSec(r, '19:00');
     await dokun(r, 'Haftalık dersleri kaydet');
     expect(mockYonlendirici.back).toHaveBeenCalled();
   });

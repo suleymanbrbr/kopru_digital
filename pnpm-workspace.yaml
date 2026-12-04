@@ -33,6 +33,7 @@ catalog:
   '@opentelemetry/sdk-metrics': 3.1.0
   '@opentelemetry/sdk-node': 0.301.0
   '@playwright/test': 1.65.0
+  '@react-native-community/datetimepicker': 9.2.1
   '@tailwindcss/postcss': 4.3.5
   '@tanstack/react-query': 5.107.1
   '@testing-library/jest-dom': 7.0.1
@@ -57,6 +58,7 @@ catalog:
   eslint-plugin-import-x: 4.18.0
   eslint-plugin-jsx-a11y: 6.10.2
   eslint-plugin-react-hooks: 7.1.1
+  expo-document-picker: ~58.0.4
   expo-notifications: ~58.1.8
   fastify: 5.12.8
   fastify-plugin: 6.0.1
