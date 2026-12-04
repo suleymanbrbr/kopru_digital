@@ -32,6 +32,7 @@
 #   (pnpm --filter @kopru/bildirim dev:worker > /tmp/bildirim-worker-b3.log 2>&1 &)
 # Kullanim (repo kokunden, ayni ortam degiskenleriyle): services/bildirim/scripts/duyuru-akisi.sh
 set -euo pipefail
+. "$(dirname "$0")/../../api/scripts/otp-giris.sh"
 
 API="${API:-http://localhost:4881}"
 BIL="${BIL:-http://localhost:4882}"
@@ -53,14 +54,8 @@ bekle() { # $1 aciklama, $2 sql (bildirim DB), $3 beklenen deger
 }
 
 # Kayit ucu dakikada 5 istekle sinirlidir (429): sinira takilinca sonraki dakikaya kadar bekleyip yeniden dener.
-kayit() {
-  local i o
-  for i in 1 2 3 4 5 6; do
-    o=$(j -X POST "$API/auth/eposta/kayit" -d "$(jq -nc --arg e "$1" --arg p "$PAROLA" --arg a "$2" '{eposta:$e,parola:$p,gorunen_ad:$a}')" | jq -r '.oturum_belirteci // empty')
-    if [ -n "$o" ]; then printf '%s' "$o"; return 0; fi
-    sleep 15
-  done
-  echo "BASARISIZ: kayit ($1)" >&2; exit 1
+kayit() { # $1 anahtar (e-posta bicimli; yalniz telefon uretmek icin) $2 ad -> oturum belirteci (telefon OTP, otp-giris.sh)
+  otp_oturum "$1" "${2:-}"
 }
 token() { j -X POST "$API/auth/token" -H "authorization: Bearer $1" -d "$(jq -nc --arg k "${2:-}" 'if $k == "" then {} else {kurum_id:$k} end')" | jq -r '.access_token'; }
 riza() { local id; for id in $(j "$API/v1/hesap/rizalar/guncel" -H "authorization: Bearer $1" | jq -r '.metinler[] | select(.kabul_edildi == false) | .id'); do j -X POST "$API/v1/hesap/rizalar" -H "authorization: Bearer $1" -d "$(jq -nc --arg i "$id" '{riza_metni_id:$i}')" >/dev/null; done; }

@@ -11,6 +11,7 @@
 # ile dersin saati degistirilir (DB adi: $DB). Bu gorevde: API=http://localhost:4160 DB=kopru_g3, NATS 4243.
 # Kullanim (repo kokunden): API=http://localhost:4160 DB=kopru_g3 services/api/scripts/kayit-soru-akisi.sh
 set -euo pipefail
+. "$(dirname "$0")/otp-giris.sh"
 
 API="${API:-http://localhost:4260}"
 DB="${DB:-kopru_paket_a}"
@@ -26,10 +27,8 @@ yeniAnahtar() { uuidgen | tr 'A-Z' 'a-z'; }
 yarin() { date -u -v+1d +%F 2>/dev/null || date -u -d 'tomorrow' +%F; }
 sql() { docker exec kopru-postgres-1 psql -U postgres -d "$DB" -tAc "$1"; }
 
-kayit() { # $1 eposta $2 ad -> oturum belirteci
-  local govde
-  govde=$(jq -nc --arg e "$1" --arg p "$PAROLA" --arg a "$2" '{eposta:$e,parola:$p,gorunen_ad:$a}')
-  j -X POST "$API/auth/eposta/kayit" -d "$govde" | jq -r '.oturum_belirteci'
+kayit() { # $1 anahtar (e-posta bicimli; yalniz telefon uretmek icin) $2 ad -> oturum belirteci (telefon OTP, otp-giris.sh)
+  otp_oturum "$1" "${2:-}"
 }
 token() { # $1 oturum belirteci, $2 (ops.) kurum_id -> erisim belirteci
   local govde

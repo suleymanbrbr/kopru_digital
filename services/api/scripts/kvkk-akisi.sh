@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # KVKK akisi: hesap silme + veri disa aktarma, uctan uca (gercek api + motivasyon + bildirim + medya, 4 worker, NATS, S3).
 # Ogrenci olusturulur; veri uretilir (fotografli soru: gercek medya yuklemesi + S3 nesnesi, XP, bildirim kutusu + cihaz,
-# karakter adi, kurumun finans defteri); "verilerimi indir" icerigi dogrulanir; silme talebi -> yanlis parola reddi ->
+# karakter adi, kurumun finans defteri); "verilerimi indir" icerigi dogrulanir; silme talebi -> yanlis OTP kodu reddi ->
 # geri al -> yeniden talep -> soguma zaman yolculugu (SQL) -> worker anonimlestirir -> api, motivasyon, bildirim, medya ve
 # S3'te kisisel verinin gittigi, kurumun finans defterinin ve XP defterinin bozulmadan durdugu SQL/S3 ile gosterilir.
 # Ek: tek sahibi olunan kurumda baska uye varsa silme engeli (409); iptal edilen oturumun belirteci 401.
@@ -10,6 +10,7 @@
 #   services/api/scripts/kvkk-altyapi.sh ac && services/api/scripts/kvkk-akisi.sh ; services/api/scripts/kvkk-altyapi.sh kapat
 # Gereken: curl (>= 7.75, --aws-sigv4), jq, docker, uuidgen. bash 3.2 (macOS) uyumlu.
 set -euo pipefail
+. "$(dirname "$0")/otp-giris.sh"
 
 API="${API:-http://localhost:41830}"
 MOT="${MOT:-http://localhost:41831}"
@@ -18,7 +19,6 @@ MED="${MED:-http://localhost:41833}"
 S3="${S3:-http://localhost:9000}"; KOVA="${KOVA:-kopru-k1}"
 KOK="$(cd "$(dirname "$0")/../../.." && pwd)"
 RUN="$RANDOM$RANDOM"
-PAROLA="cok-gizli-parola"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 PSQL="docker exec -i kopru-postgres-1 psql -q -t -A -U postgres -v ON_ERROR_STOP=1"
 
@@ -37,7 +37,9 @@ bekle() { # $1 aciklama, $2 komut (ciktisi "1"/"t"/"true" olunca biter), 60 sn
   echo "BASARISIZ: zaman asimi: $1"; exit 1
 }
 
-kayit() { j -X POST "$API/auth/eposta/kayit" -d "$(jq -nc --arg e "$1" --arg p "$PAROLA" --arg a "$2" '{eposta:$e,parola:$p,gorunen_ad:$a}')" | jq -r '.oturum_belirteci'; }
+kayit() { # $1 anahtar (e-posta bicimli; yalniz telefon uretmek icin) $2 ad -> oturum belirteci (telefon OTP, otp-giris.sh)
+  otp_oturum "$1" "${2:-}"
+}
 token() { j -X POST "$API/auth/token" -H "authorization: Bearer $1" -d "$(jq -nc --arg k "${2:-}" 'if $k == "" then {} else {kurum_id:$k} end')" | jq -r '.access_token'; }
 riza() { local id; for id in $(j "$API/v1/hesap/rizalar/guncel" -H "authorization: Bearer $1" | jq -r '.metinler[] | select(.kabul_edildi == false) | .id'); do j -X POST "$API/v1/hesap/rizalar" -H "authorization: Bearer $1" -d "$(jq -nc --arg i "$id" '{riza_metni_id:$i}')" >/dev/null; done; }
 davetle() { # $1 sahip token, $2 rol, $3 eposta, $4 ad -> "uyelik_id oturum"
@@ -60,7 +62,7 @@ yukle() { # $1 token $2 tur $3 mime $4 dosya -> dosya_id
 adim "0) Servisler hazir mi"
 for u in "$API" "$MOT" "$BIL" "$MED"; do sart "$u/ready" "$(curl -sS -o /dev/null -w '%{http_code}' "$u/ready")" 200; done
 
-adim "1) Kurum, ogretmen (matematik), ogrenci (girisli, parola), baska bir ogrenci (kontrol)"
+adim "1) Kurum, ogretmen (matematik), ogrenci (girisli, telefon OTP), baska bir ogrenci (kontrol)"
 S_OTURUM=$(kayit "sahip$RUN@example.com" "Sahip Kisi"); S_ILK=$(token "$S_OTURUM"); riza "$S_ILK"
 KURUM=$(j -X POST "$API/v1/hesap/kurumlar" -H "authorization: Bearer $S_ILK" -d '{"ad":"KVKK Deneme Kurumu","tur":"kurum"}' | jq -r '.kurum.id')
 S=$(token "$S_OTURUM" "$KURUM")
@@ -113,26 +115,34 @@ sart "baska kullanicinin kimligi dosyada yok" "$(grep -c -e "$DG_K" -e "$DG_UYEL
 sart "ogretmen/sahip e-postasi dosyada yok" "$(grep -c -e "hoca$RUN" -e "sahip$RUN" "$TMP/verilerim.json" || true)" 0
 sart "push belirteci dosyada yok" "$(grep -c 'ExponentPushToken' "$TMP/verilerim.json" || true)" 0
 
-adim "4) Silme talebi: durum, yanlis parola, dogru parola, ikinci talep, geri al, yeniden talep"
+# Silme icin yeniden dogrulama: hesabin telefonuna kod gonderilir (log'dan okunur), govde `{dogrulama:{yontem:"otp",kod}}`.
+silme_govde() { # $1 erisim belirteci, $2 telefon anahtari (e-posta bicimli) -> istek govdesi
+  local tel
+  tel=$(otp_telefon "$2")
+  curl -sS -o /dev/null -X POST "$API/v1/hesap/ben/silme-talebi/kod-gonder" -H 'content-type: application/json' -H "authorization: Bearer $1" -d '{}'
+  jq -nc --arg k "$(otp_kod_bekle "$tel")" '{dogrulama:{yontem:"otp",kod:$k},kaynak:"web"}'
+}
+
+adim "4) Silme talebi: durum, yanlis kod, dogru kod, ikinci talep, geri al, yeniden talep"
 echo "durum: $(j "$API/v1/hesap/ben/silme-talebi" -H "authorization: Bearer $OGR" | jq -c '{talep, soguma_gun, engeller, dogrulama_yontemleri}')"
-sart "yanlis parola (401)" "$(durum -X POST "$API/v1/hesap/ben/silme-talebi" -H "authorization: Bearer $OGR" -d '{"dogrulama":{"yontem":"parola","parola":"yanlis-parola"}}')" 401
+sart "yanlis kod (401)" "$(durum -X POST "$API/v1/hesap/ben/silme-talebi" -H "authorization: Bearer $OGR" -d '{"dogrulama":{"yontem":"otp","kod":"000000"}}')" 401
 sart "dogrulamasiz (400)" "$(durum -X POST "$API/v1/hesap/ben/silme-talebi" -H "authorization: Bearer $OGR" -d '{}')" 400
-TALEP=$(j -X POST "$API/v1/hesap/ben/silme-talebi" -H "authorization: Bearer $OGR" -d "$(jq -nc --arg p "$PAROLA" '{dogrulama:{yontem:"parola",parola:$p},kaynak:"web"}')")
+TALEP=$(j -X POST "$API/v1/hesap/ben/silme-talebi" -H "authorization: Bearer $OGR" -d "$(silme_govde "$OGR" "ogr$RUN@example.com")")
 echo "$TALEP" | jq -c .talep
 sart "talep beklemede" "$(echo "$TALEP" | jq -r .talep.durum)" beklemede
-sart "ikinci talep (409)" "$(durum -X POST "$API/v1/hesap/ben/silme-talebi" -H "authorization: Bearer $OGR" -d "$(jq -nc --arg p "$PAROLA" '{dogrulama:{yontem:"parola",parola:$p}}')")" 409
+sart "ikinci talep (409)" "$(durum -X POST "$API/v1/hesap/ben/silme-talebi" -H "authorization: Bearer $OGR" -d "$(silme_govde "$OGR" "ogr$RUN@example.com")")" 409
 sart "bekleyen talepte hesap calisir (ben 200)" "$(durum "$API/v1/hesap/ben" -H "authorization: Bearer $OGR")" 200
 sart "geri al (200)" "$(sil "$API/v1/hesap/ben/silme-talebi" -H "authorization: Bearer $OGR")" 200
 sart "geri alinca durum" "$(j "$API/v1/hesap/ben/silme-talebi" -H "authorization: Bearer $OGR" | jq -r .talep.durum)" geri_alindi
 sart "ikinci geri al (404)" "$(sil "$API/v1/hesap/ben/silme-talebi" -H "authorization: Bearer $OGR")" 404
 sleep 4
 sart "geri alinan talepte veri yerinde (kullanici aktif)" "$(asql "select durum from hesap.kullanicilar where id = '$OG_K'")" aktif
-sart "yeniden talep (201)" "$(durum -X POST "$API/v1/hesap/ben/silme-talebi" -H "authorization: Bearer $OGR" -d "$(jq -nc --arg p "$PAROLA" '{dogrulama:{yontem:"parola",parola:$p}}')")" 201
+sart "yeniden talep (201)" "$(durum -X POST "$API/v1/hesap/ben/silme-talebi" -H "authorization: Bearer $OGR" -d "$(silme_govde "$OGR" "ogr$RUN@example.com")")" 201
 echo "talep: $(asql "select durum, planlanan_at - talep_at as soguma from hesap.silme_talepleri where kullanici_id = '$OG_K' and durum = 'beklemede'")"
 
 adim "5) Sahip engeli: tek sahip ve kurumda baska uyeler var"
-sart "sahip silme talebi (409)" "$(durum -X POST "$API/v1/hesap/ben/silme-talebi" -H "authorization: Bearer $S" -d "$(jq -nc --arg p "$PAROLA" '{dogrulama:{yontem:"parola",parola:$p}}')")" 409
-echo "$(j -X POST "$API/v1/hesap/ben/silme-talebi" -H "authorization: Bearer $S" -d "$(jq -nc --arg p "$PAROLA" '{dogrulama:{yontem:"parola",parola:$p}}')" | jq -c '{kod: .error.code, kurumlar: .error.details.kurumlar}')"
+sart "sahip silme talebi (409)" "$(durum -X POST "$API/v1/hesap/ben/silme-talebi" -H "authorization: Bearer $S" -d "$(silme_govde "$S" "sahip$RUN@example.com")")" 409
+echo "$(j -X POST "$API/v1/hesap/ben/silme-talebi" -H "authorization: Bearer $S" -d "$(silme_govde "$S" "sahip$RUN@example.com")" | jq -c '{kod: .error.code, kurumlar: .error.details.kurumlar}')"
 
 adim "6) Soguma suresi zaman yolculuguyla bitirilir; worker (3 sn'de bir) anonimlestirir"
 SID=$(echo "$OGR" | cut -d. -f2 | tr '_-' '/+' | awk '{ while (length($0) % 4) $0 = $0 "="; print }' | base64 -d 2>/dev/null | jq -r .sid)

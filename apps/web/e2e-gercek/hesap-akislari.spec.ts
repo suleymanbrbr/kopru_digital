@@ -3,7 +3,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import {
   benzersizTelefon,
   epostaDogrulandiMi,
-  epostaKaydiVeBaglanti,
+  epostaliKullaniciVeBaglanti,
   kurumOlustur,
   ortamSorunu,
   otpSiniriniTemizle,
@@ -252,7 +252,7 @@ for (const tema of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: tema });
       const goruntu = goruntuAl(page);
       const eposta = `dogrula${String(Date.now())}${tema}@ornek.test`;
-      const baglanti = await epostaKaydiVeBaglanti(eposta);
+      const { baglanti } = await epostaliKullaniciVeBaglanti(eposta);
       expect(new URL(baglanti).pathname).toBe('/eposta-dogrula');
       expect(await epostaDogrulandiMi(eposta)).toBe(false);
 

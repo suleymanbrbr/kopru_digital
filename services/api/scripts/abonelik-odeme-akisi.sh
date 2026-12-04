@@ -18,6 +18,7 @@
 # SQL adimlari icin DB (varsayilan kopru_a2_akis; docker exec ile Postgres konteyneri).
 # Kullanim (repo kokunden): services/api/scripts/abonelik-odeme-akisi.sh
 set -euo pipefail
+. "$(dirname "$0")/otp-giris.sh"
 
 API="${API:-http://localhost:41700}"
 DB="${DB:-kopru_a2_akis}"
@@ -36,11 +37,8 @@ iso() { # $1 = bugunden itibaren gun (negatif olabilir)
   date -u -v"$([ "$1" -ge 0 ] && echo "+$1" || echo "$1")d" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -d "$1 days" +%Y-%m-%dT%H:%M:%SZ
 }
 
-kayit() { # $1 eposta $2 ad -> oturum belirteci (kayit ucu IP basina dakikada 10 istek: 7 sn aralikla)
-  local govde
-  sleep 7
-  govde=$(jq -nc --arg e "$1" --arg p "$PAROLA" --arg a "$2" '{eposta:$e,parola:$p,gorunen_ad:$a}')
-  j -X POST "$API/auth/eposta/kayit" -d "$govde" | jq -r '.oturum_belirteci'
+kayit() { # $1 anahtar (e-posta bicimli; yalniz telefon uretmek icin) $2 ad -> oturum belirteci (telefon OTP, otp-giris.sh)
+  otp_oturum "$1" "${2:-}"
 }
 token() { # $1 oturum belirteci, $2 (ops.) kurum_id -> erisim belirteci
   local govde

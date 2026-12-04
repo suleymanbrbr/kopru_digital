@@ -9,6 +9,7 @@
 # `docker exec kopru-postgres-1 psql` ile dersin saati degistirilir (DB adi: $DB, varsayilan kopru_paket_a).
 # Kullanim (repo kokunden): services/api/scripts/geri-bildirim-akisi.sh
 set -euo pipefail
+. "$(dirname "$0")/otp-giris.sh"
 
 API="${API:-http://localhost:4260}"
 DB="${DB:-kopru_paket_a}"
@@ -25,10 +26,8 @@ dun() { date -u -v-1d +%F 2>/dev/null || date -u -d 'yesterday' +%F; }
 yarin() { date -u -v+1d +%F 2>/dev/null || date -u -d 'tomorrow' +%F; }
 sql() { docker exec kopru-postgres-1 psql -U postgres -d "$DB" -tAc "$1"; }
 
-kayit() { # $1 eposta $2 ad -> oturum belirteci
-  local govde
-  govde=$(jq -nc --arg e "$1" --arg p "$PAROLA" --arg a "$2" '{eposta:$e,parola:$p,gorunen_ad:$a}')
-  j -X POST "$API/auth/eposta/kayit" -d "$govde" | jq -r '.oturum_belirteci'
+kayit() { # $1 anahtar (e-posta bicimli; yalniz telefon uretmek icin) $2 ad -> oturum belirteci (telefon OTP, otp-giris.sh)
+  otp_oturum "$1" "${2:-}"
 }
 token() { # $1 oturum belirteci, $2 (ops.) kurum_id -> erisim belirteci
   local govde
