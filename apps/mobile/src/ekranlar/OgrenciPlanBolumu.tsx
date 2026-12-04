@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import type { PlanGorevi, PlanHedefTuru } from '../api/ogrenmeTipleri';
+import { EkDuzenleyici } from '../ek/EkDuzenleyici';
 import { bugunTarihi } from '../lib/saat';
 import {
   gunBasligi,
@@ -176,6 +177,8 @@ export function OgrenciPlanBolumu({ ogrenciId }: { ogrenciId: string }) {
   const konular = useKonuHaritasi();
   const [form, setForm] = useState<string | null>(null);
   const [hata, setHata] = useState<string | null>(null);
+  const [ekDuzenleniyor, setEkDuzenleniyor] = useState(false);
+  const [ekMesaji, setEkMesaji] = useState<string | null>(null);
 
   const tazele = () => qc.invalidateQueries({ queryKey: ['plan'] });
   const olustur = useMutation({
@@ -218,6 +221,7 @@ export function OgrenciPlanBolumu({ ogrenciId }: { ogrenciId: string }) {
           onPress={() => {
             setGun(haftaKaydir(hafta, -1));
             setForm(null);
+            setEkDuzenleniyor(false);
           }}
         />
         <Metin varyant="etiket" accessibilityLiveRegion="polite">
@@ -229,6 +233,7 @@ export function OgrenciPlanBolumu({ ogrenciId }: { ogrenciId: string }) {
           onPress={() => {
             setGun(haftaKaydir(hafta, 1));
             setForm(null);
+            setEkDuzenleniyor(false);
           }}
         />
       </View>
@@ -247,7 +252,42 @@ export function OgrenciPlanBolumu({ ogrenciId }: { ogrenciId: string }) {
         </Metin>
       ) : null}
 
-      {d?.plan ? <EkKarti sorgu={planEkleri} bosGizle testID="plan-ekleri" /> : null}
+      {d?.plan && ekDuzenleniyor ? (
+        <EkDuzenleyici
+          mevcut={planEkleri.data?.ekler ?? []}
+          tur="plan_eki"
+          testID="plan-ek-duzenle"
+          kaydet={(idler) => adaptorler.ogrenme.planEkleriKaydet(d.plan?.id ?? '', idler)}
+          kapat={(kaydedildi) => {
+            setEkDuzenleniyor(false);
+            if (kaydedildi) {
+              setEkMesaji(t('mobil.ek.kaydedildi'));
+              void tazele();
+            }
+          }}
+        />
+      ) : null}
+      {d?.plan && !ekDuzenleniyor ? (
+        <>
+          <EkKarti sorgu={planEkleri} bosGizle testID="plan-ekleri" />
+          {ekMesaji ? (
+            <Metin varyant="ikincil" accessibilityLiveRegion="polite" testID="plan-ek-mesaj">
+              {ekMesaji}
+            </Metin>
+          ) : null}
+          {yazilabilir && planEkleri.data ? (
+            <Dugme
+              varyant="ikincil"
+              etiket={t('mobil.ek.duzenle')}
+              testID="plan-ek-duzenle-ac"
+              onPress={() => {
+                setEkMesaji(null);
+                setEkDuzenleniyor(true);
+              }}
+            />
+          ) : null}
+        </>
+      ) : null}
 
       {d?.plan === null ? (
         <>

@@ -35,6 +35,8 @@ interface MockOgrenci {
 
 interface MockDers extends Ders {
   katilimcilar: string[];
+  /** Grup uyesi olmayan katilimcilarin turu (yoksa `uye`). */
+  katilimciTurleri?: Record<string, 'misafir' | 'telafi'>;
 }
 
 export interface MockOperasyonSecenekleri {
@@ -429,6 +431,39 @@ export function mockOperasyon(sec: MockOperasyonSecenekleri): {
       return { etkilenen: etkilenen.length, ogrenciCakismasi: false };
     },
 
+    async katilimciEkle(d, g) {
+      await gecik();
+      const hedef = dersler.find((x) => x.id === d.id);
+      if (!hedef) throw new ApiHata('bulunamadi', undefined, { durum: 404 });
+      if (hedef.durum !== 'planli') {
+        throw new ApiHata('cakisma', undefined, { durum: 409, ayrinti: 'ders_planli_degil' });
+      }
+      if (!ogrenciler.some((o) => o.id === g.ogrenciId)) {
+        throw new ApiHata('bulunamadi', undefined, { durum: 404 });
+      }
+      if (hedef.katilimcilar.includes(g.ogrenciId)) {
+        throw new ApiHata('cakisma', undefined, { durum: 409, ayrinti: 'zaten_katilimci' });
+      }
+      dersler = dersler.map((x) =>
+        x.id === hedef.id
+          ? {
+              ...x,
+              katilimcilar: [...x.katilimcilar, g.ogrenciId],
+              katilimciTurleri: { ...x.katilimciTurleri, [g.ogrenciId]: g.tur },
+              katilimciSayisi: x.katilimciSayisi + 1,
+              surum: x.surum + 1,
+            }
+          : x,
+      );
+    },
+
+    async ogrenciAdaylari() {
+      await gecik();
+      return ogrenciler
+        .map((o) => ({ ogrenciId: o.id, ad: o.ad }))
+        .sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+    },
+
     async yoklamaBekleyen() {
       await gecik();
       const an = simdi();
@@ -449,7 +484,7 @@ export function mockOperasyon(sec: MockOperasyonSecenekleri): {
       return d.katilimcilar.map((k) => ({
         ogrenciId: k,
         ad: ogrenciAdi(k),
-        tur: 'uye' as const,
+        tur: d.katilimciTurleri?.[k] ?? ('uye' as const),
         durum: yoklamalar.get(`${dersId}:${k}`) ?? null,
         not: (() => {
           const n = yoklamaNotlari.get(`${dersId}:${k}`);

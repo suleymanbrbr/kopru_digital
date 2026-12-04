@@ -92,6 +92,19 @@ export interface DersIptalGirdisi {
   neden?: string;
 }
 
+export type KatilimciTuru = 'misafir' | 'telafi';
+
+export interface KatilimciEkleGirdisi {
+  ogrenciId: string;
+  tur: KatilimciTuru;
+}
+
+/** Misafir/telafi eklemek icin secilebilen ogrenci. */
+export interface OgrenciAdayi {
+  ogrenciId: string;
+  ad: string;
+}
+
 export interface DersIslemSonucu {
   etkilenen: number;
   ogrenciCakismasi: boolean;
@@ -241,6 +254,10 @@ export interface DersAdapter {
   dersOlustur: (g: YeniDersGirdisi) => Promise<DersOlusturSonucu>;
   dersTasi: (ders: Ders, g: DersTasiGirdisi) => Promise<DersIslemSonucu>;
   dersIptal: (ders: Ders, g: DersIptalGirdisi) => Promise<DersIslemSonucu>;
+  /** Derse misafir/telafi katilimci ekler (`POST .../katilimcilar`); cevrimdisi kuyruga girmez. */
+  katilimciEkle: (ders: Ders, g: KatilimciEkleGirdisi) => Promise<void>;
+  /** Kurumun aktif ogrencileri (ada gore sirali; `GET .../uyelikler?rol=ogrenci`). */
+  ogrenciAdaylari: () => Promise<OgrenciAdayi[]>;
   yoklamaBekleyen: () => Promise<BekleyenYoklamaDersi[]>;
   yoklamaKatilimcilari: (dersId: string) => Promise<YoklamaKatilimcisi[]>;
   /** `Idempotency-Key` = `istekId` (cevrimdisi kuyruk her denemede ayni degeri gonderir). */
