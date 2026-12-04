@@ -95,6 +95,10 @@ function Form({
         autoCapitalize="none"
         autoCorrect={false}
         placeholder="https://"
+        // Uzun baglanti iOS'ta tek satirlik kutunun disina tasiyordu; kutu icerikle birlikte uzar,
+        // Enter yeni satir eklemez (gonderip klavyeyi kapatir).
+        multiline
+        submitBehavior="blurAndSubmit"
         testID="kaynak-url"
       />
       <MetinGirdisi
