@@ -242,6 +242,53 @@ pnpm --filter @kopru/bildirim dev:worker   # tuketiciler (bildirim.kopya, bildir
 
 `.github/workflows/ci.yml`: PR ve `main` push'larında Node 24 + pnpm ile `format:check`, `lint`, `typecheck`, `test` (postgres:17 service container, `DATABASE_URL` ile) ve `build` çalışır.
 
+## Performans ölçümleri (web)
+
+Şartname hedefleri: takvim 200 dersle açılışta 300 ms içinde; 30 öğrencilik tablo girişi (yoklama, deneme) klavyeyle akıcı. Ölçümler tekrarlanabilir Playwright testleridir (`apps/web/perf/`, normal e2e koşusuna girmez). Yoğun veri senaryosu yalnız ölçüm içindir: `mock_durum` çerezi `yogun` ile başlarsa (testler `yogun1` kullanır) mock'lar ayrı bir depo kurar: sınıf grubunda 30 öğrenci, önceki/bu/sonraki haftanın her biri 200 ders (`src/sunucu/yogun-senaryo.ts`). Çerezsiz istekler varsayılan veriyi görür.
+
+```bash
+cd apps/web
+# Mock modda build + start (ya da build hazırsa E2E_HAZIR=1); E2E_MOCK_PORT boş bir port olmalı.
+CI=1 E2E_MOCK_PORT=3471 PLAYWRIGHT_CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  pnpm perf                      # hepsi (1x ve 4x CPU)
+pnpm perf takvim                 # yalnız takvim (200 ders)
+pnpm perf tablo-giris            # yoklama ve deneme tablosu (30 öğrenci)
+PERF_CPU=1 PERF_TEKRAR=10 pnpm perf takvim   # CPU yavaşlatma oranları (varsayılan 1,4) ve tekrar sayısı (5)
+PERF_AYRINTI=1 pnpm perf takvim  # geçişte ağ isteklerinin zaman çizelgesi
+PERF_GECIS=1 pnpm perf gecis     # menü geçişlerinin h1 görünme süresi (tanılama)
+PERF_PROFIL=1 pnpm perf profil   # CDP CPU profili (tanılama)
+```
+
+Mock'ta bir "yeniden build" gerekirse: `NEXT_PUBLIC_API_MOCK=1 pnpm build` (aksi halde `next start` mock'suz derlemeyi sunar).
+
+**Yöntem.** Takvim: bir eylemden (menü tıklaması, hafta düğmesi) 200. ders düğmesi çizilip boyanana kadar geçen süre (`MutationObserver` + `requestAnimationFrame`/`setTimeout`); `soguk` tam sayfa yüklemeyi (gezinme başlangıcından), `gecis` Bugün'den Takvim'e uygulama içi geçişi, `sonraki` ağ + çizimi, `onceki` önbellekten salt çizimi ölçer. Takvimde yalnız hafta görünümü vardır (gün/ay görünümü yok): görünüm değişimi = hafta gezinmesi. Tablo girişi: her `keydown`'dan bir sonraki boyamaya gecikme (p50/p95/maks) ve uzun görev (>50 ms) sayısı; "tüm tablo" süresi Playwright'ın tuş gönderme turunu da içerir (gerçek kullanıcıdan hızlı, gecikmelerin toplamı değil).
+
+Mac (Apple Silicon), headless Chrome, mock sunucu, n=5 ortanca (ms):
+
+| Ölçüm (200 ders)                     | Önce 1x | Sonra 1x | Önce 4x CPU | Sonra 4x CPU |
+| ------------------------------------ | ------- | -------- | ----------- | ------------ |
+| Bugün → Takvim geçişi (`gecis`)      | 343     | 41       | 480         | 172          |
+| Sonraki hafta (`sonraki`)            | 35      | 21       | 153         | 90           |
+| Önceki hafta, önbellekten (`onceki`) | 34      | 19       | 114         | 59           |
+| Tam sayfa açılış (`soguk`)           | 199     | 164      | 713         | 734          |
+
+Bulgular ve düzeltmeler:
+
+- **Her menü geçişinde sabit ~300 ms.** Takvimin 200 dersle çizimi hızlıydı; gecikme `app/(app)/[kurumId]/loading.tsx`'ten geliyordu: segment `loading.tsx` dosyası her sayfa geçişinde Suspense yedeği olarak görünür ve React yedek gösterimini en az 300 ms'de bir tazeler, hazır sayfa bu süre dolana kadar bekler. Tüm menü geçişleri (Yoklama, Gruplar, Takvim ...) ~305 ms → ~15 ms. İskelet `components/kabuk/kurum-iskeleti.tsx`'e taşındı ve yalnız düzenin kendi oturum/kurum yüklemesinde gösterilir. Not: yavaş ağda geçiş sırasında eski sayfa görünür kalır (Next'in varsayılan davranışı).
+- **Her hücrede pahalı tarih biçimleme.** `saat.ts` her `yerelTarih`/`yerelSaat` çağrısında yeni `Intl.DateTimeFormat` oluşturuyordu (200 ders için ~600 kez); saat dilimi başına tek örnek önbelleğe alındı. Hafta değişimi çizimi ~%40 hızlandı.
+- Tam sayfa açılış (`soguk`): 1x'te 164 ms (hedef 300 ms içinde). 4x yavaşlatmada 734 ms, ders çiziminden çok uygulama açılışına (JS çözümleme, oturum/kurum istekleri) bağlıdır; düşük seviye cihaz için ileride bakılabilir.
+
+Tablo girişi (30 öğrenci, düzeltme gerekmedi):
+
+| Tablo                             | Tuş | 1x p50 / p95 / maks | 4x p50 / p95 / maks | Uzun görev             |
+| --------------------------------- | --- | ------------------- | ------------------- | ---------------------- |
+| Yoklama (30 radyo grubu, ok tuşu) | 30  | 19 / 66 / 73        | 27 / 48 / 49        | 0 (1x), 1 × 67 ms (4x) |
+| Deneme (30 × 12 hücre, rakam)     | 360 | 10 / 33 / 63        | 20 / 28 / 35        | 0 (1x), 1 × 71 ms (4x) |
+
+Tüm 30 satır 1x'te yoklamada 0,3 sn, denemede 5 sn (720 tuş vuruşu, çoğu Playwright turu) sürdü; en yüksek tuş gecikmesi 73 ms. Tuş başına yeniden çizim 100 ms'nin çok altında olduğundan memo/kontrolsüz girişe geçilmedi.
+
+**Gerçek api (takvim aralık sorgusu).** `services/api/scripts/takvim-performans.sh` (kullanımı betiğin başında): ayrı veritabanında api açar, bir haftaya 200 ders tohumlar, `GET /v1/ders/kurumlar/:id/dersler?baslangic&bitis&limit=200` süresini ve `EXPLAIN (ANALYZE, BUFFERS)` planını (uygulama rolü `api_app`, RLS açık) yazar. n=30: sahip (kurum kapsamı) p50 8,9 / p95 10,4 ms; öğretmen (grup kapsamı) 8,7 / 9,6 ms; öğrenci (kendi dersleri) 5,3 / 6,1 ms. Plan: `dersler_kurum_id_baslangic_at_idx` ile indeks taraması, çalıştırma 0,16 ms; katılımcı sayıları 0,8 ms (`ders_katilimcilari` indeksi, 200 döngü). İndeks eksiği yok, migration eklenmedi.
+
 ## Mobil uygulama (`apps/mobile`)
 
 Expo SDK 58 (React Native 0.88, Expo Router, NativeWind 4, Reanimated 4, MMKV, TanStack Query), iOS + Android tek kod tabanı. Yerel modüller (MMKV, Rive, Nitro) nedeniyle **Expo Go değil, geliştirme derlemesi (development build)** gerekir. Faz 1 rolleri: sahip, yönetici, öğretmen, öğrenci (veli arayüzü yok).

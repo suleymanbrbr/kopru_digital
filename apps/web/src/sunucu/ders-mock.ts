@@ -2,6 +2,7 @@ import { finansKrediUygula } from './finans-mock';
 import { MOCK_KURUM_ROLLERI, mockKurumVerisi } from './hesap-mock';
 import { mockSimdi } from './mock-zaman';
 import type { MockIstek, MockYanit } from './vekil';
+import { YOGUN_HAFTALIK_DERS, yogunDepoOnegi, yogunMu } from './yogun-senaryo';
 
 /**
  * `NEXT_PUBLIC_API_MOCK=1` iken `/api/ders/*` ucunun bellek ici karsiligi: takvim, seri, ders
@@ -190,13 +191,59 @@ function kur(kurumId: string): DersDurumu {
       }),
     );
   }
+  if (yogunMu()) yogunDersleriEkle(kurumId, dersler, pazartesi);
   return { dersler, seriler: [], yoklamalar: new Map(), idempotency: new Map() };
+}
+
+/**
+ * Olcum senaryosu: onceki, bu ve sonraki haftanin her birini 200 derse tamamlar (hafta icindeki tohum
+ * dersler dahil). Dersler 07:00-21:30 arasi, gruplara ve gunlere dagilir; ilk 20'si seri/telafi/iptal gibi
+ * farkli rozetlerle gelir ki hucre cizimi tam yolu calissin.
+ */
+function yogunDersleriEkle(kurumId: string, dersler: Ders[], pazartesi: string): void {
+  const { v } = kimlikler(kurumId);
+  const gruplar = v.gruplar.filter((g) => g.durum !== 'arsiv');
+  if (gruplar.length === 0) return;
+  const haftalar = [-7, 0, 7];
+  for (const kayma of haftalar) {
+    const bas = Date.parse(yerelUtc(gunEkle(pazartesi, kayma), '00:00'));
+    const bit = bas + 7 * GUN_MS;
+    const mevcut = dersler.filter((d) => {
+      const t0 = Date.parse(d.baslangic_at);
+      return t0 >= bas && t0 < bit;
+    }).length;
+    for (let i = 0; i < YOGUN_HAFTALIK_DERS - mevcut; i++) {
+      const gun = i % 7;
+      const slot = Math.floor(i / 7); // 0..28
+      const saat = 7 + Math.floor(slot / 2);
+      const dk = slot % 2 === 0 ? '00' : '30';
+      const grup = gruplar[i % gruplar.length];
+      if (!grup) continue;
+      dersler.push(
+        dersYap(
+          kurumId,
+          grup.id,
+          yerelUtc(gunEkle(pazartesi, kayma + gun), `${String(saat).padStart(2, '0')}:${dk}`),
+          30,
+          {
+            // `h<hafta kaymasi>-<sira>`: olcum testi hangi haftanin cizildigini bu isaretle anlar.
+            baslik: `Yoğun ders h${String(kayma / 7)}-${String(i + 1)}`,
+            durum: i % 11 === 0 ? 'iptal' : 'planli',
+            telafi: i % 13 === 0,
+            online_baglanti: i % 3 === 0 ? 'https://meet.ornek.test/yogun' : null,
+            seri_id: i % 5 === 0 ? uid() : null,
+          },
+        ),
+      );
+    }
+  }
 }
 
 function durum(kurumId: string): DersDurumu {
   kutu.__kopruDersMock ??= {};
-  kutu.__kopruDersMock[kurumId] ??= kur(kurumId);
-  return kutu.__kopruDersMock[kurumId];
+  const anahtar = `${yogunDepoOnegi()}${kurumId}`;
+  kutu.__kopruDersMock[anahtar] ??= kur(kurumId);
+  return kutu.__kopruDersMock[anahtar];
 }
 
 // --- Gorunum ---------------------------------------------------------------------------------

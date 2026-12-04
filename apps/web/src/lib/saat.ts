@@ -6,17 +6,31 @@
 export const VARSAYILAN_SAAT_DILIMI = 'Europe/Istanbul';
 const GUN_MS = 86_400_000;
 
+/**
+ * `Intl.DateTimeFormat` olusturmak pahalidir (~0,1 ms); takvim 200 dersle her hucrede 3 kez cagirir.
+ * Saat dilimi basina bir kez olusturulup yeniden kullanilir.
+ */
+const bicimler = new Map<string, Intl.DateTimeFormat>();
+function bicimOlustur(saatDilimi: string): Intl.DateTimeFormat {
+  let bicim = bicimler.get(saatDilimi);
+  if (!bicim) {
+    bicim = new Intl.DateTimeFormat('en-CA', {
+      timeZone: saatDilimi,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    bicimler.set(saatDilimi, bicim);
+  }
+  return bicim;
+}
+
 function parcalar(an: Date, saatDilimi: string) {
-  const bicim = new Intl.DateTimeFormat('en-CA', {
-    timeZone: saatDilimi,
-    hourCycle: 'h23',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
+  const bicim = bicimOlustur(saatDilimi);
   const harita: Record<string, string> = {};
   for (const p of bicim.formatToParts(an)) harita[p.type] = p.value;
   return {

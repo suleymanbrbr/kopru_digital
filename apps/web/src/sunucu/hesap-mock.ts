@@ -153,6 +153,21 @@ function kurumKur(kurumId: string): KurumDurumu {
       katildi_at: gunOnce(30),
     })),
   ];
+  if (yogunMu()) {
+    // Olcum senaryosu: sinif 30 ogrenciye tamamlanir (varsayilan veri degismez).
+    for (let i = OGRENCI_ADLARI.length; i < YOGUN_OGRENCI_SAYISI; i++) {
+      uyeler.push({
+        uyelik_id: uid(),
+        kullanici_id: uid(),
+        rol: 'ogrenci',
+        durum: 'aktif',
+        gorunen_ad: `Öğrenci ${String(i + 1)}`,
+        sube_id: null,
+        kademe_id: null,
+        katildi_at: gunOnce(12),
+      });
+    }
+  }
   const ogrenciler = uyeler.filter((u) => u.rol === 'ogrenci');
   const sinif = grupYap('sinif', '9-A Sınıfı', { kapasite: 30, renk: '#2E6FF2' });
   const etut = grupYap('etut', 'Matematik Etüdü', { kapasite: 12 });
@@ -174,7 +189,9 @@ function kurumKur(kurumId: string): KurumDurumu {
     katilim_yolu: yol,
   });
   const grupUyeleri: Record<string, Kayit[]> = {
-    [sinif.id]: ogrenciler.slice(0, 6).map((o) => uyeYap(sinif.id, o, 'yonetici')),
+    [sinif.id]: ogrenciler
+      .slice(0, yogunMu() ? YOGUN_OGRENCI_SAYISI : 6)
+      .map((o) => uyeYap(sinif.id, o, 'yonetici')),
     [etut.id]: ogrenciler.slice(2, 5).map((o) => uyeYap(etut.id, o, 'davet')),
     [grup.id]: ogrenciler.slice(4, 6).map((o) => uyeYap(grup.id, o, 'yonetici')),
     [birebir.id]: [uyeYap(birebir.id, ilk(ogrenciler[1]), 'davet')],
@@ -337,8 +354,9 @@ export function hesapMockSifirla(): void {
 
 function kurum(kurumId: string): KurumDurumu {
   const d = depo();
-  d.kurumlar[kurumId] ??= kurumKur(kurumId);
-  return d.kurumlar[kurumId];
+  const anahtar = `${yogunDepoOnegi()}${kurumId}`;
+  d.kurumlar[anahtar] ??= kurumKur(kurumId);
+  return d.kurumlar[anahtar];
 }
 
 /** Ders ve finans mock'lari icin: kurumun deneme gruplari, uyeleri ve atamalari (salt okunur kullanin). */
@@ -1151,3 +1169,4 @@ export function hesapMock(istek: Istek): Yanit {
 import { mockOgrenciLimitiDolu } from './abonelik-mock';
 import { duyuruEkDeposu } from './duyuru-ek-mock';
 import { mockSimdi } from './mock-zaman';
+import { YOGUN_OGRENCI_SAYISI, yogunDepoOnegi, yogunMu } from './yogun-senaryo';

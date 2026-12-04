@@ -24,6 +24,7 @@
 # Testler ve test ciktilari
 **/e2e
 **/e2e-gercek
+**/perf
 **/ekran
 **/playwright-report
 **/test-results
