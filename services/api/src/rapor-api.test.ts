@@ -462,6 +462,22 @@ describe.skipIf(dbYok())('panel rapor gostergeleri API', () => {
       expect(l.json<{ error: { code: string } }>().error.code).toBe('modul_kapali');
     });
 
+    it('etkin ogrenci: kurum duzeyinde kapali modullerin etkinligi sayilmaz', async () => {
+      const { s } = await tohumla();
+      // Acik: O1 (yoklama/odev/plan/soru), O2 (soru), O3 (yoklama/odev/plan/soru).
+      expect((await json<Ogrenme>(s, s.k.token, 'ogrenme', 'ozet')).kurum.etkin_ogrenci).toBe(3);
+      await k.modulKapat(s, 'odev');
+      await k.modulKapat(s, 'soru_sor');
+      await k.modulKapat(s, 'yoklama');
+      // Yalniz plan acik: O1 ve O3 (plan gorevi tamamlayanlar); O2 yalniz soru sordugu icin dusar.
+      const og = await json<Ogrenme>(s, s.k.token, 'ogrenme', 'ozet');
+      expect(og.kurum.etkin_ogrenci).toBe(2);
+      await k.modulKapat(s, 'haftalik_plan');
+      expect(
+        (await json<Ogrenme>(s, s.k.token, 'ogrenme', 'ozet')).kurum.etkin_ogrenci,
+      ).toBe(0);
+    });
+
     it('grup duzeyinde kapali modul: kapali grubun verisi toplamlara girmez, grup satirinda gosterge null, alt liste suzgeci 403', async () => {
       const { s, g2, o } = await tohumla();
       // Grup A (s.grup: O1, O2) icin yoklama, odev ve soru_sor kapatilir; Grup B (O3) acik kalir.
@@ -492,6 +508,11 @@ describe.skipIf(dbYok())('panel rapor gostergeleri API', () => {
       expect(og.gruplar.find((g) => g.grup_id === g2)?.odev).toEqual({ pay: 1, payda: 1, oran: 1 });
       expect(og.kurum.soru?.soru_sayisi).toBe(1); // yalniz O3'un sorusu
       expect(og.kurum.plan).toEqual({ pay: 3, payda: 4, oran: 0.75 }); // plan modulu acik
+      // Etkin ogrenci: kapali modullerin etkinligi sayilmaz. O1 yalniz plan gorevi (acik) ile, O3 acik grupta etkin;
+      // O2'nin tek etkinligi kapali soru modulundeydi.
+      expect(og.kurum.etkin_ogrenci).toBe(2);
+      expect(og.gruplar.find((g) => g.grup_id === s.grup.id)?.etkin_ogrenci).toBe(1);
+      expect(og.gruplar.find((g) => g.grup_id === g2)?.etkin_ogrenci).toBe(1);
 
       const kapali = await al(s, s.k.token, 'ders', `devam?grup_id=${s.grup.id}`);
       expect(kapali.statusCode).toBe(403);
