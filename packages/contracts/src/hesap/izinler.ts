@@ -206,7 +206,8 @@ export const ROL_IZINLERI: Record<Rol, Esleme> = {
   ogrenci: {
     'kurum.oku': 'kurum',
     'uyelik.oku': 'kendi',
-    'kademe.oku': 'kurum',
+    // Ogrenci yalniz uyesi oldugu gruplarin kademelerini gorur (baska kademelerin adlari kurum ici bilgi).
+    'kademe.oku': 'kendi',
     'grup.oku': 'kendi',
     'modul.ayar.oku': 'kurum',
     'mufredat.oku': 'kurum',

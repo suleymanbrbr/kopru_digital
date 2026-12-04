@@ -14,7 +14,8 @@ import { Girdi } from '@/components/ui/input';
 import { Pencere } from '@/components/ui/pencere';
 import { Secim } from '@/components/ui/secim';
 import { hataMesaji } from '@/lib/api';
-import { bransAdi, siraliBransler } from '@/lib/bransler';
+import { bransAdi } from '@/lib/bransler';
+import { useKurumBransSecimi } from '@/lib/bransler-sorgu';
 import { ogrenmeIstek } from '@/lib/hesap-istek';
 import { EK_EN_FAZLA_BAYT, EK_EN_FAZLA_DOSYA } from '@/lib/ogrenme/ek';
 import { odevFormunuDogrula, type OdevFormDegeri, type OdevHedefTuru } from '@/lib/ogrenme/odev';
@@ -73,6 +74,9 @@ export function OdevFormu({
   const guncelle = (parca: Partial<OdevFormDegeri>) => {
     setF((o) => ({ ...o, ...parca }));
   };
+  const bransListesi = useKurumBransSecimi(kurumId, f.brans, (kod) => {
+    guncelle({ brans: kod, konuId: null });
+  });
   // Grup listesi yuklenince ilk grup varsayilan olur (kullanici baska bir sey secmediyse).
   const hedefId = f.hedefTuru === 'grup' && f.hedefId === '' ? ilkGrup : f.hedefId;
   const baslik = f.baslikElle
@@ -297,7 +301,7 @@ export function OdevFormu({
                   guncelle({ brans: e.target.value, konuId: null });
                 }}
               >
-                {siraliBransler().map((b) => (
+                {bransListesi.map((b) => (
                   <option key={b.kod} value={b.kod}>
                     {b.ad}
                   </option>

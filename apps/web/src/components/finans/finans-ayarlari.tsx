@@ -33,7 +33,8 @@ import { Secim } from '@/components/ui/secim';
 import { Uyari } from '@/components/ui/uyari';
 import { useKurum } from '@/kurum/baglam';
 import { hataMesaji } from '@/lib/api';
-import { bransAdi, siraliBransler } from '@/lib/bransler';
+import { bransAdi } from '@/lib/bransler';
+import { useBransler } from '@/lib/bransler-sorgu';
 import { finansDosyaAl, finansIstek } from '@/lib/hesap-istek';
 import { useOgrenciler } from '@/lib/ogrenme/veri';
 import { tutarCoz } from '@/lib/operasyon';
@@ -519,6 +520,7 @@ function TarifeFormu({
   const [grupId, setGrupId] = useState('');
   const [ogrenciId, setOgrenciId] = useState('');
   const [bransKodu, setBransKodu] = useState('');
+  const bransler = useBransler(kurumId);
   const [h, setH] = useState<{ ucret?: string; grup?: string; ogrenci?: string }>({});
   const kaydet = useMutation({
     mutationFn: (govde: Record<string, unknown>) =>
@@ -634,7 +636,7 @@ function TarifeFormu({
             }}
           >
             <option value="">{t('operasyon.finans.ayar.tarifeTumBransler')}</option>
-            {siraliBransler().map((b) => (
+            {bransler.map((b) => (
               <option key={b.kod} value={b.kod}>
                 {b.ad}
               </option>

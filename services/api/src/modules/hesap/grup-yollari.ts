@@ -47,7 +47,7 @@ import {
   grupYaniti,
   uyeSayisiIfadesi,
 } from './grup-deposu.js';
-import { grupKapsami, kapsamdakiGruplar } from './kapsam.js';
+import { grupKapsami, kapsamdakiGruplar, uyeOlunanGruplar } from './kapsam.js';
 import type { YetkiBaglami } from './kimlik.js';
 import { olayYaz, type OlayBaglami } from './olaylar.js';
 import { requirePermission } from './yetki.js';
@@ -164,11 +164,11 @@ export const grupYollari: ServicePlugin = (app) => {
   app.get(
     '/kurumlar/:kurum_id/kademeler',
     {
-      preHandler: requirePermission('grup.oku'),
+      preHandler: requirePermission('kademe.oku'),
       schema: {
         tags: ['hesap'],
         summary:
-          'Kurumun kademeleri (arsivlenmemis; sira, ad). Kademe hedefli odev/duyuru secimi icin; kisisel veri icermez.',
+          'Kurumun kademeleri (arsivlenmemis; sira, ad). Kademe hedefli odev/duyuru secimi icin; kisisel veri icermez. Ogrenci yalniz uyesi oldugu gruplarin kademelerini gorur (`kendi` kapsami).',
         params: kurumParam,
         response: { 200: KademeListeYanitSema },
       },
@@ -184,7 +184,22 @@ export const grupYollari: ServicePlugin = (app) => {
             sira: kademeler.sira,
           })
           .from(kademeler)
-          .where(and(eq(kademeler.kurum_id, y.kurumId), isNull(kademeler.arsivlendi_at)))
+          .where(
+            and(
+              eq(kademeler.kurum_id, y.kurumId),
+              isNull(kademeler.arsivlendi_at),
+              // `kendi` kapsami (ogrenci): yalniz uyesi oldugu gruplarin kademeleri.
+              y.kapsam === 'kendi'
+                ? inArray(
+                    kademeler.id,
+                    tx
+                      .select({ id: gruplar.kademe_id })
+                      .from(gruplar)
+                      .where(inArray(gruplar.id, uyeOlunanGruplar(tx, y.uyelikId))),
+                  )
+                : undefined,
+            ),
+          )
           .orderBy(asc(kademeler.sira), asc(kademeler.ad), asc(kademeler.id));
         return { kademeler: satirlar };
       });

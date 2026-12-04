@@ -241,11 +241,21 @@ describe.skipIf(dbYok())('hesap: gruplar, atamalar, davetler', () => {
       expect(yabanci.statusCode).toBeLessThan(500);
       // Belirtecsiz istek 401.
       expect((await app.inject({ url: api(k, '/kademeler') })).statusCode).toBe(401);
-      // Ogrenci de (grup.oku) kendi kurumunun kademe adlarini gorur; baska kurumunkini gormez.
-      expect(
-        (await app.inject({ url: api(k, '/kademeler'), headers: bearer(ogr.token ?? '') }))
-          .statusCode,
-      ).toBe(200);
+      // Ogrenci yalniz uyesi oldugu gruplarin kademelerini gorur (`kademe.oku` `kendi` kapsami).
+      const ogrKademeler = async () =>
+        (await app.inject({ url: api(k, '/kademeler'), headers: bearer(ogr.token ?? '') })).json<{
+          kademeler: { id: string; ad: string }[];
+        }>().kademeler;
+      expect(await ogrKademeler()).toEqual([]); // grubu yok
+      const bes = kademeler.find((x) => x.ad === '5. Sınıf');
+      const grup = await grupAc(k, { kademe_id: bes?.id });
+      await app.inject({
+        method: 'POST',
+        url: api(k, `/gruplar/${grup.id}/uyeler`),
+        headers: bearer(k.token),
+        payload: { ogrenci_idleri: [ogr.uyelikId] },
+      });
+      expect((await ogrKademeler()).map((x) => x.ad)).toEqual(['5. Sınıf']);
       // Kurumlar birbirinin kademesini icermez.
       const digeri = await app.inject({
         url: api(baska, '/kademeler'),
