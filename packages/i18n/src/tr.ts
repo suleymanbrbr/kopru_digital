@@ -4225,6 +4225,28 @@ export const tr = {
   },
   // --- Mobil uygulama (apps/mobile) ---
   mobil: {
+    /**
+     * Öğretmenin ödev ve duyuruya dosya eklemesi (PDF + galeriden fotoğraf). Tür/boyut hata metinleri
+     * web ile aynıdır (`ogrenme.ek.hata.*`).
+     */
+    ekSecici: {
+      pdfSec: 'PDF seç',
+      fotografSec: 'Fotoğraf seç',
+      durum: {
+        bekliyor: 'Sırada',
+        yukleniyor: 'Yükleniyor',
+        hazir: 'Hazır',
+        hata: 'Yüklenemedi',
+      },
+      durumEtiketi: '{ad}: {durum}',
+      yenidenDene: 'Yeniden dene',
+      yenidenDeneEtiketi: '{ad} dosyasını yeniden yükle',
+      acilamadi: 'Dosya seçici açılamadı. Yeniden dene.',
+      okunamadi: '{ad}: dosya okunamadı.',
+      adsiz: 'Dosya',
+      yuklemeBekle: 'Dosyalar yükleniyor; bitince kaydedebilirsin.',
+      yuklemeHatasi: 'Bazı dosyalar yüklenemedi. Yeniden dene ya da kaldır.',
+    },
     /** Abonelik (yalnız sahip), limit / askı deneyimi ve platform mesajı. */
     abonelik: {
       baslik: 'Abonelik',
@@ -4621,6 +4643,11 @@ export const tr = {
       gunIpucu: 'YYYY-AA-GG',
       saat: 'Saat',
       saatIpucu: 'SS:DD',
+      secimIpucu: 'Seçiciyi açmak için çift dokun.',
+      secimTamam: 'Tamam',
+      gunDegerEtiketi: '{etiket}: {deger}',
+      bitisYok: 'Seçilmedi',
+      bitisTemizle: 'Bitiş tarihini temizle',
       sure: 'Süre (dakika)',
       tekrar: 'Her hafta tekrarla',
       tekrarAciklama: 'Her hafta aynı gün ve saatte tekrarlanır.',

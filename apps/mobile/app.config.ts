@@ -163,11 +163,16 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           cameraPermission:
             'Köprü, çözemediğin sorunun ya da ödev çözümünün fotoğrafını çekip öğretmenine göndermen için kamerayı kullanır.',
           photosPermission:
-            'Köprü, soru ya da ödev çözümü olarak göndermek istediğin fotoğrafları seçebilmen için fotoğraflarına erişir. Yalnızca seçtiklerin yüklenir.',
+            'Köprü, soru ya da ödev çözümü olarak göndermek ya da ödev ve duyuruya ek olarak eklemek istediğin fotoğrafları seçebilmen için fotoğraflarına erişir. Yalnızca seçtiklerin yüklenir.',
           // `false` olursa eklenti Android'de RECORD_AUDIO iznini engeller ve sesli anlatim bozulur.
           microphonePermission: MIKROFON_METNI,
         },
       ],
+      // Ogretmenin odev/duyuruya PDF eklemesi: sistem dosya secicisi izin metni istemez; iCloud
+      // yetkisi (`usesIcloudStorage`) acilmaz, yalniz yerel ve saglayici dosyalari secilir.
+      'expo-document-picker',
+      // Ders formu tarih/saat secicisi: yerel modul; ozel Android stili verilmez (sistem varsayilani).
+      '@react-native-community/datetimepicker',
       [
         'expo-splash-screen',
         {
