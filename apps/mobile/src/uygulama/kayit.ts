@@ -61,6 +61,20 @@ export function useKaynakIzlemeleri(kaynakId: string, etkin: boolean) {
   });
 }
 
+/** Tekil kaynak (duzenleme): parola ve `surum` dahil; her acilista taze okunur. */
+export function useKaynakDetayi(kaynakId: string) {
+  const { adaptorler } = useServisler();
+  const uyelikId = useUyelikId();
+  const acik = useModulAcik('kayitlar');
+  return useQuery({
+    queryKey: ['kayit', uyelikId, 'kaynak', kaynakId],
+    queryFn: () => adaptorler.kayit.kaynakDetayi(kaynakId),
+    enabled: !!uyelikId && acik && !!kaynakId,
+    staleTime: 0,
+    gcTime: 0,
+  });
+}
+
 export function useDersGeriBildirimleri(dersId: string, etkin: boolean) {
   const { adaptorler } = useServisler();
   const uyelikId = useUyelikId();

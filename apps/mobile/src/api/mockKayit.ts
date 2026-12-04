@@ -10,6 +10,8 @@ import type {
   KayitSaglayici,
   KayitSatiri,
   KayitTuru,
+  KaynakDetayi,
+  KaynakGorunurluk,
   SorunNedeni,
 } from './kayitTipleri';
 import {
@@ -31,6 +33,9 @@ interface MockKaynak {
   gecerlilikBitis: string | null;
   durum: KayitDurumu;
   eklenme: string;
+  /** Iyimser kilit surumu (yoksa 1). */
+  surum?: number;
+  gorunurluk?: Exclude<KaynakGorunurluk, 'secili_ogrenciler'>;
 }
 
 interface MockGeriBildirim extends GeriBildirim {
@@ -154,6 +159,18 @@ export function mockKayit(sec: MockOperasyonSecenekleri, okuma: MockOperasyonOku
       izlendi: izlediAt !== null,
       izlediAt,
       bozuk: k.durum === 'bozuk',
+    };
+  }
+
+  function detayCevir(k: MockKaynak): KaynakDetayi {
+    return {
+      ...kaynakCevir(k),
+      grupId: k.grupId,
+      konuId: null,
+      gorunurluk: k.gorunurluk ?? 'grup',
+      ogrenciIdleri: null,
+      parola: k.parola,
+      surum: k.surum ?? 1,
     };
   }
 
@@ -322,6 +339,43 @@ export function mockKayit(sec: MockOperasyonSecenekleri, okuma: MockOperasyonOku
       }));
       kaynaklar.push(...yeni);
       return yeni.map(kaynakCevir);
+    },
+
+    async kaynakDetayi(kaynakId) {
+      await gecik();
+      const k = kaynaklar.find((x) => x.id === kaynakId);
+      if (!k) throw new ApiHata('bulunamadi', undefined, { durum: 404 });
+      return detayCevir(k);
+    },
+
+    async kaynakGuncelle(kaynakId, surum, g) {
+      await gecik();
+      const k = kaynaklar.find((x) => x.id === kaynakId);
+      if (!k) throw new ApiHata('bulunamadi', undefined, { durum: 404 });
+      if (surum !== (k.surum ?? 1)) {
+        throw new ApiHata('cakisma', undefined, { durum: 409, ayrinti: 'surum_cakismasi' });
+      }
+      if (g.url !== undefined) {
+        const c = baglantiyiCoz(g.url);
+        if (!c.gecerli) {
+          throw new ApiHata('dogrulama', undefined, { durum: 422, ayrinti: 'kaynak_url_gecersiz' });
+        }
+        k.url = c.url;
+        k.saglayici = c.saglayici;
+      }
+      if (g.gecerlilikBitis && Date.parse(g.gecerlilikBitis) <= simdi()) {
+        throw new ApiHata('dogrulama', undefined, { durum: 422, ayrinti: 'kaynak_suresi_gecmis' });
+      }
+      if (g.baslik !== undefined) k.baslik = g.baslik;
+      if (g.parola !== undefined) k.parola = g.parola;
+      if (g.gecerlilikBitis !== undefined) {
+        k.gecerlilikBitis = g.gecerlilikBitis;
+        if (k.durum === 'suresi_doldu') k.durum = 'aktif';
+      }
+      if (g.gorunurluk !== undefined) k.gorunurluk = g.gorunurluk;
+      if (k.durum === 'bozuk') k.durum = 'aktif';
+      k.surum = (k.surum ?? 1) + 1;
+      return detayCevir(k);
     },
 
     async geriBildirimBekleyen() {

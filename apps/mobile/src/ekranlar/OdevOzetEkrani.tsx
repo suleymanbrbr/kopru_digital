@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import type { IncelemeSonucu, OdevOgrenciSatiri, OdevOzeti } from '../api/ogrenmeTipleri';
+import { EkDuzenleyici } from '../ek/EkDuzenleyici';
 import { kisaZaman } from '../lib/saat';
 import { bransAdi } from '../ogrenme/konu';
 import { Dugme } from '../ui/Dugme';
@@ -179,7 +180,11 @@ export function OdevOzetEkrani({ odevId }: { odevId: string }) {
   const { tz } = useSaatDilimi();
   const sorgu = useOdevOzeti(odevId);
   const ekler = useOdevEkleri(odevId, 'odev');
+  const qc = useQueryClient();
+  const { adaptorler } = useServisler();
   const [acik, setAcik] = useState<string | null>(null);
+  const [ekDuzenleniyor, setEkDuzenleniyor] = useState(false);
+  const [ekMesaji, setEkMesaji] = useState<string | null>(null);
   const o = sorgu.data;
   const satirlar = [...(o?.ogrenciler ?? [])].sort(
     (a, b) => SIRA[a.durum] - SIRA[b.durum] || (a.ad ?? '').localeCompare(b.ad ?? '', 'tr'),
@@ -238,7 +243,46 @@ export function OdevOzetEkrani({ odevId }: { odevId: string }) {
               </View>
             ))}
           </Kart>
-          <EkKarti sorgu={ekler} bosGizle testID="odev-ekleri" />
+          {ekDuzenleniyor ? (
+            <Kart className="gap-2" testID="odev-ek-duzenle-karti">
+              <Metin varyant="altBaslik" accessibilityRole="header">
+                {t('mobil.ek.duzenle')}
+              </Metin>
+              <EkDuzenleyici
+                mevcut={ekler.data?.ekler ?? []}
+                tur="odev_eki"
+                testID="odev-ek-duzenle"
+                kaydet={(idler) => adaptorler.ogrenme.odevEkleriKaydet(odevId, idler)}
+                kapat={(kaydedildi) => {
+                  setEkDuzenleniyor(false);
+                  if (kaydedildi) {
+                    setEkMesaji(t('mobil.ek.kaydedildi'));
+                    void qc.invalidateQueries({ queryKey: ['odev'] });
+                  }
+                }}
+              />
+            </Kart>
+          ) : (
+            <>
+              <EkKarti sorgu={ekler} bosGizle testID="odev-ekleri" />
+              {ekMesaji ? (
+                <Metin varyant="ikincil" accessibilityLiveRegion="polite" testID="odev-ek-mesaj">
+                  {ekMesaji}
+                </Metin>
+              ) : null}
+              {o.odev.durum !== 'kapali' && ekler.data ? (
+                <Dugme
+                  varyant="ikincil"
+                  etiket={t('mobil.ek.duzenle')}
+                  testID="odev-ek-duzenle-ac"
+                  onPress={() => {
+                    setEkMesaji(null);
+                    setEkDuzenleniyor(true);
+                  }}
+                />
+              ) : null}
+            </>
+          )}
           <Kart className="gap-0 p-0" testID="odev-ogrenciler">
             {satirlar.map((s, i) => {
               const secili = acik === s.ogrenciOdevId;
