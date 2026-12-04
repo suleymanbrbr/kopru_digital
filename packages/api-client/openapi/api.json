@@ -21094,8 +21094,7 @@
                     "dogrulama_yontemleri": {
                       "items": {
                         "enum": [
-                          "otp",
-                          "parola"
+                          "otp"
                         ],
                         "type": "string"
                       },
@@ -21210,47 +21209,23 @@
               "schema": {
                 "properties": {
                   "dogrulama": {
-                    "oneOf": [
-                      {
-                        "properties": {
-                          "kod": {
-                            "pattern": "^[0-9]{6}$",
-                            "type": "string"
-                          },
-                          "yontem": {
-                            "enum": [
-                              "otp"
-                            ],
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "yontem",
-                          "kod"
-                        ],
-                        "type": "object"
+                    "properties": {
+                      "kod": {
+                        "pattern": "^[0-9]{6}$",
+                        "type": "string"
                       },
-                      {
-                        "properties": {
-                          "parola": {
-                            "maxLength": 128,
-                            "minLength": 1,
-                            "type": "string"
-                          },
-                          "yontem": {
-                            "enum": [
-                              "parola"
-                            ],
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "yontem",
-                          "parola"
+                      "yontem": {
+                        "enum": [
+                          "otp"
                         ],
-                        "type": "object"
+                        "type": "string"
                       }
-                    ]
+                    },
+                    "required": [
+                      "yontem",
+                      "kod"
+                    ],
+                    "type": "object"
                   },
                   "kaynak": {
                     "default": "web",
@@ -21339,7 +21314,7 @@
             "description": "Default Response"
           }
         },
-        "summary": "Hesap silme talebi (yeniden doğrulama: OTP ya da parola). 30 gün içinde geri alınabilir, sonra kalıcı anonimleştirme.",
+        "summary": "Hesap silme talebi (yeniden doğrulama: telefon OTP). 30 gün içinde geri alınabilir, sonra kalıcı anonimleştirme.",
         "tags": [
           "hesap"
         ]

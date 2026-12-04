@@ -2247,7 +2247,7 @@ Kullanıcı düzeyi (kurum_id yok), RLS `kullanici_kendi` (`kullanici_id = ortak
 | `talep_at`, `planlanan_at` | timestamptz | `planlanan_at = talep_at + 30 gün` |
 | `geri_alindi_at`, `tamamlandi_at` | timestamptz | |
 | `engel_nedeni` | text | `kurum_sahibi_engeli` |
-| `dogrulama_yontemi`, `kaynak` | text | `otp`/`parola`; `web`/`ios`/`android` |
+| `dogrulama_yontemi`, `kaynak` | text | `otp` (eski satırlarda `parola` olabilir); `web`/`ios`/`android` |
 
 Kısmi benzersiz dizin: `(kullanici_id) WHERE durum='beklemede'`. `rizalar` tetikleyicisi yalnız `ip`/`user_agent` NULL'lanmasına izin verir.
 

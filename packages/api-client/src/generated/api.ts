@@ -8470,7 +8470,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            dogrulama_yontemleri: ("otp" | "parola")[];
+                            dogrulama_yontemleri: "otp"[];
                             engeller: {
                                 diger_uye_sayisi: number;
                                 kurum_ad: string;
@@ -8498,7 +8498,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Hesap silme talebi (yeniden doğrulama: OTP ya da parola). 30 gün içinde geri alınabilir, sonra kalıcı anonimleştirme. */
+        /** Hesap silme talebi (yeniden doğrulama: telefon OTP). 30 gün içinde geri alınabilir, sonra kalıcı anonimleştirme. */
         post: {
             parameters: {
                 query?: never;
@@ -8513,10 +8513,6 @@ export interface paths {
                             kod: string;
                             /** @enum {string} */
                             yontem: "otp";
-                        } | {
-                            parola: string;
-                            /** @enum {string} */
-                            yontem: "parola";
                         };
                         /**
                          * @default web

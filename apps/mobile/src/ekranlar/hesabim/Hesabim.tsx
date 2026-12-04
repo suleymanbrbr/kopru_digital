@@ -50,9 +50,7 @@ export function Hesabim() {
   const sorgu = useSilmeDurumu();
 
   const [adim, setAdim] = useState<Adim>('ozet');
-  const [yontem, setYontem] = useState<SilmeDogrulamaYontemi>('otp');
   const [kod, setKod] = useState('');
-  const [parola, setParola] = useState('');
   const [kodGonderildi, setKodGonderildi] = useState(false);
   const [hata, setHata] = useState<string | null>(null);
   const [bilgi, setBilgi] = useState<string | null>(null);
@@ -129,23 +127,20 @@ export function Hesabim() {
   function sifirlaForm() {
     setAdim('ozet');
     setKod('');
-    setParola('');
     setKodGonderildi(false);
   }
 
   const veri = sorgu.data;
-  const dogrulamaHazir = yontem === 'otp' ? kod.length === 6 : parola.length > 0;
+  const dogrulamaHazir = kod.length === 6;
 
   function devam(d: SilmeDurumu) {
     setHata(null);
     setBilgi(null);
-    setYontem(d.dogrulamaYontemleri[0] ?? 'otp');
     setAdim('dogrulama');
   }
 
   function gonder() {
-    const d: SilmeDogrulama =
-      yontem === 'otp' ? { yontem: 'otp', kod } : { yontem: 'parola', parola };
+    const d: SilmeDogrulama = { yontem: 'otp', kod };
     talepAc.mutate(d);
   }
 
@@ -249,38 +244,7 @@ export function Hesabim() {
           <View className="gap-3" testID="silme-dogrulama">
             <Metin varyant="etiket">{t('mobil.hesabim.dogrulamaBaslik')}</Metin>
             <Metin varyant="ikincil">{t('mobil.hesabim.dogrulamaAciklama')}</Metin>
-            {veri.dogrulamaYontemleri.length > 1 ? (
-              <View className="flex-row gap-2" accessibilityRole="radiogroup">
-                {veri.dogrulamaYontemleri.map((y) => {
-                  const etiket = t(
-                    y === 'otp' ? 'mobil.hesabim.yontemOtp' : 'mobil.hesabim.yontemParola',
-                  );
-                  const secili = yontem === y;
-                  return (
-                    <Pressable
-                      key={y}
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected: secili }}
-                      accessibilityLabel={etiket}
-                      onPress={() => {
-                        setYontem(y);
-                        setHata(null);
-                      }}
-                      className={`min-h-dokunma flex-1 items-center justify-center rounded-orta border ${
-                        secili ? 'border-birincil bg-birincil' : 'border-kenar bg-yuzey'
-                      }`}
-                    >
-                      <Metin varyant="etiket" className={secili ? 'text-birincilUzeri' : ''}>
-                        {etiket}
-                      </Metin>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            ) : null}
-
-            {yontem === 'otp' ? (
-              <>
+            <>
                 <Dugme
                   varyant="ikincil"
                   etiket={
@@ -306,18 +270,7 @@ export function Hesabim() {
                     placeholder={t('mobil.hesabim.kodYer')}
                   />
                 ) : null}
-              </>
-            ) : (
-              <MetinGirdisi
-                etiket={t('mobil.hesabim.parolaEtiketi')}
-                value={parola}
-                onChangeText={setParola}
-                secureTextEntry
-                autoCapitalize="none"
-                autoCorrect={false}
-                textContentType="password"
-              />
-            )}
+            </>
 
             <Dugme
               etiket={t('mobil.hesabim.silDevam')}

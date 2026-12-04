@@ -6,13 +6,11 @@ import { z } from 'zod';
 
 export const SILME_SOGUMA_GUN = 30;
 
-export const SilmeDogrulamaSema = z.discriminatedUnion('yontem', [
-  z.object({
-    yontem: z.literal('otp'),
-    kod: z.string().regex(/^[0-9]{6}$/, 'Kod 6 haneli olmalı.'),
-  }),
-  z.object({ yontem: z.literal('parola'), parola: z.string().min(1).max(128) }),
-]);
+/** Giris yalniz telefon OTP oldugu icin silme dogrulamasi da yalniz OTP (ADR 0004, 2026-12-04 notu). */
+export const SilmeDogrulamaSema = z.object({
+  yontem: z.literal('otp'),
+  kod: z.string().regex(/^[0-9]{6}$/, 'Kod 6 haneli olmalı.'),
+});
 export type SilmeDogrulama = z.infer<typeof SilmeDogrulamaSema>;
 
 export const SilmeTalebiGirdiSema = z.object({
@@ -40,8 +38,8 @@ export const SilmeDurumYanitSema = z.object({
   soguma_gun: z.number().int(),
   /** Bugun talep edilirse engel olusturacak kurumlar (kurumun baska sahibi yok ve baska uye var). */
   engeller: z.array(SilmeKurumEngeliSema),
-  /** Dogrulama yontemleri: telefonu varsa `otp`, parolasi varsa `parola`. */
-  dogrulama_yontemleri: z.array(z.enum(['otp', 'parola'])),
+  /** Dogrulama yontemleri: telefonu varsa `otp` (bos liste = dogrulanmis telefon yok). */
+  dogrulama_yontemleri: z.array(z.literal('otp')),
 });
 export type SilmeDurumYanit = z.infer<typeof SilmeDurumYanitSema>;
 
