@@ -14,6 +14,7 @@ export type MedyaTuru =
   | 'soru_ses'
   | 'gunluk_soru_fotografi'
   | 'odev_eki'
+  | 'plan_eki'
   | 'duyuru_eki';
 
 export type MedyaDurumu =

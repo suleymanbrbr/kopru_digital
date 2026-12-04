@@ -12,6 +12,8 @@ import type {
   KayitSaglayici,
   KayitSatiri,
   KayitTuru,
+  KaynakDetayi,
+  KaynakGorunurluk,
 } from './kayitTipleri';
 
 const SAYFA_UST = 5;
@@ -89,6 +91,27 @@ function kaynakCevir(k: ApiKaynak): DersKaynagi {
     acikSorunSayisi: k.acik_sorun_sayisi,
     eklenme: k.created_at,
     dersBaslangic: k.ders_baslangic_at,
+  };
+}
+
+interface ApiKaynakDetayi extends ApiKaynak {
+  grup_id: string;
+  konu_id: string | null;
+  gorunurluk: KaynakGorunurluk;
+  ogrenci_idleri: string[] | null;
+  parola: string | null;
+  surum: number;
+}
+
+function detayCevir(d: ApiKaynakDetayi): KaynakDetayi {
+  return {
+    ...kaynakCevir(d),
+    grupId: d.grup_id,
+    konuId: d.konu_id,
+    gorunurluk: d.gorunurluk,
+    ogrenciIdleri: d.ogrenci_idleri,
+    parola: d.parola,
+    surum: d.surum,
   };
 }
 
@@ -237,6 +260,34 @@ export function kayitAdaptoru(b: OperasyonBagimliligi): KayitAdapter {
         }),
       );
       return d.kaynaklar.map(kaynakCevir);
+    },
+
+    async kaynakDetayi(kaynakId) {
+      const kurum_id = b.etkinKurum();
+      const d = veriAl(
+        await yetkili.GET('/v1/ders/kurumlar/{kurum_id}/kaynaklar/{id}', {
+          params: { path: { kurum_id, id: kaynakId } },
+        }),
+      );
+      return detayCevir(d);
+    },
+
+    async kaynakGuncelle(kaynakId, surum, g) {
+      const kurum_id = b.etkinKurum();
+      const d = veriAl(
+        await yetkili.PATCH('/v1/ders/kurumlar/{kurum_id}/kaynaklar/{id}', {
+          params: { path: { kurum_id, id: kaynakId } },
+          body: {
+            surum,
+            ...(g.baslik !== undefined ? { baslik: g.baslik } : {}),
+            ...(g.url !== undefined ? { url: g.url } : {}),
+            ...(g.parola !== undefined ? { parola: g.parola } : {}),
+            ...(g.gecerlilikBitis !== undefined ? { gecerlilik_bitis_at: g.gecerlilikBitis } : {}),
+            ...(g.gorunurluk !== undefined ? { gorunurluk: g.gorunurluk } : {}),
+          },
+        }),
+      );
+      return detayCevir(d);
     },
 
     async geriBildirimBekleyen() {

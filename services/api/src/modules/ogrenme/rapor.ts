@@ -197,27 +197,48 @@ export async function ogrenmeRaporOzeti(
       )
     : null;
 
-  // Etkin ogrenci: son 7 gun. Yoklama ders modulundan gelir (modul siniri), digerleri bu modulun tablolari.
+  // Etkin ogrenci: son 7 gun. Yoklama ders modulunden gelir (kapali grubun dersleri sayilmaz), digerleri bu
+  // modulun tablolari: kapali modulun etkinligi sayilmaz (kurum duzeyi: kaynak hic girmez; kademe/grup duzeyi:
+  // kapali ogrenciler kurum sayisina girmez, grup satirinda kapali grubun o kaynagi sayilmaz).
   const yoklamali = await yoklamasiAlinanOgrenciler(tx, y, d);
+  const kaynaklar: SQL[] = [
+    sql`select v::uuid as ogrenci_id, 'yoklama'::text as kaynak
+          from jsonb_array_elements_text(${JSON.stringify(yoklamali)}::jsonb) v`,
+  ];
+  if (odevAcik)
+    kaynaklar.push(sql`select oo.ogrenci_id, 'odev' from ogrenme.ogrenci_odevleri oo
+          where oo.kurum_id = ${y.kurumId}::uuid and oo.teslim_at >= ${d.yediAlt}::timestamptz
+            and ${kimliklerDisindaKosulu(sql`oo.ogrenci_id`, odevSinir.ogrenciler)}`);
+  if (planAcik)
+    kaynaklar.push(sql`select pg.ogrenci_id, 'plan' from ogrenme.plan_gorevleri pg
+          where pg.kurum_id = ${y.kurumId}::uuid and pg.tamamlandi_at >= ${d.yediAlt}::timestamptz
+            and ${kimliklerDisindaKosulu(sql`pg.ogrenci_id`, planSinir.ogrenciler)}`);
+  if (soruAcik)
+    kaynaklar.push(sql`select s.ogrenci_id, 'soru' from ogrenme.sorular s
+          where s.kurum_id = ${y.kurumId}::uuid and s.created_at >= ${d.yediAlt}::timestamptz
+            and ${kimliklerDisindaKosulu(sql`s.ogrenci_id`, soruSinir.ogrenciler)}`);
+  const kapaliGrupKaynagi = (kaynak: string, gruplar: ReadonlySet<string>): SQL =>
+    gruplar.size === 0
+      ? sql`true`
+      : sql`not (e.kaynak = ${kaynak} and gu.grup_id in (${sql.join(
+          [...gruplar].map((g) => sql`${g}::uuid`),
+          sql`, `,
+        )}))`;
   const etkinCte = sql`
     with e as (
-      select distinct x.ogrenci_id from (
-        select v::uuid as ogrenci_id from jsonb_array_elements_text(${JSON.stringify(yoklamali)}::jsonb) v
-        union select oo.ogrenci_id from ogrenme.ogrenci_odevleri oo
-          where oo.kurum_id = ${y.kurumId}::uuid and oo.teslim_at >= ${d.yediAlt}::timestamptz
-        union select pg.ogrenci_id from ogrenme.plan_gorevleri pg
-          where pg.kurum_id = ${y.kurumId}::uuid and pg.tamamlandi_at >= ${d.yediAlt}::timestamptz
-        union select s.ogrenci_id from ogrenme.sorular s
-          where s.kurum_id = ${y.kurumId}::uuid and s.created_at >= ${d.yediAlt}::timestamptz
-      ) x where x.ogrenci_id in ${ogrenciler}
+      select x.ogrenci_id, x.kaynak from (${sql.join(kaynaklar, sql` union `)}) x
+      where x.ogrenci_id in ${ogrenciler}
     )`;
   const etkin = await tx.execute<{ tur: string; anahtar: string | null; n: number }>(sql`
     ${etkinCte}
-    select 'kurum'::text as tur, null::uuid as anahtar, count(*)::int as n from e
+    select 'kurum'::text as tur, null::uuid as anahtar, count(distinct e.ogrenci_id)::int as n from e
     union all
     select 'grup', gu.grup_id, count(distinct e.ogrenci_id)::int
       from e join hesap.grup_uyeleri gu on gu.ogrenci_id = e.ogrenci_id and gu.bitis_tarihi is null
       where gu.grup_id in ${kapsamdakiGruplar(tx, y)}
+        and ${kapaliGrupKaynagi('odev', odevSinir.gruplar)}
+        and ${kapaliGrupKaynagi('plan', planSinir.gruplar)}
+        and ${kapaliGrupKaynagi('soru', soruSinir.gruplar)}
       group by gu.grup_id`);
 
   const bul = (satirlar: KirilimSatiri[] | null, tur: KirilimSatiri['tur'], k: string | null) =>

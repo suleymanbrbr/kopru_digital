@@ -25,6 +25,8 @@ export function cevrimiciKorumaliOperasyon(
       dersOlustur: kor(ders.dersOlustur),
       dersTasi: kor(ders.dersTasi),
       dersIptal: kor(ders.dersIptal),
+      katilimciEkle: kor(ders.katilimciEkle),
+      ogrenciAdaylari: kor(ders.ogrenciAdaylari),
       yoklamaBekleyen: kor(ders.yoklamaBekleyen),
       yoklamaKatilimcilari: kor(ders.yoklamaKatilimcilari),
       yoklamaKaydet: ders.yoklamaKaydet,

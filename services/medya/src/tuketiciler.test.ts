@@ -1,4 +1,5 @@
 import {
+  abonelikAbonelikDegistiV1,
   hesapKurumDegistiV1,
   ogrenmeSoruCozulduV1,
   ogrenmeSoruYenidenAcildiV1,
@@ -94,7 +95,12 @@ describe.skipIf(natsYok())('olay tuketicileri (gercek PostgreSQL + NATS)', () =>
     // Paylasilan EVENTS gecmisini tekrar oynatmamak icin tuketicileri `new` ile onceden olusturur;
     // startConsumer varolan tuketiciyi gunceller (deliver_policy korunur).
     const jsm = await nats.jetstreamManager();
-    for (const ad of [`medya_baglama${sonek}`, `medya_saklama${sonek}`, `medya_kopya${sonek}`]) {
+    for (const ad of [
+      `medya_baglama${sonek}`,
+      `medya_saklama${sonek}`,
+      `medya_kopya${sonek}`,
+      `medya_abonelik${sonek}`,
+    ]) {
       await jsm.consumers.add('EVENTS', {
         durable_name: ad,
         ack_policy: AckPolicy.Explicit,
@@ -112,7 +118,12 @@ describe.skipIf(natsYok())('olay tuketicileri (gercek PostgreSQL + NATS)', () =>
   afterAll(async () => {
     for (const d of durdur) await d();
     const jsm = await nats.jetstreamManager();
-    for (const ad of [`medya_baglama${sonek}`, `medya_saklama${sonek}`, `medya_kopya${sonek}`]) {
+    for (const ad of [
+      `medya_baglama${sonek}`,
+      `medya_saklama${sonek}`,
+      `medya_kopya${sonek}`,
+      `medya_abonelik${sonek}`,
+    ]) {
       await jsm.consumers.delete('EVENTS', ad).catch(() => undefined);
     }
     // bu testin urettigi (varsa) DLQ kayitlari
@@ -291,6 +302,79 @@ describe.skipIf(natsYok())('olay tuketicileri (gercek PostgreSQL + NATS)', () =>
     const acik = await satir(dosya);
     expect(acik?.silinecek_at).toBeNull();
     expect(acik?.neden).toBeNull();
+  });
+
+  it('abonelik degisti: plan kotasi kopyalanir, -1 sinirsiz, etkin olmayan abonelik ucretsiz katman, eski olay geri almaz, kurum durumuna dokunmaz', async () => {
+    const kurum = uuidv7();
+    const t0 = Date.now();
+    const olay = (durum: 'deneme' | 'aktif' | 'askida', medyaKota: number, gecmis: number) =>
+      abonelikAbonelikDegistiV1.create({
+        kurumId: kurum,
+        actor,
+        correlationId: 'c',
+        occurredAt: new Date(t0 + gecmis),
+        data: {
+          abonelik_id: uuidv7(),
+          kaynak: 'iyzico',
+          durum,
+          periyot: 'aylik',
+          plan_kodu: 'kurum',
+          plan_surumu: 1,
+          donem_bitis_at: new Date(t0 + 86_400_000).toISOString(),
+          ek_sure_bitis_at: null,
+          iptal_istendi_at: null,
+          limitler: {
+            max_ogrenci: 10,
+            max_ogretmen: 2,
+            max_sube: 1,
+            medya_kota_bayt: medyaKota,
+            sms_aylik: 0,
+            soru_aylik_ogrenci: -1,
+          },
+          moduller: [],
+        },
+      });
+    const kopya = async () =>
+      (
+        await sistem<
+          { durum: string; kota: string | null; plan: string | null; ab: string | null }[]
+        >`select durum, medya_kota_bayt::text as kota, plan_kodu as plan, abonelik_durumu as ab
+            from medya.kurum_kopyalari where kurum_id = ${kurum}`
+      )[0];
+
+    // Once kurum olayi (durum kapali): abonelik olayi bunu degistirmemeli.
+    await yayinla(
+      hesapKurumDegistiV1.create({
+        kurumId: kurum,
+        actor,
+        correlationId: 'c',
+        occurredAt: new Date(t0),
+        data: {
+          kurum_id: kurum,
+          ad: 'X',
+          tur: 'kurum',
+          saat_dilimi: 'Europe/Istanbul',
+          durum: 'askida',
+        },
+      }),
+    );
+    await bekle(async () => (await kopya())?.durum === 'askida');
+
+    await yayinla(olay('aktif', 5_000_000_000, 1000));
+    await bekle(async () => (await kopya())?.kota === '5000000000');
+    expect(await kopya()).toMatchObject({ durum: 'askida', plan: 'kurum', ab: 'aktif' });
+
+    const eski = olay('deneme', 1, 500);
+    await yayinla(eski);
+    await bekle(async () => (await islenenSayisi(eski.id)) === 1);
+    expect((await kopya())?.kota).toBe('5000000000');
+
+    await yayinla(olay('aktif', -1, 2000));
+    await bekle(async () => (await kopya())?.kota === String(Number.MAX_SAFE_INTEGER));
+
+    await yayinla(olay('askida', 5_000_000_000, 3000));
+    await bekle(async () => (await kopya())?.kota === '1073741824');
+    expect(await kopya()).toMatchObject({ ab: 'askida', durum: 'askida' });
   });
 
   describe('medya.saklama (soru cozuldu / yeniden acildi)', () => {

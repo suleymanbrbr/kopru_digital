@@ -886,7 +886,7 @@ function kurumdaIsle(kurumId: string, kalan: string[], istek: Istek): Yanit {
 /** Kiracisiz uc noktalar: oturumlar, davet kabulu, sinif kodu ile katilim. */
 const SOGUMA_GUN = 30;
 
-/** KVKK: hesap silme talebi ve veri disa aktarma (`/v1/hesap/ben/*`). Kod `123456`, parola `parola123`. `kvkk-engel` senaryosu sahip engeli doner. */
+/** KVKK: hesap silme talebi ve veri disa aktarma (`/v1/hesap/ben/*`). Kod `123456`. `kvkk-engel` senaryosu sahip engeli doner. */
 function kvkkMock(parcalar: string[], istek: Istek, d: Depo): Yanit {
   // Cerez `anahtar:senaryo` bicimindedir (abonelik mock'uyla ayni).
   const senaryo = istek.senaryo?.split(':').pop();
@@ -936,15 +936,13 @@ function kvkkMock(parcalar: string[], istek: Istek, d: Depo): Yanit {
           senaryo === 'kvkk-engel'
             ? [{ kurum_id: uid(), kurum_ad: 'Ege Işık Dershanesi', diger_uye_sayisi: 14 }]
             : [],
-        dogrulama_yontemleri: ['otp', 'parola'],
+        dogrulama_yontemleri: ['otp'],
       },
     };
   }
   if (istek.yontem === 'POST' && parcalar.length === 2) {
     const dg = govdeNesnesi(g.dogrulama);
-    const dogru =
-      (dg.yontem === 'otp' && dg.kod === '123456') ||
-      (dg.yontem === 'parola' && dg.parola === 'parola123');
+    const dogru = dg.yontem === 'otp' && dg.kod === '123456';
     if (!dogru) return hata(401, 'kod_gecersiz', 'Doğrulama başarısız.');
     if (senaryo === 'kvkk-engel') {
       return hata(409, 'kurum_sahibi_engeli', 'Kurumun tek sahibisiniz.', {

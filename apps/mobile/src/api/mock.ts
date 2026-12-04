@@ -73,8 +73,6 @@ const KVKK_METINLERI: RizaMetni[] = [
   },
 ];
 export const MOCK_OTP = '123456';
-/** Mock'ta parolasi olan hesap (telefonu `8` ile biten) icin silme dogrulama parolasi. */
-export const MOCK_PAROLA = 'mock-parola-1';
 
 const kurumlar = {
   a: { id: 'kurum-a', ad: 'Köprü Dershanesi', vurgu: null },
@@ -560,7 +558,7 @@ export function mockAdaptorler(
 
       /**
        * Mock silme akisi: telefonu `…7` ile biten kullanici kurum sahibi engeli gorur; `…8` ile
-       * biten kullanicinin parolasi vardir (`MOCK_PAROLA`); digerleri yalniz OTP (`MOCK_OTP`).
+       * yalniz OTP (`MOCK_OTP`).
        */
       async silmeDurumu() {
         await bekle(gecikmeMs / 2);
@@ -572,7 +570,7 @@ export function mockAdaptorler(
           engeller: tel.endsWith('7')
             ? [{ kurumId: kurumlar.a.id, kurumAd: kurumlar.a.ad, digerUyeSayisi: 12 }]
             : [],
-          dogrulamaYontemleri: tel.endsWith('8') ? ['otp', 'parola'] : ['otp'],
+          dogrulamaYontemleri: ['otp'],
         };
       },
       async silmeKoduGonder() {
@@ -590,11 +588,8 @@ export function mockAdaptorler(
         if (silmeTalebi?.durum === 'beklemede') {
           throw new ApiHata('cakisma', undefined, { durum: 409, ayrinti: 'silme_talebi_var' });
         }
-        const gecerli =
-          dogrulama.yontem === 'otp'
-            ? dogrulama.kod === MOCK_OTP
-            : dogrulama.parola === MOCK_PAROLA;
-        if (!gecerli) throw new ApiHata('otp_gecersiz', undefined, { durum: 401 });
+        if (dogrulama.kod !== MOCK_OTP)
+          throw new ApiHata('otp_gecersiz', undefined, { durum: 401 });
         const simdi = Date.now();
         silmeTalebi = {
           id: `silme-${++sayac}`,

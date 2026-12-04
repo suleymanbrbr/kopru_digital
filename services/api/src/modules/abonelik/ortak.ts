@@ -53,7 +53,7 @@ export const UCRETSIZ_KATMAN: PlanLimitleri = {
 /** `-1` (sinirsiz) -> `null`. */
 export const sinirOlarak = (deger: number): number | null => (deger < 0 ? null : deger);
 
-export const LIMIT_ROLLERI: Record<SayimLimiti, 'ogrenci' | 'ogretmen'> = {
+export const LIMIT_ROLLERI: Record<Exclude<SayimLimiti, 'max_sube'>, 'ogrenci' | 'ogretmen'> = {
   max_ogrenci: 'ogrenci',
   max_ogretmen: 'ogretmen',
 };

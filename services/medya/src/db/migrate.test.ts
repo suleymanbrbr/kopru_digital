@@ -37,6 +37,7 @@ describe.skipIf(dbYok())('migrations (sifirdan)', () => {
       '0004_gunluk_soru_fotografi.sql',
       '0005_plan_eki.sql',
       '0006_duyuru_eki.sql',
+      '0007_abonelik_kotasi.sql',
     ]);
     expect(await migrate({ url: ownerUrl })).toEqual([]);
     owner = postgres(ownerUrl, { max: 2, onnotice: () => undefined });

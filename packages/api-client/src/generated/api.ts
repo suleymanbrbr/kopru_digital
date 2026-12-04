@@ -3301,7 +3301,7 @@ export interface paths {
                             };
                             limit_asimlari: {
                                 /** @enum {string} */
-                                limit: "max_ogrenci" | "max_ogretmen";
+                                limit: "max_ogrenci" | "max_ogretmen" | "max_sube";
                                 mevcut: number;
                                 ust_sinir: number;
                             }[];
@@ -8470,7 +8470,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            dogrulama_yontemleri: ("otp" | "parola")[];
+                            dogrulama_yontemleri: "otp"[];
                             engeller: {
                                 diger_uye_sayisi: number;
                                 kurum_ad: string;
@@ -8498,7 +8498,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Hesap silme talebi (yeniden doğrulama: OTP ya da parola). 30 gün içinde geri alınabilir, sonra kalıcı anonimleştirme. */
+        /** Hesap silme talebi (yeniden doğrulama: telefon OTP). 30 gün içinde geri alınabilir, sonra kalıcı anonimleştirme. */
         post: {
             parameters: {
                 query?: never;
@@ -8513,10 +8513,6 @@ export interface paths {
                             kod: string;
                             /** @enum {string} */
                             yontem: "otp";
-                        } | {
-                            parola: string;
-                            /** @enum {string} */
-                            yontem: "parola";
                         };
                         /**
                          * @default web
@@ -10557,7 +10553,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Kurumun kademeleri (arsivlenmemis; sira, ad). Kademe hedefli odev/duyuru secimi icin; kisisel veri icermez. */
+        /** Kurumun kademeleri (arsivlenmemis; sira, ad). Kademe hedefli odev/duyuru secimi icin; kisisel veri icermez. Ogrenci yalniz uyesi oldugu gruplarin kademelerini gorur (`kendi` kapsami). */
         get: {
             parameters: {
                 query?: never;

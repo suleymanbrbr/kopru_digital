@@ -327,6 +327,13 @@ export interface OgrenmeAdapter {
   odevEkleri: (id: string, kaynak: 'ogrenci_odevi' | 'odev') => Promise<EkListesi>;
   /** Haftalik plan ekleri (hazir plan PDF/resim); ogrenci yalniz yayindaki kendi planini okur. */
   planEkleri: (planId: string, kaynak: 'ogrenci' | 'personel') => Promise<EkListesi>;
+  /**
+   * Ogretmen: odevin ek kumesini verilen hazir `odev_eki` kimlikleriyle esitler (`PUT .../ekler`,
+   * sirali, en cok 10). Cikarilan dosya medyada silinir. 409 `odev_kapali`, `dosya_zaten_bagli`.
+   */
+  odevEkleriKaydet: (odevId: string, medyaDosyaIdleri: string[]) => Promise<EkListesi>;
+  /** Ogretmen: haftalik plan ek kumesini esitler (`PUT .../planlar/:id/ekler`); 409 `plan_kilitli`. */
+  planEkleriKaydet: (planId: string, medyaDosyaIdleri: string[]) => Promise<EkListesi>;
   // Odev (ogretmen)
   odevler: () => Promise<Odev[]>;
   odevVer: (g: OdevVerGirdisi) => Promise<Odev>;

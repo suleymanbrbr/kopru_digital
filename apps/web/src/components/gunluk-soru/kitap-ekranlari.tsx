@@ -21,7 +21,8 @@ import { Secim } from '@/components/ui/secim';
 import { Uyari } from '@/components/ui/uyari';
 import { useKurum } from '@/kurum/baglam';
 import { hataMesaji } from '@/lib/api';
-import { bransAdi, siraliBransler } from '@/lib/bransler';
+import { bransAdi } from '@/lib/bransler';
+import { useBransler, useKurumBransSecimi } from '@/lib/bransler-sorgu';
 import { testSatirlariniAyristir } from '@/lib/gunluk-soru/hatirla';
 import {
   useKaynakKitapDetayi,
@@ -79,6 +80,7 @@ export function KaynakKitaplarEkrani() {
   const { uyelik } = useKurum();
   const kurumId = uyelik.kurumId;
   const [brans, setBrans] = useState('');
+  const tumBransler = useBransler(kurumId);
   const [pasifler, setPasifler] = useState(false);
   const [ogrenciId, setOgrenciId] = useState('');
   const [yeniAcik, setYeniAcik] = useState(false);
@@ -113,7 +115,7 @@ export function KaynakKitaplarEkrani() {
               }}
             >
               <option value="">{t('gunlukSoru.kitap.tumDersler')}</option>
-              {siraliBransler().map((b) => (
+              {tumBransler.map((b) => (
                 <option key={b.kod} value={b.kod}>
                   {b.ad}
                 </option>
@@ -452,6 +454,7 @@ function KitapFormu({
   const [ad, setAd] = useState('');
   const [yayinevi, setYayinevi] = useState('');
   const [brans, setBrans] = useState('matematik');
+  const bransListesi = useKurumBransSecimi(uyelik.kurumId, brans, setBrans);
   const [testler, setTestler] = useState('');
   const [hatalar, setHatalar] = useState<Record<string, string>>({});
 
@@ -518,7 +521,7 @@ function KitapFormu({
                 setBrans(e.target.value);
               }}
             >
-              {siraliBransler().map((b) => (
+              {bransListesi.map((b) => (
                 <option key={b.kod} value={b.kod}>
                   {b.ad}
                 </option>

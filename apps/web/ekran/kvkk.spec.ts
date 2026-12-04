@@ -36,8 +36,7 @@ for (const tema of ['light', 'dark'] as const) {
 
     await page.getByRole('button', { name: /Hesabımı sil/ }).click();
     const pencere = page.getByRole('dialog');
-    await pencere.getByLabel('Parolam').check();
-    await pencere.getByLabel('Parola', { exact: true }).fill('parola123');
+    await pencere.getByLabel('SMS kodu').fill('123456');
     await al('dogrulama');
     await pencere.getByRole('button', { name: 'Silme talebini başlat' }).click();
     await expect(page.getByTestId('silme-bekleyen')).toBeVisible();

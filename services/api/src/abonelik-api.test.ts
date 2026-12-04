@@ -1,8 +1,9 @@
+import { withTenant } from '@kopru/service-kit';
 import postgres from 'postgres';
 import { uuidv7 } from 'uuidv7';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { kurumsalAboneligiAktiflestir } from './modules/abonelik/index.js';
+import { kurumsalAboneligiAktiflestir, planLimitiniDenetle } from './modules/abonelik/index.js';
 import {
   bearer,
   dbYok,
@@ -260,6 +261,30 @@ describe.skipIf(dbYok())('abonelik: deneme, plan limiti, 402 ve sahip uc noktala
 
       const y = await abonelikGetir(k);
       expect(y.kullanim.ogrenci).toEqual({ mevcut: 3, ust_sinir: 3 });
+    });
+
+    it('sube limiti: mekanizma (ekleme ucu henuz yok); dolunca 402 plan_limiti max_sube, arsivlenen sayilmaz, -1 sinirsiz', async () => {
+      const k = await kurumluKullanici(t);
+      await sinirliPlan(k, { max_sube: 2 });
+      const denetle = () =>
+        withTenant(app.kimlik.db, { kurumId: k.kurumId, kullaniciId: k.kullaniciId }, (tx) =>
+          planLimitiniDenetle(tx, k.kurumId, 'max_sube'),
+        );
+      // Kurumla birlikte tek `Merkez` subesi acilir: ikinci sube sigar, ucuncu sigmaz.
+      await denetle();
+      await sistem`insert into hesap.subeler (id, kurum_id, ad) values (${uuidv7()}, ${k.kurumId}, 'Ikinci')`;
+      await expect(denetle()).rejects.toMatchObject({
+        statusCode: 402,
+        code: 'plan_limiti',
+        details: { limit: 'max_sube', mevcut: 2, ust_sinir: 2 },
+      });
+      await sistem`update hesap.subeler set arsivlendi_at = now() where kurum_id = ${k.kurumId} and ad = 'Ikinci'`;
+      await denetle();
+      await sistem`update abonelik.planlar set limitler = jsonb_set(limitler, '{max_sube}', '-1')
+        where id = (select plan_id from abonelik.abonelikler where kurum_id = ${k.kurumId})`;
+      await sistem`insert into hesap.subeler (id, kurum_id, ad) values (${uuidv7()}, ${k.kurumId}, 'Ucuncu')`;
+      await sistem`insert into hesap.subeler (id, kurum_id, ad) values (${uuidv7()}, ${k.kurumId}, 'Dorduncu')`;
+      await denetle();
     });
 
     it('ogretmen limiti: bireysel Baslangic 1 ogretmen (sahip-ogretmen dolu) -> ogretmen daveti 402', async () => {

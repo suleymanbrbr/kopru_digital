@@ -29,7 +29,6 @@ import { yenidenDene } from '@/lib/sayfali-sorgu';
 import { useOturum } from '@/oturum/saglayici';
 
 const ANAHTAR = ['hesap', 'silme-talebi'] as const;
-type Yontem = 'otp' | 'parola';
 
 /** Profilim: gorunen ad. Adi bos hesaplarda (OTP ile acilan) girmeye yonlendirir. */
 function ProfilKarti({ bildir }: { bildir: (b: Bildirim) => void }) {
@@ -104,9 +103,7 @@ export function HesabimEkrani() {
   const qc = useQueryClient();
   const [bildirim, setBildirim] = useState<Bildirim>(null);
   const [pencere, setPencere] = useState(false);
-  const [yontem, setYontem] = useState<Yontem>('otp');
   const [kod, setKod] = useState('');
-  const [parola, setParola] = useState('');
   const [kodGitti, setKodGitti] = useState(false);
   const [pencereHata, setPencereHata] = useState<string | null>(null);
 
@@ -118,8 +115,6 @@ export function HesabimEkrani() {
   const durum = sorgu.data;
   const talep = durum?.talep?.durum === 'beklemede' ? durum.talep : null;
   const engellendi = durum?.talep?.durum === 'engellendi';
-  const yontemler = durum?.dogrulama_yontemleri ?? [];
-  const aktifYontem: Yontem = yontemler.includes(yontem) ? yontem : (yontemler[0] ?? 'otp');
 
   const indir = useMutation({
     mutationFn: () => hesapIstek('ben/verilerim', { sema: VerilerimYanitSema }),
@@ -162,7 +157,7 @@ export function HesabimEkrani() {
       hesapIstek('ben/silme-talebi', {
         yontem: 'POST',
         govde: {
-          dogrulama: aktifYontem === 'otp' ? { yontem: 'otp', kod } : { yontem: 'parola', parola },
+          dogrulama: { yontem: 'otp', kod },
           kaynak: 'web',
         },
         sema: SilmeTalebiYanitSema,
@@ -170,7 +165,6 @@ export function HesabimEkrani() {
     onSuccess: async () => {
       setPencere(false);
       setKod('');
-      setParola('');
       setKodGitti(false);
       setBildirim(basari(t('hesap.kvkk.talepEdildi', { gun: durum?.soguma_gun ?? 30 })));
       await qc.invalidateQueries({ queryKey: ANAHTAR });
@@ -314,70 +308,34 @@ export function HesabimEkrani() {
             talepEt.mutate();
           }}
         >
-          {yontemler.length > 1 ? (
-            <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1 text-sm font-medium">{t('hesap.kvkk.yontem')}</legend>
-              {yontemler.map((y) => (
-                <label key={y} className="flex items-center gap-2 text-sm">
-                  <input
-                    type="radio"
-                    name="yontem"
-                    checked={aktifYontem === y}
-                    onChange={() => {
-                      setYontem(y);
-                      setPencereHata(null);
-                    }}
-                  />
-                  {y === 'otp' ? t('hesap.kvkk.yontemOtp') : t('hesap.kvkk.yontemParola')}
-                </label>
-              ))}
-            </fieldset>
-          ) : null}
-
-          {aktifYontem === 'otp' ? (
-            <div className="flex flex-col gap-2">
-              <Dugme
-                type="button"
-                gorunum="ikincil"
-                disabled={kodGonder.isPending}
-                onClick={() => {
-                  kodGonder.mutate();
-                }}
-              >
-                {t('hesap.kvkk.kodGonder')}
-              </Dugme>
-              {kodGitti ? (
-                <p role="status" className="text-sm text-metin-ikincil">
-                  {t('hesap.kvkk.kodGonderildi')}
-                </p>
-              ) : null}
-              <Etiket htmlFor="silme-kod">{t('hesap.kvkk.kod')}</Etiket>
-              <Girdi
-                id="silme-kod"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                value={kod}
-                onChange={(e) => {
-                  setKod(e.target.value.replace(/\D/g, ''));
-                }}
-              />
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              <Etiket htmlFor="silme-parola">{t('hesap.kvkk.parola')}</Etiket>
-              <Girdi
-                id="silme-parola"
-                type="password"
-                autoComplete="current-password"
-                value={parola}
-                onChange={(e) => {
-                  setParola(e.target.value);
-                }}
-              />
-            </div>
-          )}
-
+          <div className="flex flex-col gap-2">
+            <Dugme
+              type="button"
+              gorunum="ikincil"
+              disabled={kodGonder.isPending}
+              onClick={() => {
+                kodGonder.mutate();
+              }}
+            >
+              {t('hesap.kvkk.kodGonder')}
+            </Dugme>
+            {kodGitti ? (
+              <p role="status" className="text-sm text-metin-ikincil">
+                {t('hesap.kvkk.kodGonderildi')}
+              </p>
+            ) : null}
+            <Etiket htmlFor="silme-kod">{t('hesap.kvkk.kod')}</Etiket>
+            <Girdi
+              id="silme-kod"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={kod}
+              onChange={(e) => {
+                setKod(e.target.value.replace(/\D/g, ''));
+              }}
+            />
+          </div>
           {pencereHata ? <Uyari>{pencereHata}</Uyari> : null}
           <div className="flex justify-end gap-2">
             <Dugme
@@ -392,10 +350,7 @@ export function HesabimEkrani() {
             <Dugme
               type="submit"
               className="bg-hata"
-              disabled={
-                talepEt.isPending ||
-                (aktifYontem === 'otp' ? kod.length !== 6 : parola.length === 0)
-              }
+              disabled={talepEt.isPending || kod.length !== 6}
             >
               {t('hesap.kvkk.talepEt')}
             </Dugme>

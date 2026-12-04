@@ -13,6 +13,7 @@ import { useDersGeriBildirimleri, useKaynakIzlemeleri } from '../uygulama/kayit'
 import { useModulAcik } from '../uygulama/operasyon';
 
 function KaynakSatiri({ k, hedef }: { k: DersKaynagi; hedef: number }) {
+  const router = useRouter();
   const [acik, setAcik] = useState(false);
   const izleme = useKaynakIzlemeleri(k.id, acik);
   const durum =
@@ -50,6 +51,21 @@ function KaynakSatiri({ k, hedef }: { k: DersKaynagi; hedef: number }) {
         </View>
         <Ikon ad={acik ? 'chevron-up' : 'chevron-down'} boyut={18} />
       </Pressable>
+      {acik ? (
+        <Dugme
+          className="self-start"
+          varyant="ikincil"
+          etiket={t('mobil.kayit.duzenle.dugme')}
+          accessibilityLabel={t('mobil.kayit.duzenle.dugmeEtiket', { baslik: k.baslik })}
+          testID={`kaynak-duzenle-${k.id}`}
+          onPress={() => {
+            router.push({
+              pathname: '/kayit-duzenle',
+              params: { kaynakId: k.id, baslik: k.baslik },
+            });
+          }}
+        />
+      ) : null}
       {k.acikSorunSayisi > 0 ? (
         <View className="flex-row items-center gap-1" testID={`kaynak-sorun-${k.id}`}>
           <Ikon ad="warning-outline" boyut={14} />

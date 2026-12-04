@@ -1,5 +1,5 @@
 import { t } from '@kopru/i18n';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Modal, View } from 'react-native';
@@ -10,6 +10,7 @@ import type {
   DersKapsami,
   GrupTuru,
   IptalKaynagi,
+  KatilimciTuru,
 } from '../api/operasyonTipleri';
 import { useHareketAzalt } from '../hooks/useHareketAzalt';
 import { cakisanDersleriOku } from '../lib/cakisma';
@@ -22,6 +23,7 @@ import {
   yerelTarih,
 } from '../lib/saat';
 import { Dugme } from '../ui/Dugme';
+import { Yukleniyor } from '../ui/Durumlar';
 import { Ekran } from '../ui/Ekran';
 import { Metin } from '../ui/Metin';
 import { MetinGirdisi } from '../ui/MetinGirdisi';
@@ -31,7 +33,7 @@ import { useServisler } from '../uygulama/baglam';
 import { hataMesaji } from '../uygulama/hatalar';
 import { CakismaOnayi } from './CakismaOnayi';
 
-type Adim = 'menu' | 'tasi' | 'iptal';
+type Adim = 'menu' | 'tasi' | 'iptal' | 'katilimci';
 
 interface Props {
   ders: Ders;
@@ -57,6 +59,8 @@ export function DersIslemleri({ ders, ad, tz, grupTuru, yoklamaAcik, kapat }: Pr
   const [neden, setNeden] = useState('');
   const [cakisanlar, setCakisanlar] = useState<CakisanDers[] | null>(null);
   const [denendi, setDenendi] = useState(false);
+  const [ogrenciId, setOgrenciId] = useState<string | null>(null);
+  const [katilimciTuru, setKatilimciTuru] = useState<KatilimciTuru>('misafir');
 
   const seri = ders.seriId !== null;
   const planli = ders.durum === 'planli';
@@ -126,6 +130,38 @@ export function DersIslemleri({ ders, ad, tz, grupTuru, yoklamaAcik, kapat }: Pr
     },
   });
 
+  // Aday listesi yalniz katilimci adiminda cekilir; mevcut katilimcilar listeden cikarilir.
+  const adaylar = useQuery({
+    queryKey: ['ders-katilimci-adaylari', ders.id],
+    enabled: adim === 'katilimci',
+    networkMode: 'always',
+    queryFn: async () => {
+      const [tumu, mevcut] = await Promise.all([
+        adaptorler.ders.ogrenciAdaylari(),
+        adaptorler.ders.yoklamaKatilimcilari(ders.id),
+      ]);
+      const var_ = new Set(mevcut.map((k) => k.ogrenciId));
+      return tumu.filter((o) => !var_.has(o.ogrenciId));
+    },
+  });
+
+  const katilimciEkle = useMutation({
+    networkMode: 'always',
+    mutationFn: (secilen: string) =>
+      adaptorler.ders.katilimciEkle(ders, { ogrenciId: secilen, tur: katilimciTuru }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['dersler'] });
+      void qc.invalidateQueries({ queryKey: ['yoklama-katilimcilari'] });
+      void qc.invalidateQueries({ queryKey: ['yoklama-bekleyen'] });
+      kapat(t('mobil.ders.katilimciEklendi'));
+    },
+    onError: () => {
+      // Ders baska yerde degismis olabilir; liste ve aday listesi yenilenir.
+      void qc.invalidateQueries({ queryKey: ['dersler'] });
+      void qc.invalidateQueries({ queryKey: ['ders-katilimci-adaylari', ders.id] });
+    },
+  });
+
   const kapsamSecici = seri ? (
     <Secici
       dikey
@@ -163,7 +199,9 @@ export function DersIslemleri({ ders, ad, tz, grupTuru, yoklamaAcik, kapat }: Pr
             ? t('mobil.ders.tasiBaslik')
             : adim === 'iptal'
               ? t('mobil.ders.iptalBaslik')
-              : t('mobil.ders.islemler')}
+              : adim === 'katilimci'
+                ? t('mobil.ders.katilimciBaslik')
+                : t('mobil.ders.islemler')}
         </Metin>
         <View className="gap-1">
           <Metin varyant="altBaslik">{ad}</Metin>
@@ -188,6 +226,15 @@ export function DersIslemleri({ ders, ad, tz, grupTuru, yoklamaAcik, kapat }: Pr
                   }}
                 />
               </>
+            ) : null}
+            {planli ? (
+              <Dugme
+                varyant="ikincil"
+                etiket={t('mobil.ders.katilimciEkle')}
+                onPress={() => {
+                  setAdim('katilimci');
+                }}
+              />
             ) : null}
             {planli && basladi && yoklamaAcik ? (
               <Dugme
@@ -268,6 +315,70 @@ export function DersIslemleri({ ders, ad, tz, grupTuru, yoklamaAcik, kapat }: Pr
                 setDenendi(true);
                 if (tarihHata || saatHata) return;
                 tasi.mutate(false);
+              }}
+            />
+            <Dugme
+              varyant="hayalet"
+              etiket={t('ortak.vazgec')}
+              onPress={() => {
+                setAdim('menu');
+              }}
+            />
+          </View>
+        ) : null}
+
+        {adim === 'katilimci' ? (
+          <View className="gap-4">
+            <Metin varyant="ikincil">{t('mobil.ders.katilimciAciklama')}</Metin>
+            <Secici
+              baslik={t('mobil.ders.katilimciTuru')}
+              dikey
+              secenekler={[
+                { deger: 'misafir', etiket: t('mobil.ders.katilimciMisafir') },
+                { deger: 'telafi', etiket: t('mobil.ders.katilimciTelafi') },
+              ]}
+              deger={katilimciTuru}
+              onDegis={setKatilimciTuru}
+            />
+            {adaylar.isPending ? <Yukleniyor /> : null}
+            {adaylar.isError ? (
+              <Metin varyant="ikincil" className="text-hata" accessibilityLiveRegion="polite">
+                {hataMesaji(adaylar.error)}
+              </Metin>
+            ) : null}
+            {adaylar.data?.length === 0 ? (
+              <Metin varyant="ikincil">{t('mobil.ders.katilimciYok')}</Metin>
+            ) : null}
+            {adaylar.data && adaylar.data.length > 0 ? (
+              <Secici
+                dikey
+                baslik={t('mobil.ders.katilimciOgrenci')}
+                secenekler={adaylar.data.map((o) => ({
+                  deger: o.ogrenciId,
+                  etiket: o.ad || t('mobil.ogrenciler.adsiz'),
+                }))}
+                deger={ogrenciId}
+                onDegis={setOgrenciId}
+              />
+            ) : null}
+            {denendi && !ogrenciId ? (
+              <Metin varyant="ikincil" className="text-hata" accessibilityLiveRegion="polite">
+                {t('mobil.ders.katilimciOgrenciGerekli')}
+              </Metin>
+            ) : null}
+            {katilimciEkle.isError ? (
+              <Metin varyant="ikincil" className="text-hata" accessibilityLiveRegion="polite">
+                {hataMesaji(katilimciEkle.error)}
+              </Metin>
+            ) : null}
+            <Dugme
+              buyuk
+              etiket={t('mobil.ders.katilimciKaydet')}
+              yukleniyor={katilimciEkle.isPending}
+              onPress={() => {
+                setDenendi(true);
+                if (!ogrenciId) return;
+                katilimciEkle.mutate(ogrenciId);
               }}
             />
             <Dugme

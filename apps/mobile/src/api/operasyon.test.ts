@@ -497,3 +497,137 @@ describe('finans adaptoru', () => {
     });
   });
 });
+
+const EK_DOSYA = '0190f3a0-0000-7000-8000-000000000040';
+const KAYNAK = '0190f3a0-0000-7000-8000-000000000041';
+
+const apiKaynakDetayi = (ek: Record<string, unknown> = {}) => ({
+  id: KAYNAK,
+  tur: 'kayit',
+  ders_id: DERS,
+  grup_id: GRUP,
+  baslik: 'Yeni',
+  saglayici: 'zoom',
+  url: 'https://zoom.us/rec/1',
+  parola_var: false,
+  parola: null,
+  gecerlilik_bitis_at: null,
+  konu_id: null,
+  gorunurluk: 'grup',
+  ogrenci_idleri: null,
+  durum: 'aktif',
+  izleyen_sayisi: 0,
+  acik_sorun_sayisi: 0,
+  created_at: '2026-11-01T10:00:00.000Z',
+  ders_baslangic_at: null,
+  surum: 5,
+  ...ek,
+});
+
+describe('mobil kalanlar: gercek adaptor cagrilari', () => {
+  it('katilimciEkle: POST govdesi (ogrenci_id + tur) ve 409 hata kodu', async () => {
+    const { adaptorler, cagrilar } = await kur(() =>
+      json({ ders: apiDers(), etkilenen_ders_idleri: [DERS], uyari: [] }, 201),
+    );
+    const d = { id: DERS, surum: 3 } as unknown as Parameters<typeof adaptorler.ders.dersTasi>[0];
+    await adaptorler.ders.katilimciEkle(d, { ogrenciId: OGRENCI, tur: 'telafi' });
+    expect(cagrilar[0]?.yontem).toBe('POST');
+    expect(cagrilar[0]?.yol).toBe(`${DERS_YOLU}/${DERS}/katilimcilar`);
+    expect(cagrilar[0]?.govde).toEqual({ ogrenci_id: OGRENCI, tur: 'telafi' });
+
+    const { adaptorler: b } = await kur(() => hata(409, 'zaten_katilimci'));
+    const e = await hatayiYakala(b.ders.katilimciEkle(d, { ogrenciId: OGRENCI, tur: 'misafir' }));
+    expect(e.durum).toBe(409);
+  });
+
+  it('ogrenciAdaylari: yalniz aktif ogrenciler, ada gore sirali', async () => {
+    const { adaptorler, cagrilar } = await kur(() =>
+      json({
+        kapsam: 'kurum',
+        sonraki_imlec: null,
+        uyeler: [
+          { uyelik_id: 'b', gorunen_ad: 'Zeynep', durum: 'aktif' },
+          { uyelik_id: 'c', gorunen_ad: 'Davetli', durum: 'davetli' },
+          { uyelik_id: 'a', gorunen_ad: 'Ahmet', durum: 'aktif' },
+        ],
+      }),
+    );
+    const l = await adaptorler.ders.ogrenciAdaylari();
+    expect(l).toEqual([
+      { ogrenciId: 'a', ad: 'Ahmet' },
+      { ogrenciId: 'b', ad: 'Zeynep' },
+    ]);
+    expect(cagrilar[0]?.yol).toContain('rol=ogrenci');
+  });
+
+  it('odev ve plan ekleri: PUT medya_dosya_idleri; cikti camelCase', async () => {
+    const yanit = {
+      adresler_alinamadi: false,
+      ekler: [
+        {
+          medya_dosya_id: EK_DOSYA,
+          sira: 0,
+          mime_tipi: 'application/pdf',
+          boyut_bayt: 1000,
+          adres: null,
+        },
+      ],
+    };
+    const { adaptorler, cagrilar } = await kur(() => json(yanit));
+    const s = await adaptorler.ogrenme.odevEkleriKaydet('odev-1', [EK_DOSYA]);
+    expect(s.ekler[0]).toMatchObject({ medyaDosyaId: EK_DOSYA, boyutBayt: 1000, adres: null });
+    await adaptorler.ogrenme.planEkleriKaydet('plan-1', [EK_DOSYA]);
+    expect(cagrilar[0]).toMatchObject({
+      yontem: 'PUT',
+      yol: `/v1/ogrenme/kurumlar/${KURUM}/odevler/odev-1/ekler`,
+      govde: { medya_dosya_idleri: [EK_DOSYA] },
+    });
+    expect(cagrilar[1]).toMatchObject({
+      yontem: 'PUT',
+      yol: `/v1/ogrenme/kurumlar/${KURUM}/planlar/plan-1/ekler`,
+    });
+  });
+
+  it('kaynakGuncelle: PATCH yalniz verilen alanlari ve `surum`u gonderir', async () => {
+    const { adaptorler, cagrilar } = await kur(() => json(apiKaynakDetayi()));
+    const k = await adaptorler.kayit.kaynakGuncelle(KAYNAK, 4, {
+      baslik: 'Yeni',
+      parola: null,
+      gecerlilikBitis: null,
+    });
+    expect(k.surum).toBe(5);
+    expect(cagrilar[0]).toMatchObject({
+      yontem: 'PATCH',
+      yol: `/v1/ders/kurumlar/${KURUM}/kaynaklar/${KAYNAK}`,
+      govde: { surum: 4, baslik: 'Yeni', parola: null, gecerlilik_bitis_at: null },
+    });
+    expect(Object.keys(cagrilar[0]?.govde as object)).not.toContain('url');
+  });
+
+  it('kaynakGuncelle: eski surum 409 verir', async () => {
+    const { adaptorler } = await kur(() => hata(409, 'surum_cakismasi'));
+    const e = await hatayiYakala(adaptorler.kayit.kaynakGuncelle(KAYNAK, 1, { baslik: 'x' }));
+    expect(e.durum).toBe(409);
+  });
+
+  it('kaynakDetayi: parola, surum ve gorunurluk okunur', async () => {
+    const { adaptorler } = await kur(() =>
+      json(
+        apiKaynakDetayi({
+          parola_var: true,
+          parola: 'gizli',
+          gorunurluk: 'secili_ogrenciler',
+          ogrenci_idleri: [OGRENCI],
+          surum: 7,
+        }),
+      ),
+    );
+    const k = await adaptorler.kayit.kaynakDetayi(KAYNAK);
+    expect(k).toMatchObject({
+      parola: 'gizli',
+      surum: 7,
+      gorunurluk: 'secili_ogrenciler',
+      ogrenciIdleri: [OGRENCI],
+    });
+  });
+});

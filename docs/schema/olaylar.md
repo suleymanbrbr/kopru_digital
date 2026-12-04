@@ -142,7 +142,8 @@ Faz 1'de olay üretmez.
 | `medya.kvkk` (sistem rolü, `kiraci:'yok'`) | `hesap.kullanici.silindi` |
 | `motivasyon.kvkk` (sistem rolü, `kiraci:'yok'`) | `hesap.kullanici.silindi` |
 | `bildirim.kullanici` (sistem rolü, `kiraci:'yok'`) | `hesap.kullanici.degisti`, `hesap.kullanici.silindi` |
-| `medya.kopya` | `hesap.kurum.degisti`, `abonelik.abonelik.degisti` |
+| `medya.kopya` | `hesap.kurum.degisti` |
+| `medya.abonelik` | `abonelik.abonelik.degisti` (plan kotası) |
 | `api.medya` | `medya.dosya.hazir`, `medya.dosya.islenemedi`, `medya.dosya.silindi` |
 
 `bildirim.uretim` için `ders.*` olayları: `ders.ders.degisti`, `ders.yoklama.kaydedildi`, `ders.kaynak.eklendi`, `ders.kaynak.sorun_bildirildi` (4 olay; `ders.geri_bildirim.verildi` ve `ders.kaynak.izlendi` yalnızca `motivasyon`'a gider).
