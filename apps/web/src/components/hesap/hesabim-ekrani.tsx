@@ -309,33 +309,33 @@ export function HesabimEkrani() {
           }}
         >
           <div className="flex flex-col gap-2">
-              <Dugme
-                type="button"
-                gorunum="ikincil"
-                disabled={kodGonder.isPending}
-                onClick={() => {
-                  kodGonder.mutate();
-                }}
-              >
-                {t('hesap.kvkk.kodGonder')}
-              </Dugme>
-              {kodGitti ? (
-                <p role="status" className="text-sm text-metin-ikincil">
-                  {t('hesap.kvkk.kodGonderildi')}
-                </p>
-              ) : null}
-              <Etiket htmlFor="silme-kod">{t('hesap.kvkk.kod')}</Etiket>
-              <Girdi
-                id="silme-kod"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                value={kod}
-                onChange={(e) => {
-                  setKod(e.target.value.replace(/\D/g, ''));
-                }}
-              />
-            </div>
+            <Dugme
+              type="button"
+              gorunum="ikincil"
+              disabled={kodGonder.isPending}
+              onClick={() => {
+                kodGonder.mutate();
+              }}
+            >
+              {t('hesap.kvkk.kodGonder')}
+            </Dugme>
+            {kodGitti ? (
+              <p role="status" className="text-sm text-metin-ikincil">
+                {t('hesap.kvkk.kodGonderildi')}
+              </p>
+            ) : null}
+            <Etiket htmlFor="silme-kod">{t('hesap.kvkk.kod')}</Etiket>
+            <Girdi
+              id="silme-kod"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={kod}
+              onChange={(e) => {
+                setKod(e.target.value.replace(/\D/g, ''));
+              }}
+            />
+          </div>
           {pencereHata ? <Uyari>{pencereHata}</Uyari> : null}
           <div className="flex justify-end gap-2">
             <Dugme
@@ -350,8 +350,7 @@ export function HesabimEkrani() {
             <Dugme
               type="submit"
               className="bg-hata"
-              disabled={
-talepEt.isPending || kod.length !== 6}
+              disabled={talepEt.isPending || kod.length !== 6}
             >
               {t('hesap.kvkk.talepEt')}
             </Dugme>

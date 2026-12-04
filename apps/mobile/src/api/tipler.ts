@@ -169,7 +169,10 @@ export interface SilmeDurumu {
 export function silmeBekliyorMu(d: Pick<SilmeDurumu, 'talep'> | undefined): boolean {
   return d?.talep?.durum === 'beklemede';
 }
-export type SilmeDogrulama = { yontem: 'otp'; kod: string };
+export interface SilmeDogrulama {
+  yontem: 'otp';
+  kod: string;
+}
 
 /** Kisisel veri dosyasi: JSON metni ve onerilen dosya adi. */
 export interface VeriDosyasi {

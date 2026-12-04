@@ -473,9 +473,7 @@ describe.skipIf(dbYok())('panel rapor gostergeleri API', () => {
       const og = await json<Ogrenme>(s, s.k.token, 'ogrenme', 'ozet');
       expect(og.kurum.etkin_ogrenci).toBe(2);
       await k.modulKapat(s, 'haftalik_plan');
-      expect(
-        (await json<Ogrenme>(s, s.k.token, 'ogrenme', 'ozet')).kurum.etkin_ogrenci,
-      ).toBe(0);
+      expect((await json<Ogrenme>(s, s.k.token, 'ogrenme', 'ozet')).kurum.etkin_ogrenci).toBe(0);
     });
 
     it('grup duzeyinde kapali modul: kapali grubun verisi toplamlara girmez, grup satirinda gosterge null, alt liste suzgeci 403', async () => {

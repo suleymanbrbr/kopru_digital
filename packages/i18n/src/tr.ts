@@ -934,6 +934,7 @@ export const tr = {
     limit: {
       max_ogrenci: 'Öğrenci sınırı',
       max_ogretmen: 'Öğretmen sınırı',
+      max_sube: 'Şube sınırı',
     },
     limitDoldu: 'Planının {limit} ({ust_sinir}) doldu. Yeni eklemek için planını yükselt.',
     askidaAciklama:

@@ -1,15 +1,9 @@
 import { t } from '@kopru/i18n';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { Linking, View } from 'react-native';
 
-import {
-  apiHatasiMi,
-  silmeBekliyorMu,
-  type SilmeDogrulama,
-  type SilmeDogrulamaYontemi,
-  type SilmeDurumu,
-} from '../../api/tipler';
+import { apiHatasiMi, silmeBekliyorMu, type SilmeDogrulama } from '../../api/tipler';
 import { veriyiPaylas } from '../../hesap/veriDisaAktar';
 import { tarihGoster } from '../../lib/zaman';
 import { ortam } from '../../ortam';
@@ -133,7 +127,7 @@ export function Hesabim() {
   const veri = sorgu.data;
   const dogrulamaHazir = kod.length === 6;
 
-  function devam(d: SilmeDurumu) {
+  function devam() {
     setHata(null);
     setBilgi(null);
     setAdim('dogrulama');
@@ -233,7 +227,7 @@ export function Hesabim() {
               varyant="tehlike"
               etiket={t('mobil.hesabim.silDugme')}
               onPress={() => {
-                devam(veri);
+                devam();
               }}
               testID="silme-baslat"
             />
@@ -245,31 +239,29 @@ export function Hesabim() {
             <Metin varyant="etiket">{t('mobil.hesabim.dogrulamaBaslik')}</Metin>
             <Metin varyant="ikincil">{t('mobil.hesabim.dogrulamaAciklama')}</Metin>
             <>
-                <Dugme
-                  varyant="ikincil"
-                  etiket={
-                    kodGonderildi ? t('mobil.hesabim.kodTekrar') : t('mobil.hesabim.kodGonder')
-                  }
-                  yukleniyor={kodGonder.isPending}
-                  onPress={() => {
-                    kodGonder.mutate();
+              <Dugme
+                varyant="ikincil"
+                etiket={kodGonderildi ? t('mobil.hesabim.kodTekrar') : t('mobil.hesabim.kodGonder')}
+                yukleniyor={kodGonder.isPending}
+                onPress={() => {
+                  kodGonder.mutate();
+                }}
+                testID="silme-kod-gonder"
+              />
+              {kodGonderildi ? (
+                <MetinGirdisi
+                  etiket={t('mobil.hesabim.kodEtiketi')}
+                  value={kod}
+                  onChangeText={(v) => {
+                    setKod(v.replace(/\D/g, '').slice(0, 6));
                   }}
-                  testID="silme-kod-gonder"
+                  keyboardType="number-pad"
+                  textContentType="oneTimeCode"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  placeholder={t('mobil.hesabim.kodYer')}
                 />
-                {kodGonderildi ? (
-                  <MetinGirdisi
-                    etiket={t('mobil.hesabim.kodEtiketi')}
-                    value={kod}
-                    onChangeText={(v) => {
-                      setKod(v.replace(/\D/g, '').slice(0, 6));
-                    }}
-                    keyboardType="number-pad"
-                    textContentType="oneTimeCode"
-                    autoComplete="one-time-code"
-                    maxLength={6}
-                    placeholder={t('mobil.hesabim.kodYer')}
-                  />
-                ) : null}
+              ) : null}
             </>
 
             <Dugme

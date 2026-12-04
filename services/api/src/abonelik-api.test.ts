@@ -1,8 +1,7 @@
+import { withTenant } from '@kopru/service-kit';
 import postgres from 'postgres';
 import { uuidv7 } from 'uuidv7';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-
-import { withTenant } from '@kopru/service-kit';
 
 import { kurumsalAboneligiAktiflestir, planLimitiniDenetle } from './modules/abonelik/index.js';
 import {
@@ -268,10 +267,8 @@ describe.skipIf(dbYok())('abonelik: deneme, plan limiti, 402 ve sahip uc noktala
       const k = await kurumluKullanici(t);
       await sinirliPlan(k, { max_sube: 2 });
       const denetle = () =>
-        withTenant(
-          app.kimlik.db,
-          { kurumId: k.kurumId, kullaniciId: k.kullaniciId },
-          (tx) => planLimitiniDenetle(tx, k.kurumId, 'max_sube'),
+        withTenant(app.kimlik.db, { kurumId: k.kurumId, kullaniciId: k.kullaniciId }, (tx) =>
+          planLimitiniDenetle(tx, k.kurumId, 'max_sube'),
         );
       // Kurumla birlikte tek `Merkez` subesi acilir: ikinci sube sigar, ucuncu sigmaz.
       await denetle();

@@ -588,7 +588,8 @@ export function mockAdaptorler(
         if (silmeTalebi?.durum === 'beklemede') {
           throw new ApiHata('cakisma', undefined, { durum: 409, ayrinti: 'silme_talebi_var' });
         }
-        if (dogrulama.kod !== MOCK_OTP) throw new ApiHata('otp_gecersiz', undefined, { durum: 401 });
+        if (dogrulama.kod !== MOCK_OTP)
+          throw new ApiHata('otp_gecersiz', undefined, { durum: 401 });
         const simdi = Date.now();
         silmeTalebi = {
           id: `silme-${++sayac}`,

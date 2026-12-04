@@ -204,7 +204,7 @@ export const kvkkYollari: ServicePlugin = (app) => {
         talep: talep ? talepYaniti(talep) : null,
         soguma_gun: SILME_SOGUMA_GUN,
         engeller: await engeller(kullaniciId),
-        dogrulama_yontemleri: bilgi.telefon ? (['otp'] as const) : [],
+        dogrulama_yontemleri: bilgi.telefon ? ['otp' as const] : [],
       };
     },
   );
@@ -223,11 +223,7 @@ export const kvkkYollari: ServicePlugin = (app) => {
       const { kullaniciId } = aktor(request, true);
       const { telefon } = await kullaniciBilgisi(kullaniciId);
       if (!telefon)
-        throw new AppError(
-          409,
-          errorCodes.conflict,
-          'Hesapta doğrulanmış telefon yok.',
-        );
+        throw new AppError(409, errorCodes.conflict, 'Hesapta doğrulanmış telefon yok.');
       const sinir = new Date(Date.now() - SAAT_MS);
       const [s] = await db.orm
         .select({ n: sql<string>`count(*)` })

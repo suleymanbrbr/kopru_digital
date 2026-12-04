@@ -95,7 +95,12 @@ describe.skipIf(natsYok())('olay tuketicileri (gercek PostgreSQL + NATS)', () =>
     // Paylasilan EVENTS gecmisini tekrar oynatmamak icin tuketicileri `new` ile onceden olusturur;
     // startConsumer varolan tuketiciyi gunceller (deliver_policy korunur).
     const jsm = await nats.jetstreamManager();
-    for (const ad of [`medya_baglama${sonek}`, `medya_saklama${sonek}`, `medya_kopya${sonek}`, `medya_abonelik${sonek}`]) {
+    for (const ad of [
+      `medya_baglama${sonek}`,
+      `medya_saklama${sonek}`,
+      `medya_kopya${sonek}`,
+      `medya_abonelik${sonek}`,
+    ]) {
       await jsm.consumers.add('EVENTS', {
         durable_name: ad,
         ack_policy: AckPolicy.Explicit,
@@ -113,7 +118,12 @@ describe.skipIf(natsYok())('olay tuketicileri (gercek PostgreSQL + NATS)', () =>
   afterAll(async () => {
     for (const d of durdur) await d();
     const jsm = await nats.jetstreamManager();
-    for (const ad of [`medya_baglama${sonek}`, `medya_saklama${sonek}`, `medya_kopya${sonek}`, `medya_abonelik${sonek}`]) {
+    for (const ad of [
+      `medya_baglama${sonek}`,
+      `medya_saklama${sonek}`,
+      `medya_kopya${sonek}`,
+      `medya_abonelik${sonek}`,
+    ]) {
       await jsm.consumers.delete('EVENTS', ad).catch(() => undefined);
     }
     // bu testin urettigi (varsa) DLQ kayitlari
@@ -297,11 +307,7 @@ describe.skipIf(natsYok())('olay tuketicileri (gercek PostgreSQL + NATS)', () =>
   it('abonelik degisti: plan kotasi kopyalanir, -1 sinirsiz, etkin olmayan abonelik ucretsiz katman, eski olay geri almaz, kurum durumuna dokunmaz', async () => {
     const kurum = uuidv7();
     const t0 = Date.now();
-    const olay = (
-      durum: 'deneme' | 'aktif' | 'askida',
-      medyaKota: number,
-      gecmis: number,
-    ) =>
+    const olay = (durum: 'deneme' | 'aktif' | 'askida', medyaKota: number, gecmis: number) =>
       abonelikAbonelikDegistiV1.create({
         kurumId: kurum,
         actor,
