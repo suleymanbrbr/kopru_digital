@@ -20,11 +20,10 @@ import {
   type AuthContext,
   type ServicePlugin,
 } from '@kopru/service-kit';
-import { verifyPassword } from 'better-auth/crypto';
 import { and, eq, gt, sql } from 'drizzle-orm';
 import { uuidv7 } from 'uuidv7';
 
-import { hesaplar, kullanicilar, otpIstekleri, silmeTalepleri } from '../../db/schema.js';
+import { kullanicilar, otpIstekleri, silmeTalepleri } from '../../db/schema.js';
 import { kurumEngelleriniBul, type KurumEngeli } from '../../sistem/kvkk-silme.js';
 import { OTP_GECERLILIK_SN } from './better-auth.js';
 import { verilerimiTopla } from './kvkk-veri.js';
@@ -72,24 +71,12 @@ export const kvkkYollari: ServicePlugin = (app) => {
       .where(eq(kullanicilar.id, kullaniciId));
     if (!k || k.durum === 'silindi')
       throw new AppError(401, errorCodes.unauthorized, 'Kullanıcı bulunamadı.');
-    const [parola] = await db.orm
-      .select({ hash: hesaplar.parola_hash })
-      .from(hesaplar)
-      .where(and(eq(hesaplar.kullanici_id, kullaniciId), eq(hesaplar.saglayici, 'credential')));
-    return { telefon: k.telefon, parolaHash: parola?.hash ?? null };
+    return { telefon: k.telefon };
   }
 
   async function dogrula(kullaniciId: string, d: SilmeDogrulama): Promise<void> {
     const bilgi = await kullaniciBilgisi(kullaniciId);
     const yanlis = () => new AppError(401, errorCodes.kodGecersiz, 'Doğrulama başarısız.');
-    if (d.yontem === 'parola') {
-      if (
-        !bilgi.parolaHash ||
-        !(await verifyPassword({ hash: bilgi.parolaHash, password: d.parola }))
-      )
-        throw yanlis();
-      return;
-    }
     if (!bilgi.telefon) throw yanlis();
     try {
       // `disableSession`: kod dogrulanir, yeni oturum acilmaz.
@@ -217,10 +204,7 @@ export const kvkkYollari: ServicePlugin = (app) => {
         talep: talep ? talepYaniti(talep) : null,
         soguma_gun: SILME_SOGUMA_GUN,
         engeller: await engeller(kullaniciId),
-        dogrulama_yontemleri: [
-          ...(bilgi.telefon ? (['otp'] as const) : []),
-          ...(bilgi.parolaHash ? (['parola'] as const) : []),
-        ],
+        dogrulama_yontemleri: bilgi.telefon ? ['otp' as const] : [],
       };
     },
   );
@@ -239,11 +223,7 @@ export const kvkkYollari: ServicePlugin = (app) => {
       const { kullaniciId } = aktor(request, true);
       const { telefon } = await kullaniciBilgisi(kullaniciId);
       if (!telefon)
-        throw new AppError(
-          409,
-          errorCodes.conflict,
-          'Hesapta doğrulanmış telefon yok; parola kullanın.',
-        );
+        throw new AppError(409, errorCodes.conflict, 'Hesapta doğrulanmış telefon yok.');
       const sinir = new Date(Date.now() - SAAT_MS);
       const [s] = await db.orm
         .select({ n: sql<string>`count(*)` })
@@ -269,7 +249,7 @@ export const kvkkYollari: ServicePlugin = (app) => {
       config: { ...muaf, rateLimit: { max: 10, timeWindow: '1 minute' } },
       schema: {
         tags: ['hesap'],
-        summary: `Hesap silme talebi (yeniden doğrulama: OTP ya da parola). ${String(SILME_SOGUMA_GUN)} gün içinde geri alınabilir, sonra kalıcı anonimleştirme.`,
+        summary: `Hesap silme talebi (yeniden doğrulama: telefon OTP). ${String(SILME_SOGUMA_GUN)} gün içinde geri alınabilir, sonra kalıcı anonimleştirme.`,
         body: SilmeTalebiGirdiSema,
         response: { 201: SilmeTalebiYanitSema },
       },

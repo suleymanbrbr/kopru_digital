@@ -63,7 +63,7 @@ describe('hesap silme ve verilerim (KVKK)', () => {
         talep,
         soguma_gun: 30,
         engeller: [{ kurum_id: KURUM, kurum_ad: 'Deneme Kurumu', diger_uye_sayisi: 4 }],
-        dogrulama_yontemleri: ['otp', 'parola'],
+        dogrulama_yontemleri: ['otp'],
       }),
     );
     const d = await adaptorler.hesap.silmeDurumu();
@@ -75,7 +75,7 @@ describe('hesap silme ve verilerim (KVKK)', () => {
       planlanan: talep.planlanan_at,
     });
     expect(d.engeller).toEqual([{ kurumId: KURUM, kurumAd: 'Deneme Kurumu', digerUyeSayisi: 4 }]);
-    expect(d.dogrulamaYontemleri).toEqual(['otp', 'parola']);
+    expect(d.dogrulamaYontemleri).toEqual(['otp']);
   });
 
   it('talep acar: dogrulama ve kaynak gider', async () => {
@@ -100,7 +100,7 @@ describe('hesap silme ve verilerim (KVKK)', () => {
 
   it('kurum sahibi engeli 409: `cakisma` ve ayrinti', async () => {
     const { adaptorler } = await kur(() => hata(409, 'kurum_sahibi_engeli'));
-    const e = await hatayiYakala(adaptorler.hesap.silmeTalebiAc({ yontem: 'parola', parola: 'x' }));
+    const e = await hatayiYakala(adaptorler.hesap.silmeTalebiAc({ yontem: 'otp', kod: '123456' }));
     expect(e.kod).toBe('cakisma');
     expect(e.ayrinti).toBe('kurum_sahibi_engeli');
   });

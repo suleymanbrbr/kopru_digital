@@ -3,7 +3,7 @@ import { expect } from '@playwright/test';
 
 import { abonelikSenaryosu, girisYap, test } from './yardimcilar';
 
-/** KVKK Hesabim ekrani (mock): veri indirme, silme talebi (parola), geri alma, sahip engeli. */
+/** KVKK Hesabim ekrani (mock): veri indirme, silme talebi (OTP), geri alma, sahip engeli. */
 test.skip(({ isMobile }) => isMobile, 'Durumlu mock veri: yalniz masaustu projesi');
 
 test('ogrenci: verisini indirir, silme talebi acar ve geri alir', async ({ page }) => {
@@ -21,11 +21,10 @@ test('ogrenci: verisini indirir, silme talebi acar ve geri alir', async ({ page 
 
   await page.getByRole('button', { name: /Hesabımı sil/ }).click();
   const pencere = page.getByRole('dialog');
-  await pencere.getByLabel('Parolam').check();
-  await pencere.getByLabel('Parola', { exact: true }).fill('yanlis');
+  await pencere.getByLabel('SMS kodu').fill('000000');
   await pencere.getByRole('button', { name: 'Silme talebini başlat' }).click();
   await expect(pencere.getByRole('alert')).toContainText('Doğrulama başarısız');
-  await pencere.getByLabel('Parola', { exact: true }).fill('parola123');
+  await pencere.getByLabel('SMS kodu').fill('123456');
   await pencere.getByRole('button', { name: 'Silme talebini başlat' }).click();
   await expect(page.getByTestId('silme-bekleyen')).toBeVisible();
 

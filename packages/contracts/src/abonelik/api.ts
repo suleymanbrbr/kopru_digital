@@ -55,7 +55,7 @@ export const PlanLimitleriSema = z.object({
 export type PlanLimitleri = z.infer<typeof PlanLimitleriSema>;
 
 /** Sayim sinirli (uygulamada denetlenen) limitler: yeni uye eklenirken `402 plan_limiti`. */
-export const SAYIM_LIMITLERI = ['max_ogrenci', 'max_ogretmen'] as const;
+export const SAYIM_LIMITLERI = ['max_ogrenci', 'max_ogretmen', 'max_sube'] as const;
 export const SayimLimitiSema = z.enum(SAYIM_LIMITLERI);
 export type SayimLimiti = z.infer<typeof SayimLimitiSema>;
 

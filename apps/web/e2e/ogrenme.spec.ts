@@ -57,14 +57,20 @@ async function ihlaller(page: Page) {
  * (gecis sirasinda opaklik dusuk, axe kontrasti yanlis olcer) bitene kadar beklenir.
  */
 async function kutlamayiKapat(page: Page) {
+  // Kutlama penceresi "+N XP" kuyrugu bittikten sonra acilir (sirali gosterim); once animasyonlarin
+  // bitmesi beklenir, sonra pencere acildiysa kapatilir. Sabit 2 sn beklemek, kuyruk uzunken pencerenin
+  // gec acilip menuyu (aria-hidden) kapatmasina yol aciyordu.
   const harika = page.getByRole('button', { name: 'Harika' });
+  await expect(page.locator('.xp-uc')).toHaveCount(0, { timeout: 8000 });
   try {
     await harika.waitFor({ state: 'visible', timeout: 2000 });
     await harika.click();
   } catch {
     // Kutlama yok (bugunun gorevi degil ya da seviye atlanmadi).
   }
-  await expect(page.locator('.xp-uc')).toHaveCount(0, { timeout: 6000 });
+  await expect(harika).toHaveCount(0);
+  // Pencere acikken kuyruk durur; kapaninca kalan "+N" gosterimleri biter.
+  await expect(page.locator('.xp-uc')).toHaveCount(0, { timeout: 15000 });
 }
 
 /** Acik ve koyu temada axe ihlali olmamali. */
@@ -275,6 +281,11 @@ test.describe('haftalik plan', () => {
   test('ogrenci: haftasini gorur, gerceklesen girer, yarina tasir; hedefi degistiremez', async ({
     page,
   }) => {
+    // Seviye kutlamasi "+N XP" kuyrugundan ve arka plan yenilemesinden sonra, ongorulemeyen bir anda
+    // acilabilir (koşu gününe bagli: bugunun gorevi tamamlaninca). Acildiginda kendiliginden kapatilir.
+    await page.addLocatorHandler(page.getByRole('dialog', { name: /^Seviye \d+!$/ }), async () => {
+      await page.getByRole('button', { name: 'Harika' }).click();
+    });
     await girisYap(page, 'Atlas Etüt Merkezi');
     await git(page, 'Haftalık planım', 'Haftalık planım');
     await expect(page.getByText('Bu hafta üslü ifadelere odaklan.')).toBeVisible();

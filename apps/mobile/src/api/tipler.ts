@@ -148,7 +148,7 @@ export interface SilmeTalebi {
   /** Talebin acildigi an (ISO). */
   talep: string;
 }
-export type SilmeDogrulamaYontemi = 'otp' | 'parola';
+export type SilmeDogrulamaYontemi = 'otp';
 /** Kurumun tek aktif sahibiysen ve kurumda baska aktif uye varsa silme engellenir. */
 export interface SilmeEngeli {
   kurumId: string;
@@ -169,7 +169,10 @@ export interface SilmeDurumu {
 export function silmeBekliyorMu(d: Pick<SilmeDurumu, 'talep'> | undefined): boolean {
   return d?.talep?.durum === 'beklemede';
 }
-export type SilmeDogrulama = { yontem: 'otp'; kod: string } | { yontem: 'parola'; parola: string };
+export interface SilmeDogrulama {
+  yontem: 'otp';
+  kod: string;
+}
 
 /** Kisisel veri dosyasi: JSON metni ve onerilen dosya adi. */
 export interface VeriDosyasi {
