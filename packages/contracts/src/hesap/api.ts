@@ -29,16 +29,6 @@ export const OtpDogrulaGirdiSema = z.object({
   kod: z.string().regex(/^[0-9]{6}$/, 'Kod 6 haneli olmalı.'),
 });
 
-export const EpostaKayitGirdiSema = z.object({
-  eposta: z.email(),
-  parola: z.string().min(8).max(128),
-  gorunen_ad: z.string().trim().min(1).max(200).optional(),
-});
-export const EpostaGirisGirdiSema = z.object({
-  eposta: z.email(),
-  parola: z.string().min(1).max(128),
-});
-
 export const EpostaDogrulamaGonderGirdiSema = z.object({ eposta: z.email() });
 export const EpostaDogrulamaGonderYanitSema = z.object({ gonderildi: z.literal(true) });
 export const EpostaDogrulaSorguSema = z.object({
@@ -54,25 +44,13 @@ export const KullaniciOzetSema = z.object({
   dil: z.string(),
 });
 
-/** Giris/kayit yaniti. Web'de oturum cerezi de set edilir; mobil `oturum_belirteci`ni guvenli depoda tutar. */
+/** Telefon OTP giris/kayit yaniti. Web'de oturum cerezi de set edilir; mobil `oturum_belirteci`ni guvenli depoda tutar. */
 export const OturumYanitSema = z.object({
   oturum_belirteci: z
     .string()
     .describe('Opak oturum belirteci. `POST /auth/token` için Bearer olarak gönderilir.'),
   kullanici: KullaniciOzetSema,
   yeni_kullanici: z.boolean(),
-});
-
-/**
- * E-posta kaydı yanıtı. `dogrulama_gerekli: true` (üretim varsayılanı): kayıtlı/kayıtsız her adres için aynı
- * yanıt, oturum yok; hesap sahibi e-postadaki bağlantıyla doğrular ve `/auth/eposta/giris` ile oturum açar
- * (hesap numaralandırma kapalı, S1-08). `false` (yalnız geliştirme/test): `OturumYanitSema` alanları da döner.
- */
-export const EpostaKayitYanitSema = z.object({
-  dogrulama_gerekli: z.boolean(),
-  oturum_belirteci: OturumYanitSema.shape.oturum_belirteci.optional(),
-  kullanici: KullaniciOzetSema.optional(),
-  yeni_kullanici: z.boolean().optional(),
 });
 
 export const UyelikOzetSema = z.object({

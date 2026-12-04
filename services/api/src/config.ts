@@ -31,10 +31,6 @@ export const envSchema = base.safeExtend({
   SMTP_SECURE: z.stringbool().default(false),
   /** Gonderen adresi (From). */
   EPOSTA_GONDEREN: z.string().min(3).default('Köprü <no-reply@kopru.local>'),
-  GOOGLE_CLIENT_ID: z.string().min(1).optional(),
-  GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
-  APPLE_CLIENT_ID: z.string().min(1).optional(),
-  APPLE_CLIENT_SECRET: z.string().min(1).optional(),
   /**
    * Ders kaydi parolalarini AES-256-GCM ile sifreleyen anahtar: 32 bayt, base64
    * (`openssl rand -base64 32`). Yoksa api acilir, parola yazilirken/okunurken 503 doner.
@@ -103,12 +99,6 @@ export const envSchema = base.safeExtend({
    * iki istek / yanit kaybi sonrasi yeniden deneme yanlislikla "calinti" sayilmasin. 0: tolerans yok.
    */
   OTURUM_YENILEME_TOLERANS_SN: z.coerce.number().int().min(0).max(300).default(30),
-  /**
-   * E-posta kaydinda hesap numaralandirmayi kapatir (S1-08): kayit HER ZAMAN ayni yaniti doner ve oturum yalniz
-   * e-posta dogrulandiktan sonra giris ile alinir. Varsayilan: uretimde acik, gelistirme/testte kapali (betikler
-   * ve e2e yardimcilari kayit yanitindaki oturumu kullanir). Kapaliyken kayitli adres 409 doner.
-   */
-  EPOSTA_KAYIT_DOGRULAMALI: z.stringbool().optional(),
   /** Platform kullanicisinin ikinci adim dogrulamasinin oturumda gecerli kaldigi sure (sn). */
   PLATFORM_IKINCI_ADIM_OMRU_SN: z.coerce.number().int().min(60).max(86_400).default(28_800),
 });

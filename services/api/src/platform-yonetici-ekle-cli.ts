@@ -7,8 +7,8 @@ import { platformYoneticiEkle } from './sistem/platform-yonetici.js';
 
 /**
  * Platform rolu verme yolu (uretimde TEK yol; HTTP ucu yoktur). Kullanim:
- *   pnpm --filter @kopru/api platform:yonetici-ekle -- <telefon|eposta> [--rol destek|yonetici] [--2fa-sifirla]
- * Kullanici yoksa olusturulur; giris yine OTP/e-posta ile yapilir ve ilk giriste ikinci adim kurulur.
+ *   pnpm --filter @kopru/api platform:yonetici-ekle -- <telefon> [--rol destek|yonetici] [--2fa-sifirla]
+ * Kullanici yoksa olusturulur; giris yine telefon OTP ile yapilir ve ilk giriste ikinci adim kurulur.
  * `DATABASE_SISTEM_URL` (api_sistem) gerekir. Islem `platform.yonetici_ekle` olarak denetime yazilir.
  */
 const args = process.argv.slice(2).filter((a) => a !== '--');
@@ -20,7 +20,7 @@ const sifirla = args.includes('--2fa-sifirla');
 const rol = PlatformRoluSema.safeParse(rolDegeri);
 if (!hedef || !rol.success) {
   console.error(
-    'Kullanım: pnpm --filter @kopru/api platform:yonetici-ekle -- <telefon|eposta> [--rol destek|yonetici] [--2fa-sifirla]',
+    'Kullanım: pnpm --filter @kopru/api platform:yonetici-ekle -- <telefon> [--rol destek|yonetici] [--2fa-sifirla]',
   );
   process.exit(2);
 }
@@ -31,16 +31,17 @@ if (!env.DATABASE_SISTEM_URL) {
   process.exit(2);
 }
 
-const telefon = hedef.includes('@') ? null : telefonuNormallestir(hedef);
-if (!hedef.includes('@') && !telefon) {
-  console.error('Geçerli bir telefon numarası veya e-posta girin.');
+// Tek giriş yöntemi telefon OTP'dir (ADR 0004, 2026-12-04): e-postayla eklenen kullanıcı giriş yapamazdı.
+const telefon = telefonuNormallestir(hedef);
+if (!telefon) {
+  console.error('Geçerli bir telefon numarası girin.');
   process.exit(2);
 }
 
 const db = createDb({ url: env.DATABASE_SISTEM_URL, max: 1 });
 try {
   const sonuc = await platformYoneticiEkle(db, {
-    ...(telefon ? { telefonE164: telefon } : { eposta: hedef.toLowerCase() }),
+    telefonE164: telefon,
     rol: rol.data,
     ikinciAdimiSifirla: sifirla,
   });
