@@ -17,6 +17,7 @@ import { Metin } from '../../ui/Metin';
 import {
   useDuyuru,
   useDuyuruEkAdresleri,
+  useDuyuruKademeleri,
   useDuyuruIslemleri,
   useDuyuruOkundu,
 } from '../../uygulama/duyuru';
@@ -115,13 +116,18 @@ function Ekler({ id, ekler }: { id: string; ekler: DuyuruEk[] }) {
 function YonetimBolumu({ d, kapat }: { d: Duyuru; kapat: () => void }) {
   const router = useRouter();
   const gruplar = useGruplar();
+  const kademeler = useDuyuruKademeleri(d.hedef_turu === 'kademe');
   const islem = useDuyuruIslemleri();
   const [hata, setHata] = useState<string | null>(null);
   const grup = d.hedef_turu === 'grup' ? gruplar.data?.find((g) => g.id === d.hedef_id) : undefined;
+  const kademe =
+    d.hedef_turu === 'kademe' ? kademeler.data?.find((k) => k.id === d.hedef_id) : undefined;
   const hedef =
     d.hedef_turu === 'grup'
       ? t('mobil.duyuru.yonetim.hedef.grup', { ad: grup ? grupEtiketi(grup) : '—' })
-      : t(`mobil.duyuru.yonetim.hedef.${d.hedef_turu}`);
+      : d.hedef_turu === 'kademe' && kademe
+        ? t('mobil.duyuru.yonetim.hedef.kademeAd', { ad: kademe.ad })
+        : t(`mobil.duyuru.yonetim.hedef.${d.hedef_turu}`);
   const oran = d.alici_sayisi > 0 ? Math.min(1, d.okunan_sayisi / d.alici_sayisi) : 0;
 
   const hataYaz = (e: unknown) => {

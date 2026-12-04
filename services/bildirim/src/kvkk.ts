@@ -97,5 +97,14 @@ export async function kvkkVeri(
     bildirimler: await oku(sql`
       select kategori, baslik, govde, okundu_at, created_at from bildirim.bildirimler
        where kurum_id = ${girdi.kurum_id} and alici_id in ${ids} order by created_at`),
+    // Kullanicinin yazdigi duyurularin ekleri: dosya adi, tur, boyut, olusturma zamani (icerik `medya`
+    // servisinde, `GET /v1/dosyalar/{id}`; ek dosya kayitlari medya bolumunde de gecer).
+    duyuru_ekleri: await oku(sql`
+      select e.duyuru_id, e.medya_dosya_id, e.sira, e.ad, k.mime_tipi, k.boyut_bayt, k.durum, e.created_at
+        from bildirim.duyuru_ekleri e
+        join bildirim.duyurular d on d.kurum_id = e.kurum_id and d.id = e.duyuru_id
+        left join bildirim.medya_dosya_kopyalari k on k.kurum_id = e.kurum_id and k.id = e.medya_dosya_id
+       where e.kurum_id = ${girdi.kurum_id} and d.yazar_id in ${ids}
+       order by e.created_at, e.sira`),
   };
 }

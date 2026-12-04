@@ -35,7 +35,7 @@ import {
   useDuyuruSil,
   useDuyuruYayinla,
 } from '@/lib/duyuru/veri';
-import { useGruplar, useSaatDilimi } from '@/lib/operasyon-verisi';
+import { useGruplar, useKademeler, useSaatDilimi } from '@/lib/operasyon-verisi';
 
 const zamanBicimi = (iso: string, saatDilimi: string) =>
   new Intl.DateTimeFormat('tr-TR', {
@@ -62,6 +62,7 @@ function DetayIcerigi({ duyuruId }: { duyuruId: string }) {
   const okundu = useDuyuruOkundu(kurumId);
   const yonetim = detay.data?.yonetim ?? null;
   const gruplar = useGruplar(kurumId, yonetim !== null);
+  const kademeler = useKademeler(kurumId, yonetim?.hedef_turu === 'kademe');
   const isaretlendi = useRef<string | null>(null);
 
   // Acilista okundu isaretlenir (bir kez). Alici olmayan yonetici icin sunucu 404 verir; sessizce yok sayilir.
@@ -154,6 +155,7 @@ function DetayIcerigi({ duyuruId }: { duyuruId: string }) {
           kurumId={kurumId}
           saatDilimi={saatDilimi}
           grupAdlari={gruplar.adlar}
+          kademeAdlari={kademeler.adlar}
         />
       ) : null}
     </>
@@ -167,11 +169,13 @@ function YonetimBolumu({
   kurumId,
   saatDilimi,
   grupAdlari,
+  kademeAdlari,
 }: {
   duyuru: Duyuru;
   kurumId: string;
   saatDilimi: string;
   grupAdlari: ReadonlyMap<string, { etiket: string; uyeSayisi: number }>;
+  kademeAdlari: ReadonlyMap<string, string>;
 }) {
   const router = useRouter();
   const guncelle = useDuyuruGuncelle(kurumId);
@@ -186,7 +190,7 @@ function YonetimBolumu({
   const bitis = bitisTaslagi ?? yerelZamanDegeri(d.bitis_at);
 
   const bekliyor = guncelle.isPending || yayinla.isPending || arsivle.isPending || sil.isPending;
-  const hedef = duyuruHedefEtiketi(d, grupAdlari);
+  const hedef = duyuruHedefEtiketi(d, grupAdlari, kademeAdlari);
   // Yayin onayi acilinca gercek alici sayisi servisten sorulur.
   const aliciSorgusu = useDuyuruAliciSayisi(
     kurumId,

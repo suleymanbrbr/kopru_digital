@@ -185,6 +185,23 @@ describe('Duyuru ekleri, kademe hedefi ve alici sayisi', () => {
   });
 });
 
+describe('Duyuru detayi: kademe hedefi', () => {
+  it('yonetim bolumunde kademe adi gorunur', async () => {
+    temizle();
+    const o = ortamKur();
+    await o.giris('+905551110003', 'uyelik-yonetici-a');
+    const taslak = await o.adaptorler.bildirim.duyuruTaslak({
+      baslik: 'Kademe toplantısı',
+      govde: 'Metin',
+      hedef_turu: 'kademe',
+      hedef_id: '0190f3a0-0000-7000-8000-0000000000f2',
+    });
+    const r = await ac(o, <DuyuruDetay id={taslak.id} />);
+    await bekle(60);
+    expect(metinler(r)).toContain('Kademe: 12. Sınıf');
+  });
+});
+
 describe('Duyuru yazma (ogretmen)', () => {
   it('taslak kaydeder; yayinlayinca onay sorulur ve okunan/alici sayaci gorunur', async () => {
     const o = await girisli(OGRETMEN);
