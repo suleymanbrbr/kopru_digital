@@ -43,7 +43,7 @@ Blok 21–25 betikleri yukarıdaki satırlarda. Diğer tekrar çalıştırılabi
      - Mobilde misafir/telafi ekleme yok.
      - ~~Mobilde öğretmen ek yükleyemiyor~~: ödev ve duyuru oluşturmada PDF (`expo-document-picker`) ve galeriden fotoğraf eklenir (yükleme hattı soru fotoğrafıyla ortak); yeni dev build gerekir, gerçek cihaz/simülatörde denenmedi. Mobilde mevcut ödevin eklerini sonradan düzenleme (`PUT .../ekler`) yok, plan eki yok.
      - Kademe ucunu `grup.oku` olan her rol okuyabiliyor.
-     - 200 dersle web takvim ve 30 öğrenci tablo girişi süresi ölçülmedi.
+     - ~~200 dersle web takvim ve 30 öğrenci tablo girişi süresi ölçülmedi~~: ölçüldü (`docs/gelistirme.md` "Performans ölçümleri (web)", `pnpm perf`). Takvim 1x CPU'da açılış 164 ms, sayfa geçişi 41 ms (hedef 300 ms); her menü geçişindeki sabit ~300 ms (segment `loading.tsx`) ve hücre başına `Intl` oluşturma düzeltildi. Yoklama/deneme tablosunda tuş gecikmesi en çok 73 ms. Api aralık sorgusu 200 dersle ~9 ms, indeks yeterli. Açık: 4x yavaşlatılmış CPU'da soğuk açılış 734 ms (uygulama açılışı); mobil ve gerçek cihazda ölçülmedi.
      - Canlıda tarayıcıdan S3'e yükleme için `WEB_CSP_EK_KAYNAKLAR`'a S3 adresi eklenmeli.
 4. **Koçluk özelliklerinin sahada denenmesi.** Günlük soru, konu analizi ve öğretmen değerlendirmeleri web (#85, #86) ve mobilde (#87, #89) tamam; bir koçla gerçek kullanımda 15 sn kayıt ve 30 sn değerlendirme hedefleri kronometreyle ölçülmeli.
 5. **Gerçek ödeme kanalları.** iyzico, RevenueCat ve e-Arşiv entegratörü hesapları gelince sandbox'ta doğrula (madde 12). Plan fiyatları ve limitleri onaylanınca yeni plan sürümü olarak gir.

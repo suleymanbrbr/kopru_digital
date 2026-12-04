@@ -7,11 +7,10 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 
-import Yukleniyor from './loading';
-
 import { AskiEkrani } from '@/components/abonelik/aski-ekrani';
 import { BosDurum } from '@/components/bos-durum';
 import { HataDurumu } from '@/components/hata-durumu';
+import { KurumIskeleti } from '@/components/kabuk/kurum-iskeleti';
 import { UygulamaKabugu } from '@/components/kabuk/uygulama-kabugu';
 import { XpSaglayici } from '@/components/motivasyon/xp-saglayici';
 import { dugmeStili } from '@/components/ui/button';
@@ -122,7 +121,7 @@ export default function KurumDuzeni({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!deger) return <Yukleniyor />;
+  if (!deger) return <KurumIskeleti />;
 
   return (
     <KurumKutusu value={deger}>
