@@ -11,9 +11,9 @@ import {
   type SayimLimiti,
 } from '@kopru/contracts';
 import { AppError, type Tx } from '@kopru/service-kit';
-import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
 
-import { abonelikler, planlar, uyelikler } from '../../db/schema.js';
+import { abonelikler, planlar, subeler, uyelikler } from '../../db/schema.js';
 import {
   ETKIN_DURUMLAR,
   KILIT_DURUMLARI,
@@ -117,6 +117,15 @@ export async function kullanimSayilari(
   return { ogrenci: Number(satir?.ogrenci ?? 0), ogretmen: Number(satir?.ogretmen ?? 0) };
 }
 
+/** Arsivlenmemis sube sayisi (`max_sube` limiti). */
+export async function subeSayisi(tx: Tx, kurumId: string): Promise<number> {
+  const [satir] = await tx
+    .select({ n: sql<string>`count(*)` })
+    .from(subeler)
+    .where(and(eq(subeler.kurum_id, kurumId), isNull(subeler.arsivlendi_at)));
+  return Number(satir?.n ?? 0);
+}
+
 export const abonelikGerekli = () =>
   new AppError(
     402,
@@ -135,7 +144,9 @@ export const planLimitiHatasi = (detay: PlanLimitiDetay) =>
     errorCodes.planLimiti,
     detay.limit === 'max_ogrenci'
       ? `Planınızın öğrenci sınırına (${String(detay.ust_sinir)}) ulaştınız. Yeni öğrenci eklemek için planınızı yükseltin.`
-      : `Planınızın öğretmen sınırına (${String(detay.ust_sinir)}) ulaştınız. Yeni öğretmen eklemek için planınızı yükseltin.`,
+      : detay.limit === 'max_sube'
+        ? `Planınızın şube sınırına (${String(detay.ust_sinir)}) ulaştınız. Yeni şube eklemek için planınızı yükseltin.`
+        : `Planınızın öğretmen sınırına (${String(detay.ust_sinir)}) ulaştınız. Yeni öğretmen eklemek için planınızı yükseltin.`,
     detay,
   );
 
@@ -153,8 +164,10 @@ export async function planLimitiniDenetle(
   await kilitAl(tx, `abonelik:limit:${kurumId}`);
   const sinir = sinirOlarak((await gecerliLimitler(tx, kurumId))[limit]);
   if (sinir === null) return;
-  const sayilar = await kullanimSayilari(tx, kurumId);
-  const mevcut = sayilar[LIMIT_ROLLERI[limit]];
+  const mevcut =
+    limit === 'max_sube'
+      ? await subeSayisi(tx, kurumId)
+      : (await kullanimSayilari(tx, kurumId))[LIMIT_ROLLERI[limit]];
   if (mevcut + ek > sinir) {
     throw planLimitiHatasi({ limit, mevcut, ust_sinir: sinir });
   }

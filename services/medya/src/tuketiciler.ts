@@ -1,4 +1,5 @@
 import {
+  abonelikAbonelikDegistiV1,
   hesapKullaniciSilindiV1,
   hesapKurumDegistiV1,
   ogrenmeSoruCozulduV1,
@@ -20,6 +21,15 @@ import type { NatsConnection } from 'nats';
 import { kullaniciSilindi } from './kvkk.js';
 
 export const KURUM_KAPANMA_SILME_GUN = 90;
+
+/** Plan kotasi `-1` (sinirsiz) ise saklanan deger: `bigint` ve `float8` icinde kayipsiz en buyuk tam sayi. */
+export const SINIRSIZ_KOTA_BAYT = Number.MAX_SAFE_INTEGER;
+/**
+ * Etkin abonelik yokken (`askida`/`sona_erdi`/`iptal`) gecerli kota: `api` tarafindaki ucretsiz katmanin
+ * `medya_kota_bayt` degeriyle ayni (`modules/abonelik/ortak.ts: UCRETSIZ_KATMAN`); `api` etkin abonelik yokken limitleri oyle uygular.
+ */
+export const UCRETSIZ_KATMAN_KOTA_BAYT = 1_073_741_824;
+const ETKIN_ABONELIK_DURUMLARI = ['deneme', 'aktif', 'odeme_bekliyor', 'ek_sure'];
 
 type Log = TuketiciBaglami['log'];
 
@@ -117,6 +127,35 @@ async function kurumDegisti(
 }
 
 /**
+ * `abonelik.abonelik.degisti.v1` -> kurumun plan kotasi (`medya_kota_bayt`), `plan_kodu`, `abonelik_durumu`.
+ * Etkin abonelik (deneme/aktif/odeme_bekliyor/ek_sure) planin kotasini, degilse ucretsiz katman kotasini uygular
+ * (`api` ile ayni kural). Kurum durumu (`durum`) bu olayla degismez. Daha eski olay kopyayi geri almaz
+ * (`abonelik_son_olay_at`). Mevcut dosyalar silinmez: kota dusunce yalniz yeni yukleme 413 alir.
+ */
+async function abonelikDegisti(
+  tx: Tx,
+  olay: ReturnType<typeof abonelikAbonelikDegistiV1.parse>,
+): Promise<void> {
+  const { durum, plan_kodu, limitler } = olay.data;
+  const etkin = ETKIN_ABONELIK_DURUMLARI.includes(durum);
+  const kota = !etkin
+    ? UCRETSIZ_KATMAN_KOTA_BAYT
+    : limitler.medya_kota_bayt < 0
+      ? SINIRSIZ_KOTA_BAYT
+      : limitler.medya_kota_bayt;
+  await tx.execute(sql`
+    insert into medya.kurum_kopyalari
+      (kurum_id, plan_kodu, abonelik_durumu, medya_kota_bayt, abonelik_son_olay_at)
+    values (${olay.kurumId}, ${plan_kodu}, ${durum}, ${kota}, ${olay.occurredAt}::timestamptz)
+    on conflict (kurum_id) do update
+      set plan_kodu = excluded.plan_kodu, abonelik_durumu = excluded.abonelik_durumu,
+          medya_kota_bayt = excluded.medya_kota_bayt, abonelik_son_olay_at = excluded.abonelik_son_olay_at,
+          updated_at = now()
+    where medya.kurum_kopyalari.abonelik_son_olay_at is null
+       or medya.kurum_kopyalari.abonelik_son_olay_at <= excluded.abonelik_son_olay_at`);
+}
+
+/**
  * Soru saklama kurali (docs/schema/medya.md kural 3-4). Sira bagimsizligi: dosyanin `saklama_olay_at`i son
  * uygulanan saklama olayinin `occurredAt`idir; daha eski bir olay (yeniden teslim, ters sira) durumu ezmez.
  * Silinmis dosyalara dokunulmaz. Daha guclu planlar (`kullanici_silindi`, `kurum_kapandi`, `birakildi`,
@@ -165,7 +204,7 @@ async function soruYenidenAcildi(
  * Tuketicileri baslatir (`medya.baglama`, `medya.saklama`, `medya.kopya`).
  *
  * `medya.kvkk` (yalniz `sistemDb` verilirse): `hesap.kullanici.silindi.v1` (kvkk.ts).
- * TODO: `abonelik.abonelik.degisti.v1` de henuz yok (kota `VARSAYILAN_KOTA_BAYT`).
+ * `medya.abonelik`: `abonelik.abonelik.degisti.v1` (plan kotasi). Kopya yoksa kota `VARSAYILAN_KOTA_BAYT`.
  */
 export async function tuketicileriBaslat(b: TuketiciBagimliliklari): Promise<Tuketici[]> {
   const ek = b.sonek ?? '';
@@ -194,7 +233,13 @@ export async function tuketicileriBaslat(b: TuketiciBagimliliklari): Promise<Tuk
     olaylar: [hesapKurumDegistiV1] as const,
     isle: (tx, olay) => kurumDegisti(tx, olay),
   });
-  const tuketiciler = [baglama, saklama, kopya];
+  const abonelik = await startConsumer({
+    ...ortak,
+    tuketici: `medya.abonelik${ek}`,
+    olaylar: [abonelikAbonelikDegistiV1] as const,
+    isle: (tx, olay) => abonelikDegisti(tx, olay),
+  });
+  const tuketiciler = [baglama, saklama, kopya, abonelik];
   if (b.sistemDb) {
     tuketiciler.push(
       await startConsumer({
