@@ -203,7 +203,7 @@ Yalnız platform ekibi (`apps/admin`; IP izin listesi `API_PLATFORM_IP_IZINLI`, 
 - **Askıya alma.** Admin > Kurumlar > kurum detayı > "Platform askısı" (neden yaz). Kurum kullanıcıları `403 kurum_askida` alır; ödeme/abonelik kaldırılmaz. Geri alma aynı yerden. Hesap askıya almada oturumlar iptal listesine (`iptal`) yazılır; erişim belirteçleri hemen düşer (ADR 0008).
 - **Taklit.** Admin > Kurumlar > kurum detayı > "Taklit et" (yalnız destek/yönetici, gerekçe ister). 15 dakika, yenilenemez, **salt okunur** (yazma `403 taklit_salt_okunur`; DB işlemi `READ ONLY`), IP kısıtlı, her istek denetlenir. Müşteri şikâyetini yeniden üretmek için kullan; veri değiştirme gerekiyorsa müşteriden izin al ve yetkili yoldan yap.
 - **Abonelik düzeltme** (kurumsal aktivasyon, deneme uzat, ek süre, plan değiştir, iptal, askıya al) aynı sayfadadır.
-- Yönetici ekleme (CLI): `pnpm --filter @kopru/api platform:yonetici-ekle -- <telefon|eposta> [--rol destek|yonetici] [--2fa-sifirla]`.
+- Yönetici ekleme (CLI): `pnpm --filter @kopru/api platform:yonetici-ekle -- <telefon> [--rol destek|yonetici] [--2fa-sifirla]`.
 
 ## Veritabanı geri yükleme
 
