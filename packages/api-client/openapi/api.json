@@ -8081,7 +8081,8 @@
                           "limit": {
                             "enum": [
                               "max_ogrenci",
-                              "max_ogretmen"
+                              "max_ogretmen",
+                              "max_sube"
                             ],
                             "type": "string"
                           },
@@ -25823,7 +25824,7 @@
             "description": "Default Response"
           }
         },
-        "summary": "Kurumun kademeleri (arsivlenmemis; sira, ad). Kademe hedefli odev/duyuru secimi icin; kisisel veri icermez.",
+        "summary": "Kurumun kademeleri (arsivlenmemis; sira, ad). Kademe hedefli odev/duyuru secimi icin; kisisel veri icermez. Ogrenci yalniz uyesi oldugu gruplarin kademelerini gorur (`kendi` kapsami).",
         "tags": [
           "hesap"
         ]

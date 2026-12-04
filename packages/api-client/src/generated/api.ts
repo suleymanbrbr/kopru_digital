@@ -3301,7 +3301,7 @@ export interface paths {
                             };
                             limit_asimlari: {
                                 /** @enum {string} */
-                                limit: "max_ogrenci" | "max_ogretmen";
+                                limit: "max_ogrenci" | "max_ogretmen" | "max_sube";
                                 mevcut: number;
                                 ust_sinir: number;
                             }[];
@@ -10553,7 +10553,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Kurumun kademeleri (arsivlenmemis; sira, ad). Kademe hedefli odev/duyuru secimi icin; kisisel veri icermez. */
+        /** Kurumun kademeleri (arsivlenmemis; sira, ad). Kademe hedefli odev/duyuru secimi icin; kisisel veri icermez. Ogrenci yalniz uyesi oldugu gruplarin kademelerini gorur (`kendi` kapsami). */
         get: {
             parameters: {
                 query?: never;
