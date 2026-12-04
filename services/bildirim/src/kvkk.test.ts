@@ -132,6 +132,37 @@ describe.skipIf(dbYok())(
       expect(s?.durum).toBe('silindi');
     });
 
+    it('disa aktarma: yazdigi duyurularin ekleri (ad, tur, boyut); baskasinin duyuru eki gelmez', async () => {
+      const { a, b } = await veriKur();
+      const ekle = async (yazar: string, ad: string, boyut: number) => {
+        const duyuruId = uuidv7();
+        const dosyaId = uuidv7();
+        await o.sistem`insert into bildirim.duyurular (id, kurum_id, baslik, govde, hedef_turu, hedef_id, yazar_id)
+                       values (${duyuruId}, ${a.kurumId}, 'B', 'G', 'kurum', ${a.kurumId}, ${yazar})`;
+        await o.sistem`insert into bildirim.medya_dosya_kopyalari (id, kurum_id, sahip_kullanici_id, tur, durum, mime_tipi, boyut_bayt, kaynak_olay_id)
+                       values (${dosyaId}, ${a.kurumId}, ${a.kullaniciId}, 'duyuru_eki', 'hazir', 'application/pdf', ${boyut}, ${uuidv7()})`;
+        await o.sistem`insert into bildirim.duyuru_ekleri (id, kurum_id, duyuru_id, medya_dosya_id, sira, ad)
+                       values (${uuidv7()}, ${a.kurumId}, ${duyuruId}, ${dosyaId}, 0, ${ad})`;
+      };
+      await ekle(a.uyelikId, 'program.pdf', 1234);
+      await ekle(b.uyelikId, 'baskasi.pdf', 99);
+      const v = await withTenant(o.app, { kurumId: a.kurumId, kullaniciId: a.kullaniciId }, (tx) =>
+        kvkkVeri(tx, {
+          kurum_id: a.kurumId,
+          kullanici_id: a.kullaniciId,
+          uyelik_idleri: [a.uyelikId],
+        }),
+      );
+      expect(v.duyuru_ekleri).toHaveLength(1);
+      expect(v.duyuru_ekleri?.[0]).toMatchObject({
+        ad: 'program.pdf',
+        mime_tipi: 'application/pdf',
+        durum: 'hazir',
+      });
+      expect(Number(v.duyuru_ekleri?.[0]?.boyut_bayt)).toBe(1234);
+      expect(JSON.stringify(v)).not.toContain('baskasi.pdf');
+    });
+
     it('disa aktarma: yalniz kullanicinin kendi verisi (kurum baglaminda RLS)', async () => {
       const { a, b } = await veriKur();
       const v = await withTenant(o.app, { kurumId: a.kurumId, kullaniciId: a.kullaniciId }, (tx) =>
@@ -144,6 +175,7 @@ describe.skipIf(dbYok())(
       expect(v.cihazlar).toHaveLength(1);
       expect(v.bildirimler).toHaveLength(1);
       expect(v.tercihler).toHaveLength(1);
+      expect(v.duyuru_ekleri).toHaveLength(0);
       expect(JSON.stringify(v)).not.toContain('ExponentPushToken');
       const baskasi = await withTenant(
         o.app,

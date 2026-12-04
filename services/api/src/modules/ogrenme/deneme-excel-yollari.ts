@@ -7,7 +7,13 @@ import {
   errorCodes,
   type DenemeSatirHatasi,
 } from '@kopru/contracts';
-import { AppError, withTenant, type ServicePlugin, type Tx } from '@kopru/service-kit';
+import {
+  AppError,
+  saltOkunurMu,
+  withTenant,
+  type ServicePlugin,
+  type Tx,
+} from '@kopru/service-kit';
 import { and, asc, eq } from 'drizzle-orm';
 
 import { gruplar, uyelikler } from '../../db/schema.js';
@@ -90,7 +96,26 @@ export const denemeExcelYollari: ServicePlugin = (app) => {
                   .where(and(eq(uyelikler.kurum_id, y.kurumId), ogrenciKosulu(tx, y, uyelikler.id)))
                   .orderBy(asc(uyelikler.gorunen_ad), asc(uyelikler.id))
               ).filter((u) => idler.includes(u.id));
-        return sablonUret(kural, uyeler);
+        const buf = await sablonUret(kural, uyeler);
+        // Indirme denetim kaydina duser (`rapor.disa_aktar` ile ayni desen). Kisisel veri girmez: yalniz kural,
+        // grup kimligi ve on dolu satir sayisi. Taklit (salt okunur) islemde yazilmaz; kaydi `taklit.istek` tutar.
+        if (!saltOkunurMu()) {
+          await denemeDenetimiYaz(
+            tx,
+            y,
+            request.ip,
+            'deneme.sablon_indir',
+            'kurum',
+            y.kurumId,
+            null,
+            {
+              kural_kodu: kod,
+              grup_id: grup_id ?? null,
+              satir_sayisi: uyeler.length,
+            },
+          );
+        }
+        return buf;
       });
       return reply
         .header('content-type', XLSX_TURU)

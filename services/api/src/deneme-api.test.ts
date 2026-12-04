@@ -1086,6 +1086,30 @@ describe.skipIf(dbYok())('deneme API: kural, giris, onay, toplu, Excel, gelisim'
       expect(
         (await istek('GET', s.k.kurumId, ogr.token, '/denemeler/sablon.xlsx?kural=tyt')).statusCode,
       ).toBe(403);
+
+      // Basarili indirmeler (grupla ve grupsuz) denetim kaydina duser; reddedilenler (404, 403) kayit
+      // birakmaz; kayitta ad/ogrenci_no gibi kisisel veri yoktur.
+      const kayitlar = await sistem<
+        {
+          aktor_kullanici_id: string;
+          hedef_turu: string;
+          hedef_id: string;
+          sonra: Record<string, unknown>;
+        }[]
+      >`select aktor_kullanici_id, hedef_turu, hedef_id, sonra from hesap.denetim_kayitlari
+         where kurum_id = ${s.k.kurumId} and eylem = 'deneme.sablon_indir' order by created_at`;
+      expect(kayitlar).toHaveLength(2);
+      expect(kayitlar[0]).toMatchObject({
+        hedef_turu: 'kurum',
+        hedef_id: s.k.kurumId,
+        sonra: { kural_kodu: 'tyt', grup_id: s.grup.id, satir_sayisi: 3 },
+      });
+      expect(kayitlar[1]?.sonra).toMatchObject({
+        kural_kodu: 'tyt',
+        grup_id: null,
+        satir_sayisi: 0,
+      });
+      expect(JSON.stringify(kayitlar.map((r) => r.sonra))).not.toMatch(/@|\+90|1000|1001/);
     });
 
     it('gecerli yukleme: ogrenci_id ve ogrenci_no ile esleme; puansiz satir atlanir; olaylar yazilir', async () => {

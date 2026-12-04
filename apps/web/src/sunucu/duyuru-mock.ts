@@ -217,6 +217,17 @@ function tohumla(kurumId: string): MockDuyuru[] {
           okundu_at: iso(mockSimdi() - (60 + i * 15) * DK),
         })),
       }),
+      yap(14, 5 * SA, {
+        hedef_turu: 'kademe',
+        // hesap-mock kademe listesi: 9. Sinif.
+        hedef_id: '00000000-0000-4000-8000-000000000009',
+        ...benim,
+        baslik: 'Kademe veli toplantısı',
+        govde: 'Dokuzuncu sınıf kademesi için dönem sonu bilgilendirmesi yapılacaktır.',
+        hedef_roller: ['ogrenci'],
+        alici_sayisi: 9,
+        okunan_sayisi: 2,
+      }),
     );
   }
   return liste;
