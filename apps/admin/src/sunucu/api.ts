@@ -1,7 +1,6 @@
 import { istemciIpBasliklari } from './istemci-ip';
 import {
   mockCikis,
-  mockEpostaGiris,
   mockErisimAl,
   mockKodDogrula,
   mockKodIste,
@@ -58,7 +57,7 @@ async function getir(
 
 // --- Giris ---------------------------------------------------------------------------------------
 
-export type GirisYolu = 'otp/gonder' | 'otp/dogrula' | 'eposta/giris';
+export type GirisYolu = 'otp/gonder' | 'otp/dogrula';
 
 export async function girisIstegi(
   yol: GirisYolu,
@@ -68,8 +67,7 @@ export async function girisIstegi(
   if (mockModu()) {
     const m = (k: string): string => (typeof govde[k] === 'string' ? govde[k] : '');
     if (yol === 'otp/gonder') return mockKodIste(m('telefon'));
-    if (yol === 'otp/dogrula') return mockKodDogrula(m('telefon'), m('kod'));
-    return mockEpostaGiris(m('eposta'), m('parola'));
+    return mockKodDogrula(m('telefon'), m('kod'));
   }
   return getir(`${apiAdresi()}/auth/${yol}`, { yontem: 'POST', govde, gelen });
 }

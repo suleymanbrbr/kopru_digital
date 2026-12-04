@@ -13,27 +13,20 @@ export type { MockYanit };
 
 /**
  * Yonetim panelinin mock arka ucu (`NEXT_PUBLIC_API_MOCK=1`): giris, ikinci adim, kurumlar, taklit, denetim,
- * saglik, mesajlar, mufredat ve motivasyon. Sabitler: telefon kodu `123456`, e-posta parolasi `parola1234`;
- * `500...` telefon / `yok@` e-posta platform rolsuz, `502...` / `ip@` IP izin listesi disinda, `501...` / `destek@` destek, digerleri yonetici.
+ * saglik, mesajlar, mufredat ve motivasyon. Sabitler: telefon kodu `123456`;
+ * `500...` telefon platform rolsuz, `502...` IP izin listesi disinda, `501...` destek, digerleri yonetici.
  */
 
 export const MOCK_KOD = '123456';
-export const MOCK_PAROLA = 'parola1234';
 const TAKLIT_OMRU_MS = 15 * 60 * 1000;
 
 // --- Giris --------------------------------------------------------------------------------------
 
-function rolBelirle(anahtar: string, tur: 'telefon' | 'eposta'): MockRol {
-  if (tur === 'telefon') {
-    const s = anahtar.replace(/\D/g, '').replace(/^90/, '').replace(/^0/, '');
-    if (s.startsWith('500')) return 'yok';
-    if (s.startsWith('502')) return 'ip';
-    if (s.startsWith('501')) return 'destek';
-    return 'yonetici';
-  }
-  if (anahtar.startsWith('yok@')) return 'yok';
-  if (anahtar.startsWith('ip@')) return 'ip';
-  if (anahtar.startsWith('destek@')) return 'destek';
+function rolBelirle(telefon: string): MockRol {
+  const s = telefon.replace(/\D/g, '').replace(/^90/, '').replace(/^0/, '');
+  if (s.startsWith('500')) return 'yok';
+  if (s.startsWith('502')) return 'ip';
+  if (s.startsWith('501')) return 'destek';
   return 'yonetici';
 }
 
@@ -59,12 +52,7 @@ function oturumAc(rol: MockRol): MockYanit {
 
 export function mockKodDogrula(telefon: string, kod: string): MockYanit {
   if (kod !== MOCK_KOD) return hata(400, 'kod_gecersiz', 'Kod geçersiz veya süresi dolmuş.');
-  return oturumAc(rolBelirle(telefon, 'telefon'));
-}
-
-export function mockEpostaGiris(eposta: string, parola: string): MockYanit {
-  if (parola !== MOCK_PAROLA) return hata(401, 'unauthorized', 'Oturum açılamadı.');
-  return oturumAc(rolBelirle(eposta.toLowerCase(), 'eposta'));
+  return oturumAc(rolBelirle(telefon));
 }
 
 /** `mock-oturum.<id>` -> erisim belirteci (`mock-erisim.<id>`); gecersizse `null`. */

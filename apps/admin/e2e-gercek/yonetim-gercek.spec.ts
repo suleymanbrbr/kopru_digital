@@ -1,6 +1,14 @@
 import { expect, test } from '@playwright/test';
 
-import { ekran, epostaIleGir, ikinciAdimKur, menuGit, ortam, yeniKod } from './yardimcilar';
+import {
+  ekran,
+  ikinciAdimKur,
+  menuGit,
+  ortam,
+  sonOtpKodu,
+  telefonIleGir,
+  yeniKod,
+} from './yardimcilar';
 
 /** İlk testte kurulan yönetici 2FA anahtarı (testler sırayla ve aynı süreçte çalışır). */
 let yoneticiSir = '';
@@ -15,14 +23,13 @@ test('yönetici: giriş → 2FA → kurum → modül → denetim → taklit → 
   page,
 }) => {
   const yonetici = ortam('GERCEK_YONETICI');
-  const parola = ortam('GERCEK_PAROLA');
   const kurum = ortam('GERCEK_KURUM1');
 
   await page.goto('/giris');
   await expect(page.getByRole('heading', { name: 'Platform girişi' })).toBeVisible();
   await ekran(page, 'giris');
 
-  await epostaIleGir(page, yonetici, parola);
+  await telefonIleGir(page, yonetici);
 
   // 2FA olmadan müfredat/motivasyon uçları servislerde kapalı (`plat_2fa_exp` yok; BFF ek kapı koymaz).
   const motivasyon = await page.request.get('/api/platform/motivasyon/ayarlar');
@@ -145,10 +152,16 @@ test('belirteç: 2FA sonrası /auth/token plat_2fa_exp taşır; öncesinde servi
   const api = ortam('GERCEK_API_URL');
   const mot = ortam('GERCEK_MOTIVASYON_URL');
   const json = { 'content-type': 'application/json' };
-  const giris = await fetch(`${api}/auth/eposta/giris`, {
+  const telefon = ortam('GERCEK_BELIRTEC');
+  await fetch(`${api}/auth/otp/gonder`, {
     method: 'POST',
     headers: json,
-    body: JSON.stringify({ eposta: ortam('GERCEK_BELIRTEC'), parola: ortam('GERCEK_PAROLA') }),
+    body: JSON.stringify({ telefon }),
+  });
+  const giris = await fetch(`${api}/auth/otp/dogrula`, {
+    method: 'POST',
+    headers: json,
+    body: JSON.stringify({ telefon, kod: await sonOtpKodu(telefon) }),
   });
   const oturum = ((await giris.json()) as { oturum_belirteci: string }).oturum_belirteci;
   const token = async () => {
@@ -206,7 +219,7 @@ test('belirteç: 2FA sonrası /auth/token plat_2fa_exp taşır; öncesinde servi
 
 test('yönetici: abonelik düzeltmesi ve platform askısı', async ({ page }) => {
   const kurum = ortam('GERCEK_KURUM2');
-  await epostaIleGir(page, ortam('GERCEK_YONETICI'), ortam('GERCEK_PAROLA'));
+  await telefonIleGir(page, ortam('GERCEK_YONETICI'));
   await page.getByLabel('Doğrulama kodu').fill(await yeniKod(yoneticiSir));
   await page.getByRole('button', { name: 'Doğrula', exact: true }).click();
   await expect(page).toHaveURL(/\/kurumlar$/);
@@ -279,7 +292,7 @@ test('yönetici: abonelik düzeltmesi ve platform askısı', async ({ page }) =>
 });
 
 test('yönetici: müfredat editörü (taslak → işlemler → fark → yayın)', async ({ page }) => {
-  await epostaIleGir(page, ortam('GERCEK_YONETICI'), ortam('GERCEK_PAROLA'));
+  await telefonIleGir(page, ortam('GERCEK_YONETICI'));
   // Aynı kullanıcı, yeni oturum: 2FA kuruluydu, kod girişi (aynı TOTP adımı tekrar kullanılamaz: sonraki adım)
   await page.getByLabel('Doğrulama kodu').fill(await yeniKod(yoneticiSir));
   await page.getByRole('button', { name: 'Doğrula', exact: true }).click();
@@ -342,7 +355,7 @@ test('yönetici: müfredat editörü (taslak → işlemler → fark → yayın)'
 test('yönetici: motivasyon ayarları (düzenle → uyarı → doğrulama hatası → geri al)', async ({
   page,
 }) => {
-  await epostaIleGir(page, ortam('GERCEK_YONETICI'), ortam('GERCEK_PAROLA'));
+  await telefonIleGir(page, ortam('GERCEK_YONETICI'));
   await page.getByLabel('Doğrulama kodu').fill(await yeniKod(yoneticiSir));
   await page.getByRole('button', { name: 'Doğrula', exact: true }).click();
   await expect(page).toHaveURL(/\/kurumlar$/);
@@ -394,7 +407,7 @@ test('yönetici: motivasyon ayarları (düzenle → uyarı → doğrulama hatas�
 
 test('görünüm: koyu tema ve mobil genişlik', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
-  await epostaIleGir(page, ortam('GERCEK_YONETICI'), ortam('GERCEK_PAROLA'));
+  await telefonIleGir(page, ortam('GERCEK_YONETICI'));
   await page.getByLabel('Doğrulama kodu').fill(await yeniKod(yoneticiSir));
   await page.getByRole('button', { name: 'Doğrula', exact: true }).click();
   await expect(page).toHaveURL(/\/kurumlar$/);
@@ -414,8 +427,7 @@ test('destek rolü: salt okur; platform rolü olmayan hesap açık hata görür'
   page,
   browser,
 }) => {
-  const parola = ortam('GERCEK_PAROLA');
-  await epostaIleGir(page, ortam('GERCEK_DESTEK'), parola);
+  await telefonIleGir(page, ortam('GERCEK_DESTEK'));
   await ikinciAdimKur(page);
   await menuGit(page, 'Kurumlar');
   const gezinme = page.getByRole('navigation', { name: 'Ana gezinme' });
@@ -436,9 +448,10 @@ test('destek rolü: salt okur; platform rolü olmayan hesap açık hata görür'
   const baglam = await browser.newContext();
   const sayfa = await baglam.newPage();
   await sayfa.goto(`${test.info().project.use.baseURL ?? ''}/giris`);
-  await sayfa.getByRole('tab', { name: 'E-posta' }).click();
-  await sayfa.getByLabel('E-posta adresi').fill(`sahip1-${ortam('GERCEK_RUN')}@example.com`);
-  await sayfa.getByLabel('Parola').fill(parola);
+  const sahip = ortam('GERCEK_SAHIP1');
+  await sayfa.getByLabel('Telefon numarası').fill(sahip);
+  await sayfa.getByRole('button', { name: 'Kod gönder' }).click();
+  await sayfa.getByLabel('SMS ile gelen 6 haneli kod').fill(await sonOtpKodu(sahip));
   await sayfa.getByRole('button', { name: 'Giriş yap' }).click();
   await expect(sayfa.getByRole('heading', { name: 'Platform yetkiniz yok' })).toBeVisible();
   await ekran(sayfa, 'yetki-yok');

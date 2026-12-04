@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Platform paneli GERCEK denemesi: api + motivasyon + admin (mock kapali) ayaga kalkar, tohum atilir ve
 # Playwright akislari (giris, 2FA, kurum, modul, denetim, taklit, saglik, mesaj, mufredat, motivasyon,
-# koyu tema, mobil, destek rolu) gercekten yapilir; ekran goruntuleri apps/admin/docs/ekranlar/ altina yazilir.
+# koyu tema, mobil, destek rolu; giris telefon OTP ile, kod api logundan okunur) gercekten yapilir; ekran goruntuleri apps/admin/docs/ekranlar/ altina yazilir.
 #
 # On kosul (repo kokunden): Docker'da kopru-postgres-1 (5433) ve kendi NATS konteynerin:
 #   docker run -d --name kopru-nats-u1 -p 4243:4222 nats:2 -js
@@ -46,6 +46,7 @@ export API_DATABASE_SISTEM_URL="postgres://api_sistem:api_sistem@localhost:5433/
 export API_APP_PASSWORD=api_app API_SISTEM_PASSWORD=api_sistem
 export API_PORT API_PUBLIC_URL="http://localhost:$API_PORT"
 export API_PLATFORM_IP_IZINLI=127.0.0.1/32,::1/128
+export API_TRUST_PROXY=127.0.0.1/32,::1/128 # tohum betigi OTP hiz sinirina takilmasin (X-Forwarded-For)
 export MOTIVASYON_DATABASE_OWNER_URL="postgres://postgres:postgres@localhost:5433/$DB_MOT"
 export MOTIVASYON_APP_PASSWORD=motivasyon_app MOTIVASYON_SISTEM_PASSWORD=motivasyon_sistem
 export MOTIVASYON_DATABASE_URL="postgres://motivasyon_app:motivasyon_app@localhost:5433/$DB_MOT"
@@ -76,7 +77,7 @@ for i in $(seq 1 30); do
 done
 
 adim "Tohum (okul sahipleri, platform yoneticisi ve destek)"
-(cd "$KOK" && bash apps/admin/scripts/gercek-tohum.sh >"$TMP/tohum.env" 2>/dev/null)
+(cd "$KOK" && API_LOG="$TMP/api.log" bash apps/admin/scripts/gercek-tohum.sh >"$TMP/tohum.env" 2>/dev/null)
 cat "$TMP/tohum.env"
 
 adim "Admin (gercek mod) build + start"
@@ -93,5 +94,5 @@ set -a
 # shellcheck disable=SC1090
 . "$TMP/tohum.env"
 set +a
-export GERCEK_MOTIVASYON_URL="http://localhost:$MOT_PORT" GERCEK_API_URL="http://localhost:$API_PORT" E2E_ADMIN_PORT="$ADMIN_PORT"
+export GERCEK_MOTIVASYON_URL="http://localhost:$MOT_PORT" GERCEK_API_URL="http://localhost:$API_PORT" GERCEK_API_LOG="$TMP/api.log" E2E_ADMIN_PORT="$ADMIN_PORT"
 (cd "$KOK/apps/admin" && pnpm exec playwright test --config playwright.gercek.config.ts)

@@ -34,10 +34,6 @@ for (const tema of ['light', 'dark'] as const) {
       expect(await ihlaller(page)).toEqual([]);
       await tasmaYok(page);
 
-      await page.getByRole('tab', { name: 'E-posta' }).click();
-      expect(await ihlaller(page)).toEqual([]);
-
-      await page.getByRole('tab', { name: 'Telefon' }).click();
       await girisYap(page);
       await expect(page.getByRole('button', { name: 'Kurulumu başlat' })).toBeVisible();
       expect(await ihlaller(page)).toEqual([]);

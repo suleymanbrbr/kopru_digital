@@ -1,13 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import {
-  durumuSifirla,
-  mockEpostaGiris,
-  mockErisimAl,
-  mockKodDogrula,
-  mockPlatform,
-  MOCK_KOD,
-} from '.';
+import { durumuSifirla, mockErisimAl, mockKodDogrula, mockPlatform, MOCK_KOD } from '.';
 
 interface Yanit {
   durum: number;
@@ -37,9 +30,8 @@ beforeEach(() => {
 });
 
 describe('mock giriş', () => {
-  it('yanlış kod 400 kod_gecersiz, yanlış parola 401', () => {
+  it('yanlış kod 400 kod_gecersiz', () => {
     expect(kod(mockKodDogrula('532 123 45 67', '000000'))).toBe('kod_gecersiz');
-    expect(mockEpostaGiris('a@b.com', 'yanlis').durum).toBe(401);
   });
 });
 
