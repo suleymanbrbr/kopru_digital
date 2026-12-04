@@ -28,7 +28,7 @@ import { goreliZaman } from '@/lib/bildirim/zaman';
 import { cn } from '@/lib/cn';
 import { duyuruHedefEtiketi } from '@/lib/duyuru/etiket';
 import { useDuyuruYonetimi, useDuyurularim } from '@/lib/duyuru/veri';
-import { useGruplar } from '@/lib/operasyon-verisi';
+import { useGruplar, useKademeler } from '@/lib/operasyon-verisi';
 import { izinli } from '@/lib/yetki';
 
 type Gorunum = 'gelen' | 'yonetim';
@@ -292,6 +292,7 @@ const DURUM_TONU = { taslak: 'notr', yayinda: 'basari', arsiv: 'uyari' } as cons
 function YonetimListesi({ kurumId }: { kurumId: string }) {
   const sorgu = useDuyuruYonetimi(kurumId, undefined, true);
   const gruplar = useGruplar(kurumId);
+  const kademeler = useKademeler(kurumId);
   const ogeler = sorgu.data?.pages.flatMap((s) => s.ogeler) ?? [];
 
   return (
@@ -315,7 +316,13 @@ function YonetimListesi({ kurumId }: { kurumId: string }) {
         <>
           <ul>
             {ogeler.map((d) => (
-              <YonetimSatiri key={d.id} duyuru={d} kurumId={kurumId} grupAdlari={gruplar.adlar} />
+              <YonetimSatiri
+                key={d.id}
+                duyuru={d}
+                kurumId={kurumId}
+                grupAdlari={gruplar.adlar}
+                kademeAdlari={kademeler.adlar}
+              />
             ))}
           </ul>
           <DahaFazla
@@ -333,10 +340,12 @@ function YonetimSatiri({
   duyuru: d,
   kurumId,
   grupAdlari,
+  kademeAdlari,
 }: {
   duyuru: Duyuru;
   kurumId: string;
   grupAdlari: ReadonlyMap<string, { etiket: string }>;
+  kademeAdlari: ReadonlyMap<string, string>;
 }) {
   const zaman = d.yayin_at ?? d.created_at;
   return (
@@ -351,7 +360,8 @@ function YonetimSatiri({
             {d.sabit ? <Rozet>{t('duyurular.sabit')}</Rozet> : null}
           </span>
           <span className="mt-0.5 block text-xs text-metin-ikincil">
-            {duyuruHedefEtiketi(d, grupAdlari)} · <time dateTime={zaman}>{goreliZaman(zaman)}</time>
+            {duyuruHedefEtiketi(d, grupAdlari, kademeAdlari)} ·{' '}
+            <time dateTime={zaman}>{goreliZaman(zaman)}</time>
           </span>
         </span>
         <span className="flex shrink-0 items-center gap-3">

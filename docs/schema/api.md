@@ -462,7 +462,7 @@ Olaylar: yok. Değişiklik `pv` sürümünü artırır.
 
 **Sürüm 13** (12 → 13, motivasyon yazma izinleri; `motivasyon` servisi karar için kullanır): `oyunlastirma.yaz` (**yalnız öğrenci `kendi`**: odak, karakter, kozmetik, rozet vitrini; sahip/yönetici de yazamaz), `oyunlastirma.yildiz.ver` (öğretmen `grup`; sahip/yönetici `kurum`) ve `oyunlastirma.seri.duraklat` (aynı). Üçü de `oyunlastirma` modülüne bağlıdır; veli hiçbirinde yok. Daha önce bu kararlar rol + kapsamla veriliyordu; sonuç değişmedi.
 
-**Panel Excel denetimi:** `GET /v1/ogrenme/kurumlar/{kurum_id}/rapor/disa-aktar` başarılı olunca `hesap.denetim_kayitlari`na `eylem = 'rapor.disa_aktar'`, `hedef_turu = 'kurum'`, `hedef_id = kurum_id`, `sonra = { rapor: 'panel', donem_gun, kapsam, grup_sayisi, ogretmen_sayisi }` yazılır (aktör, zaman ve IP kolonlarıyla). Ad, telefon, e-posta girmez. Finans Excel'i (`finans.disa_aktar`) zaten kayda yazıyordu.
+**Panel Excel denetimi:** `GET /v1/ogrenme/kurumlar/{kurum_id}/rapor/disa-aktar` başarılı olunca `hesap.denetim_kayitlari`na `eylem = 'rapor.disa_aktar'`, `hedef_turu = 'kurum'`, `hedef_id = kurum_id`, `sonra = { rapor: 'panel', donem_gun, kapsam, grup_sayisi, ogretmen_sayisi }` yazılır (aktör, zaman ve IP kolonlarıyla). Ad, telefon, e-posta girmez. Finans Excel'i (`finans.disa_aktar`) zaten kayda yazıyordu. **Deneme Excel şablonu:** `GET .../denemeler/sablon.xlsx` başarılı olunca `eylem = 'deneme.sablon_indir'`, `hedef_turu = 'kurum'`, `hedef_id = kurum_id`, `sonra = { kural_kodu, grup_id, satir_sayisi }` yazılır (grup öğrenci adlarıyla ön dolu olabilir; ad/numara kayda girmez; taklitte yazılmaz).
 
 ### Rıza (KVKK)
 

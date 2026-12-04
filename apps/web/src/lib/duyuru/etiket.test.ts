@@ -33,6 +33,13 @@ describe('duyuruHedefEtiketi ve yayinOnayMetni', () => {
     expect(duyuruHedefEtiketi({ hedef_turu: 'grup', hedef_id: 'x' }, adlar)).toBe('Grup');
     expect(duyuruHedefEtiketi({ hedef_turu: 'kurum', hedef_id: G }, adlar)).toBe('Tüm kurum');
     expect(duyuruHedefEtiketi({ hedef_turu: 'kademe', hedef_id: G }, adlar)).toBe('Kademe');
+    expect(
+      duyuruHedefEtiketi(
+        { hedef_turu: 'kademe', hedef_id: 'k1' },
+        adlar,
+        new Map([['k1', '9. Sınıf']]),
+      ),
+    ).toBe('Kademe: 9. Sınıf');
   });
 
   it('alici sayisi servisten geldiyse onay metnine eklenir; alinamadiysa eklenmez', () => {

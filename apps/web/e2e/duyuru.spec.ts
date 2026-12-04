@@ -333,6 +333,19 @@ test.describe('yonetici: tum kuruma duyuru (Mavi)', () => {
       page.getByTestId('duyuru-yonetim-satiri').filter({ hasText: 'Bayram programı' }),
     ).toContainText('Tüm kurum');
   });
+
+  test('kademe duyurusu: listede ve detayda kademe adi gorunur', async ({ page }) => {
+    await girisYap(page, 'Mavi Kule Kurs Merkezi');
+    await page.goto('/kurum-mavi/duyurular');
+    await page.getByRole('button', { name: 'Yönetim' }).click();
+    const satir = page
+      .getByTestId('duyuru-yonetim-satiri')
+      .filter({ hasText: 'Kademe veli toplantısı' });
+    await expect(satir).toContainText('Kademe: 9. Sınıf');
+    await satir.getByRole('link', { name: /Kademe veli toplantısı/ }).click();
+    const yonetim = page.getByTestId('duyuru-yonetim');
+    await expect(yonetim).toContainText('Kademe: 9. Sınıf');
+  });
 });
 
 test.describe('duyurular: dar ekran ve erisilebilirlik (Kuzey)', () => {
