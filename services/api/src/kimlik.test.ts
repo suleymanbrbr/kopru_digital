@@ -11,6 +11,7 @@ import {
   testServisi,
   tokenAl,
   yeniIp,
+  rizaKabulEt,
 } from './test/yardimcilar.js';
 
 describe.skipIf(dbYok())('kimlik: OTP, e-posta, JWT/JWKS', () => {
@@ -200,35 +201,27 @@ describe.skipIf(dbYok())('kimlik: OTP, e-posta, JWT/JWKS', () => {
     expect((await app.inject({ url: '/v1/hesap/ben' })).statusCode).toBe(401);
   });
 
-  it('e-posta + parola: kayit, giris, yanlis parola 401, ayni e-posta 409', async () => {
-    const eposta = `kisi${String(Date.now())}@example.com`;
-    const kayit = await app.inject({
-      method: 'POST',
-      url: '/auth/eposta/kayit',
-      payload: { eposta, parola: 'cok-gizli-parola', gorunen_ad: 'Ayşe Yılmaz' },
-    });
-    expect(kayit.statusCode).toBe(200);
-    expect(kayit.json<{ kullanici: { gorunen_ad: string } }>().kullanici.gorunen_ad).toBe(
-      'Ayşe Yılmaz',
-    );
-    const giris = await app.inject({
-      method: 'POST',
-      url: '/auth/eposta/giris',
-      payload: { eposta, parola: 'cok-gizli-parola' },
-    });
-    expect(giris.statusCode).toBe(200);
-    const kotu = await app.inject({
-      method: 'POST',
-      url: '/auth/eposta/giris',
-      payload: { eposta, parola: 'yanlis-parola-1' },
-    });
-    expect(kotu.statusCode).toBe(401);
-    const tekrar = await app.inject({
-      method: 'POST',
-      url: '/auth/eposta/kayit',
-      payload: { eposta, parola: 'cok-gizli-parola' },
-    });
-    expect(tekrar.statusCode).toBe(409);
+  it('e-posta/parola ve sosyal giris uclari yok (yalniz telefon OTP): 404', async () => {
+    // Kimlik dogrulamasi tanimsiz rotalarda da calisir (anonim istek 401); 404'u kimlikli istekle sinariz.
+    const g = await otpIleGiris(t);
+    const { accessToken } = await tokenAl(t, g.oturum);
+    await rizaKabulEt(t, accessToken);
+    for (const [method, url] of [
+      ['POST', '/auth/eposta/kayit'],
+      ['POST', '/auth/eposta/giris'],
+      ['POST', '/auth/sign-up/email'],
+      ['POST', '/auth/sign-in/email'],
+      ['POST', '/auth/sign-in/social'],
+      ['GET', '/auth/callback/google'],
+    ] as const) {
+      const yanit = await app.inject({
+        method,
+        url,
+        headers: bearer(accessToken),
+        payload: method === 'POST' ? {} : undefined,
+      });
+      expect(yanit.statusCode, `${method} ${url}`).toBe(404);
+    }
   });
 
   it('cikis sonrasi oturum belirteci ile token alinamaz', async () => {

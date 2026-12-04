@@ -19,6 +19,7 @@
 # Outbox sayilari icin `docker exec kopru-postgres-1 psql` kullanilir (DB adi: $DB, varsayilan kopru_p1_api).
 # Kullanim (repo kokunden): services/api/scripts/platform-akisi.sh
 set -euo pipefail
+. "$(dirname "$0")/otp-giris.sh"
 
 API="${API:-http://localhost:41510}"
 DB="${DB:-kopru_p1_api}"
@@ -31,15 +32,11 @@ sart() { if [ "$#" -ne 3 ]; then echo "BASARISIZ: sart 3 arguman ister, $# geldi
 durum() { curl -sS -o /dev/null -w '%{http_code}' -H 'content-type: application/json' "$@"; }
 sql() { docker exec kopru-postgres-1 psql -U postgres -d "$DB" -tAc "$1"; }
 
-kayit() { # $1 eposta $2 ad -> oturum belirteci
-  local govde
-  govde=$(jq -nc --arg e "$1" --arg p "$PAROLA" --arg a "$2" '{eposta:$e,parola:$p,gorunen_ad:$a}')
-  j -X POST "$API/auth/eposta/kayit" -d "$govde" | jq -r '.oturum_belirteci'
+kayit() { # $1 anahtar (e-posta bicimli; yalniz telefon uretmek icin) $2 ad -> oturum belirteci (telefon OTP, otp-giris.sh)
+  otp_oturum "$1" "${2:-}"
 }
-giris() { # $1 eposta -> yeni oturum belirteci
-  local govde
-  govde=$(jq -nc --arg e "$1" --arg p "$PAROLA" '{eposta:$e,parola:$p}')
-  j -X POST "$API/auth/eposta/giris" -d "$govde" | jq -r '.oturum_belirteci'
+giris() { # $1 anahtar -> yeni oturum belirteci (ayni kullanici, telefon OTP)
+  otp_oturum "$1"
 }
 token() { # $1 oturum belirteci, $2 (ops.) kurum_id -> erisim belirteci
   local govde
@@ -96,7 +93,7 @@ sart "hedef kendi takvimini okuyabiliyor" "$(PD GET "$DERSLER" "$HT")" 200
 adim "1) Platform yoneticisi ekle (betik; uretimde tek yol) ve giris"
 EY="yonetici$RUN@example.com"
 OY0=$(kayit "$EY" "Platform Yoneticisi")
-pnpm --silent --filter @kopru/api platform:yonetici-ekle -- "$EY" --rol yonetici
+pnpm --silent --filter @kopru/api platform:yonetici-ekle -- "$(otp_telefon "$EY")" --rol yonetici
 OY=$(giris "$EY"); AY=$(token "$OY")
 echo "belirtec plat claim'i: $(claims "$AY" | jq -r '.plat // "yok"')"
 sart "kimliksiz platform ucu" "$(durum "$API/platform/kurumlar")" 401
@@ -182,7 +179,7 @@ echo "$S2" | jq '{adet: (.kayitlar | length), ilk: .kayitlar[0].eylem}'
 echo "-- destek rolu: kurum okuma serbest, denetim/degisiklik yonetici isi"
 ED="destek$RUN@example.com"
 kayit "$ED" "Destek" >/dev/null
-pnpm --silent --filter @kopru/api platform:yonetici-ekle -- "$ED" --rol destek
+pnpm --silent --filter @kopru/api platform:yonetici-ekle -- "$(otp_telefon "$ED")" --rol destek
 OD=$(giris "$ED"); AD=$(token "$OD")
 SIRD=$(P POST /platform/ikinci-adim/kur "$AD" '{}' | jq -r '.sir')
 sart "destek 2FA onay" "$(PD POST /platform/ikinci-adim/onayla "$AD" "$(jq -nc --arg k "$(totp "$SIRD")" '{kod:$k}')")" 200

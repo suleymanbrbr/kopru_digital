@@ -35,8 +35,6 @@ describe.skipIf(dbYok())(
     const t = { service, sms };
     afterAll(() => service.stop());
 
-    const benzersiz = () => `${String(Date.now())}${String(Math.floor(Math.random() * 1e6))}`;
-
     it('otp/gonder: kayitli ve kayitsiz telefon ayni yanit; telefon basina saatte 5, sonra 429', async () => {
       const kayitli = rastgeleTelefon();
       await otpIleGiris(t, kayitli);
@@ -112,79 +110,6 @@ describe.skipIf(dbYok())(
         payload: { telefon, kod: dogru },
       });
       expect(son.statusCode).toBeGreaterThanOrEqual(400);
-    });
-
-    it('e-posta: kayitli ve kayitsiz adres ile yanlis parola ayni yanit; kayit tekrari adresi ifsa etmez', async () => {
-      const adres = `kayitli${benzersiz()}@example.com`;
-      const kayit = await app.inject({
-        method: 'POST',
-        url: '/auth/eposta/kayit',
-        remoteAddress: yeniIp(),
-        payload: { eposta: adres, parola: 'cok-gizli-parola' },
-      });
-      expect(kayit.statusCode).toBe(200);
-      const yanlisParola = await app.inject({
-        method: 'POST',
-        url: '/auth/eposta/giris',
-        remoteAddress: yeniIp(),
-        payload: { eposta: adres, parola: 'yanlis-parola-123' },
-      });
-      const yokAdres = await app.inject({
-        method: 'POST',
-        url: '/auth/eposta/giris',
-        remoteAddress: yeniIp(),
-        payload: { eposta: `yok${benzersiz()}@example.com`, parola: 'yanlis-parola-123' },
-      });
-      expect(yanlisParola.statusCode).toBe(401);
-      expect(yokAdres.statusCode).toBe(401);
-      const norm = (b: string) => b.replace(/"requestId":"[^"]+"/, '');
-      expect(norm(yanlisParola.body)).toBe(norm(yokAdres.body));
-
-      const tekrar = await app.inject({
-        method: 'POST',
-        url: '/auth/eposta/kayit',
-        remoteAddress: yeniIp(),
-        payload: { eposta: adres, parola: 'baska-parola-1234' },
-      });
-      const yeni = await app.inject({
-        method: 'POST',
-        url: '/auth/eposta/kayit',
-        remoteAddress: yeniIp(),
-        payload: { eposta: `yeni${benzersiz()}@example.com`, parola: 'baska-parola-1234' },
-      });
-      // Gelistirme/test kipi (EPOSTA_KAYIT_DOGRULAMALI kapali): kayitli adres 409 doner. Uretim kipinde ayni yanit
-      // verilir; bkz. `eposta-kayit-numaralandirma.test.ts` (S1-08).
-      expect(tekrar.body).not.toContain(
-        kayit.json<{ oturum_belirteci: string }>().oturum_belirteci,
-      );
-      expect(yeni.statusCode).toBe(200);
-      expect([200, 400, 409, 422]).toContain(tekrar.statusCode);
-    });
-
-    it('e-posta girisi: ayni hesaba 10+ yanlis deneme (farkli IPlerden) hesabi kilitler', async () => {
-      const adres = `kilit${benzersiz()}@example.com`;
-      const parola = 'cok-gizli-parola';
-      await app.inject({
-        method: 'POST',
-        url: '/auth/eposta/kayit',
-        remoteAddress: yeniIp(),
-        payload: { eposta: adres, parola },
-      });
-      for (let i = 0; i < 12; i++) {
-        await app.inject({
-          method: 'POST',
-          url: '/auth/eposta/giris',
-          remoteAddress: yeniIp(),
-          payload: { eposta: adres, parola: `yanlis-parola-${String(i)}` },
-        });
-      }
-      const dogru = await app.inject({
-        method: 'POST',
-        url: '/auth/eposta/giris',
-        remoteAddress: yeniIp(),
-        payload: { eposta: adres, parola },
-      });
-      expect(dogru.statusCode).toBe(429);
     });
 
     it('JWT: alg=none, imza hatasi, yanlis aud, suresi dolmus ve servis belirteci kullanici ucunda 401', async () => {

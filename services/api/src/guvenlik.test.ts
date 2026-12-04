@@ -1,4 +1,5 @@
 import { BellekIptalDeposu } from '@kopru/service-kit';
+import postgres from 'postgres';
 import { afterAll, describe, expect, it } from 'vitest';
 
 import { buildService } from './app.js';
@@ -24,7 +25,18 @@ describe.skipIf(dbYok())('guvenlik: sid iptal listesi ve e-posta dogrulama', () 
   );
   const t = { service, sms };
   const { app } = service;
-  afterAll(() => service.stop());
+  const sistem = postgres(urls.sistemUrl, { max: 2, onnotice: () => undefined });
+  afterAll(async () => {
+    await service.stop();
+    await sistem.end();
+  });
+
+  /** E-posta artik giris yontemi degil, profil alani: dogrulanmamis adresli telefon kullanicisi tohumlar. */
+  async function epostaliKullanici(adres: string): Promise<{ oturum: string }> {
+    const g = await otpIleGiris(t);
+    await sistem`update hesap.kullanicilar set eposta = ${adres} where id = ${g.kullaniciId}`;
+    return { oturum: g.oturum };
+  }
 
   const uyeliklerim = (token: string) =>
     app.inject({ url: '/v1/hesap/ben', headers: bearer(token) });
@@ -55,15 +67,15 @@ describe.skipIf(dbYok())('guvenlik: sid iptal listesi ve e-posta dogrulama', () 
     expect((app.iptal as BellekIptalDeposu).boyut).toBeGreaterThanOrEqual(1);
   });
 
-  it('e-posta kaydi dogrulama e-postasi yollar; baglantidaki belirtec adresi dogrular', async () => {
+  it('profildeki e-posta icin dogrulama e-postasi yollanir; baglantidaki belirtec adresi dogrular', async () => {
     const adres = `dogrula${String(Date.now())}@example.com`;
-    const kayit = await app.inject({
+    const { oturum } = await epostaliKullanici(adres);
+    const gonder = await app.inject({
       method: 'POST',
-      url: '/auth/eposta/kayit',
-      payload: { eposta: adres, parola: 'cok-gizli-parola' },
+      url: '/auth/eposta/dogrulama-gonder',
+      payload: { eposta: adres },
     });
-    expect(kayit.statusCode).toBe(200);
-    const oturum = kayit.json<{ oturum_belirteci: string }>().oturum_belirteci;
+    expect(gonder.statusCode).toBe(200);
     const token = (await tokenAl(t, oturum)).accessToken;
 
     const once = await app.inject({ url: '/v1/hesap/ben', headers: bearer(token) });
@@ -98,11 +110,7 @@ describe.skipIf(dbYok())('guvenlik: sid iptal listesi ve e-posta dogrulama', () 
 
   it('dogrulama yeniden gonder: kayitsiz adres de 200 doner (ifsa yok), kayitliya yeni e-posta gider', async () => {
     const adres = `yeniden${String(Date.now())}@example.com`;
-    await app.inject({
-      method: 'POST',
-      url: '/auth/eposta/kayit',
-      payload: { eposta: adres, parola: 'cok-gizli-parola' },
-    });
+    await epostaliKullanici(adres);
     const onceki = eposta.mesajlar.filter((m) => m.alici === adres).length;
     const yanit = await app.inject({
       method: 'POST',

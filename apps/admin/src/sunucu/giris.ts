@@ -34,7 +34,6 @@ const telefon = z.object({ telefon: z.string().min(7).max(20) });
 export const SEMALAR: Record<GirisYolu, Sema> = {
   'otp/gonder': telefon,
   'otp/dogrula': telefon.extend({ kod: z.string().min(4).max(10) }),
-  'eposta/giris': z.object({ eposta: z.email(), parola: z.string().min(1).max(128) }),
 };
 
 /**

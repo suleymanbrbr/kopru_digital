@@ -3,12 +3,11 @@
 #  (a) oturum belirteci donusumu: her yenilemede yeni belirtec, yenisi calisir (S1-11),
 #  (b) toleransta eski belirtec (yanit kaybi) guncel belirteci alir, tolerans sonrasi eski belirtec 401 + oturum iptal,
 #  (c) es zamanli yenilemeler ayni belirtece iner, oturum yasar,
-#  (d) e-posta kayit numaralandirma: kayitli ve kayitsiz adres ayni durum kodu ve govde, oturum yok (S1-08),
-#  (e) OTP gonder: kayitli ve kayitsiz telefon ayni govde.
+#  (d) OTP gonder: kayitli ve kayitsiz telefon ayni govde.
 # bash 3.2 uyumlu, tekrar calistirilabilir. Kullanim (repo kokunden):
 #   API=http://localhost:4140 API_LOG=/tmp/api4140.log services/api/scripts/guvenlik-akisi-3.sh
 # On kosul: api su ortamla calisiyor (ayri veritabani, NATS acik; OTP kodu log dosyasina yazilir):
-#   API_OTURUM_YENILEME_TOLERANS_SN=3 API_EPOSTA_KAYIT_DOGRULAMALI=true
+#   API_OTURUM_YENILEME_TOLERANS_SN=3
 set -euo pipefail
 
 API="${API:-http://localhost:4140}"
@@ -66,28 +65,7 @@ sart "dondurulmus eski belirtec (calinti senaryosu) 401" "$(yenile_durum "$O0")"
 sart "mesru taraf da dusurulur (aile iptali)" "$(yenile_durum "$O2")" 401
 sart "erisim belirteci aninda 401 (sid iptali)" "$(durum "$API/v1/hesap/ben" -H "authorization: Bearer $A1")" 401
 
-adim "E) E-posta kayit numaralandirma"
-E="kayitli${RUN}@example.com"
-G1=$(jq -nc --arg e "$E" '{eposta:$e,parola:"cok-gizli-parola"}')
-G2=$(jq -nc --arg e "$E" '{eposta:$e,parola:"baska-parola-12345"}')
-G3=$(jq -nc --arg e "yeni${RUN}@example.com" '{eposta:$e,parola:"cok-gizli-parola"}')
-kayit() {
-  local cikti
-  cikti=$(curl -sS -w ' %{http_code} %{time_total}s' -X POST -H 'content-type: application/json' -d "$1" "$API/auth/eposta/kayit")
-  echo "$cikti"
-}
-echo "ilk kayit  : $(kayit "$G1")"
-echo "ayni adres : $(kayit "$G2")"
-echo "yeni adres : $(kayit "$G3")"
-S2=$(durum -X POST -H 'content-type: application/json' -d "$G2" "$API/auth/eposta/kayit")
-S3=$(durum -X POST -H 'content-type: application/json' -d "$(jq -nc --arg e "yeni2${RUN}@example.com" '{eposta:$e,parola:"cok-gizli-parola"}')" "$API/auth/eposta/kayit")
-sart "kayitli ve kayitsiz adres ayni durum kodu" "$S2" "$S3"
-A=$(curl -sS -X POST -H 'content-type: application/json' -d "$G2" "$API/auth/eposta/kayit")
-B=$(curl -sS -X POST -H 'content-type: application/json' -d "$G3" "$API/auth/eposta/kayit")
-sart "kayitli ve kayitsiz adres ayni govde" "$A" "$B"
-sart "govde" "$A" '{"dogrulama_gerekli":true}'
-
-adim "F) OTP gonder: kayitli ve kayitsiz telefon ayni govde"
+adim "E) OTP gonder: kayitli ve kayitsiz telefon ayni govde"
 YOK="+90556$(printf '%07d' $((RANDOM * 10 + RANDOM % 10)))"
 R1=$(j -X POST "$API/auth/otp/gonder" -d "$(jq -nc --arg t "$TEL" '{telefon:$t}')")
 R2=$(j -X POST "$API/auth/otp/gonder" -d "$(jq -nc --arg t "$YOK" '{telefon:$t}')")

@@ -1,13 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
+. "$(dirname "$0")/otp-giris.sh"
 API="${API:-http://localhost:4110}"
 RUN="$RANDOM$RANDOM"
 H='content-type: application/json'
 E="s1-$RUN@example.com"
 UA='Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'
 
-echo "== kayit (iPhone Safari UA)"
-OT=$(curl -sS -XPOST $API/auth/eposta/kayit -H "$H" -H "user-agent: $UA" -d "{\"eposta\":\"$E\",\"parola\":\"cok-gizli-parola\",\"gorunen_ad\":\"S1 Deneme\"}" | jq -r .oturum_belirteci)
+echo "== giris (telefon OTP; iPhone Safari UA)"
+# Yardimci curl'u UA gondermez: UA'li giris icin ayni telefonu dogrudan curl ile dogrular.
+TEL=$(otp_telefon "$E")
+XFF="10.$((RANDOM % 250)).$((RANDOM % 250)).$((RANDOM % 250 + 1))"
+curl -sS -o /dev/null -XPOST $API/auth/otp/gonder -H "$H" -H "x-forwarded-for: $XFF" -d "{\"telefon\":\"$TEL\"}"
+sleep 1
+KOD=$(grep -F '[DEV SMS]' "$(otp_api_log)" | grep -F "$TEL" | tail -1 | jq -r '.dev_kod')
+OT=$(curl -sS -XPOST $API/auth/otp/dogrula -H "$H" -H "x-forwarded-for: $XFF" -H "user-agent: $UA" -d "{\"telefon\":\"$TEL\",\"kod\":\"$KOD\"}" | jq -r .oturum_belirteci)
 TOK=$(curl -sS -XPOST $API/auth/token -H "authorization: Bearer $OT" -H "$H" -d '{}' | jq -r .access_token)
 RID=$(curl -sS $API/v1/hesap/rizalar/guncel -H "authorization: Bearer $TOK" | jq -r '.metinler[0].id')
 curl -sS -o /dev/null -XPOST $API/v1/hesap/rizalar -H "authorization: Bearer $TOK" -H "$H" -d "{\"riza_metni_id\":\"$RID\"}"
@@ -17,7 +24,7 @@ KT=$(curl -sS -XPOST $API/auth/token -H "authorization: Bearer $OT" -H "$H" -d "
 echo "== oturumlar (beklenen: iPhone · Safari)"
 curl -sS $API/v1/hesap/oturumlar -H "authorization: Bearer $KT" | jq -c '.oturumlar[] | {cihaz, bu_oturum}'
 echo "== node UA ile giris (beklenen: cihaz null)"
-OT2=$(curl -sS -XPOST $API/auth/eposta/giris -H "$H" -H "user-agent: node" -d "{\"eposta\":\"$E\",\"parola\":\"cok-gizli-parola\"}" | jq -r .oturum_belirteci)
+OT2=$(otp_oturum "$E") # yardimci curl varsayilan UA ile gider (cihaz null)
 curl -sS $API/v1/hesap/oturumlar -H "authorization: Bearer $KT" | jq -c '.oturumlar[] | {cihaz}'
 
 echo "== bransler"

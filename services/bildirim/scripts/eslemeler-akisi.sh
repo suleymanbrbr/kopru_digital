@@ -45,6 +45,7 @@
 #   API=http://localhost:4781 BIL=http://localhost:4782 API_DB=kopru_api_b2 BIL_DB=kopru_bildirim_b2 \
 #   WORKER_LOG=/tmp/bildirim-worker-b2.log services/bildirim/scripts/eslemeler-akisi.sh
 set -euo pipefail
+. "$(dirname "$0")/../../api/scripts/otp-giris.sh"
 
 API="${API:-http://localhost:4781}"
 BIL="${BIL:-http://localhost:4782}"
@@ -73,7 +74,9 @@ yerel_at() { # $1 gun ofseti, $2 saat:dk -> ISO UTC (kuruma gore yerel anin UTC 
   python3 -c "import datetime,zoneinfo;z=zoneinfo.ZoneInfo('$TZ_K');d=(datetime.datetime.now(z)+datetime.timedelta(days=$1)).date();h,m=map(int,'$2'.split(':'));print(datetime.datetime(d.year,d.month,d.day,h,m,tzinfo=z).astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'))"
 }
 
-kayit() { j -X POST "$API/auth/eposta/kayit" -d "$(jq -nc --arg e "$1" --arg p "$PAROLA" --arg a "$2" '{eposta:$e,parola:$p,gorunen_ad:$a}')" | jq -r '.oturum_belirteci'; }
+kayit() { # $1 anahtar (e-posta bicimli; yalniz telefon uretmek icin) $2 ad -> oturum belirteci (telefon OTP, otp-giris.sh)
+  otp_oturum "$1" "${2:-}"
+}
 token() { j -X POST "$API/auth/token" -H "authorization: Bearer $1" -d "$(jq -nc --arg k "${2:-}" 'if $k == "" then {} else {kurum_id:$k} end')" | jq -r '.access_token'; }
 riza() { local id; for id in $(j "$API/v1/hesap/rizalar/guncel" -H "authorization: Bearer $1" | jq -r '.metinler[] | select(.kabul_edildi == false) | .id'); do j -X POST "$API/v1/hesap/rizalar" -H "authorization: Bearer $1" -d "$(jq -nc --arg i "$id" '{riza_metni_id:$i}')" >/dev/null; done; }
 davetle() { # $1 sahip token, $2 rol, $3 eposta, $4 ad -> "uyelik_id oturum"

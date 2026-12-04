@@ -95,18 +95,12 @@ export const tr = {
     giris: {
       baslik: 'Platform girişi',
       aciklama: 'Yalnızca yetkili platform personeli içindir. Tüm işlemler kayıt altına alınır.',
-      sekmeler: 'Giriş yöntemi',
-      sekmeTelefon: 'Telefon',
-      sekmeEposta: 'E-posta',
       telefon: 'Telefon numarası',
       kodGonder: 'Kod gönder',
       kod: 'SMS ile gelen 6 haneli kod',
       kodGonderildi: 'Kod telefonunuza gönderildi.',
       kodDogrula: 'Giriş yap',
       yenidenKod: 'Farklı bir numara kullan',
-      eposta: 'E-posta adresi',
-      parola: 'Parola',
-      epostaGiris: 'Giriş yap',
       yetkiYokBaslik: 'Platform yetkiniz yok',
       yetkiYokAciklama:
         'Bu hesapta platform rolü tanımlı değil. Rol yalnızca platform sorumlusu tarafından sunucuda verilir; yetkiniz olması gerekiyorsa sorumluya başvurun.',

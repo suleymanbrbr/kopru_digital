@@ -75,8 +75,6 @@ describe.skipIf(dbYok())('guvenlik: api rota envanteri (korumasiz rota birakmaz)
     'GET /.well-known/jwks.json',
     'POST /auth/otp/gonder',
     'POST /auth/otp/dogrula',
-    'POST /auth/eposta/kayit',
-    'POST /auth/eposta/giris',
     'POST /auth/eposta/dogrulama-gonder',
     'GET /auth/eposta/dogrula',
     'POST /auth/cikis',

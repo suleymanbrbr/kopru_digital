@@ -37,6 +37,7 @@
 # Sahte medya sunucusu bu betikte YOK: soru fotografi icin `medya.dosya.hazir.v1` olayi api outbox'ina yazilir.
 # Kullanim (repo kokunden, ayni ortam degiskenleriyle): services/bildirim/scripts/bildirim-akisi.sh
 set -euo pipefail
+. "$(dirname "$0")/../../api/scripts/otp-giris.sh"
 
 API="${API:-http://localhost:4181}"
 BIL="${BIL:-http://localhost:4182}"
@@ -60,7 +61,9 @@ bekle() { # $1 aciklama, $2 sql (bildirim DB), $3 beklenen deger
   echo "BASARISIZ: $1 -> '$v' (beklenen $3); sql: $2"; exit 1
 }
 
-kayit() { j -X POST "$API/auth/eposta/kayit" -d "$(jq -nc --arg e "$1" --arg p "$PAROLA" --arg a "$2" '{eposta:$e,parola:$p,gorunen_ad:$a}')" | jq -r '.oturum_belirteci'; }
+kayit() { # $1 anahtar (e-posta bicimli; yalniz telefon uretmek icin) $2 ad -> oturum belirteci (telefon OTP, otp-giris.sh)
+  otp_oturum "$1" "${2:-}"
+}
 token() { j -X POST "$API/auth/token" -H "authorization: Bearer $1" -d "$(jq -nc --arg k "${2:-}" 'if $k == "" then {} else {kurum_id:$k} end')" | jq -r '.access_token'; }
 riza() { local id; for id in $(j "$API/v1/hesap/rizalar/guncel" -H "authorization: Bearer $1" | jq -r '.metinler[] | select(.kabul_edildi == false) | .id'); do j -X POST "$API/v1/hesap/rizalar" -H "authorization: Bearer $1" -d "$(jq -nc --arg i "$id" '{riza_metni_id:$i}')" >/dev/null; done; }
 davetle() { # $1 sahip token, $2 rol, $3 eposta, $4 ad -> "uyelik_id oturum"

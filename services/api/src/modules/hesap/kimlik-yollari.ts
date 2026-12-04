@@ -3,9 +3,6 @@ import {
   EpostaDogrulaYanitSema,
   EpostaDogrulamaGonderGirdiSema,
   EpostaDogrulamaGonderYanitSema,
-  EpostaGirisGirdiSema,
-  EpostaKayitGirdiSema,
-  EpostaKayitYanitSema,
   OtpDogrulaGirdiSema,
   OtpGonderGirdiSema,
   OtpGonderYanitSema,
@@ -17,14 +14,13 @@ import {
 } from '@kopru/contracts';
 import { AppError, type ServicePlugin } from '@kopru/service-kit';
 import { and, eq, gt, sql, type SQL } from 'drizzle-orm';
-import type { FastifyReply, FastifyRequest } from 'fastify';
 import { uuidv7 } from 'uuidv7';
 import { z } from 'zod';
 
 import { kullanicilar, oturumlar, otpIstekleri } from '../../db/schema.js';
 import { oturumSonlandirSistem } from '../../sistem/oturum-sonlandir.js';
 import { baYaniti, webBasliklari } from './ba-yardimci.js';
-import { OTP_GECERLILIK_SN, epostaKayitDogrulamali } from './better-auth.js';
+import { OTP_GECERLILIK_SN } from './better-auth.js';
 import { ERISIM_BELIRTECI_OMRU_SN, erisimBelirteciUret } from './erisim-belirteci.js';
 import {
   belirteciDonustur,
@@ -38,9 +34,6 @@ import { uyelikSec, uyelikleriGetir } from './uyelik-deposu.js';
 const TELEFON_SAATLIK = 5;
 const IP_SAATLIK = 20;
 const SAAT_MS = 3_600_000;
-/** E-posta girisinde hesap basina basarisiz deneme siniri (IP'den bagimsiz; dagitik kaba kuvvete karsi). */
-const EPOSTA_GIRIS_BASARISIZ_SINIRI = 10;
-const EPOSTA_GIRIS_PENCERE_MS = 15 * 60_000;
 
 const genel = { public: true } as const;
 
@@ -117,28 +110,6 @@ export const kimlikYollari: ServicePlugin = (app) => {
     });
   }
 
-  const girisAnahtari = (eposta: string) => `eposta-giris:${eposta.trim().toLowerCase()}`;
-
-  /** Son 15 dakikadaki basarisiz e-posta girisi sayisi; sinira ulasildiysa 429. */
-  async function epostaGirisKilidiniDene(eposta: string): Promise<void> {
-    const [satir] = await db.orm
-      .select({ n: sql<string>`count(*)` })
-      .from(otpIstekleri)
-      .where(
-        and(
-          eq(otpIstekleri.tanimlayici, girisAnahtari(eposta)),
-          gt(otpIstekleri.created_at, new Date(Date.now() - EPOSTA_GIRIS_PENCERE_MS)),
-        ),
-      );
-    if (Number(satir?.n ?? 0) >= EPOSTA_GIRIS_BASARISIZ_SINIRI) {
-      throw new AppError(
-        429,
-        errorCodes.rateLimited,
-        'Bu hesap için çok fazla başarısız giriş denendi. Biraz sonra tekrar deneyin.',
-      );
-    }
-  }
-
   const telefonuCoz = (girdi: string) => {
     const telefon = telefonuNormallestir(girdi);
     if (!telefon)
@@ -200,91 +171,6 @@ export const kimlikYollari: ServicePlugin = (app) => {
         oturum_belirteci: oturumBelirteci,
         kullanici: kullaniciOzeti(user),
         yeni_kullanici: !onceki,
-      };
-    },
-  );
-
-  app.post(
-    '/auth/eposta/kayit',
-    {
-      config: { ...genel, rateLimit: { max: 10, timeWindow: '1 minute' } },
-      schema: {
-        tags: ['kimlik'],
-        summary: 'E-posta ve parola ile kayit',
-        description:
-          'Uretimde (EPOSTA_KAYIT_DOGRULAMALI) kayitli/kayitsiz her adres icin ayni yanit `{dogrulama_gerekli: true}`; oturum e-posta dogrulandiktan sonra `/auth/eposta/giris` ile alinir. Gelistirme/testte oturum hemen doner.',
-        body: EpostaKayitGirdiSema,
-        response: { 200: EpostaKayitYanitSema },
-      },
-    },
-    async (request, reply) => {
-      const { eposta, parola, gorunen_ad } = request.body;
-      const yanit = await auth.api.signUpEmail({
-        body: {
-          email: eposta,
-          password: parola,
-          name: gorunen_ad ?? eposta.split('@')[0] ?? eposta,
-        },
-        headers: webBasliklari(request),
-        asResponse: true,
-      });
-      const { govde, oturumBelirteci } = await baYaniti(yanit, reply);
-      // Numaralandirma korumasi: kayitli/kayitsiz fark etmeksizin ayni govde, oturum yok.
-      if (epostaKayitDogrulamali(kimlik.env)) return { dogrulama_gerekli: true };
-      const user = (govde as { user?: Record<string, unknown> } | null)?.user;
-      if (!user || !oturumBelirteci)
-        throw new AppError(401, errorCodes.unauthorized, 'Oturum açılamadı.');
-      return {
-        dogrulama_gerekli: false,
-        oturum_belirteci: oturumBelirteci,
-        kullanici: kullaniciOzeti(user),
-        yeni_kullanici: true,
-      };
-    },
-  );
-
-  app.post(
-    '/auth/eposta/giris',
-    {
-      config: { ...genel, rateLimit: { max: 10, timeWindow: '1 minute' } },
-      schema: {
-        tags: ['kimlik'],
-        summary: 'E-posta ve parola ile giris',
-        body: EpostaGirisGirdiSema,
-        response: { 200: OturumYanitSema },
-      },
-    },
-    async (request, reply) => {
-      await epostaGirisKilidiniDene(request.body.eposta);
-      const yanit = await auth.api.signInEmail({
-        body: { email: request.body.eposta, password: request.body.parola },
-        headers: webBasliklari(request),
-        asResponse: true,
-      });
-      let sonuc: Awaited<ReturnType<typeof baYaniti>>;
-      try {
-        sonuc = await baYaniti(yanit, reply);
-      } catch (err) {
-        // Basarisiz deneme (yanlis parola/yok hesap ayni yanit) hesap anahtariyla sayilir.
-        await db.orm.insert(otpIstekleri).values({
-          id: uuidv7(),
-          tanimlayici: girisAnahtari(request.body.eposta),
-          ip: request.ip,
-        });
-        throw err;
-      }
-      const { govde, oturumBelirteci } = sonuc;
-      const user = (govde as { user?: Record<string, unknown> } | null)?.user;
-      if (!user || !oturumBelirteci)
-        throw new AppError(401, errorCodes.unauthorized, 'Oturum açılamadı.');
-      await db.orm
-        .update(kullanicilar)
-        .set({ son_giris_at: new Date() })
-        .where(eq(kullanicilar.id, String(user.id)));
-      return {
-        oturum_belirteci: oturumBelirteci,
-        kullanici: kullaniciOzeti(user),
-        yeni_kullanici: false,
       };
     },
   );
@@ -517,31 +403,5 @@ export const kimlikYollari: ServicePlugin = (app) => {
     },
   );
 
-  // Apple/Google yalnizca ortam degiskenleri tanimliysa acilir (yonlendirmeli akis, Better Auth isleyicisi).
-  const tanimli = (id?: string, sir?: string) => id !== undefined && sir !== undefined;
-  const sosyalAcik =
-    tanimli(kimlik.env.GOOGLE_CLIENT_ID, kimlik.env.GOOGLE_CLIENT_SECRET) ||
-    tanimli(kimlik.env.APPLE_CLIENT_ID, kimlik.env.APPLE_CLIENT_SECRET);
-  if (sosyalAcik) {
-    const aktar = async (request: FastifyRequest, reply: FastifyReply) => {
-      const url = new URL(request.url, kimlik.env.PUBLIC_URL);
-      const govde = request.method === 'GET' ? undefined : JSON.stringify(request.body ?? {});
-      const yanit = await auth.handler(
-        new Request(url, {
-          method: request.method,
-          headers: webBasliklari(request),
-          ...(govde ? { body: govde } : {}),
-        }),
-      );
-      for (const [ad, deger] of yanit.headers) {
-        if (ad !== 'set-cookie') void reply.header(ad, deger);
-      }
-      const cerezler = yanit.headers.getSetCookie();
-      if (cerezler.length > 0) void reply.header('set-cookie', cerezler);
-      return reply.status(yanit.status).send(await yanit.text());
-    };
-    app.post('/auth/sign-in/social', { config: genel, schema: { hide: true } }, aktar);
-    app.get('/auth/callback/:provider', { config: genel, schema: { hide: true } }, aktar);
-  }
   return Promise.resolve();
 };

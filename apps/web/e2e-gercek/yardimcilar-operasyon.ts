@@ -1,4 +1,4 @@
-import { API_URL, sonOtpKodu } from './yardimcilar';
+import { API_URL, benzersizTelefon, sonOtpKodu } from './yardimcilar';
 
 /** Gercek api'ye dogrudan (tarayicisiz) istek; senaryonun on kosullarini hizli kurmak icin. */
 export async function api<T>(
@@ -58,7 +58,7 @@ export interface OperasyonOrtami {
 
 /**
  * Bireysel (solo hoca) kurum kurar: sahip (telefonla; KVKK tarayicida onaylanmis olmali), bir ogrenci
- * (e-posta/parola ile kayit + davet kabulu), ogrencinin paket modeli ve bir paket sablonu.
+ * (telefon OTP ile giris + davet kabulu), ogrencinin paket modeli ve bir paket sablonu.
  */
 export async function operasyonOrtaminiKur(telefon: string, ek: string): Promise<OperasyonOrtami> {
   await api('/auth/otp/gonder', { govde: { telefon } });
@@ -82,12 +82,18 @@ export async function operasyonOrtaminiKur(telefon: string, ek: string): Promise
   });
 
   const ogrenciAdi = `Deniz Yılmaz ${ek}`;
-  const eposta = `ogrenci${ek}@example.com`;
+  const ogrTelefon = benzersizTelefon();
+  await api('/auth/otp/gonder', { govde: { telefon: ogrTelefon } });
   const { oturum_belirteci: ogrOturum } = await api<{ oturum_belirteci: string }>(
-    '/auth/eposta/kayit',
-    { govde: { eposta, parola: 'cok-gizli-parola', gorunen_ad: ogrenciAdi } },
+    '/auth/otp/dogrula',
+    { govde: { telefon: ogrTelefon, kod: await sonOtpKodu(ogrTelefon) } },
   );
   const ogrIlk = await belirtecAl(ogrOturum);
+  await api('/v1/hesap/ben', {
+    yontem: 'PATCH',
+    belirtec: ogrIlk,
+    govde: { gorunen_ad: ogrenciAdi },
+  });
   await rizaKabul(ogrIlk);
   const { uyelik_id: ogrenciUyelikId } = await api<Uyelik>('/v1/hesap/davetler/kabul', {
     belirtec: ogrIlk,

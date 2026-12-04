@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { expect, type Page } from '@playwright/test';
@@ -64,11 +64,33 @@ export async function ekran(page: Page, ad: string, secenek: { tamSayfa?: boolea
   await page.screenshot({ path: join(EKRAN_DIZINI, dosya), fullPage: secenek.tamSayfa ?? true });
 }
 
-export async function epostaIleGir(page: Page, eposta: string, parola: string) {
+/**
+ * Telefona gönderilen son OTP kodunu api'nin log dosyasından (`GERCEK_API_LOG`) okur: geliştirmede SMS
+ * sağlayıcısı kodu `[DEV SMS]` satırına (`dev_telefon`, `dev_kod`) yazar.
+ */
+export async function sonOtpKodu(telefon: string): Promise<string> {
+  const dosya = ortam('GERCEK_API_LOG');
+  for (let i = 0; i < 20; i += 1) {
+    const kodlar = readFileSync(dosya, 'utf8')
+      .split('\n')
+      .filter((satir) => satir.includes('[DEV SMS]') && satir.includes(telefon))
+      .map((satir) => (JSON.parse(satir) as { dev_kod?: string }).dev_kod)
+      .filter((kod): kod is string => typeof kod === 'string');
+    const son = kodlar.at(-1);
+    if (son) return son;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error(`OTP kodu bulunamadı (telefon ${telefon})`);
+}
+
+/** Yönetim paneli girişi: telefon + SMS kodu; ardından ikinci adım (`/dogrulama`) ekranı açılır. */
+export async function telefonIleGir(page: Page, telefon: string) {
   await page.goto('/giris');
-  await page.getByRole('tab', { name: 'E-posta' }).click();
-  await page.getByLabel('E-posta adresi').fill(eposta);
-  await page.getByLabel('Parola').fill(parola);
+  await page.getByLabel('Telefon numarası').fill(telefon);
+  await page.getByRole('button', { name: 'Kod gönder' }).click();
+  const kodAlani = page.getByLabel('SMS ile gelen 6 haneli kod');
+  await expect(kodAlani).toBeVisible();
+  await kodAlani.fill(await sonOtpKodu(telefon));
   await page.getByRole('button', { name: 'Giriş yap' }).click();
   await expect(page).toHaveURL(/\/dogrulama$/);
 }

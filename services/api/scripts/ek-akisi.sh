@@ -12,6 +12,7 @@
 #   API=http://localhost:4130 MEDYA=http://localhost:4131 DB_API=kopru_s3_api DB_MEDYA=kopru_s3_medya \
 #     services/api/scripts/ek-akisi.sh
 set -euo pipefail
+. "$(dirname "$0")/otp-giris.sh"
 
 API="${API:-http://localhost:4000}"
 MEDYA="${MEDYA:-http://localhost:4003}"
@@ -31,10 +32,8 @@ yeniAnahtar() { uuidgen | tr 'A-Z' 'a-z'; }
 sqlm() { docker exec "$PG" psql -U postgres -d "$DB_MEDYA" -tAc "$1"; }
 sqla() { docker exec "$PG" psql -U postgres -d "$DB_API" -tAc "$1"; }
 
-kayit() { # $1 eposta $2 ad -> oturum belirteci
-  local govde
-  govde=$(jq -nc --arg e "$1" --arg p "$PAROLA" --arg a "$2" '{eposta:$e,parola:$p,gorunen_ad:$a}')
-  j -X POST "$API/auth/eposta/kayit" -d "$govde" | jq -r '.oturum_belirteci'
+kayit() { # $1 anahtar (e-posta bicimli; yalniz telefon uretmek icin) $2 ad -> oturum belirteci (telefon OTP, otp-giris.sh)
+  otp_oturum "$1" "${2:-}"
 }
 token() { # $1 oturum belirteci, $2 (ops.) kurum_id -> erisim belirteci
   local govde

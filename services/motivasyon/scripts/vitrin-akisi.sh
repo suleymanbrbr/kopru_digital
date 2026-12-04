@@ -13,6 +13,7 @@
 #     services/motivasyon/scripts/vitrin-akisi.sh
 # bash 3.2 (macOS) uyumlu. Gereken: curl, jq, docker, uuidgen.
 set -euo pipefail
+. "$(dirname "$0")/../../api/scripts/otp-giris.sh"
 
 API="${API:-http://localhost:4170}"
 MOT="${MOT:-http://localhost:4171}"
@@ -29,16 +30,8 @@ yeniAnahtar() { uuidgen | tr 'A-Z' 'a-z'; }
 msql() { docker exec kopru-postgres-1 psql -U postgres -d "$MOT_DB" -tAc "$1"; }
 asql() { docker exec kopru-postgres-1 psql -U postgres -d "$API_DB" -tAc "$1"; }
 
-kayit() { # $1 eposta $2 ad -> oturum belirteci
-  local govde
-  govde=$(jq -nc --arg e "$1" --arg p "$PAROLA" --arg a "$2" '{eposta:$e,parola:$p,gorunen_ad:$a}')
-  local t i # kayit ucu dakikada sinirli (429): bekleyip yeniden dener
-  for i in $(seq 1 12); do
-    t=$(j -X POST "$API/auth/eposta/kayit" -d "$govde" | jq -r '.oturum_belirteci // empty')
-    if [ -n "$t" ]; then printf '%s' "$t"; return 0; fi
-    sleep 6
-  done
-  echo "BASARISIZ: kayit olmadi ($1)" >&2; exit 1
+kayit() { # $1 anahtar (e-posta bicimli; yalniz telefon uretmek icin) $2 ad -> oturum belirteci (telefon OTP, otp-giris.sh)
+  otp_oturum "$1" "${2:-}"
 }
 token() { # $1 oturum belirteci, $2 (ops.) kurum_id -> erisim belirteci
   local govde

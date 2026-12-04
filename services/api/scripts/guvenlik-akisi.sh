@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Guvenlik akisi: (a) cikis sonrasi erisim belirteci iptali (sid listesi), (b) e-posta dogrulama (Mailpit).
+# Guvenlik akisi: (a) cikis sonrasi erisim belirteci iptali (sid listesi), (b) profildeki e-posta adresinin dogrulanmasi (Mailpit).
 # Tekrar calistirilabilir (her calistirmada yeni kullanici/e-posta). bash 3.2 uyumlu.
 #
 # On kosul: api 4200 portunda, ayri veritabaninda (api_d); NATS (4222) ve Mailpit (SMTP 1025, API 8025) acik;
@@ -53,10 +53,14 @@ sart "baska oturumun belirteci etkilenmedi" "$(ben "$A2")" 200
 
 adim "B) E-posta dogrulama (Mailpit)"
 EPOSTA="guvenlik$RUN@example.com"
-KAYIT=$(j -X POST "$API/auth/eposta/kayit" -d "$(jq -nc --arg e "$EPOSTA" '{eposta:$e,parola:"cok-gizli-parola",gorunen_ad:"Güvenlik Deneme"}')")
-OB=$(printf '%s' "$KAYIT" | jq -r '.oturum_belirteci')
+# E-posta giris yontemi degil profil alanidir (ADR 0004, 2026-12-04); profilden ekleme ucu henuz yok, bu yuzden
+# telefonla acilan kullaniciya adres veritabanindan yazilir.
+T3="+90556$SON"
+OB=$(giris "$T3")
 AB=$(token "$OB")
-sart "kayit sonrasi eposta_dogrulandi" "$(j "$API/v1/hesap/ben" -H "authorization: Bearer $AB" | jq -r '.kullanici.eposta_dogrulandi')" false
+docker exec kopru-postgres-1 psql -U postgres -d "$DB" -qc "update hesap.kullanicilar set eposta = '$EPOSTA' where telefon_e164 = '$T3'" >/dev/null
+j -X POST "$API/auth/eposta/dogrulama-gonder" -d "$(jq -nc --arg e "$EPOSTA" '{eposta:$e}')" >/dev/null
+sart "gonderim oncesi eposta_dogrulandi" "$(j "$API/v1/hesap/ben" -H "authorization: Bearer $AB" | jq -r '.kullanici.eposta_dogrulandi')" false
 sleep 1
 MSG_ID=$(curl -sS "$MAILPIT/api/v1/search" --get --data-urlencode "query=to:$EPOSTA" | jq -r '.messages[0].ID')
 [ -n "$MSG_ID" ] && [ "$MSG_ID" != "null" ] || { echo "BASARISIZ: Mailpit'te dogrulama e-postasi yok"; exit 1; }
@@ -68,6 +72,6 @@ sart "gecersiz belirtec" "$(durum "$API/auth/eposta/dogrula?belirtec=gecersiz-be
 # Baglanti web sayfasina gider (/eposta-dogrula?belirtec=...); sayfa belirteci api ucuna iletir.
 sart "baglantidaki belirtec" "$(durum "$API/auth/eposta/dogrula?belirtec=${BAGLANTI#*belirtec=}")" 200
 sart "dogrulama sonrasi eposta_dogrulandi" "$(j "$API/v1/hesap/ben" -H "authorization: Bearer $AB" | jq -r '.kullanici.eposta_dogrulandi')" true
-sart "dogrulama sonrasi giris hala calisiyor" "$(durum -X POST "$API/auth/eposta/giris" -H 'content-type: application/json' -d "$(jq -nc --arg e "$EPOSTA" '{eposta:$e,parola:"cok-gizli-parola"}')")" 200
+sart "dogrulama sonrasi oturum calismaya devam eder" "$(ben "$AB")" 200
 
 printf '\nTUM KONTROLLER GECTI\n'

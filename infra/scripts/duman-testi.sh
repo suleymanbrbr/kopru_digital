@@ -2,7 +2,7 @@
 # Uretime yakin yerel ortamin (infra/docker/compose.prod-yerel.yaml) uctan uca duman testi.
 #
 # Denetler: dort servisin /ready'si; web ve admin giris sayfalari (200) ve /api/saglik; api'de
-# kayit -> kurum -> grup olusturma; bir olayin (hesap kurum olusturma) outbox -> NATS -> bildirim tuketicisi
+# telefon OTP girisi -> kurum -> grup olusturma; bir olayin (hesap kurum olusturma) outbox -> NATS -> bildirim tuketicisi
 # yoluyla bildirim servisinin veritabanina ulasmasi.
 #
 # On kosul (repo kokunden):
@@ -21,7 +21,6 @@ MED="${MED:-http://localhost:41803}"
 WEB="${WEB:-http://localhost:41804}"
 ADM="${ADM:-http://localhost:41805}"
 RUN="$RANDOM$RANDOM"
-PAROLA="cok-gizli-parola"
 
 j() { curl -sS -H 'content-type: application/json' "$@"; }
 adim() { printf '\n== %s\n' "$*"; }
@@ -54,9 +53,13 @@ OPENAPI=$(kod "$API/openapi.json")
 if [ "$OPENAPI" = 200 ]; then echo "BASARISIZ: uretimde /openapi.json acik (200)"; exit 1; fi
 echo "ok: uretimde /openapi.json yayinlanmiyor -> $OPENAPI"
 
-adim "2) api: kayit -> kurum -> grup"
-OTURUM=$(j -X POST "$API/auth/eposta/kayit" -d "$(jq -nc --arg e "duman$RUN@example.com" --arg p "$PAROLA" '{eposta:$e,parola:$p,gorunen_ad:"Duman Testi"}')" | jq -r '.oturum_belirteci')
-[ -n "$OTURUM" ] && [ "$OTURUM" != null ] || { echo "BASARISIZ: kayit oturum belirteci vermedi"; exit 1; }
+adim "2) api: telefon OTP girisi -> kurum -> grup"
+# Uretim kipinde OTP kodu loga yazilmaz; yerel denemede veritabanindan (hesap.dogrulamalar, `<kod>:<deneme>`) okunur.
+TEL="+90555$(printf '%08d' $(( (RUN % 90000000) + 10000000 )))"
+j -X POST "$API/auth/otp/gonder" -d "$(jq -nc --arg t "$TEL" '{telefon:$t}')" >/dev/null
+KOD=$($COMPOSE exec -T postgres psql -q -t -A -U postgres -d api -c "select split_part(deger, ':', 1) from hesap.dogrulamalar where tanimlayici like '%${TEL#+}' order by created_at desc limit 1")
+OTURUM=$(j -X POST "$API/auth/otp/dogrula" -d "$(jq -nc --arg t "$TEL" --arg k "$KOD" '{telefon:$t,kod:$k}')" | jq -r '.oturum_belirteci')
+[ -n "$OTURUM" ] && [ "$OTURUM" != null ] || { echo "BASARISIZ: OTP girisi oturum belirteci vermedi"; exit 1; }
 ILK=$(j -X POST "$API/auth/token" -H "authorization: Bearer $OTURUM" -d '{}' | jq -r '.access_token')
 for id in $(j "$API/v1/hesap/rizalar/guncel" -H "authorization: Bearer $ILK" | jq -r '.metinler[] | select(.kabul_edildi == false) | .id'); do
   j -X POST "$API/v1/hesap/rizalar" -H "authorization: Bearer $ILK" -d "$(jq -nc --arg i "$id" '{riza_metni_id:$i}')" >/dev/null

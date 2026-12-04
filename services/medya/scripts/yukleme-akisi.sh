@@ -28,6 +28,7 @@
 #   pnpm --filter @kopru/medya dev:worker > /tmp/medya-worker.log 2>&1 &
 # Kullanim (repo kokunden): services/medya/scripts/yukleme-akisi.sh
 set -euo pipefail
+. "$(dirname "$0")/../../api/scripts/otp-giris.sh"
 
 API="${API:-http://localhost:4267}"
 MEDYA="${MEDYA:-http://localhost:4263}"
@@ -47,10 +48,8 @@ sql() { docker exec kopru-postgres-1 psql -U postgres -d "$DB" -tAc "$1"; }
 ornek() { pnpm --silent --filter @kopru/medya exec tsx scripts/ornek-uret.ts "$@"; }
 kb() { echo "$(( ($1 + 512) / 1024 )) KB"; }
 
-kayit() { # $1 eposta $2 ad -> oturum belirteci
-  local govde
-  govde=$(jq -nc --arg e "$1" --arg p "$PAROLA" --arg a "$2" '{eposta:$e,parola:$p,gorunen_ad:$a}')
-  j -X POST "$API/auth/eposta/kayit" -d "$govde" | jq -r '.oturum_belirteci'
+kayit() { # $1 anahtar (e-posta bicimli; yalniz telefon uretmek icin) $2 ad -> oturum belirteci (telefon OTP, otp-giris.sh)
+  otp_oturum "$1" "${2:-}"
 }
 token() { # $1 oturum belirteci, $2 (ops.) kurum_id -> erisim belirteci
   local govde
