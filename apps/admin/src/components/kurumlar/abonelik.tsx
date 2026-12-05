@@ -4,6 +4,7 @@ import { kurusBicimle, t, tlMetniniKurusaCevir } from '@kopru/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { usePlanlar } from '../planlar/planlar-sayfasi';
 import { Alan, Secim } from '../ui/alan';
 import { Dugme } from '../ui/dugme';
 import { SorguHatasi, Yukleniyor } from '../ui/durum-gosterimi';
@@ -22,14 +23,6 @@ import type {
   KurumDetayi,
   PlatformAski,
 } from '@/lib/tipler';
-
-export const PLAN_KODLARI = ['baslangic', 'koc', 'ekip', 'kurum'] as const;
-const PLAN_ADI: Record<string, string> = {
-  baslangic: 'Başlangıç',
-  koc: 'Koç',
-  ekip: 'Ekip',
-  kurum: 'Kurum',
-};
 
 const DURUM_TONU: Record<AbonelikKaydi['durum'], RozetTonu> = {
   deneme: 'bilgi',
@@ -77,6 +70,9 @@ function EylemPenceresi({
   onKapat: () => void;
   onBasari: () => void;
 }) {
+  const planlar = usePlanlar();
+  // Aktif planlar (kod basina bir); liste gelmediyse mevcut plan kodu tek secenek olur.
+  const planSecenekleri = (planlar.data?.planlar ?? []).filter((p) => p.aktif);
   const [gun, setGun] = useState('7');
   const [plan, setPlan] = useState(mevcutPlan === '' ? 'kurum' : mevcutPlan);
   const [periyot, setPeriyot] = useState<'aylik' | 'yillik'>('aylik');
@@ -143,9 +139,9 @@ function EylemPenceresi({
         setPlan(e.target.value);
       }}
     >
-      {PLAN_KODLARI.map((k) => (
-        <option key={k} value={k}>
-          {PLAN_ADI[k]}
+      {planSecenekleri.map((p) => (
+        <option key={p.kod} value={p.kod}>
+          {p.ad}
         </option>
       ))}
     </Secim>
@@ -231,6 +227,9 @@ function EylemPenceresi({
 }
 
 function Ozet({ a, kilitli }: { a: AbonelikKaydi; kilitli: boolean }) {
+  const planlar = usePlanlar();
+  const planAdi = (kod: string) =>
+    planlar.data?.planlar.find((p) => p.kod === kod && p.aktif)?.ad ?? kod;
   return (
     <>
       {kilitli ? (
@@ -280,7 +279,7 @@ function Ozet({ a, kilitli }: { a: AbonelikKaydi; kilitli: boolean }) {
         {a.bekleyen_plan_kodu ? (
           <>
             <dt className="text-metin-ikincil">{t('yonetim.abonelik.bekleyenPlan')}</dt>
-            <dd>{PLAN_ADI[a.bekleyen_plan_kodu] ?? a.bekleyen_plan_kodu}</dd>
+            <dd>{planAdi(a.bekleyen_plan_kodu)}</dd>
           </>
         ) : null}
       </dl>

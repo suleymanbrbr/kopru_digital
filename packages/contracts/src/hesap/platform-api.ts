@@ -1,9 +1,14 @@
 import { z } from 'zod';
 
-import { AboneligiSema, AbonelikKaynakSema, PeriyotSema } from '../abonelik/api.js';
+import {
+  AboneligiSema,
+  AbonelikKaynakSema,
+  AbonelikPlanSema,
+  PeriyotSema,
+} from '../abonelik/api.js';
 import { RolSema } from './izinler.js';
 import { ModulKoduSema } from './moduller.js';
-import { kurumDurumSema, kurumTurSema } from './olaylar.js';
+import { kurumDurumSema, kurumTurSema, uyelikDurumSema } from './olaylar.js';
 
 /**
  * Platform yonetimi (`/platform/*`) ve herkese acik platform mesaji sozlesmeleri (ADR 0004).
@@ -134,6 +139,61 @@ export const PlatformKurumDetayYanitSema = PlatformKurumOzetiSema.extend({
   }),
   moduller: z.array(PlatformModulDurumuSema),
   beta_ozellikleri: z.array(PlatformBetaSema),
+});
+
+// --- Kurum uyeleri ---------------------------------------------------------------------------
+
+export const PlatformUyelikListeSorguSema = z.object({
+  rol: RolSema.optional(),
+  durum: uyelikDurumSema.optional(),
+  limit: limit(50),
+  imlec: imlec.optional(),
+});
+export const PlatformUyelikSema = z.object({
+  uyelik_id: z.uuid(),
+  kullanici_id: z.uuid().describe('Taklit hedefi olarak kullanılır.'),
+  rol: RolSema,
+  durum: uyelikDurumSema,
+  gorunen_ad: z.string().nullable(),
+  telefon_maskeli: z.string().nullable(),
+  created_at: zaman,
+});
+export const PlatformUyelikListeYanitSema = z.object({
+  uyelikler: z.array(PlatformUyelikSema),
+  sonraki_imlec: imlec.nullable(),
+});
+
+// --- Planlar (yalniz magaza urun kodlari duzenlenir) -------------------------------------------
+
+const magazaUrunKodu = z
+  .string()
+  .trim()
+  .min(3)
+  .max(200)
+  .regex(/^[A-Za-z0-9._:-]+$/, 'Yalnız harf, rakam ve . _ : - kullanılabilir.');
+export const PlatformPlanSema = AbonelikPlanSema.extend({
+  aktif: z.boolean(),
+  created_at: zaman,
+});
+export const PlatformPlanListeYanitSema = z.object({ planlar: z.array(PlatformPlanSema) });
+export const PlatformPlanKodParamSema = z.object({
+  kod: z
+    .string()
+    .min(1)
+    .max(100)
+    .regex(/^[a-z0-9_]+$/),
+});
+export const PlatformMagazaUrunKodlariGirdiSema = z
+  .object({
+    apple: magazaUrunKodu.nullable().optional().describe('null: kodu sil; verilmezse değişmez.'),
+    google: magazaUrunKodu.nullable().optional().describe('null: kodu sil; verilmezse değişmez.'),
+    neden: PlatformNedenSema,
+  })
+  .refine((g) => g.apple !== undefined || g.google !== undefined, {
+    message: 'apple ya da google verin.',
+  });
+export const PlatformMagazaUrunKodlariYanitSema = z.object({
+  planlar: z.array(PlatformPlanSema).describe('Güncellenen koda ait tüm sürümler.'),
 });
 
 export const PlatformModulAyarlaGirdiSema = z.object({
@@ -356,5 +416,7 @@ export const PlatformMesajiAcikYanitSema = z.object({
 export type PlatformAbonelikOzeti = z.infer<typeof PlatformAbonelikOzetiSema>;
 export type PlatformAbonelikYanit = z.infer<typeof PlatformAbonelikYanitSema>;
 export type PlatformKurumDetayYanit = z.infer<typeof PlatformKurumDetayYanitSema>;
+export type PlatformPlan = z.infer<typeof PlatformPlanSema>;
+export type PlatformUyelik = z.infer<typeof PlatformUyelikSema>;
 export type PlatformMesaji = z.infer<typeof PlatformMesajiSema>;
 export type TaklitBaslatYanit = z.infer<typeof TaklitBaslatYanitSema>;

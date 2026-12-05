@@ -19,6 +19,11 @@ export type KurumOzeti = KurumListesi['kurumlar'][number];
 export type KurumDetayi = Yanit<A['/platform/kurumlar/{kurum_id}']['get'], 200>;
 export type KurumDurumu = KurumOzeti['durum'];
 export type ModulDurumu = KurumDetayi['moduller'][number];
+export type UyelikListesi = Yanit<A['/platform/kurumlar/{kurum_id}/uyelikler']['get'], 200>;
+export type Uyelik = UyelikListesi['uyelikler'][number];
+export type PlanListesi = Yanit<A['/platform/planlar']['get'], 200>;
+export type Plan = PlanListesi['planlar'][number];
+export type MagazaKodlariGovde = Govde<A['/platform/planlar/{kod}/magaza-urun-kodlari']['patch']>;
 
 export type IkinciAdimKurulum = Yanit<A['/platform/ikinci-adim/kur']['post'], 200>;
 export type IkinciAdimSonuc = Yanit<A['/platform/ikinci-adim/dogrula']['post'], 200>;

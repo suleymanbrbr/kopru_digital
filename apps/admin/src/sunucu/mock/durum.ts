@@ -161,6 +161,8 @@ export interface MockDurum {
   ayarlar: MockAyarSurumu[];
   taklitler: MockTaklit[];
   sayac: number;
+  /** Plan kodu -> magaza urun kodlari (`PATCH /platform/planlar/:kod/magaza-urun-kodlari`). */
+  planMagazaKodlari: Record<string, { apple?: string; google?: string }>;
 }
 
 export const ADMIN_ID = '0190a000-0000-7000-8000-000000000001';
@@ -356,6 +358,7 @@ function durumUret(): MockDurum {
     ],
     taklitler: [],
     sayac: 0,
+    planMagazaKodlari: {},
   };
 }
 

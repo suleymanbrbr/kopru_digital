@@ -4,10 +4,11 @@ import {
   type AboneligiTipi,
   type PlatformAbonelikOzeti,
   type PlatformAbonelikYanit,
+  type PlatformPlan,
   type Periyot,
 } from '@kopru/contracts';
 import { AppError, type Database, type Tx } from '@kopru/service-kit';
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, ne, sql } from 'drizzle-orm';
 
 import { abonelikler, abonelikOdemeleri, kurumlar, planlar } from '../../db/schema.js';
 import {
@@ -18,6 +19,7 @@ import {
   abonelikYanitiUret,
   guncelAbonelik,
   planBul,
+  planYaniti,
   yazmaKilitliMi,
   type AbonelikVePlan,
 } from './abonelik-deposu.js';
@@ -342,3 +344,92 @@ export function platformAbonelikOku(
 
 export type { KurumsalAktivasyonGirdisi };
 export { kurumsalAktivasyonIslemi };
+
+const platformPlani = (p: typeof planlar.$inferSelect): PlatformPlan => ({
+  ...planYaniti(p),
+  aktif: p.aktif,
+  created_at: p.created_at.toISOString(),
+});
+
+/** Tum planlar ve surumleri (pasifler dahil): kod, sonra surum azalan. */
+export function platformPlanlariListele(
+  sistemDb: Database | null,
+  baglam: PlatformAbonelikBaglami,
+): Promise<PlatformPlan[]> {
+  return platformAbonelikIslemi(sistemVeritabani(sistemDb), baglam, async (tx) => {
+    const satirlar = await tx
+      .select()
+      .from(planlar)
+      .orderBy(asc(planlar.kurum_turu), asc(planlar.kod), desc(planlar.surum));
+    return satirlar.map(platformPlani);
+  });
+}
+
+export type MagazaKoduSonucu =
+  | { durum: 'tamam'; planlar: PlatformPlan[] }
+  | { durum: 'plan_yok' }
+  | { durum: 'kod_baska_planda'; kod: string };
+
+/**
+ * Plan koduna ait TUM surumlerin magaza urun kodlarini gunceller (yalniz `apple`/`google`; fiyat ve limit
+ * degismez). `null` kodu siler, verilmeyen anahtar korunur. Ayni urun kodu baska bir plan kodunda varsa
+ * reddedilir (magaza olayi tek plana cozulmeli).
+ */
+export function platformMagazaUrunKodlariniAyarla(
+  sistemDb: Database | null,
+  baglam: PlatformAbonelikBaglami,
+  planKodu: string,
+  girdi: { apple?: string | null | undefined; google?: string | null | undefined },
+): Promise<MagazaKoduSonucu> {
+  return platformAbonelikIslemi(sistemVeritabani(sistemDb), baglam, (tx) =>
+    magazaKodlariniYaz(tx, planKodu, girdi),
+  );
+}
+
+async function magazaKodlariniYaz(
+  tx: Tx,
+  planKodu: string,
+  girdi: { apple?: string | null | undefined; google?: string | null | undefined },
+): Promise<MagazaKoduSonucu> {
+  await kilitAl(tx, `abonelik:plan:${planKodu}`);
+  const mevcut = await tx.select().from(planlar).where(eq(planlar.kod, planKodu)).for('update');
+  if (mevcut.length === 0) return { durum: 'plan_yok' };
+  for (const anahtar of ['apple', 'google'] as const) {
+    const deger = girdi[anahtar];
+    if (!deger) continue;
+    const [baska] = await tx
+      .select({ kod: planlar.kod })
+      .from(planlar)
+      .where(
+        and(
+          ne(planlar.kod, planKodu),
+          sql`${planlar.magaza_urun_kodlari} ->> ${anahtar} = ${deger}`,
+        ),
+      )
+      .limit(1);
+    if (baska) return { durum: 'kod_baska_planda', kod: baska.kod };
+  }
+  for (const p of mevcut) {
+    const ham =
+      typeof p.magaza_urun_kodlari === 'object' && p.magaza_urun_kodlari !== null
+        ? (p.magaza_urun_kodlari as Record<string, unknown>)
+        : {};
+    const yeni: Record<string, unknown> = { ...ham };
+    for (const anahtar of ['apple', 'google'] as const) {
+      const deger = girdi[anahtar];
+      if (deger !== undefined) yeni[anahtar] = deger;
+    }
+    // `null` (sil) ve bos degerler jsonb'ye yazilmaz.
+    const temiz = Object.fromEntries(Object.entries(yeni).filter(([, v]) => v !== null));
+    await tx
+      .update(planlar)
+      .set({ magaza_urun_kodlari: Object.keys(temiz).length > 0 ? temiz : null })
+      .where(eq(planlar.id, p.id));
+  }
+  const guncel = await tx
+    .select()
+    .from(planlar)
+    .where(eq(planlar.kod, planKodu))
+    .orderBy(desc(planlar.surum));
+  return { durum: 'tamam', planlar: guncel.map(platformPlani) };
+}

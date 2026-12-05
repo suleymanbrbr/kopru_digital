@@ -1845,6 +1845,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/platform/kurumlar/{kurum_id}/uyelikler": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Kurum üyeleri (sayfalı): rol, görünen ad, durum; telefon yalnız maskeli
+         * @description Taklit hedefi seçimi için `kullanici_id` döner. E-posta dönmez. Denetime yalnız süzgeç adları ve dönen sayı yazılır.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    durum?: "davetli" | "aktif" | "askida" | "ayrildi";
+                    imlec?: string;
+                    limit?: number;
+                    rol?: "sahip" | "yonetici" | "ogretmen" | "ogrenci" | "veli";
+                };
+                header?: never;
+                path: {
+                    kurum_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            sonraki_imlec: string | null;
+                            uyelikler: {
+                                /** Format: date-time */
+                                created_at: string;
+                                /** @enum {string} */
+                                durum: "davetli" | "aktif" | "askida" | "ayrildi";
+                                gorunen_ad: string | null;
+                                /**
+                                 * Format: uuid
+                                 * @description Taklit hedefi olarak kullanılır.
+                                 */
+                                kullanici_id: string;
+                                /** @enum {string} */
+                                rol: "sahip" | "yonetici" | "ogretmen" | "ogrenci" | "veli";
+                                telefon_maskeli: string | null;
+                                /** Format: uuid */
+                                uyelik_id: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/platform/mesajlar": {
         parameters: {
             query?: never;
@@ -2949,6 +3014,152 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/platform/planlar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tüm planlar ve sürümleri (pasifler dahil) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            planlar: {
+                                ad: string;
+                                aktif: boolean;
+                                aylik_fiyat_kurus: number;
+                                /** Format: date-time */
+                                created_at: string;
+                                /** Format: uuid */
+                                id: string;
+                                kdv_orani: number;
+                                kod: string;
+                                /** @enum {string} */
+                                kurum_turu: "bireysel" | "ekip" | "kurum";
+                                limitler: {
+                                    max_ogrenci: number;
+                                    max_ogretmen: number;
+                                    max_sube: number;
+                                    medya_kota_bayt: number;
+                                    sms_aylik: number;
+                                    soru_aylik_ogrenci: number;
+                                };
+                                magaza_urun_kodlari: {
+                                    apple?: string;
+                                    google?: string;
+                                } | null;
+                                moduller: string[];
+                                surum: number;
+                                yillik_fiyat_kurus: number | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/planlar/{kod}/magaza-urun-kodlari": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Planın App Store / Google Play ürün kodlarını güncelle
+         * @description Plan kodunun tüm sürümlerine yazılır. `null` kodu siler, verilmeyen mağaza değişmez. Aynı ürün kodu başka plan kodunda varsa `409`. Fiyat ve limit bu uçla değişmez. Ürün kodları denetime yazılır (kişisel veri değildir).
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kod: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description null: kodu sil; verilmezse değişmez. */
+                        apple?: string | null;
+                        /** @description null: kodu sil; verilmezse değişmez. */
+                        google?: string | null;
+                        neden: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Güncellenen koda ait tüm sürümler. */
+                            planlar: {
+                                ad: string;
+                                aktif: boolean;
+                                aylik_fiyat_kurus: number;
+                                /** Format: date-time */
+                                created_at: string;
+                                /** Format: uuid */
+                                id: string;
+                                kdv_orani: number;
+                                kod: string;
+                                /** @enum {string} */
+                                kurum_turu: "bireysel" | "ekip" | "kurum";
+                                limitler: {
+                                    max_ogrenci: number;
+                                    max_ogretmen: number;
+                                    max_sube: number;
+                                    medya_kota_bayt: number;
+                                    sms_aylik: number;
+                                    soru_aylik_ogrenci: number;
+                                };
+                                magaza_urun_kodlari: {
+                                    apple?: string;
+                                    google?: string;
+                                } | null;
+                                moduller: string[];
+                                surum: number;
+                                yillik_fiyat_kurus: number | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/platform/sistem-sagligi": {

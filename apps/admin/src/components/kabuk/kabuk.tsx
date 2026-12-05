@@ -9,6 +9,7 @@ import {
   Gauge,
   GraduationCap,
   LogOut,
+  Package,
   Megaphone,
   Menu,
   UserCog,
@@ -38,6 +39,7 @@ interface Oge {
 const OGELER: readonly Oge[] = [
   { yol: '/kurumlar', etiket: 'yonetim.nav.kurumlar', Ikon: Building2 },
   { yol: '/taklit', etiket: 'yonetim.nav.taklit', Ikon: UserCog },
+  { yol: '/planlar', etiket: 'yonetim.nav.planlar', Ikon: Package },
   { yol: '/denetim', etiket: 'yonetim.nav.denetim', Ikon: ClipboardList, yalnizYonetici: true },
   { yol: '/saglik', etiket: 'yonetim.nav.saglik', Ikon: Activity },
   { yol: '/mesajlar', etiket: 'yonetim.nav.mesajlar', Ikon: Megaphone },

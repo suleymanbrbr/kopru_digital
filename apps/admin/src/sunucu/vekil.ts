@@ -30,6 +30,9 @@ export const IZINLI: readonly { yontem: string; desen: RegExp }[] = [
   { yontem: 'POST', desen: /^ikinci-adim\/(?:kur|onayla|dogrula)$/ },
   { yontem: 'GET', desen: /^kurumlar$/ },
   { yontem: 'GET', desen: new RegExp(`^kurumlar/${UUID}$`) },
+  { yontem: 'GET', desen: new RegExp(`^kurumlar/${UUID}/uyelikler$`) },
+  { yontem: 'GET', desen: /^planlar$/ },
+  { yontem: 'PATCH', desen: /^planlar\/[a-z0-9_]{1,100}\/magaza-urun-kodlari$/ },
   { yontem: 'PUT', desen: new RegExp(`^kurumlar/${UUID}/(?:moduller|beta)/[a-z][a-z0-9_]{1,39}$`) },
   { yontem: 'GET', desen: new RegExp(`^kurumlar/${UUID}/abonelik$`) },
   {

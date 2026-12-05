@@ -9,6 +9,8 @@ import {
   PlatformKurumListeYanitSema,
   PlatformModulAyarlaGirdiSema,
   PlatformModulAyarlaYanitSema,
+  PlatformUyelikListeSorguSema,
+  PlatformUyelikListeYanitSema,
   RolSema,
   errorCodes,
   type PlatformKurumDetayYanit,
@@ -21,6 +23,7 @@ import {
   platformKurumAra,
   platformKurumDetayi,
   platformModulAyarla,
+  platformUyelikleriListele,
   type KurumAramasi,
   type SahipSatiri,
 } from '../../../sistem/platform-kurum.js';
@@ -166,6 +169,56 @@ export const platformKurumYollari: ServicePlugin = (app) => {
           acik: b.acik,
           updated_at: b.updated_at,
         })),
+      };
+    },
+  );
+
+  app.get(
+    '/kurumlar/:kurum_id/uyelikler',
+    {
+      config: { platformEylem: 'platform.uyelik_listele', platformRolu: 'destek' },
+      schema: {
+        tags: tag,
+        summary: 'Kurum üyeleri (sayfalı): rol, görünen ad, durum; telefon yalnız maskeli',
+        description:
+          'Taklit hedefi seçimi için `kullanici_id` döner. E-posta dönmez. Denetime yalnız süzgeç adları ve dönen sayı yazılır.',
+        params: kurumParam,
+        querystring: PlatformUyelikListeSorguSema,
+        response: { 200: PlatformUyelikListeYanitSema },
+      },
+    },
+    async (request) => {
+      const { kurum_id: kurumId } = request.params;
+      const { rol, durum, limit, imlec } = request.query;
+      if (imlec !== undefined && !uuidMi(imlec)) {
+        throw new AppError(400, errorCodes.validation, 'imlec geçersiz.');
+      }
+      denetimAlanlari(request, {
+        kurumId,
+        hedefTuru: 'kurum',
+        hedefId: kurumId,
+        ayrinti: { rol_filtresi: rol ?? null, durum_filtresi: durum ?? null },
+      });
+      const sonuc = await platformIslem(request, (baglam) =>
+        platformUyelikleriListele(sistemDbAl(kimlik), baglam, kurumId, {
+          rol,
+          durum,
+          limit,
+          ...(imlec ? { imlec } : {}),
+        }),
+      );
+      if (!sonuc) throw new AppError(404, errorCodes.notFound, 'Kurum bulunamadı.');
+      return {
+        uyelikler: sonuc.uyelikler.map((u) => ({
+          uyelik_id: u.uyelik_id,
+          kullanici_id: u.kullanici_id,
+          rol: u.rol as 'sahip',
+          durum: u.durum as 'aktif',
+          gorunen_ad: u.gorunen_ad,
+          telefon_maskeli: telefonuMaskele(u.telefon_e164),
+          created_at: u.created_at,
+        })),
+        sonraki_imlec: sonuc.sonraki,
       };
     },
   );

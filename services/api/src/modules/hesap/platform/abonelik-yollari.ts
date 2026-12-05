@@ -8,6 +8,10 @@ import {
   PlatformKurumAskiGirdiSema,
   PlatformKurumAskiYanitSema,
   PlatformKurumsalAktivasyonGirdiSema,
+  PlatformMagazaUrunKodlariGirdiSema,
+  PlatformMagazaUrunKodlariYanitSema,
+  PlatformPlanKodParamSema,
+  PlatformPlanListeYanitSema,
   PlatformPlanDegistirGirdiSema,
   errorCodes,
 } from '@kopru/contracts';
@@ -24,6 +28,8 @@ import {
   platformAboneligiIptalEt,
   platformDenemeyiUzat,
   platformEkSureVer,
+  platformMagazaUrunKodlariniAyarla,
+  platformPlanlariListele,
   platformPlanDegistir,
   yazmaKilitliMi,
   type AbonelikVePlan,
@@ -127,6 +133,68 @@ export const platformAbonelikYollari: ServicePlugin = (app) => {
         abonelik_kilitli: s.abonelikKilitli,
         degisti: s.degisti,
       };
+    },
+  );
+
+  // --- Plan katalogu: okuma ve yalniz magaza urun kodlari ---------------------------------------
+
+  app.get(
+    '/planlar',
+    {
+      config: { platformEylem: 'platform.plan_listele', platformRolu: 'destek' },
+      schema: {
+        tags: tag,
+        summary: 'Tüm planlar ve sürümleri (pasifler dahil)',
+        response: { 200: PlatformPlanListeYanitSema },
+      },
+    },
+    async (request) => ({
+      planlar: await platformIslem(request, (baglam) =>
+        platformPlanlariListele(sistemDbAl(kimlik), baglam),
+      ),
+    }),
+  );
+
+  app.patch(
+    '/planlar/:kod/magaza-urun-kodlari',
+    {
+      config: { platformEylem: 'platform.plan_magaza_kodlari', platformRolu: YONETICI },
+      schema: {
+        tags: tag,
+        summary: 'Planın App Store / Google Play ürün kodlarını güncelle',
+        description:
+          'Plan kodunun tüm sürümlerine yazılır. `null` kodu siler, verilmeyen mağaza değişmez. Aynı ürün kodu başka plan kodunda varsa `409`. Fiyat ve limit bu uçla değişmez. Ürün kodları denetime yazılır (kişisel veri değildir).',
+        params: PlatformPlanKodParamSema,
+        body: PlatformMagazaUrunKodlariGirdiSema,
+        response: { 200: PlatformMagazaUrunKodlariYanitSema },
+      },
+    },
+    async (request) => {
+      const { kod } = request.params;
+      const { neden, apple, google } = request.body;
+      denetimAlanlari(request, {
+        hedefTuru: 'plan',
+        ayrinti: {
+          plan_kodu: kod,
+          ...(apple === undefined ? {} : { apple }),
+          ...(google === undefined ? {} : { google }),
+        },
+      });
+      const s = await platformIslem(
+        request,
+        (baglam) =>
+          platformMagazaUrunKodlariniAyarla(sistemDbAl(kimlik), baglam, kod, { apple, google }),
+        { neden },
+      );
+      if (s.durum === 'plan_yok') throw new AppError(404, errorCodes.notFound, 'Plan bulunamadı.');
+      if (s.durum === 'kod_baska_planda') {
+        throw new AppError(
+          409,
+          errorCodes.conflict,
+          `Bu ürün kodu başka bir planda kullanılıyor (${s.kod}).`,
+        );
+      }
+      return { planlar: s.planlar };
     },
   );
 

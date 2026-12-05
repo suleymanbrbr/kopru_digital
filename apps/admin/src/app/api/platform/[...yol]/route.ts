@@ -14,3 +14,4 @@ async function ilet(request: NextRequest, baglam: Baglam) {
 export const GET = ilet;
 export const POST = ilet;
 export const PUT = ilet;
+export const PATCH = ilet;
