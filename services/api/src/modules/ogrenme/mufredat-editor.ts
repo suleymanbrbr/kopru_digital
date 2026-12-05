@@ -8,11 +8,17 @@ import {
   type KonuSeviye,
   type PlatformFarkOzeti,
 } from '@kopru/contracts';
-import { AppError, publishInTx, type Tx } from '@kopru/service-kit';
+import { AppError, publishBatchInTx, type Tx } from '@kopru/service-kit';
 import { and, asc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import { uuidv7 } from 'uuidv7';
 
-import { konular, kurumlar, mufredatDegisiklikleri, mufredatSurumleri } from '../../db/schema.js';
+import {
+  konular,
+  kurumlar,
+  mufredatAtamalari,
+  mufredatDegisiklikleri,
+  mufredatSurumleri,
+} from '../../db/schema.js';
 import { bransVarMi, type KonuSatiri } from './mufredat-deposu.js';
 
 /**
@@ -38,6 +44,14 @@ const USTUN_SEVIYESI: Record<KonuSeviye, KonuSeviye | null> = {
   konu: 'unite',
   alt_konu: 'konu',
 };
+
+/** Katalogun acik taslagi: yayinlanmamis ve iptal edilmemis surum (kismi benzersiz indeksle ayni kosul). */
+const acikTaslak = (katalog: KatalogKodu) =>
+  and(
+    eq(mufredatSurumleri.katalog_kodu, katalog),
+    isNull(mufredatSurumleri.yayinlandi_at),
+    isNull(mufredatSurumleri.iptal_edildi_at),
+  );
 
 const hata = (kod: string, mesaj: string, durum = 400) => new AppError(durum, kod, mesaj);
 
@@ -70,7 +84,11 @@ export async function surumBul(
     .select()
     .from(mufredatSurumleri)
     .where(
-      and(eq(mufredatSurumleri.katalog_kodu, katalog), eq(mufredatSurumleri.surum_no, surumNo)),
+      and(
+        eq(mufredatSurumleri.katalog_kodu, katalog),
+        eq(mufredatSurumleri.surum_no, surumNo),
+        isNull(mufredatSurumleri.iptal_edildi_at),
+      ),
     );
   if (!s) throw hata(mufredatHataKodlari.surumBulunamadi, 'Sürüm bulunamadı.', 404);
   return s;
@@ -78,12 +96,7 @@ export async function surumBul(
 
 /** Katalogun taslak surumunu okur; `kilit` ile satiri kilitler (ayni taslaktaki islemler serilesir). */
 export async function taslakBul(tx: Tx, katalog: KatalogKodu, kilit = true): Promise<SurumSatiri> {
-  const sorgu = tx
-    .select()
-    .from(mufredatSurumleri)
-    .where(
-      and(eq(mufredatSurumleri.katalog_kodu, katalog), isNull(mufredatSurumleri.yayinlandi_at)),
-    );
+  const sorgu = tx.select().from(mufredatSurumleri).where(acikTaslak(katalog));
   const [s] = await (kilit ? sorgu.for('update') : sorgu);
   if (!s) throw hata(mufredatEditorHataKodlari.taslakYok, 'Bu katalogda açık taslak yok.', 404);
   return s;
@@ -97,9 +110,7 @@ export async function taslakAc(
   const [mevcut] = await tx
     .select({ surum_no: mufredatSurumleri.surum_no })
     .from(mufredatSurumleri)
-    .where(
-      and(eq(mufredatSurumleri.katalog_kodu, katalog), isNull(mufredatSurumleri.yayinlandi_at)),
-    );
+    .where(acikTaslak(katalog));
   if (mevcut) {
     throw hata(
       mufredatEditorHataKodlari.taslakVar,
@@ -632,14 +643,120 @@ export async function taslakYayinla(
     .select({ id: kurumlar.id })
     .from(kurumlar)
     .where(eq(kurumlar.durum, 'aktif'));
-  for (const k of aktifKurumlar) {
-    const olay = ogrenmeMufredatYayinlandiV1.create({
+  // Zarf `kurumId` zorunlu: olay kurum basina cogaltilir ama tek toplu sorguyla yazilir (5.000 kurumda
+  // satir satir yazima gore ~10 kat hizli; olcum docs/urun/devir-notu.md).
+  const olaylar = aktifKurumlar.map((k) =>
+    ogrenmeMufredatYayinlandiV1.create({
       kurumId: k.id,
       actor: { tur: 'kullanici', id: aktorId },
       correlationId: `mufredat-yayin:${katalog}:${String(yayinli.surum_no)}`,
       data: { katalog_kodu: katalog, surum_no: yayinli.surum_no, ...ozet },
-    });
-    await publishInTx(tx, olay, { table: 'ortak.outbox' });
-  }
+    }),
+  );
+  await publishBatchInTx(tx, olaylar, { table: 'ortak.outbox' });
   return { surum: yayinli, ozet, bildirilenKurum: aktifKurumlar.length, yenidenBaglanan };
+}
+
+export interface IptalSonucu {
+  surumNo: number;
+  geriAlinanDegisiklik: number;
+  geriAcilanKonu: number;
+}
+
+/**
+ * Acik taslagi iptal eder (yayinlanmamis surum; yayinli surum iptal edilemez). Hicbir satir silinmez:
+ *  - taslakta kapatilan (`bitis = D`) onceki surum konulari yeniden acilir (`bitis`, `yerine_gecen_id` bosalir);
+ *  - taslakta dogan satirlar `bitis = baslangic` (bos aralik) alir, boylece sonraki surumlerde gorunmez;
+ *  - surum satiri `iptal_edildi_at` alir (surum numarasi yeniden kullanilmaz; degisiklik gunlugu denetim izidir).
+ * Kurum verisi taslaktan etkilenmez (alt konu yeniden baglama yalniz yayinda yapilir).
+ */
+export async function taslakIptal(tx: Tx, katalog: KatalogKodu): Promise<IptalSonucu> {
+  const taslak = await taslakBul(tx, katalog);
+  const d = taslak.surum_no;
+  const [gunluk] = await tx
+    .select({ n: sql<number>`count(*)::int` })
+    .from(mufredatDegisiklikleri)
+    .where(
+      and(eq(mufredatDegisiklikleri.katalog_kodu, katalog), eq(mufredatDegisiklikleri.surum_no, d)),
+    );
+  const globalKatalog = and(isNull(konular.kurum_id), eq(konular.katalog_kodu, katalog));
+  const geriAcilan = await tx
+    .update(konular)
+    .set({ gecerli_surum_bitis: null, yerine_gecen_id: null })
+    .where(
+      and(
+        globalKatalog,
+        eq(konular.gecerli_surum_bitis, d),
+        sql`${konular.gecerli_surum_baslangic} < ${d}`,
+      ),
+    )
+    .returning({ id: konular.id });
+  await tx
+    .update(konular)
+    .set({ gecerli_surum_bitis: d })
+    .where(
+      and(
+        globalKatalog,
+        eq(konular.gecerli_surum_baslangic, d),
+        or(isNull(konular.gecerli_surum_bitis), sql`${konular.gecerli_surum_bitis} > ${d}`),
+      ),
+    );
+  await tx
+    .update(mufredatSurumleri)
+    .set({ iptal_edildi_at: sql`now()` })
+    .where(eq(mufredatSurumleri.id, taslak.id));
+  return { surumNo: d, geriAlinanDegisiklik: gunluk?.n ?? 0, geriAcilanKonu: geriAcilan.length };
+}
+
+/**
+ * Surum basina atanmis kurum sayisi (`mufredat_atamalari`, kurum/kademe/grup kapsaminin herhangi biri).
+ * Kiraci tablosudur: yalniz `api_sistem` (RLS'i atlar) isleminden cagrilir.
+ */
+export async function atanmisKurumSayilari(
+  tx: Tx,
+  katalog: KatalogKodu,
+): Promise<Map<number, number>> {
+  const satirlar = await tx
+    .select({
+      surum_no: mufredatAtamalari.surum_no,
+      n: sql<number>`count(distinct ${mufredatAtamalari.kurum_id})::int`,
+    })
+    .from(mufredatAtamalari)
+    .where(eq(mufredatAtamalari.katalog_kodu, katalog))
+    .groupBy(mufredatAtamalari.surum_no);
+  return new Map(satirlar.map((s) => [s.surum_no, s.n]));
+}
+
+export interface TasimaSonucu {
+  atama: number;
+  kurum: number;
+}
+
+/**
+ * Kaynak surume atanmis kurumlarin atamalarini yayinli hedef surume tasir. Atama satirlari silinmez ve
+ * kapsamlari (kurum/kademe/grup) korunur; yalniz `surum_no` degisir ve `surum` (iyimser kilit) artar, boylece
+ * kurumun ekrandaki eski hali PUT'ta 409 ile yenilenir. Kurum konulari zaten yayinda halefe baglanir ve
+ * eski konu kimlikleri `yerine_gecen_id` ile cozuldugunden kurum verisi kopmaz.
+ */
+export async function kurumlariTasi(
+  tx: Tx,
+  katalog: KatalogKodu,
+  kaynakNo: number,
+  hedefNo: number,
+): Promise<TasimaSonucu> {
+  const gecersiz = (m: string) => hata(mufredatEditorHataKodlari.tasimaGecersiz, m, 422);
+  if (hedefNo <= kaynakNo) throw gecersiz('Hedef sürüm kaynak sürümden yüksek olmalı.');
+  const kaynak = await surumBul(tx, katalog, kaynakNo);
+  const hedef = await surumBul(tx, katalog, hedefNo);
+  if (!kaynak.yayinlandi_at || !hedef.yayinlandi_at) {
+    throw gecersiz('Yalnız yayınlı sürümler arasında taşınır.');
+  }
+  const tasinan = await tx
+    .update(mufredatAtamalari)
+    .set({ surum_no: hedefNo })
+    .where(
+      and(eq(mufredatAtamalari.katalog_kodu, katalog), eq(mufredatAtamalari.surum_no, kaynakNo)),
+    )
+    .returning({ kurum_id: mufredatAtamalari.kurum_id });
+  return { atama: tasinan.length, kurum: new Set(tasinan.map((r) => r.kurum_id)).size };
 }

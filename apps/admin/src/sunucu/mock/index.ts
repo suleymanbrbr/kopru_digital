@@ -554,6 +554,8 @@ function mufredatEylemi(yol: string): string {
   const son = yol.split('/').pop() ?? '';
   if (son === 'taslak') return 'taslak_ac';
   if (son === 'konular') return 'ekle';
+  if (son === 'iptal') return 'taslak_iptal';
+  if (son === 'kurumlari-tasi') return 'kurumlari_tasi';
   return son;
 }
 

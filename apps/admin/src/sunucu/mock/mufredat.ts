@@ -29,7 +29,9 @@ function katalogOzeti(kod: string) {
     katalog_kodu: kod,
     en_yuksek_yayinlanmis: yayinli.length > 0 ? Math.max(...yayinli) : 0,
     taslak_surum_no: taslak?.surum_no ?? null,
-    surumler: [...surumler].reverse().map(surumOzeti),
+    surumler: [...surumler]
+      .reverse()
+      .map((s) => ({ ...surumOzeti(s), atanmis_kurum_sayisi: s.atanmis_kurum_sayisi })),
   };
 }
 
@@ -154,6 +156,39 @@ export function mufredatMock(yontem: string, yol: string, govde: unknown): MockY
     return hata(404, 'bulunamadi', 'Kaynak bulunamadı.');
   }
 
+  // POST .../surumler/:no/kurumlari-tasi
+  if (
+    parcalar[3] === 'surumler' &&
+    parcalar[5] === 'kurumlari-tasi' &&
+    parcalar.length === 6 &&
+    yontem === 'POST'
+  ) {
+    const gt = nesne(govde) ? govde : {};
+    const n = notDogrula(gt);
+    if (typeof n !== 'string') return n;
+    const kaynakNo = Number(parcalar[4]);
+    const hedefNo = Number(gt.hedef_surum_no);
+    const kaynak = surumler.find((x) => x.surum_no === kaynakNo);
+    const hedef = surumler.find((x) => x.surum_no === hedefNo);
+    if (!kaynak || !hedef) return hata(404, 'bulunamadi', 'Sürüm bulunamadı.');
+    if (hedefNo <= kaynakNo || kaynak.taslak || hedef.taslak) {
+      return hata(422, 'tasima_gecersiz', 'Yalnız yayınlı ve daha yüksek sürüme taşınır.');
+    }
+    const sayi = kaynak.atanmis_kurum_sayisi;
+    hedef.atanmis_kurum_sayisi += sayi;
+    kaynak.atanmis_kurum_sayisi = 0;
+    return {
+      durum: 200,
+      govde: {
+        katalog_kodu: kod,
+        kaynak_surum_no: kaynakNo,
+        hedef_surum_no: hedefNo,
+        tasinan_atama_sayisi: sayi,
+        tasinan_kurum_sayisi: sayi,
+      },
+    };
+  }
+
   if (parcalar[3] !== 'taslak' || yontem !== 'POST')
     return hata(404, 'bulunamadi', 'Kaynak bulunamadı.');
   const g = nesne(govde) ? govde : {};
@@ -174,6 +209,7 @@ export function mufredatMock(yontem: string, yol: string, govde: unknown): MockY
         ? { aciklama: g.aciklama.trim() }
         : {}),
       taslak: true,
+      atanmis_kurum_sayisi: 0,
       konular: structuredClone((sonYayinli?.konular ?? []).filter((k) => !k.kapandi)).map((k) => ({
         ...k,
         yeni: false,
@@ -185,6 +221,23 @@ export function mufredatMock(yontem: string, yol: string, govde: unknown): MockY
   }
 
   if (!taslak) return hata(404, 'taslak_yok', 'Bu katalogda açık taslak yok.');
+
+  // POST .../taslak/iptal
+  if (parcalar.length === 5 && parcalar[4] === 'iptal') {
+    const n = notDogrula(g);
+    if (typeof n !== 'string') return n;
+    const liste = durum().katalog[kod] ?? [];
+    liste.splice(liste.indexOf(taslak), 1);
+    return {
+      durum: 200,
+      govde: {
+        katalog_kodu: kod,
+        iptal_edilen_surum_no: taslak.surum_no,
+        geri_alinan_degisiklik: taslak.degisiklikler.length,
+        geri_acilan_konu: taslak.konular.filter((k) => k.kapandi).length,
+      },
+    };
+  }
 
   // POST .../taslak/yayinla
   if (parcalar.length === 5 && parcalar[4] === 'yayinla') {

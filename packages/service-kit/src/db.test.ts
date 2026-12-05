@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDb, withTenant, withUser, type Database } from './db.js';
 import { saltOkunurCalistir } from './istek-baglami.js';
 import {
+  publishBatchInTx,
   publishInTx,
   renderOutboxMigration,
   startOutboxRelay,
@@ -124,6 +125,37 @@ describe.skipIf(!url)('db + outbox (gercek PostgreSQL)', () => {
       subject: 'evt.ders.yoklama.kaydedildi.v1',
       sent_at: null,
     });
+  });
+
+  it('publishBatchInTx cok olayi parcalar halinde yazar; publishInTx ile ayni satir bicimi; rollback gecerli', async () => {
+    const table = `${schema}.outbox`;
+    const olaylar = Array.from({ length: 4500 }, () => ({ ...event(), correlationId: 'toplu' }));
+    await expect(
+      db.orm.transaction(async (tx) => {
+        await publishBatchInTx(tx, olaylar, { table });
+        throw new Error('geri al');
+      }),
+    ).rejects.toThrow('geri al');
+    const toplu = `payload->>'correlationId' = 'toplu'`;
+    expect(
+      (await query<{ c: number }>(`select count(*)::int c from ${table} where ${toplu}`))[0]?.c,
+    ).toBe(0);
+
+    await db.orm.transaction((tx) => publishBatchInTx(tx, olaylar, { table }));
+    const [say] = await query<{ c: number; k: number; s: number }>(
+      `select count(*)::int c, count(distinct id)::int k,
+              count(*) filter (where subject = 'evt.ders.yoklama.kaydedildi.v1' and sent_at is null
+                               and payload->>'id' = id::text and payload->>'kurumId' = kurum_id::text)::int s
+       from ${table} where ${toplu}`,
+    );
+    expect(say).toEqual({ c: 4500, k: 4500, s: 4500 });
+    await db.orm.transaction((tx) => publishBatchInTx(tx, [], { table }));
+    await expect(
+      db.orm.transaction((tx) =>
+        publishBatchInTx(tx, [{ ...event(), kurumId: 'gecersiz' }], { table }),
+      ),
+    ).rejects.toThrow();
+    await query(`delete from ${table} where ${toplu}`);
   });
 
   it('relay bekleyen olayi JetStream e yayinlar ve gonderildi isaretler', async () => {
