@@ -103,6 +103,10 @@ export default function UygulamaDuzeni() {
           name="konu-analizi"
           options={{ title: t('mobil.gunluk.analiz.ekranBaslik') }}
         />
+        <Stack.Screen
+          name="sinif-analizi"
+          options={{ title: t('mobil.gunluk.sinif.ekranBaslik') }}
+        />
         <Stack.Screen name="kaynak-kitaplar" options={{ title: t('mobil.gunluk.kitap.baslik') }} />
         <Stack.Screen name="kocluk" options={{ title: t('kocluk.baslik') }} />
         <Stack.Screen name="degerlendirme-yaz" options={{ title: t('degerlendirme.yaz') }} />

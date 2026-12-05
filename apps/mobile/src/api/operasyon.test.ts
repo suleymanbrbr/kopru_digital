@@ -604,6 +604,52 @@ describe('mobil kalanlar: gercek adaptor cagrilari', () => {
     expect(Object.keys(cagrilar[0]?.govde as object)).not.toContain('url');
   });
 
+  it('kaynakGuncelle: konu ve secili ogrenciler `konu_id`, `gorunurluk`, `ogrenci_idleri` olarak gider', async () => {
+    const { adaptorler, cagrilar } = await kur(() => json(apiKaynakDetayi()));
+    await adaptorler.kayit.kaynakGuncelle(KAYNAK, 4, {
+      konuId: 'konu-1',
+      gorunurluk: 'secili_ogrenciler',
+      ogrenciIdleri: [OGRENCI],
+    });
+    expect(cagrilar[0]?.govde).toEqual({
+      surum: 4,
+      konu_id: 'konu-1',
+      gorunurluk: 'secili_ogrenciler',
+      ogrenci_idleri: [OGRENCI],
+    });
+    await adaptorler.kayit.kaynakGuncelle(KAYNAK, 5, { konuId: null });
+    expect(cagrilar[1]?.govde).toEqual({ surum: 5, konu_id: null });
+  });
+
+  it('grupOgrencileri: etkin uyeler (bitmis uyelik haric) ada gore siralanir', async () => {
+    const { adaptorler, cagrilar } = await kur(() =>
+      json({
+        uyeler: [
+          {
+            id: 'u1',
+            grup_id: GRUP,
+            ogrenci_id: 'o-zeynep',
+            gorunen_ad: 'Zeynep',
+            bitis_tarihi: null,
+          },
+          {
+            id: 'u2',
+            grup_id: GRUP,
+            ogrenci_id: 'o-eski',
+            gorunen_ad: 'Eski',
+            bitis_tarihi: '2026-01-01',
+          },
+          { id: 'u3', grup_id: GRUP, ogrenci_id: 'o-ali', gorunen_ad: 'Ali', bitis_tarihi: null },
+          { id: 'u4', grup_id: GRUP, ogrenci_id: 'o-adsiz', gorunen_ad: null, bitis_tarihi: null },
+        ],
+      }),
+    );
+    const l = await adaptorler.kayit.grupOgrencileri(GRUP);
+    expect(cagrilar[0]?.yol).toBe(`/v1/hesap/kurumlar/${KURUM}/gruplar/${GRUP}/uyeler`);
+    expect(l.map((o) => o.ad)).toEqual(['', 'Ali', 'Zeynep']);
+    expect(l.find((o) => o.ad === 'Ali')?.ogrenciId).toBe('o-ali');
+  });
+
   it('kaynakGuncelle: eski surum 409 verir', async () => {
     const { adaptorler } = await kur(() => hata(409, 'surum_cakismasi'));
     const e = await hatayiYakala(adaptorler.kayit.kaynakGuncelle(KAYNAK, 1, { baslik: 'x' }));

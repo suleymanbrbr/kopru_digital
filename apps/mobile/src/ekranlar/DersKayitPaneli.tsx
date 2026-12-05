@@ -12,7 +12,15 @@ import { Metin } from '../ui/Metin';
 import { useDersGeriBildirimleri, useKaynakIzlemeleri } from '../uygulama/kayit';
 import { useModulAcik } from '../uygulama/operasyon';
 
-function KaynakSatiri({ k, hedef }: { k: DersKaynagi; hedef: number }) {
+function KaynakSatiri({
+  k,
+  hedef,
+  bransKodu,
+}: {
+  k: DersKaynagi;
+  hedef: number;
+  bransKodu: string;
+}) {
   const router = useRouter();
   const [acik, setAcik] = useState(false);
   const izleme = useKaynakIzlemeleri(k.id, acik);
@@ -61,7 +69,7 @@ function KaynakSatiri({ k, hedef }: { k: DersKaynagi; hedef: number }) {
           onPress={() => {
             router.push({
               pathname: '/kayit-duzenle',
-              params: { kaynakId: k.id, baslik: k.baslik },
+              params: { kaynakId: k.id, baslik: k.baslik, bransKodu },
             });
           }}
         />
@@ -206,7 +214,14 @@ export function DersKayitPaneli({ ders, ad, kaynaklar }: Props) {
       {acik ? (
         <View className="gap-3">
           {kayitGorunur
-            ? dersinkiler.map((k) => <KaynakSatiri key={k.id} k={k} hedef={ders.katilimciSayisi} />)
+            ? dersinkiler.map((k) => (
+                <KaynakSatiri
+                  key={k.id}
+                  k={k}
+                  hedef={ders.katilimciSayisi}
+                  bransKodu={ders.bransKodu}
+                />
+              ))
             : null}
           {geriGorunur ? <GeriBildirimOzeti dersId={ders.id} /> : null}
         </View>

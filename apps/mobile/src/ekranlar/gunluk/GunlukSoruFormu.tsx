@@ -16,6 +16,7 @@ import {
   zorlukAdi,
   type KaynakSecimi,
 } from '../../gunluk/kurallar';
+import { useFotoYukleme } from '../../gunluk/useFotoYukleme';
 import { yeniIstekId } from '../../lib/kimlik';
 import { bugunTarihi } from '../../lib/saat';
 import { bransAdi, bransListesi } from '../../ogrenme/konu';
@@ -34,6 +35,7 @@ import { useKonular } from '../../uygulama/ogrenme';
 import { useSaatDilimi } from '../../uygulama/operasyon';
 import { CevrimdisiSerit } from '../CevrimdisiSerit';
 import { KonuSecici, type KonuSecimi } from '../KonuSecici';
+import { DuzeltFotolari } from './DuzeltFotolari';
 import { KaynakSecici } from './KaynakSecici';
 import { SayiGirisi } from './SayiGirisi';
 
@@ -92,6 +94,8 @@ export function GunlukSoruFormu({
     ? bugunKayitlari.data?.pages.flatMap((s) => s.kayitlar).find((k) => k.id === duzelt)
     : undefined;
   const duzeltme = useKayitDuzelt();
+  const duzeltFoto = useFotoYukleme();
+  const [kaldirilanFoto, setKaldirilanFoto] = useState<ReadonlySet<string>>(new Set());
 
   const [baslangic] = useState(() => sonSecimOku(yerelDepo, uyelikId));
   const [secim, setSecim] = useState<KonuSecimi>({
@@ -233,12 +237,13 @@ export function GunlukSoruFormu({
     setDenendi(true);
     setMesaj(null);
     if (Object.keys(hatalar).length > 0 || !secim.bransKodu || !secim.konuId || !zorluk) return;
-    if (hazirlaniyor > 0) return;
+    if (hazirlaniyor > 0 || duzeltFoto.yukleniyor || duzeltFoto.hataVar) return;
     setMesgul(true);
     try {
       const testId = kaynak.tur === 'test' ? kaynak.testId : undefined;
       const metin = kaynak.tur === 'metin' && kaynak.metin.trim() ? kaynak.metin.trim() : undefined;
       if (duzelt) {
+        const fotoDegisti = kaldirilanFoto.size > 0 || duzeltFoto.fotolar.length > 0;
         await duzeltme.mutateAsync({
           id: duzelt,
           girdi: {
@@ -250,9 +255,19 @@ export function GunlukSoruFormu({
             dogru,
             yanlis,
             bos,
+            // Fotograf kumesi yalniz degistiyse yollanir (korunan + yeni hazir dosyalar, sirali).
+            ...(fotoDegisti && duzeltKayit
+              ? {
+                  dosyaIdleri: [
+                    ...duzeltKayit.dosyalar.filter((d) => !kaldirilanFoto.has(d)),
+                    ...duzeltFoto.hazirIdler,
+                  ],
+                }
+              : {}),
             ...(duzeltKayit ? { surum: duzeltKayit.surum } : {}),
           },
         });
+        duzeltFoto.temizle();
         router.back();
         return;
       }
@@ -445,6 +460,14 @@ export function GunlukSoruFormu({
         {...(oneriKitapId && !oneriKaynagi ? { baslangicKitapId: oneriKitapId } : {})}
       />
 
+      {duzelt && duzeltKayit ? (
+        <DuzeltFotolari
+          kayit={duzeltKayit}
+          kaldirilan={kaldirilanFoto}
+          onKaldirilan={setKaldirilanFoto}
+          depo={duzeltFoto}
+        />
+      ) : null}
       {!duzelt ? (
         <View className="gap-2" testID="gunluk-foto">
           <Metin varyant="etiket" accessibilityRole="header">
@@ -541,7 +564,12 @@ export function GunlukSoruFormu({
         buyuk
         etiket={duzelt ? t('mobil.gunluk.form.guncelle') : t('mobil.gunluk.form.kaydet')}
         yukleniyor={mesgul}
-        disabled={hazirlaniyor > 0 || (!!duzelt && !duzeltKayit)}
+        disabled={
+          hazirlaniyor > 0 ||
+          duzeltFoto.yukleniyor ||
+          duzeltFoto.hataVar ||
+          (!!duzelt && !duzeltKayit)
+        }
         onPress={() => void kaydet()}
         testID="gunluk-kaydet"
       />

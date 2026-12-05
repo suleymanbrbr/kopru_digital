@@ -111,8 +111,17 @@ export interface KaynakGuncelleGirdisi {
   url?: string;
   parola?: string | null;
   gecerlilikBitis?: string | null;
-  /** Mobilde yalniz `grup` / `ogretmen` (secili ogrenciler web'de duzenlenir). */
-  gorunurluk?: Exclude<KaynakGorunurluk, 'secili_ogrenciler'>;
+  /** Mufredat konusu; `null` konuyu kaldirir. */
+  konuId?: string | null;
+  gorunurluk?: KaynakGorunurluk;
+  /** `gorunurluk: 'secili_ogrenciler'` ile birlikte gider (en az bir ogrenci uyelik kimligi). */
+  ogrenciIdleri?: string[];
+}
+
+/** Kaynak alicisi olarak secilebilen grup ogrencisi (uyelik kimligi + ad). */
+export interface GrupOgrencisi {
+  ogrenciId: string;
+  ad: string;
 }
 
 export interface KaynakIzlemesi {
@@ -207,6 +216,8 @@ export interface KayitAdapter {
     surum: number,
     g: KaynakGuncelleGirdisi,
   ) => Promise<KaynakDetayi>;
+  /** Grubun etkin ogrencileri (`secili_ogrenciler` alici secimi). */
+  grupOgrencileri: (grupId: string) => Promise<GrupOgrencisi[]>;
 
   geriBildirimBekleyen: () => Promise<BekleyenGeriBildirim[]>;
   /** Ogrencinin kendi verdigi, hâlâ degistirilebilir geri bildirimler (sunucu kaydi). */

@@ -95,6 +95,18 @@ export function useGunlukAnaliz(sorgu: AnalizSorgusu | null, ogrenciId?: string)
   });
 }
 
+/** Personel: grup/sinif toplu konu analizi (`grupId` secilene kadar sorgu kapali). */
+export function useSinifAnalizi(grupId: string | null, sorgu: AnalizSorgusu | null) {
+  const { adaptorler } = useServisler();
+  const uyelikId = useUyelikId();
+  return useQuery({
+    queryKey: ['gunluk', uyelikId, 'sinif-analizi', grupId, sorgu],
+    queryFn: grupId && sorgu ? () => adaptorler.gunlukSoru.sinifAnalizi(grupId, sorgu) : skipToken,
+    enabled: !!uyelikId && !!grupId && !!sorgu,
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function useHucreDetayi(sorgu: HucreSorgusu | null, ogrenciId?: string) {
   const { adaptorler } = useServisler();
   const uyelikId = useUyelikId();

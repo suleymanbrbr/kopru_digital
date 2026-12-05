@@ -12,6 +12,8 @@ import type {
   KaynakTest,
   KonuAnalizi,
   Oneri,
+  SinifAnalizi,
+  SinifKonuAnalizi,
   SonKullanilanlar,
   Zorluk,
 } from './gunlukSoruTipleri';
@@ -161,6 +163,29 @@ export function oneriCevir(o: ApiOneri): Oneri {
     sonHaftaBasari: o.son_hafta_basari,
   };
 }
+
+interface ApiSinifKonu {
+  konu_id: string;
+  konu_ad: string | null;
+  ogrenci_sayisi: number;
+  zorlanan_ogrenci_sayisi: number;
+  hucreler: Record<AnalizZorlugu, ApiHucre>;
+  toplam: ApiHucre;
+}
+
+const sinifKonuCevir = (k: ApiSinifKonu): SinifKonuAnalizi => ({
+  konuId: k.konu_id,
+  konuAd: k.konu_ad,
+  ogrenciSayisi: k.ogrenci_sayisi,
+  zorlananOgrenciSayisi: k.zorlanan_ogrenci_sayisi,
+  hucreler: {
+    kolay: hucreCevir(k.hucreler.kolay),
+    orta: hucreCevir(k.hucreler.orta),
+    zor: hucreCevir(k.hucreler.zor),
+    belirtilmemis: hucreCevir(k.hucreler.belirtilmemis),
+  },
+  toplam: hucreCevir(k.toplam),
+});
 
 interface ApiAnaliz {
   ogrenci_id: string;
@@ -483,6 +508,27 @@ export function gunlukSoruAdaptoru(b: OperasyonBagimliligi): GunlukSoruAdapter {
           simdiki: bantCevir(d.bant.simdiki),
           degisim: d.bant.degisim,
         },
+      };
+    },
+
+    async sinifAnalizi(grupId, s): Promise<SinifAnalizi> {
+      const d = veriAl(
+        await yetkili.GET('/v1/ogrenme/kurumlar/{kurum_id}/gunluk-soru/sinif-analizi', {
+          params: {
+            path: { kurum_id: b.etkinKurum() },
+            query: { grup_id: grupId, brans_kodu: s.bransKodu, donem: s.donem },
+          },
+        }),
+      );
+      return {
+        grupId: d.grup_id,
+        bransKodu: d.brans_kodu,
+        bas: d.bas,
+        bit: d.bit,
+        ogrenciSayisi: d.ogrenci_sayisi,
+        konular: d.konular.map(sinifKonuCevir),
+        enCokZorlanilan: d.en_cok_zorlanilan.map(sinifKonuCevir),
+        toplam: hucreCevir(d.toplam),
       };
     },
 

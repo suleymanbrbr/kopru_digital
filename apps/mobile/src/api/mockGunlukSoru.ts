@@ -16,6 +16,7 @@ import {
   type KaynakKitap,
   type KaynakKitapDetayi,
   type KonuAnalizi,
+  type SinifKonuAnalizi,
   type Oneri,
   type Zorluk,
 } from './gunlukSoruTipleri';
@@ -35,6 +36,14 @@ const BIREBIR_DUZELME = 0.1;
 
 const PERSONEL_OGRENCILERI = new Set(['ogr-elif', 'ogr-zeynep', 'ogr-can', 'ogr-mert']);
 const DENIZ = 'uyelik-ogrenci-a';
+/** Mock grup uyeleri (`g-*`: ders adaptoru, `grup-*`: sinif kodu mock'u). */
+const SINIF_UYELERI: Record<string, string[]> = {
+  'g-8a': ['ogr-elif', 'ogr-zeynep', 'ogr-can'],
+  'grup-8a': ['ogr-elif', 'ogr-zeynep', 'ogr-can'],
+  'grup-8b': [],
+  'g-elif': ['ogr-elif'],
+  'g-mert': ['ogr-mert'],
+};
 
 interface MockKayit extends GunlukKayit {
   istekId: string | null;
@@ -617,6 +626,62 @@ export function mockGunlukSoru(
         return analizUret(ogrenciId, s.bransKodu, s.donem, true);
       }
       return analizUret(ogrenciOlmali(), s.bransKodu, s.donem, false);
+    },
+
+    async sinifAnalizi(grupId, s) {
+      await gecik();
+      if (ogrenciKimligi()) throw new ApiHata('izin_yok', undefined, { durum: 403 });
+      const uyeler = SINIF_UYELERI[grupId];
+      if (!uyeler) throw bulunamadi();
+      const { bas, bit } = aralik(s.donem);
+      const liste = kayitlar.filter(
+        (k) => uyeler.includes(k.ogrenciId) && aralikta(k, k.ogrenciId, bas, bit, s.bransKodu),
+      );
+      const toplam = bosHucre();
+      const konular: SinifKonuAnalizi[] = [...new Set(liste.map((k) => k.konuId))].map((konuId) => {
+        const hucreler: Record<AnalizZorlugu, Hucre> = {
+          kolay: bosHucre(),
+          orta: bosHucre(),
+          zor: bosHucre(),
+          belirtilmemis: bosHucre(),
+        };
+        const t = bosHucre();
+        const ogrenciler = new Set<string>();
+        for (const k of liste.filter((x) => x.konuId === konuId)) {
+          hucreEkle(hucreler[k.zorluk], k);
+          hucreEkle(t, k);
+          hucreEkle(toplam, k);
+          ogrenciler.add(k.ogrenciId);
+        }
+        const zorlanan = [...ogrenciler].filter((o) => {
+          const h = bosHucre();
+          for (const k of liste) if (k.ogrenciId === o && k.konuId === konuId) hucreEkle(h, k);
+          return h.cozulen >= 5 && h.basari !== null && h.basari < 0.5;
+        });
+        return {
+          konuId,
+          konuAd: konuBul(konuId)?.ad ?? null,
+          ogrenciSayisi: ogrenciler.size,
+          zorlananOgrenciSayisi: zorlanan.length,
+          hucreler,
+          toplam: t,
+        };
+      });
+      konular.sort((a, b) => b.toplam.cozulen - a.toplam.cozulen);
+      const enCok = konular
+        .filter((k) => k.toplam.cozulen >= BANT_EN_AZ_SORU && (k.toplam.basari ?? 1) < 0.7)
+        .sort((a, b) => (a.toplam.basari ?? 1) - (b.toplam.basari ?? 1))
+        .slice(0, 5);
+      return kopya({
+        grupId,
+        bransKodu: s.bransKodu,
+        bas,
+        bit,
+        ogrenciSayisi: uyeler.length,
+        konular,
+        enCokZorlanilan: enCok,
+        toplam,
+      });
     },
 
     async hucre(s, ogrenciId) {

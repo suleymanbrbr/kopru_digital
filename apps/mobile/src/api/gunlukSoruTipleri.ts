@@ -219,6 +219,30 @@ export interface Analiz {
   oneriler?: Oneri[];
 }
 
+/** Grup/sinif konu satiri: bireysel kayit/ad yok, yalniz sayilar. */
+export interface SinifKonuAnalizi {
+  konuId: string;
+  konuAd: string | null;
+  /** Konuda kayit giren ogrenci sayisi. */
+  ogrenciSayisi: number;
+  /** Konuda zorlanan (en az 5 soru, basari < %50) ogrenci sayisi. */
+  zorlananOgrenciSayisi: number;
+  hucreler: Record<AnalizZorlugu, Hucre>;
+  toplam: Hucre;
+}
+
+export interface SinifAnalizi {
+  grupId: string;
+  bransKodu: string;
+  bas: string;
+  bit: string;
+  ogrenciSayisi: number;
+  konular: SinifKonuAnalizi[];
+  /** En az 10 soru ve basari < %70 olan konular (en dusuk basari once). */
+  enCokZorlanilan: SinifKonuAnalizi[];
+  toplam: Hucre;
+}
+
 export interface HucreSorgusu extends AnalizSorgusu {
   konuId: string;
   /** Verilmezse konunun tum kayitlari. */
@@ -314,6 +338,8 @@ export interface GunlukSoruAdapter {
   analiz: (s: AnalizSorgusu, ogrenciId?: string) => Promise<Analiz>;
   hucre: (s: HucreSorgusu, ogrenciId?: string) => Promise<HucreDetayi>;
   haftalikOzet: (ogrenciId: string, hafta?: string) => Promise<HaftalikOzet>;
+  /** Personel: grup/sinif toplu konu analizi (`GET .../gunluk-soru/sinif-analizi`). */
+  sinifAnalizi: (grupId: string, s: AnalizSorgusu) => Promise<SinifAnalizi>;
   /** Onayli oneriden gorev (plan gorevi ya da tek ogrencilik odev). */
   gorevVer: (ogrenciId: string, g: GorevVerGirdisi) => Promise<GorevVerYaniti>;
 }
