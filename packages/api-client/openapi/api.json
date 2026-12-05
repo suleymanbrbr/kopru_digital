@@ -4385,6 +4385,163 @@
         ]
       }
     },
+    "/platform/kurumlar/{kurum_id}/uyelikler": {
+      "get": {
+        "description": "Taklit hedefi seçimi için `kullanici_id` döner. E-posta dönmez. Denetime yalnız süzgeç adları ve dönen sayı yazılır.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "rol",
+            "required": false,
+            "schema": {
+              "enum": [
+                "sahip",
+                "yonetici",
+                "ogretmen",
+                "ogrenci",
+                "veli"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "durum",
+            "required": false,
+            "schema": {
+              "enum": [
+                "davetli",
+                "aktif",
+                "askida",
+                "ayrildi"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "imlec",
+            "required": false,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kurum_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "sonraki_imlec": {
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "uyelikler": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "created_at": {
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                            "type": "string"
+                          },
+                          "durum": {
+                            "enum": [
+                              "davetli",
+                              "aktif",
+                              "askida",
+                              "ayrildi"
+                            ],
+                            "type": "string"
+                          },
+                          "gorunen_ad": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "kullanici_id": {
+                            "description": "Taklit hedefi olarak kullanılır.",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "type": "string"
+                          },
+                          "rol": {
+                            "enum": [
+                              "sahip",
+                              "yonetici",
+                              "ogretmen",
+                              "ogrenci",
+                              "veli"
+                            ],
+                            "type": "string"
+                          },
+                          "telefon_maskeli": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "uyelik_id": {
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "uyelik_id",
+                          "kullanici_id",
+                          "rol",
+                          "durum",
+                          "gorunen_ad",
+                          "telefon_maskeli",
+                          "created_at"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "uyelikler",
+                    "sonraki_imlec"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Kurum üyeleri (sayfalı): rol, görünen ad, durum; telefon yalnız maskeli",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
     "/platform/mesajlar": {
       "get": {
         "responses": {
@@ -6854,6 +7011,379 @@
           }
         },
         "summary": "Taslağı yayınla: sürüm değişmez olur, kurum alt konuları yeni üst konulara bağlanır, her aktif kuruma `ogrenme.mufredat.yayinlandi.v1` olayı (outbox) yazılır.",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/platform/planlar": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "planlar": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "ad": {
+                            "type": "string"
+                          },
+                          "aktif": {
+                            "type": "boolean"
+                          },
+                          "aylik_fiyat_kurus": {
+                            "maximum": 9007199254740991,
+                            "minimum": -9007199254740991,
+                            "type": "integer"
+                          },
+                          "created_at": {
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                            "type": "string"
+                          },
+                          "id": {
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "type": "string"
+                          },
+                          "kdv_orani": {
+                            "maximum": 9007199254740991,
+                            "minimum": -9007199254740991,
+                            "type": "integer"
+                          },
+                          "kod": {
+                            "type": "string"
+                          },
+                          "kurum_turu": {
+                            "enum": [
+                              "bireysel",
+                              "ekip",
+                              "kurum"
+                            ],
+                            "type": "string"
+                          },
+                          "limitler": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "max_ogrenci": {
+                                "maximum": 9007199254740991,
+                                "minimum": -1,
+                                "type": "integer"
+                              },
+                              "max_ogretmen": {
+                                "maximum": 9007199254740991,
+                                "minimum": -1,
+                                "type": "integer"
+                              },
+                              "max_sube": {
+                                "maximum": 9007199254740991,
+                                "minimum": -1,
+                                "type": "integer"
+                              },
+                              "medya_kota_bayt": {
+                                "maximum": 9007199254740991,
+                                "minimum": -1,
+                                "type": "integer"
+                              },
+                              "sms_aylik": {
+                                "maximum": 9007199254740991,
+                                "minimum": -1,
+                                "type": "integer"
+                              },
+                              "soru_aylik_ogrenci": {
+                                "maximum": 9007199254740991,
+                                "minimum": -1,
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "max_ogrenci",
+                              "max_ogretmen",
+                              "max_sube",
+                              "medya_kota_bayt",
+                              "sms_aylik",
+                              "soru_aylik_ogrenci"
+                            ],
+                            "type": "object"
+                          },
+                          "magaza_urun_kodlari": {
+                            "additionalProperties": false,
+                            "nullable": true,
+                            "properties": {
+                              "apple": {
+                                "type": "string"
+                              },
+                              "google": {
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "moduller": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "surum": {
+                            "maximum": 9007199254740991,
+                            "minimum": -9007199254740991,
+                            "type": "integer"
+                          },
+                          "yillik_fiyat_kurus": {
+                            "maximum": 9007199254740991,
+                            "minimum": -9007199254740991,
+                            "nullable": true,
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kod",
+                          "surum",
+                          "ad",
+                          "kurum_turu",
+                          "aylik_fiyat_kurus",
+                          "yillik_fiyat_kurus",
+                          "kdv_orani",
+                          "limitler",
+                          "moduller",
+                          "magaza_urun_kodlari",
+                          "aktif",
+                          "created_at"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "planlar"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Tüm planlar ve sürümleri (pasifler dahil)",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/platform/planlar/{kod}/magaza-urun-kodlari": {
+      "patch": {
+        "description": "Plan kodunun tüm sürümlerine yazılır. `null` kodu siler, verilmeyen mağaza değişmez. Aynı ürün kodu başka plan kodunda varsa `409`. Fiyat ve limit bu uçla değişmez. Ürün kodları denetime yazılır (kişisel veri değildir).",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kod",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 1,
+              "pattern": "^[a-z0-9_]+$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "apple": {
+                    "description": "null: kodu sil; verilmezse değişmez.",
+                    "maxLength": 200,
+                    "minLength": 3,
+                    "nullable": true,
+                    "pattern": "^[A-Za-z0-9._:-]+$",
+                    "type": "string"
+                  },
+                  "google": {
+                    "description": "null: kodu sil; verilmezse değişmez.",
+                    "maxLength": 200,
+                    "minLength": 3,
+                    "nullable": true,
+                    "pattern": "^[A-Za-z0-9._:-]+$",
+                    "type": "string"
+                  },
+                  "neden": {
+                    "maxLength": 500,
+                    "minLength": 10,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "neden"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "planlar": {
+                      "description": "Güncellenen koda ait tüm sürümler.",
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "ad": {
+                            "type": "string"
+                          },
+                          "aktif": {
+                            "type": "boolean"
+                          },
+                          "aylik_fiyat_kurus": {
+                            "maximum": 9007199254740991,
+                            "minimum": -9007199254740991,
+                            "type": "integer"
+                          },
+                          "created_at": {
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                            "type": "string"
+                          },
+                          "id": {
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "type": "string"
+                          },
+                          "kdv_orani": {
+                            "maximum": 9007199254740991,
+                            "minimum": -9007199254740991,
+                            "type": "integer"
+                          },
+                          "kod": {
+                            "type": "string"
+                          },
+                          "kurum_turu": {
+                            "enum": [
+                              "bireysel",
+                              "ekip",
+                              "kurum"
+                            ],
+                            "type": "string"
+                          },
+                          "limitler": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "max_ogrenci": {
+                                "maximum": 9007199254740991,
+                                "minimum": -1,
+                                "type": "integer"
+                              },
+                              "max_ogretmen": {
+                                "maximum": 9007199254740991,
+                                "minimum": -1,
+                                "type": "integer"
+                              },
+                              "max_sube": {
+                                "maximum": 9007199254740991,
+                                "minimum": -1,
+                                "type": "integer"
+                              },
+                              "medya_kota_bayt": {
+                                "maximum": 9007199254740991,
+                                "minimum": -1,
+                                "type": "integer"
+                              },
+                              "sms_aylik": {
+                                "maximum": 9007199254740991,
+                                "minimum": -1,
+                                "type": "integer"
+                              },
+                              "soru_aylik_ogrenci": {
+                                "maximum": 9007199254740991,
+                                "minimum": -1,
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "max_ogrenci",
+                              "max_ogretmen",
+                              "max_sube",
+                              "medya_kota_bayt",
+                              "sms_aylik",
+                              "soru_aylik_ogrenci"
+                            ],
+                            "type": "object"
+                          },
+                          "magaza_urun_kodlari": {
+                            "additionalProperties": false,
+                            "nullable": true,
+                            "properties": {
+                              "apple": {
+                                "type": "string"
+                              },
+                              "google": {
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "moduller": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "surum": {
+                            "maximum": 9007199254740991,
+                            "minimum": -9007199254740991,
+                            "type": "integer"
+                          },
+                          "yillik_fiyat_kurus": {
+                            "maximum": 9007199254740991,
+                            "minimum": -9007199254740991,
+                            "nullable": true,
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kod",
+                          "surum",
+                          "ad",
+                          "kurum_turu",
+                          "aylik_fiyat_kurus",
+                          "yillik_fiyat_kurus",
+                          "kdv_orani",
+                          "limitler",
+                          "moduller",
+                          "magaza_urun_kodlari",
+                          "aktif",
+                          "created_at"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "planlar"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Planın App Store / Google Play ürün kodlarını güncelle",
         "tags": [
           "platform"
         ]

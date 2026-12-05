@@ -73,7 +73,7 @@ describe.skipIf(dbYok())('platform yönetimi çekirdeği (/platform/*)', () => {
       ...(remoteAddress ? { remoteAddress } : {}),
     });
   const p = (
-    method: 'GET' | 'POST' | 'PUT',
+    method: 'GET' | 'POST' | 'PUT' | 'PATCH',
     url: string,
     token: string | null,
     payload?: unknown,
@@ -1437,6 +1437,192 @@ describe.skipIf(dbYok())('platform yönetimi çekirdeği (/platform/*)', () => {
       const ben = await p('GET', '/platform/ben', k.token);
       expect(ben.statusCode).toBe(200);
       await rizaKabulEt(t, k.token);
+    });
+  });
+
+  describe('kurum üyeleri', () => {
+    it('sayfalı döner; telefon yalnız maskeli, e-posta yok; destek okur, platform dışı 403; 404; denetlenir', async () => {
+      const once = await denetimSayisi('platform.uyelik_listele', destek.kullaniciId);
+      const tam = await p('GET', `/platform/kurumlar/${kurum.kurumId}/uyelikler`, destek.token);
+      expect(tam.statusCode, tam.body).toBe(200);
+      const govde = tam.json<{
+        uyelikler: {
+          uyelik_id: string;
+          kullanici_id: string;
+          rol: string;
+          durum: string;
+          telefon_maskeli: string | null;
+        }[];
+        sonraki_imlec: string | null;
+      }>();
+      const sahip = govde.uyelikler.find((u) => u.kullanici_id === kurum.kullaniciId);
+      expect(sahip).toMatchObject({ rol: 'sahip', durum: 'aktif', uyelik_id: kurum.uyelikId });
+      expect(sahip?.telefon_maskeli).not.toContain(kurum.telefon.slice(-6, -2));
+      expect(tam.body).not.toContain(kurum.telefon);
+      expect(tam.body).not.toContain('eposta');
+      expect(await denetimSayisi('platform.uyelik_listele', destek.kullaniciId)).toBe(once + 1);
+
+      // Sayfalama: ikinci uye eklenir, limit=1 ile iki sayfa gezilir.
+      const [ikinci] = await sistem<{ id: string }[]>`
+        insert into hesap.kullanicilar (id, telefon_e164, ad, soyad)
+        values (gen_random_uuid(), ${`+90533${Math.floor(1000000 + Math.random() * 8999999)}`}, 'Deneme', 'Öğretmen')
+        returning id`;
+      await sistem`
+        insert into hesap.uyelikler (id, kurum_id, kullanici_id, rol, durum)
+        values (gen_random_uuid(), ${kurum.kurumId}, ${ikinci?.id ?? ''}, 'ogretmen', 'aktif')`;
+      const s1 = await p(
+        'GET',
+        `/platform/kurumlar/${kurum.kurumId}/uyelikler?limit=1`,
+        destek.token,
+      );
+      const g1 = s1.json<typeof govde>();
+      expect(g1.uyelikler).toHaveLength(1);
+      expect(g1.sonraki_imlec).not.toBeNull();
+      const s2 = await p(
+        'GET',
+        `/platform/kurumlar/${kurum.kurumId}/uyelikler?limit=1&imlec=${g1.sonraki_imlec}`,
+        destek.token,
+      );
+      const g2 = s2.json<typeof govde>();
+      expect(g2.uyelikler).toHaveLength(1);
+      expect(g2.uyelikler[0]?.uyelik_id).not.toBe(g1.uyelikler[0]?.uyelik_id);
+      const ogretmenler = await p(
+        'GET',
+        `/platform/kurumlar/${kurum.kurumId}/uyelikler?rol=ogretmen`,
+        yonetici.token,
+      );
+      expect(ogretmenler.json<typeof govde>().uyelikler.map((u) => u.rol)).toEqual(['ogretmen']);
+      expect(
+        ogretmenler.json<{ uyelikler: { gorunen_ad: string }[] }>().uyelikler[0]?.gorunen_ad,
+      ).toBe('Deneme Öğretmen');
+
+      for (const v of ['100000', '0', 'abc']) {
+        const r = await p(
+          'GET',
+          `/platform/kurumlar/${kurum.kurumId}/uyelikler?limit=${v}`,
+          destek.token,
+        );
+        expect(r.statusCode, v).toBe(400);
+      }
+      const yok = await p('GET', `/platform/kurumlar/${randomUUID()}/uyelikler`, destek.token);
+      expect(yok.statusCode).toBe(404);
+      const yasak = await p('GET', `/platform/kurumlar/${kurum.kurumId}/uyelikler`, kurum.token);
+      expect(yasak.statusCode).toBe(403);
+      expect(yasak.json<Hata>().error.code).toBe('platform_yetkisi_yok');
+      expect(
+        (await p('GET', `/platform/kurumlar/${kurum.kurumId}/uyelikler?imlec=x`, destek.token))
+          .statusCode,
+      ).toBe(400);
+    });
+  });
+
+  describe('plan listesi ve mağaza ürün kodları', () => {
+    interface PlanYanit {
+      kod: string;
+      surum: number;
+      aktif: boolean;
+      aylik_fiyat_kurus: number;
+      magaza_urun_kodlari: { apple?: string; google?: string } | null;
+    }
+    const liste = async (token: string) =>
+      (await p('GET', '/platform/planlar', token)).json<{ planlar: PlanYanit[] }>().planlar;
+
+    it('tüm planları listeler (destek de okur); platform dışı 403', async () => {
+      const planlar = await liste(destek.token);
+      expect(planlar.length).toBeGreaterThan(0);
+      expect(planlar.map((x) => x.kod)).toContain('ekip');
+      const yasak = await p('GET', '/platform/planlar', kurum.token);
+      expect(yasak.statusCode).toBe(403);
+      expect(yasak.json<Hata>().error.code).toBe('platform_yetkisi_yok');
+    });
+
+    it('yönetici ürün kodlarını yazar, kısmen siler; fiyat değişmez; denetlenir; kodlar kurum planında görünür', async () => {
+      const once = (await liste(yonetici.token)).filter((x) => x.kod === 'ekip');
+      const nedenli = (g: Record<string, unknown>) => ({ ...g, neden: 'mağaza ürünü tanımlandı' });
+      const yaz = await p(
+        'PATCH',
+        '/platform/planlar/ekip/magaza-urun-kodlari',
+        yonetici.token,
+        nedenli({ apple: 'com.kopru.ekip.aylik', google: 'ekip_aylik' }),
+      );
+      expect(yaz.statusCode, yaz.body).toBe(200);
+      const yanit = yaz.json<{ planlar: PlanYanit[] }>().planlar;
+      expect(yanit).toHaveLength(once.length);
+      for (const pl of yanit) {
+        expect(pl.magaza_urun_kodlari).toEqual({
+          apple: 'com.kopru.ekip.aylik',
+          google: 'ekip_aylik',
+        });
+      }
+      expect(yanit.map((x) => x.aylik_fiyat_kurus).sort()).toEqual(
+        once.map((x) => x.aylik_fiyat_kurus).sort(),
+      );
+      const [denetim] = await sistem<{ sonra: Record<string, unknown>; neden: string }[]>`
+        select sonra, neden from hesap.denetim_kayitlari
+        where eylem = 'platform.plan_magaza_kodlari' and aktor_kullanici_id = ${yonetici.kullaniciId}
+        order by id desc limit 1`;
+      expect(denetim?.sonra).toMatchObject({ plan_kodu: 'ekip', apple: 'com.kopru.ekip.aylik' });
+      expect(denetim?.neden).toBe('mağaza ürünü tanımlandı');
+
+      // Verilmeyen mağaza korunur, null siler.
+      const sil = await p(
+        'PATCH',
+        '/platform/planlar/ekip/magaza-urun-kodlari',
+        yonetici.token,
+        nedenli({ google: null }),
+      );
+      expect(sil.json<{ planlar: PlanYanit[] }>().planlar[0]?.magaza_urun_kodlari).toEqual({
+        apple: 'com.kopru.ekip.aylik',
+      });
+      const hepsiniSil = await p(
+        'PATCH',
+        '/platform/planlar/ekip/magaza-urun-kodlari',
+        yonetici.token,
+        nedenli({ apple: null }),
+      );
+      expect(
+        hepsiniSil.json<{ planlar: PlanYanit[] }>().planlar[0]?.magaza_urun_kodlari,
+      ).toBeNull();
+    });
+
+    it('aynı ürün kodu başka plana verilemez (409); geçersiz gövde 400; olmayan plan 404; destek 403', async () => {
+      const nedenli = (g: Record<string, unknown>) => ({ ...g, neden: 'mağaza ürünü tanımlandı' });
+      const url = (kod: string) => `/platform/planlar/${kod}/magaza-urun-kodlari`;
+      expect(
+        (await p('PATCH', url('ekip'), yonetici.token, nedenli({ apple: 'com.kopru.ortak' })))
+          .statusCode,
+      ).toBe(200);
+      const catisma = await p(
+        'PATCH',
+        url('kurum'),
+        yonetici.token,
+        nedenli({ apple: 'com.kopru.ortak' }),
+      );
+      expect(catisma.statusCode).toBe(409);
+      await p('PATCH', url('ekip'), yonetici.token, nedenli({ apple: null }));
+
+      expect((await p('PATCH', url('ekip'), yonetici.token, nedenli({}))).statusCode).toBe(400);
+      expect(
+        (await p('PATCH', url('ekip'), yonetici.token, { apple: 'com.kopru.x' })).statusCode,
+      ).toBe(400); // neden yok
+      expect(
+        (await p('PATCH', url('ekip'), yonetici.token, nedenli({ apple: 'boşluklu kod' })))
+          .statusCode,
+      ).toBe(400);
+      expect(
+        (await p('PATCH', url('yok_plan'), yonetici.token, nedenli({ apple: 'com.kopru.y' })))
+          .statusCode,
+      ).toBe(404);
+      const yasak = await p('PATCH', url('ekip'), destek.token, nedenli({ apple: 'com.kopru.y' }));
+      expect(yasak.statusCode).toBe(403);
+      expect(yasak.json<Hata>().error.code).toBe('platform_izin_yok');
+      const yetkisiz = await p(
+        'PATCH',
+        url('ekip'),
+        kurum.token,
+        nedenli({ apple: 'com.kopru.y' }),
+      );
+      expect(yetkisiz.statusCode).toBe(403);
     });
   });
 

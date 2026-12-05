@@ -73,7 +73,7 @@ export function sorguMetni(sorgu?: Sorgu): string {
 }
 
 export async function istek<T>(
-  yontem: 'GET' | 'POST' | 'PUT',
+  yontem: 'GET' | 'POST' | 'PUT' | 'PATCH',
   adres: string,
   govde?: unknown,
 ): Promise<T> {
@@ -105,6 +105,7 @@ export const platform = {
     istek<T>('GET', `/api/platform/${yol}${sorguMetni(sorgu)}`),
   yolla: <T>(yol: string, govde?: unknown) => istek<T>('POST', `/api/platform/${yol}`, govde),
   koy: <T>(yol: string, govde?: unknown) => istek<T>('PUT', `/api/platform/${yol}`, govde),
+  degistir: <T>(yol: string, govde?: unknown) => istek<T>('PATCH', `/api/platform/${yol}`, govde),
 };
 
 /** BFF'in kendi uclari (`/api/oturum/*`, `/api/taklit/*`). */

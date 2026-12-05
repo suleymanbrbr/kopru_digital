@@ -102,6 +102,50 @@ export async function platformKurumAra(
   });
 }
 
+export interface UyelikSatiri extends Record<string, unknown> {
+  uyelik_id: string;
+  kullanici_id: string;
+  rol: string;
+  durum: string;
+  gorunen_ad: string | null;
+  telefon_e164: string | null;
+  created_at: string;
+}
+
+/**
+ * Kurum uyeleri (platform detay ekrani, taklit hedefi secimi). `uyelikler.id` (UUIDv7) azalan imleclidir;
+ * `(kurum_id, rol, durum)` indeksi kullanilir. Kurum yoksa `null`. E-posta okunmaz.
+ */
+export async function platformUyelikleriListele(
+  sistemDb: Database | null,
+  baglam: SistemBaglami,
+  kurumId: string,
+  girdi: { rol?: string | undefined; durum?: string | undefined; limit: number; imlec?: string },
+): Promise<{ uyelikler: UyelikSatiri[]; sonraki: string | null } | null> {
+  const kosullar: SQL[] = [sql`u.kurum_id = ${kurumId}::uuid`];
+  if (girdi.rol) kosullar.push(sql`u.rol = ${girdi.rol}`);
+  if (girdi.durum) kosullar.push(sql`u.durum = ${girdi.durum}`);
+  if (girdi.imlec) kosullar.push(sql`u.id < ${girdi.imlec}::uuid`);
+  return withSistem(sistemDb, baglam, async (tx) => {
+    const [kurum] = await tx.execute<{ id: string }>(
+      sql`select id from hesap.kurumlar where id = ${kurumId}::uuid`,
+    );
+    if (!kurum) return null;
+    const rows = await tx.execute<UyelikSatiri>(sql`
+      select u.id as uyelik_id, u.kullanici_id, u.rol, u.durum,
+             coalesce(nullif(u.gorunen_ad, ''), nullif(k.gorunen_ad, ''),
+                      nullif(btrim(coalesce(k.ad, '') || ' ' || coalesce(k.soyad, '')), '')) as gorunen_ad,
+             k.telefon_e164, ${isoZaman('u.created_at')} as created_at
+      from hesap.uyelikler u join hesap.kullanicilar k on k.id = u.kullanici_id
+      where ${sql.join(kosullar, sql` and `)}
+      order by u.id desc limit ${girdi.limit + 1}`);
+    const fazla = rows.length > girdi.limit;
+    const uyelikler = rows.slice(0, girdi.limit);
+    const son = uyelikler.at(-1);
+    return { uyelikler, sonraki: fazla && son ? son.uyelik_id : null };
+  });
+}
+
 export interface KurumDetayi<E = undefined> {
   kurum:
     | (KurumSatiri & {

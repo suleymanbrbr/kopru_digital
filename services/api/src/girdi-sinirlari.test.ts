@@ -63,7 +63,12 @@ describe.skipIf(dbYok())('guvenlik: girdi sinirlari', () => {
 
   it('limit parametresi olan her GET ucu asiri degeri (100000) reddeder (sayfalama ust siniri)', async () => {
     const hedefler = rotalar.filter(
-      (r) => r.method === 'GET' && r.sorguAlanlari.includes('limit') && r.url.includes(':kurum_id'),
+      (r) =>
+        r.method === 'GET' &&
+        r.sorguAlanlari.includes('limit') &&
+        r.url.includes(':kurum_id') &&
+        // `/platform/*` kiracı belirteciyle 403 verir; limit sınırı platform testinde.
+        !r.url.startsWith('/platform'),
     );
     expect(hedefler.length).toBeGreaterThan(10);
     const sorunlar: string[] = [];
@@ -80,7 +85,11 @@ describe.skipIf(dbYok())('guvenlik: girdi sinirlari', () => {
 
   it('limit=0 ve negatif ve sayi olmayan deger reddedilir', async () => {
     const r = rotalar.find(
-      (x) => x.method === 'GET' && x.sorguAlanlari.includes('limit') && x.url.includes(':kurum_id'),
+      (x) =>
+        x.method === 'GET' &&
+        x.sorguAlanlari.includes('limit') &&
+        x.url.includes(':kurum_id') &&
+        !x.url.startsWith('/platform'),
     );
     expect(r).toBeDefined();
     for (const v of ['0', '-5', 'abc', '1e9']) {

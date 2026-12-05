@@ -55,7 +55,10 @@ export {
   platformAboneligiIptalEt,
   platformDenemeyiUzat,
   platformEkSureVer,
+  platformMagazaUrunKodlariniAyarla,
+  platformPlanlariListele,
   platformPlanDegistir,
+  type MagazaKoduSonucu,
   type PlatformAbonelikEylemSonucu,
 } from './platform.js';
 export type { AbonelikVePlan } from './abonelik-deposu.js';

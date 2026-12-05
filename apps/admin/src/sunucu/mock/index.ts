@@ -5,6 +5,7 @@ import type { MockDenetim, MockKurum, MockMesaj, MockRol } from './durum';
 import { ADMIN_ID, durum, durumuSifirla, simdi, yeniId } from './durum';
 import { motivasyonMock } from './motivasyon';
 import { mufredatMock } from './mufredat';
+import { aktifUyeBul, magazaKodlariniAyarla, planlariListele, uyelikleriListele } from './uye-plan';
 import type { MockYanit } from './yanit';
 import { dogrulamaHatasi, hata, nesne, uuidMi } from './yanit';
 
@@ -301,6 +302,14 @@ export function mockPlatform(istek: MockPlatformIstek): MockYanit {
       });
       return { durum: 200, govde: kurumDetay(kurum) };
     }
+    if (p.length === 3 && p[2] === 'uyelikler' && yontem === 'GET') {
+      denetle('platform.uyelik_listele', {
+        kurum_id: kurum.id,
+        hedef_turu: 'kurum',
+        hedef_id: kurum.id,
+      });
+      return uyelikleriListele(kurum, sorgu);
+    }
     if (p.length === 4 && yontem === 'PUT' && (p[2] === 'moduller' || p[2] === 'beta')) {
       if (!yonetici) return yoneticiGerekli();
       const n = nedenDogrula(g);
@@ -364,6 +373,22 @@ export function mockPlatform(istek: MockPlatformIstek): MockYanit {
     return hata(404, 'bulunamadi', 'Kaynak bulunamadı.');
   }
 
+  // Plan katalogu
+  if (p[0] === 'planlar') {
+    if (p.length === 1 && yontem === 'GET') {
+      denetle('platform.plan_listele');
+      return planlariListele();
+    }
+    if (p.length === 3 && p[2] === 'magaza-urun-kodlari' && yontem === 'PATCH') {
+      if (!yonetici) return yoneticiGerekli();
+      const n = nedenDogrula(g);
+      if (typeof n !== 'string') return n;
+      return magazaKodlariniAyarla(p[1] ?? '', g, n, (eylem, neden, ayrinti) => {
+        denetle(eylem, { hedef_turu: 'plan', neden, ayrinti });
+      });
+    }
+  }
+
   // Taklit
   if (p[0] === 'taklit') {
     if (p.length === 1 && yontem === 'POST') {
@@ -377,22 +402,21 @@ export function mockPlatform(istek: MockPlatformIstek): MockYanit {
       }
       const kurum = durum().kurumlar.find((k) => k.id === g.kurum_id);
       if (!kurum) return hata(404, 'bulunamadi', 'Kurum bulunamadı.');
-      if (kurum.sahip.kullanici_id !== g.hedef_kullanici_id) {
-        return hata(404, 'bulunamadi', 'Hedef kullanıcı bu kurumda aktif üye değil.');
-      }
+      const uye = aktifUyeBul(kurum, g.hedef_kullanici_id);
+      if (!uye) return hata(404, 'bulunamadi', 'Hedef kullanıcı bu kurumda aktif üye değil.');
       const id = yeniId();
       const bitis = Date.now() + TAKLIT_OMRU_MS;
       durum().taklitler.push({
         taklit_id: id,
         kurum_id: kurum.id,
-        hedef_kullanici_id: kurum.sahip.kullanici_id,
+        hedef_kullanici_id: uye.kullanici_id,
         bitis,
         sonlandi: false,
       });
       denetle('platform.taklit_baslat', {
         kurum_id: kurum.id,
         hedef_turu: 'kullanici',
-        hedef_id: kurum.sahip.kullanici_id,
+        hedef_id: uye.kullanici_id,
         neden: n,
         taklit_kayit_id: id,
       });
@@ -405,8 +429,8 @@ export function mockPlatform(istek: MockPlatformIstek): MockYanit {
           bitis_at: new Date(bitis).toISOString(),
           taklit_id: id,
           kurum_id: kurum.id,
-          hedef_kullanici_id: kurum.sahip.kullanici_id,
-          rol: 'sahip',
+          hedef_kullanici_id: uye.kullanici_id,
+          rol: uye.rol,
         },
       };
     }

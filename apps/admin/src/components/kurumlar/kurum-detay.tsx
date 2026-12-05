@@ -17,11 +17,12 @@ import { Tablo, Td, Th } from '../ui/tablo';
 import { Uyari } from '../ui/uyari';
 import { AbonelikKarti, AskiKarti } from './abonelik';
 import { DURUM_TONU } from './kurum-listesi';
+import { UyelerKarti } from './kurum-uyeler';
 
 import { platform } from '@/lib/api';
 import { sahipMetni, tarih, uuidMi } from '@/lib/bicim';
 import { useYonetici, TAKLIT_ANAHTARI } from '@/lib/oturum';
-import type { KurumDetayi, ModulDurumu, TaklitSonuc } from '@/lib/tipler';
+import type { KurumDetayi, ModulDurumu, TaklitSonuc, Uyelik } from '@/lib/tipler';
 
 type ModulKodu = ModulDurumu['modul_kodu'];
 
@@ -39,10 +40,13 @@ const kurumAnahtari = (id: string) => ['kurum', id] as const;
 
 function TaklitBaslatPenceresi({
   kurum,
+  uye,
   acik,
   onKapat,
 }: {
   kurum: KurumDetayi;
+  /** Uye listesinden secilen hedef; yoksa sahip ya da elle kimlik secilir. */
+  uye: Uyelik | null;
   acik: boolean;
   onKapat: () => void;
 }) {
@@ -50,7 +54,7 @@ function TaklitBaslatPenceresi({
   const istemci = useQueryClient();
   const [secim, setSecim] = useState(kurum.sahipler[0]?.kullanici_id ?? 'diger');
   const [kimlik, setKimlik] = useState('');
-  const hedef = secim === 'diger' ? kimlik.trim() : secim;
+  const hedef = uye ? uye.kullanici_id : secim === 'diger' ? kimlik.trim() : secim;
   const kimlikGecerli = uuidMi(hedef);
 
   const baslat = useMutation({
@@ -85,23 +89,32 @@ function TaklitBaslatPenceresi({
         baslat.mutate(neden);
       }}
     >
-      <Secim
-        etiket={t('yonetim.taklitBaslat.hedef')}
-        value={secim}
-        onChange={(e) => {
-          setSecim(e.target.value);
-        }}
-      >
-        {kurum.sahipler.map((s) => (
-          <option key={s.kullanici_id} value={s.kullanici_id}>
-            {t('yonetim.taklitBaslat.hedefSahip', {
-              ad: sahipMetni(s),
-            })}
-          </option>
-        ))}
-        <option value="diger">{t('yonetim.taklitBaslat.hedefDiger')}</option>
-      </Secim>
-      {secim === 'diger' ? (
+      {uye ? (
+        <p className="text-sm font-medium">
+          {t('yonetim.uyelik.taklitHedefi', {
+            ad: uye.gorunen_ad ?? t('yonetim.uyelik.adsiz'),
+            rol: t(`roller.${uye.rol}`),
+          })}
+        </p>
+      ) : (
+        <Secim
+          etiket={t('yonetim.taklitBaslat.hedef')}
+          value={secim}
+          onChange={(e) => {
+            setSecim(e.target.value);
+          }}
+        >
+          {kurum.sahipler.map((s) => (
+            <option key={s.kullanici_id} value={s.kullanici_id}>
+              {t('yonetim.taklitBaslat.hedefSahip', {
+                ad: sahipMetni(s),
+              })}
+            </option>
+          ))}
+          <option value="diger">{t('yonetim.taklitBaslat.hedefDiger')}</option>
+        </Secim>
+      )}
+      {!uye && secim === 'diger' ? (
         <Alan
           etiket={t('yonetim.taklitBaslat.hedefKimlik')}
           yardim={t('yonetim.taklitBaslat.hedefKimlikYardim')}
@@ -374,6 +387,7 @@ function BetaKarti({ kurum, yonetici }: { kurum: KurumDetayi; yonetici: boolean 
 export function KurumDetaySayfasi({ id }: { id: string }) {
   const yonetici = useYonetici();
   const [taklitAcik, setTaklitAcik] = useState(false);
+  const [taklitUyesi, setTaklitUyesi] = useState<Uyelik | null>(null);
   const sorgu = useQuery({
     queryKey: kurumAnahtari(id),
     queryFn: () => platform.al<KurumDetayi>(`kurumlar/${id}`),
@@ -427,6 +441,7 @@ export function KurumDetaySayfasi({ id }: { id: string }) {
         </div>
         <Dugme
           onClick={() => {
+            setTaklitUyesi(null);
             setTaklitAcik(true);
           }}
         >
@@ -491,13 +506,22 @@ export function KurumDetaySayfasi({ id }: { id: string }) {
       </div>
 
       <div className="mt-4 flex flex-col gap-4">
+        <UyelerKarti
+          kurumId={k.id}
+          onTaklit={(u) => {
+            setTaklitUyesi(u);
+            setTaklitAcik(true);
+          }}
+        />
         <AbonelikKarti kurum={k} yonetici={yonetici} />
         <ModullerKarti kurum={k} yonetici={yonetici} />
         <BetaKarti kurum={k} yonetici={yonetici} />
       </div>
 
       <TaklitBaslatPenceresi
+        key={taklitUyesi?.uyelik_id ?? 'secim'}
         kurum={k}
+        uye={taklitUyesi}
         acik={taklitAcik}
         onKapat={() => {
           setTaklitAcik(false);
