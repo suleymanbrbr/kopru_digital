@@ -1,4 +1,5 @@
 import {
+  dersDersDegistiV1,
   dersGeriBildirimVerildiV1,
   dersKaynakIzlendiV1,
   dersYoklamaKaydedildiV1,
@@ -72,13 +73,14 @@ export const olay = {
       surum: number;
       grupId?: string;
       brans?: string;
+      dersId?: string;
     },
   ) =>
     dersYoklamaKaydedildiV1.create({
       ...zarf(s, o.at),
       data: {
         yoklama_id: o.yoklamaId,
-        ders_id: uuidv7(),
+        ders_id: o.dersId ?? uuidv7(),
         grup_id: o.grupId ?? uuidv7(),
         ogrenci_id: s.ogrenciId,
         brans_kodu: o.brans ?? 'matematik',
@@ -87,6 +89,34 @@ export const olay = {
         gec_dakika: o.durum === 'gec' ? 5 : null,
         isaretlenme_at: o.at.toISOString(),
         yoklama_surumu: o.surum,
+      },
+    }),
+  /** Dersin `ders.ders.degisti` olayi (varsayilan: iptal); `ogrenci_idleri` senaryonun ogrencisi. */
+  dersDegisti: (
+    s: Senaryo,
+    o: { at: Date; dersId: string; tur?: 'iptal_edildi' | 'ertelendi'; ogrenciIdleri?: string[] },
+  ) =>
+    dersDersDegistiV1.create({
+      ...zarf(s, o.at),
+      data: {
+        ders_id: o.dersId,
+        degisim_turu: o.tur ?? 'iptal_edildi',
+        seri_id: null,
+        grup_id: uuidv7(),
+        ogretmen_id: uuidv7(),
+        brans_kodu: 'matematik',
+        baslangic_at: o.at.toISOString(),
+        bitis_at: new Date(o.at.getTime() + 3_600_000).toISOString(),
+        onceki_baslangic_at: null,
+        durum: (o.tur ?? 'iptal_edildi') === 'iptal_edildi' ? 'iptal' : 'planli',
+        telafi: false,
+        online: false,
+        ogrenci_idleri: o.ogrenciIdleri ?? [s.ogrenciId],
+        parca_no: 1,
+        parca_sayisi: 1,
+        iptal_nedeni: null,
+        iptal_kaynagi: (o.tur ?? 'iptal_edildi') === 'iptal_edildi' ? 'ogretmen' : null,
+        gec_iptal: false,
       },
     }),
   geriBildirim: (s: Senaryo, at: Date) =>

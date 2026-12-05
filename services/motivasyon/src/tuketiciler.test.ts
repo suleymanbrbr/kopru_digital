@@ -142,6 +142,20 @@ describe.skipIf(natsYok())('olay tuketicileri (gercek PostgreSQL + NATS)', () =>
     expect(outbox.map((x) => x.subject)).toEqual(['evt.motivasyon.seviye.atladi.v1']);
   });
 
+  it('ders iptal olayi NATS uzerinden yoklama XP sini geri alir', async () => {
+    const s = yeniSenaryo();
+    const dersId = uuidv7();
+    const y = olay.yoklama(s, { at: T0, durum: 'geldi', yoklamaId: uuidv7(), surum: 1, dersId });
+    await yayinla(y);
+    await bekle(async () => (await islenen(y.id, 'motivasyon.xp')) === 1);
+    const iptal = olay.dersDegisti(s, { at: dk(T0, 10), dersId });
+    await yayinla(iptal);
+    await bekle(async () => (await islenen(iptal.id, 'motivasyon.xp')) === 1);
+    const [d] = await o.sistem<{ toplam_xp: number }[]>`
+      select toplam_xp::int from motivasyon.ogrenci_durumlari where ogrenci_id = ${s.ogrenciId}`;
+    expect(d?.toplam_xp).toBe(0);
+  });
+
   it('modul ayari kopyasi olayla kapaninca sonraki XP olayi pasif sayilir', async () => {
     const s = yeniSenaryo();
     const zarf = {

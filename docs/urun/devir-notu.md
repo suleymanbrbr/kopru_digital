@@ -142,7 +142,7 @@ Plana göre sıradaki adımlar:
 - **Sınıf katılım kodu 8 karakter ve öğretmen onaylı** (proje sahibi kararı; `docs/schema/api.md`).
 - **Olaylarda kişisel veri yok:** `packages/contracts/src/hesap/olaylar.test.ts` hesap olaylarını yasak alanlara karşı denetler.
 - **Token iptali fail-open** (ADR 0008, proje sahibi onayladı). NATS 300 ms içinde yanıt vermezse istek iptal kontrolü yapılmadan geçer; bu pencerede çıkış yapılmış token en çok 15 dk çalışabilir. Anında kesilmesi gereken uçlara (hesap askıya alma gibi) ileride fail-closed eklenebilir.
-- **Ders iptali ve XP.** Yoklaması alınmış ders iptal edilince kredi iade edilir, yoklama satırı kalır; XP geri alımı `motivasyon` bloğunda ele alınacak. Ders öncesi hatırlatma ve erteleme push'u için olaylar hazır, gönderim `bildirim` bloğunda.
+- **Ders iptali ve XP.** Yoklaması alınmış ders iptal edilince kredi iade edilir, yoklama satırı kalır; `motivasyon.xp` `ders.ders.degisti` (`iptal_edildi`) olayıyla o dersin yoklama XP'sini `ders_iptal` nedenli ters kayıtla geri alır (motivasyon göç 0010, `xp_ozne_durumlari.baglam_id`; 0010 öncesi yoklamalar geri alınmaz). Seri günü ve rozet geri alınmaz. Ders öncesi hatırlatma ve erteleme push'u için olaylar hazır, gönderim `bildirim` bloğunda.
 - **Deneme net kuralları yer tutucu.** Yanlış katsayıları (LGS 1/3, TYT/AYT/YDT 1/4), soru dağılımları ve süreler ÖSYM/MEB kılavuzlarıyla doğrulanmalı; `ayt_dil` kuralının ayrı olup olmadığı netleşmeli (proje sahibi).
 - **Müfredat içeriği yok.** Yalnız yapıyı gösteren örnek tohum var; lansman için tam konu listesini branş öğretmeni girmeli.
 - **Abonelik:** mevcut kurumlara göç 0015 ile 14 günlük deneme açıldı. Limit dolunca veri silinmez; yalnız yeni üye ekleme 402 döner.
