@@ -164,6 +164,7 @@ export const mufredatEditorHataKodlari = {
   degisiklikYok: 'degisiklik_yok',
   birlestirmeGecersiz: 'birlestirme_gecersiz',
   konuTaslakta: 'konu_taslakta_degil',
+  tasimaGecersiz: 'tasima_gecersiz',
 } as const;
 
 export const DEGISIKLIK_TURLERI = ['ekle', 'adlandir', 'tasi', 'birlestir', 'kaldir'] as const;
@@ -187,9 +188,15 @@ export const PlatformSurumSema = z.object({
   taslak: z.boolean(),
   degisiklik_sayisi: z.number().int(),
 });
+export const PlatformKatalogSurumSema = PlatformSurumSema.extend({
+  atanmis_kurum_sayisi: z
+    .number()
+    .int()
+    .describe('Bu sürüme açık ataması (kurum, kademe ya da grup kapsamı) olan kurum sayısı.'),
+});
 export const PlatformKatalogSema = z.object({
   katalog_kodu: KatalogKoduSema,
-  surumler: z.array(PlatformSurumSema),
+  surumler: z.array(PlatformKatalogSurumSema),
   en_yuksek_yayinlanmis: z.number().int().nullable(),
   taslak_surum_no: z.number().int().nullable(),
 });
@@ -253,6 +260,31 @@ export const PlatformKaldirGirdiSema = z.object({
 });
 export const PlatformYayinlaGirdiSema = z.object({
   not: z.string().trim().min(1).max(1000).optional(),
+});
+
+export const PlatformTaslakIptalGirdiSema = z.object({
+  not: degisiklikNotu.describe('İptal nedeni (zorunlu, denetim kaydına yazılır).'),
+});
+export const PlatformTaslakIptalYanitSema = z.object({
+  katalog_kodu: KatalogKoduSema,
+  iptal_edilen_surum_no: z.number().int(),
+  geri_alinan_degisiklik: z
+    .number()
+    .int()
+    .describe('Taslakta yapılmış ve geri alınan işlem sayısı.'),
+  geri_acilan_konu: z.number().int().describe('Taslakta kapatılıp yeniden açılan konu sayısı.'),
+});
+
+export const PlatformKurumlariTasiGirdiSema = z.object({
+  hedef_surum_no: z.number().int().positive().describe('Yayınlanmış, kaynaktan yüksek sürüm.'),
+  not: degisiklikNotu,
+});
+export const PlatformKurumlariTasiYanitSema = z.object({
+  katalog_kodu: KatalogKoduSema,
+  kaynak_surum_no: z.number().int(),
+  hedef_surum_no: z.number().int(),
+  tasinan_atama_sayisi: z.number().int(),
+  tasinan_kurum_sayisi: z.number().int(),
 });
 
 export const PlatformDegisiklikSema = z.object({

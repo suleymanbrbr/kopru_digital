@@ -2029,6 +2029,8 @@ export interface paths {
                                 surumler: {
                                     aciklama: string | null;
                                     ad: string;
+                                    /** @description Bu sürüme açık ataması (kurum, kademe ya da grup kapsamı) olan kurum sayısı. */
+                                    atanmis_kurum_sayisi: number;
                                     degisiklik_sayisi: number;
                                     surum_no: number;
                                     taslak: boolean;
@@ -2268,6 +2270,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/platform/mufredat/kataloglar/{katalog_kodu}/surumler/{surum_no}/kurumlari-tasi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Kaynak sürüme atanmış kurumların atamalarını yayınlı, daha yüksek bir sürüme taşı. Atama satırları silinmez, kapsamları korunur; yalnız sürüm numarası değişir. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    katalog_kodu: "lgs" | "tyt" | "ayt" | "ydt" | "okul";
+                    surum_no: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description Yayınlanmış, kaynaktan yüksek sürüm. */
+                        hedef_surum_no: number;
+                        /** @description Değişiklik notu (zorunlu). */
+                        not: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            hedef_surum_no: number;
+                            /** @enum {string} */
+                            katalog_kodu: "lgs" | "tyt" | "ayt" | "ydt" | "okul";
+                            kaynak_surum_no: number;
+                            tasinan_atama_sayisi: number;
+                            tasinan_kurum_sayisi: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/platform/mufredat/kataloglar/{katalog_kodu}/taslak": {
         parameters: {
             query?: never;
@@ -2314,6 +2371,59 @@ export interface paths {
                                 /** Format: date-time */
                                 yayinlandi_at: string | null;
                             };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/mufredat/kataloglar/{katalog_kodu}/taslak/iptal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Açık taslağı iptal et (yalnız yayınlanmamış sürüm). Taslakta kapatılan konular yeniden açılır, taslakta doğanlar boş aralık alır; satır silinmez, sürüm numarası yeniden kullanılmaz, değişiklik günlüğü denetim izi olarak kalır. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    katalog_kodu: "lgs" | "tyt" | "ayt" | "ydt" | "okul";
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description İptal nedeni (zorunlu, denetim kaydına yazılır). */
+                        not: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Taslakta kapatılıp yeniden açılan konu sayısı. */
+                            geri_acilan_konu: number;
+                            /** @description Taslakta yapılmış ve geri alınan işlem sayısı. */
+                            geri_alinan_degisiklik: number;
+                            iptal_edilen_surum_no: number;
+                            /** @enum {string} */
+                            katalog_kodu: "lgs" | "tyt" | "ayt" | "ydt" | "okul";
                         };
                     };
                 };

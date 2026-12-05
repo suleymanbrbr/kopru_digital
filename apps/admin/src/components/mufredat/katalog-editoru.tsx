@@ -20,7 +20,15 @@ import { KonuIslemPenceresi, type KonuIslemi } from './konu-islemleri';
 import { platform } from '@/lib/api';
 import { agacKur, bransGrupla, type AgacDugumu } from '@/lib/mufredat';
 import { useYonetici } from '@/lib/oturum';
-import type { Agac, Fark, KatalogKodu, KatalogListesi, Konu, YayinSonucu } from '@/lib/tipler';
+import type {
+  Agac,
+  Fark,
+  KatalogKodu,
+  KatalogListesi,
+  Konu,
+  SurumOzeti,
+  YayinSonucu,
+} from '@/lib/tipler';
 
 const katla = (s: string) => s.toLocaleLowerCase('tr').replace(/ı/g, 'i');
 
@@ -269,6 +277,93 @@ function YayinPenceresi({
   );
 }
 
+function TaslakIptalPenceresi({
+  kod,
+  acik,
+  onKapat,
+  onBasari,
+}: {
+  kod: KatalogKodu;
+  acik: boolean;
+  onKapat: () => void;
+  onBasari: () => void;
+}) {
+  const iptal = useMutation({
+    mutationFn: (not: string) => platform.yolla(`mufredat/kataloglar/${kod}/taslak/iptal`, { not }),
+    onSuccess: onBasari,
+  });
+  return (
+    <OnayPenceresi
+      acik={acik}
+      onKapat={() => {
+        iptal.reset();
+        onKapat();
+      }}
+      baslik={t('yonetim.mufredat.taslakIptalBaslik')}
+      aciklama={t('yonetim.mufredat.taslakIptalAciklama')}
+      neden={{ min: 1, etiket: t('yonetim.mufredat.taslakIptalNedeni') }}
+      onayEtiketi={t('yonetim.mufredat.taslakIptal')}
+      onayKutusu={t('yonetim.mufredat.taslakIptalOnay')}
+      tehlike
+      bekliyor={iptal.isPending}
+      hata={iptal.error}
+      onOnayla={(not) => {
+        iptal.mutate(not);
+      }}
+    />
+  );
+}
+
+function KurumlariTasiPenceresi({
+  kod,
+  acik,
+  kaynak,
+  hedefNo,
+  onKapat,
+  onBasari,
+}: {
+  kod: KatalogKodu;
+  acik: boolean;
+  kaynak: SurumOzeti | undefined;
+  hedefNo: number;
+  onKapat: () => void;
+  onBasari: (tasinan: number) => void;
+}) {
+  const tasi = useMutation({
+    mutationFn: (not: string) =>
+      platform.yolla<{ tasinan_kurum_sayisi: number }>(
+        `mufredat/kataloglar/${kod}/surumler/${String(kaynak?.surum_no)}/kurumlari-tasi`,
+        { hedef_surum_no: hedefNo, not },
+      ),
+    onSuccess: (s) => {
+      onBasari(s.tasinan_kurum_sayisi);
+    },
+  });
+  return (
+    <OnayPenceresi
+      acik={acik}
+      onKapat={() => {
+        tasi.reset();
+        onKapat();
+      }}
+      baslik={t('yonetim.mufredat.kurumlariTasiBaslik', { hedef: hedefNo })}
+      aciklama={t('yonetim.mufredat.kurumlariTasiAciklama', {
+        kaynak: kaynak?.surum_no ?? 0,
+        n: kaynak?.atanmis_kurum_sayisi ?? 0,
+        hedef: hedefNo,
+      })}
+      neden={{ min: 1, etiket: t('yonetim.mufredat.not') }}
+      onayEtiketi={t('yonetim.mufredat.kurumlariTasi')}
+      onayKutusu={t('yonetim.mufredat.kurumlariTasiOnay')}
+      bekliyor={tasi.isPending}
+      hata={tasi.error}
+      onOnayla={(not) => {
+        tasi.mutate(not);
+      }}
+    />
+  );
+}
+
 export function KatalogEditoru({ kod }: { kod: KatalogKodu }) {
   const yonetici = useYonetici();
   const istemci = useQueryClient();
@@ -278,6 +373,8 @@ export function KatalogEditoru({ kod }: { kod: KatalogKodu }) {
   const [islemSayaci, setIslemSayaci] = useState(0);
   const [taslakAcik, setTaslakAcik] = useState(false);
   const [yayinAcik, setYayinAcik] = useState(false);
+  const [iptalAcik, setIptalAcik] = useState(false);
+  const [tasiAcik, setTasiAcik] = useState(false);
   const [bildirim, setBildirim] = useState<{ ton: 'basari'; metin: string } | null>(null);
 
   const katalogSorgusu = useQuery({
@@ -348,6 +445,7 @@ export function KatalogEditoru({ kod }: { kod: KatalogKodu }) {
   }
 
   const taslakSurumu = surum?.taslak === true;
+  const enYuksek = katalog.en_yuksek_yayinlanmis ?? 0;
   const islemAc = (i: KonuIslemi) => {
     setBildirim(null);
     setIslemSayaci((s) => s + 1);
@@ -371,6 +469,15 @@ export function KatalogEditoru({ kod }: { kod: KatalogKodu }) {
               >
                 <Plus aria-hidden />
                 {t('yonetim.mufredat.konuEkle')}
+              </Dugme>
+              <Dugme
+                gorunum="tehlike"
+                onClick={() => {
+                  setBildirim(null);
+                  setIptalAcik(true);
+                }}
+              >
+                {t('yonetim.mufredat.taslakIptal')}
               </Dugme>
               <Dugme
                 onClick={() => {
@@ -435,6 +542,27 @@ export function KatalogEditoru({ kod }: { kod: KatalogKodu }) {
         )}
         {surum && !surum.taslak ? (
           <p className="mt-3 text-sm text-metin-ikincil">{t('yonetim.mufredat.salt')}</p>
+        ) : null}
+        {surum && !surum.taslak ? (
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+            <span data-testid="atanmis-kurum">
+              {surum.atanmis_kurum_sayisi > 0
+                ? t('yonetim.mufredat.atanmisKurum', { n: surum.atanmis_kurum_sayisi })
+                : t('yonetim.mufredat.atanmisKurumYok')}
+            </span>
+            {surum.atanmis_kurum_sayisi > 0 && surum.surum_no < enYuksek ? (
+              <Dugme
+                gorunum="ikincil"
+                boyut="sm"
+                onClick={() => {
+                  setBildirim(null);
+                  setTasiAcik(true);
+                }}
+              >
+                {t('yonetim.mufredat.kurumlariTasi')}
+              </Dugme>
+            ) : null}
+          </div>
         ) : null}
 
         {surumNo !== null ? (
@@ -526,6 +654,33 @@ export function KatalogEditoru({ kod }: { kod: KatalogKodu }) {
           setTaslakAcik(false);
           setSecilen(null);
           setBildirim({ ton: 'basari', metin: t('yonetim.mufredat.taslakAcildi') });
+          void yenile();
+        }}
+      />
+      <TaslakIptalPenceresi
+        kod={kod}
+        acik={iptalAcik}
+        onKapat={() => {
+          setIptalAcik(false);
+        }}
+        onBasari={() => {
+          setIptalAcik(false);
+          setSecilen(null);
+          setBildirim({ ton: 'basari', metin: t('yonetim.mufredat.taslakIptalEdildi') });
+          void yenile();
+        }}
+      />
+      <KurumlariTasiPenceresi
+        kod={kod}
+        acik={tasiAcik}
+        kaynak={surum}
+        hedefNo={enYuksek}
+        onKapat={() => {
+          setTasiAcik(false);
+        }}
+        onBasari={(n) => {
+          setTasiAcik(false);
+          setBildirim({ ton: 'basari', metin: t('yonetim.mufredat.kurumlariTasindi', { n }) });
           void yenile();
         }}
       />

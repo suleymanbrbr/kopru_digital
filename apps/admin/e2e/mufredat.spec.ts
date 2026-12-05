@@ -113,3 +113,58 @@ test('müfredat: değişiklik yokken yayın kapalı, çakışan taslak açık ha
     page.getByRole('dialog').getByRole('button', { name: 'Yayınla', exact: true }),
   ).toBeDisabled();
 });
+
+test('müfredat: taslağı iptal et (onaylı), taslak kalmaz; yayından sonra kurumlar yeni sürüme taşınır', async ({
+  page,
+}) => {
+  await panelAc(page);
+  await page.goto('/mufredat/lgs');
+  await expect(page.getByTestId('atanmis-kurum')).toHaveText(
+    '3 kurumun açık sürüm ataması bu sürümde.',
+  );
+
+  // Taslak aç + bir işlem, sonra iptal
+  await page.getByRole('button', { name: 'Taslak aç' }).click();
+  await page.getByRole('dialog').getByLabel('Taslak adı').fill('Yanlış taslak');
+  await page.getByRole('dialog').getByRole('button', { name: 'Taslak aç' }).click();
+  await expect(page.getByText('Taslak açıldı.')).toBeVisible();
+  await page.getByRole('button', { name: 'Kaldır: Paragraf' }).click();
+  await notlaOnayla(page, 'Kaldır', 'Deneme');
+
+  await page.getByRole('button', { name: 'Taslağı iptal et' }).click();
+  const iptal = page.getByRole('dialog');
+  const onay = iptal.getByRole('button', { name: 'Taslağı iptal et', exact: true });
+  await expect(onay).toBeDisabled();
+  await iptal.getByLabel('İptal nedeni').fill('Yanlış taslak açıldı');
+  await expect(onay).toBeDisabled();
+  await iptal.getByRole('checkbox').check();
+  await onay.click();
+  await expect(page.getByText('Taslak iptal edildi.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Taslağı iptal et' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Taslak aç' })).toBeVisible();
+
+  // Yeni taslak, işlem, yayın; eski sürümde kalan kurumlar taşınır
+  await page.getByRole('button', { name: 'Taslak aç' }).click();
+  await page.getByRole('dialog').getByLabel('Taslak adı').fill('2027 LGS');
+  await page.getByRole('dialog').getByRole('button', { name: 'Taslak aç' }).click();
+  await page.getByRole('button', { name: 'Kaldır: Paragraf' }).click();
+  await notlaOnayla(page, 'Kaldır', 'Çıkarıldı');
+  await page.getByRole('button', { name: 'Yayınla', exact: true }).click();
+  await page.getByRole('dialog').getByRole('checkbox').check();
+  await page.getByRole('dialog').getByRole('button', { name: 'Yayınla', exact: true }).click();
+  await expect(page.getByText(/Sürüm yayınlandı\./)).toBeVisible();
+
+  await page.getByLabel('Sürüm seç').selectOption({ label: 'Sürüm 1: 2026-2027 LGS' });
+  await expect(page.getByTestId('atanmis-kurum')).toHaveText(
+    '3 kurumun açık sürüm ataması bu sürümde.',
+  );
+  await page.getByRole('button', { name: 'Kurumları yeni sürüme taşı' }).click();
+  const tasi = page.getByRole('dialog');
+  const tasiOnay = tasi.getByRole('button', { name: 'Kurumları yeni sürüme taşı', exact: true });
+  await expect(tasiOnay).toBeDisabled();
+  await tasi.getByLabel('Değişiklik notu').fill('Kurumlar yeni müfredata alındı');
+  await tasi.getByRole('checkbox').check();
+  await tasiOnay.click();
+  await expect(page.getByText('3 kurumun ataması taşındı.')).toBeVisible();
+  await expect(page.getByTestId('atanmis-kurum')).toHaveText('Bu sürüme atanmış kurum yok.');
+});

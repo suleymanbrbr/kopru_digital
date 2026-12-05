@@ -42,6 +42,33 @@ export async function publishInTx(
   );
 }
 
+/** `publishBatchInTx` tek sorguda bu kadar olay yazar (sorgu parametresi tek JSON dizisidir). */
+const TOPLU_PARCA = 2000;
+
+/**
+ * Cok sayida olayi (ornegin her aktif kurum icin bir tane) outbox'a TOPLU yazar: her olay yine
+ * `publishInTx` gibi zarf semasindan gecer, ama parca basina tek `insert ... select` calisir
+ * (N tur gidis-gelis yerine). Davranis ayni: ayni transaction, ayni satir bicimi, relay degismez.
+ */
+export async function publishBatchInTx(
+  tx: Pick<Orm, 'execute'>,
+  events: readonly AnyEventEnvelope[],
+  options: OutboxOptions = {},
+): Promise<void> {
+  const hedef = tableRef(options.table ?? 'outbox');
+  for (let i = 0; i < events.length; i += TOPLU_PARCA) {
+    const satirlar = events.slice(i, i + TOPLU_PARCA).map((olay) => {
+      const parsed = eventEnvelopeSchema.parse(olay);
+      return { subject: eventSubject(parsed), olay: parsed };
+    });
+    await tx.execute(
+      sql`insert into ${hedef} (id, kurum_id, subject, payload)
+          select (s.v->'olay'->>'id')::uuid, (s.v->'olay'->>'kurumId')::uuid, s.v->>'subject', s.v->'olay'
+          from jsonb_array_elements(${JSON.stringify(satirlar)}::jsonb) as s(v)`,
+    );
+  }
+}
+
 /** Relay'in ihtiyac duydugu en kucuk NATS yuzeyi (testte sahte ile degistirilebilir). */
 export interface JetStreamPublisher {
   jetstream(): {
