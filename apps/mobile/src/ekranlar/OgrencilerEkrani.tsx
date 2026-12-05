@@ -226,6 +226,16 @@ function SinifKarti({ veri, uyelikId }: { veri: SinifBekleyenleri; uyelikId: str
         />
       ) : null}
 
+      <Dugme
+        varyant="ikincil"
+        etiket={t('mobil.gunluk.sinif.giris')}
+        accessibilityLabel={t('mobil.gunluk.sinif.girisEtiketi', { grup: grup.ad })}
+        onPress={() => {
+          router.push({ pathname: '/sinif-analizi', params: { grupId: grup.id } });
+        }}
+        testID={`sinif-analizi-${grup.id}`}
+      />
+
       <View className="gap-3">
         <Metin varyant="etiket">
           {t('mobil.ogrenciler.katilimBaslik')}

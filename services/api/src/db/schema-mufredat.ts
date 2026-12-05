@@ -32,6 +32,7 @@ export const mufredatSurumleri = ogrenme.table(
     ad: text('ad').notNull(),
     aciklama: text('aciklama'),
     yayinlandi_at: tstz('yayinlandi_at'),
+    iptal_edildi_at: tstz('iptal_edildi_at'),
   },
   (t) => [unique('mufredat_surumleri_katalog_kodu_surum_no_uniq').on(t.katalog_kodu, t.surum_no)],
 );

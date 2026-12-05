@@ -197,6 +197,14 @@ describe('gunluk soru adaptoru: uc eslemesi', () => {
     });
   });
 
+  it('kayitDuzelt: fotograf kumesi `dosya_idleri` olarak (siralı) gider', async () => {
+    const { g, cagrilar } = await kur(() => json(apiKayit({ surum: 3 })));
+    await g.kayitDuzelt(KAYIT, { dosyaIdleri: [DOSYA, 'yeni-dosya'], surum: 2 });
+    expect(cagrilar[0]?.govde).toEqual({ dosya_idleri: [DOSYA, 'yeni-dosya'], surum: 2 });
+    await g.kayitDuzelt(KAYIT, { dosyaIdleri: [] });
+    expect(cagrilar[1]?.govde).toEqual({ dosya_idleri: [] });
+  });
+
   it('kayitSil: eski kayit 409 kayit_duzenlenemez', async () => {
     const { g } = await kur(() => hata(409, 'kayit_duzenlenemez'));
     const e = await hatayiYakala(g.kayitSil(KAYIT));
@@ -459,5 +467,72 @@ describe('gunluk soru adaptoru: uc eslemesi', () => {
     const d = await g.kaynakKitap(KITAP);
     expect(d.testler.map((t) => t.cozulduGun)).toEqual(['2026-11-20', null]);
     expect(cagrilar[0]?.yol).toContain('brans_kodu=matematik');
+  });
+
+  it('sinifAnalizi: grup uclari, konu bazinda sayilar ve en cok zorlanilan konular', async () => {
+    const GRUP = '0190f3a0-0000-7000-8000-000000000070';
+    const h = (cozulen: number, dogru: number) => ({
+      cozulen,
+      dogru,
+      yanlis: cozulen - dogru,
+      bos: 0,
+      basari: cozulen === 0 ? null : dogru / cozulen,
+    });
+    const konu = {
+      konu_id: KONU,
+      konu_ad: 'Üslü Sayılar',
+      ogrenci_sayisi: 4,
+      zorlanan_ogrenci_sayisi: 2,
+      hucreler: {
+        kolay: h(10, 9),
+        orta: h(10, 5),
+        zor: h(10, 2),
+        belirtilmemis: h(0, 0),
+      },
+      toplam: h(30, 16),
+    };
+    const { g, cagrilar } = await kur(
+      () =>
+        json({
+          grup_id: GRUP,
+          brans_kodu: 'matematik',
+          bas: '2026-10-28',
+          bit: '2026-11-26',
+          ogrenci_sayisi: 12,
+          konular: [konu],
+          en_cok_zorlanilan: [konu],
+          toplam: h(30, 16),
+        }),
+      'ogretmen',
+    );
+    const a = await g.sinifAnalizi(GRUP, { bransKodu: 'matematik', donem: '30' });
+    expect(cagrilar[0]?.yontem).toBe('GET');
+    expect(cagrilar[0]?.yol).toContain(`${YOL}/gunluk-soru/sinif-analizi?`);
+    expect(cagrilar[0]?.yol).toContain(`grup_id=${GRUP}`);
+    expect(cagrilar[0]?.yol).toContain('brans_kodu=matematik');
+    expect(cagrilar[0]?.yol).toContain('donem=30');
+    expect(a.ogrenciSayisi).toBe(12);
+    expect(a.konular[0]).toMatchObject({
+      konuId: KONU,
+      konuAd: 'Üslü Sayılar',
+      ogrenciSayisi: 4,
+      zorlananOgrenciSayisi: 2,
+    });
+    expect(a.konular[0]?.hucreler.zor.basari).toBe(0.2);
+    expect(a.konular[0]?.toplam).toEqual({
+      cozulen: 30,
+      dogru: 16,
+      yanlis: 14,
+      bos: 0,
+      basari: 16 / 30,
+    });
+    expect(a.enCokZorlanilan).toHaveLength(1);
+    expect(a.toplam.cozulen).toBe(30);
+  });
+
+  it('sinifAnalizi: atanmadigi grup 404', async () => {
+    const { g } = await kur(() => hata(404, 'bulunamadi'), 'ogretmen');
+    const e = await hatayiYakala(g.sinifAnalizi('x', { bransKodu: 'matematik', donem: '7' }));
+    expect(e.durum).toBe(404);
   });
 });

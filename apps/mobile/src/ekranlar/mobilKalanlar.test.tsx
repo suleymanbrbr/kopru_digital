@@ -133,6 +133,68 @@ describe('misafir / telafi katilimci ekleme', () => {
     expect(k.find((x) => x.ogrenciId === 'ogr-mert')?.tur).toBe('telafi');
   });
 
+  it('aday listesi ada gore suzulur (Turkce harf duyarsiz); secili ogrenci suzmede kalir', async () => {
+    const o = await ogretmen();
+    const ders = await o.adaptorler.ders
+      .dersOlustur({
+        grupId: 'g-elif',
+        tarih: tarihEkle(bugunTarihi(MOCK_SAAT_DILIMI), 6),
+        saat: '11:00',
+        sureDk: 60,
+        haftalik: false,
+        baslik: 'Elif',
+        cakismaOnayli: true,
+      })
+      .then((x) => x.dersler[0]!);
+    const r = await ac(o, ekran(ders));
+    await dokun(r, 'Katılımcı ekle');
+    expect(var_(r, 'katilimci-ara')).toBe(true);
+    expect(metinler(r)).toContain('Mert Aydın');
+    expect(metinler(r)).toContain('Zeynep Demir');
+    await yaz(r, 'Öğrenci ara', 'AYDIN');
+    expect(metinler(r)).toContain('Mert Aydın');
+    expect(metinler(r)).not.toContain('Zeynep Demir');
+    // Secili ogrenci aramayi degistirince de listede kalir.
+    await dokun(r, 'Mert Aydın');
+    await yaz(r, 'Öğrenci ara', 'zeyn');
+    expect(metinler(r)).toContain('Zeynep Demir');
+    expect(metinler(r)).toContain('Mert Aydın');
+    await yaz(r, 'Öğrenci ara', 'yokboylebiri');
+    expect(metinler(r)).not.toContain('Zeynep Demir');
+    expect(metinler(r)).toContain('Mert Aydın');
+    await yaz(r, 'Öğrenci ara', '');
+    expect(metinler(r)).toContain('Zeynep Demir');
+  });
+
+  it('aramaya uyan ogrenci yoksa bos durum gosterilir ve ekleme secilen ogrenciyle calisir', async () => {
+    const o = await ogretmen();
+    const ders = await o.adaptorler.ders
+      .dersOlustur({
+        grupId: 'g-elif',
+        tarih: tarihEkle(bugunTarihi(MOCK_SAAT_DILIMI), 7),
+        saat: '12:00',
+        sureDk: 60,
+        haftalik: false,
+        baslik: 'Elif 2',
+        cakismaOnayli: true,
+      })
+      .then((x) => x.dersler[0]!);
+    const ekle = jest.spyOn(o.adaptorler.ders, 'katilimciEkle');
+    const r = await ac(o, ekran(ders));
+    await dokun(r, 'Katılımcı ekle');
+    await yaz(r, 'Öğrenci ara', 'zzzz');
+    expect(var_(r, 'katilimci-arama-bos')).toBe(true);
+    expect(metinler(r)).toContain('Aramaya uyan öğrenci yok.');
+    await yaz(r, 'Öğrenci ara', 'mert');
+    await dokun(r, 'Mert Aydın');
+    await dokun(r, 'Ekle');
+    await bekle(60);
+    expect(ekle).toHaveBeenCalledWith(expect.objectContaining({ id: ders.id }), {
+      ogrenciId: 'ogr-mert',
+      tur: 'misafir',
+    });
+  });
+
   it('ogrenci secmeden gonderilmez; hata gosterilir', async () => {
     const o = await ogretmen();
     const ders = await gelecekDers(o);
@@ -414,14 +476,136 @@ describe('kaynakFarki', () => {
     });
   });
 
-  it('secili ogrencilerde gorunurluk hic gonderilmez', () => {
-    const secili = { ...temel, gorunurluk: 'secili_ogrenciler' as const, ogrenciIdleri: ['a'] };
-    const f = kaynakFormuOlustur(secili, tz);
-    expect(kaynakFarki(secili, { ...f, gorunurluk: 'ogretmen' }, tz)).toEqual({ girdi: {} });
-    expect(
-      kaynakFarki(temel, { ...kaynakFormuOlustur(temel, tz), gorunurluk: 'ogretmen' }, tz),
-    ).toEqual({
+  it('konu: degisirse konuId, kaldirilirsa null gider', () => {
+    const f = kaynakFormuOlustur(temel, tz);
+    expect(kaynakFarki(temel, { ...f, konuId: 'konu-1' }, tz)).toEqual({
+      girdi: { konuId: 'konu-1' },
+    });
+    const konulu = { ...temel, konuId: 'konu-1' };
+    expect(kaynakFarki(konulu, { ...kaynakFormuOlustur(konulu, tz), konuId: null }, tz)).toEqual({
+      girdi: { konuId: null },
+    });
+  });
+
+  it('gorunurluk: grup, ogretmen, secili ogrenciler; secili ise alici kumesi birlikte gider', () => {
+    const f = kaynakFormuOlustur(temel, tz);
+    expect(kaynakFarki(temel, { ...f, gorunurluk: 'ogretmen' }, tz)).toEqual({
       girdi: { gorunurluk: 'ogretmen' },
     });
+    expect(
+      kaynakFarki(temel, { ...f, gorunurluk: 'secili_ogrenciler', ogrenciIdleri: ['a', 'b'] }, tz),
+    ).toEqual({ girdi: { gorunurluk: 'secili_ogrenciler', ogrenciIdleri: ['a', 'b'] } });
+  });
+
+  it('secili ogrenciler: bos secim reddedilir; ayni kume gonderilmez; degisen kume gonderilir', () => {
+    const f = kaynakFormuOlustur(temel, tz);
+    expect(kaynakFarki(temel, { ...f, gorunurluk: 'secili_ogrenciler' }, tz)).toEqual({
+      hata: 'ogrenciSec',
+    });
+    const secili = {
+      ...temel,
+      gorunurluk: 'secili_ogrenciler' as const,
+      ogrenciIdleri: ['a', 'b'],
+    };
+    const sf = kaynakFormuOlustur(secili, tz);
+    expect(sf.ogrenciIdleri).toEqual(['a', 'b']);
+    // Sira degisse de kume ayni: degisiklik yok.
+    expect(kaynakFarki(secili, { ...sf, ogrenciIdleri: ['b', 'a'] }, tz)).toEqual({ girdi: {} });
+    expect(kaynakFarki(secili, { ...sf, ogrenciIdleri: ['a'] }, tz)).toEqual({
+      girdi: { gorunurluk: 'secili_ogrenciler', ogrenciIdleri: ['a'] },
+    });
+    expect(kaynakFarki(secili, { ...sf, ogrenciIdleri: [] }, tz)).toEqual({ hata: 'ogrenciSec' });
+    // Secili -> gruba donunce alici listesi gonderilmez.
+    expect(kaynakFarki(secili, { ...sf, gorunurluk: 'grup' }, tz)).toEqual({
+      girdi: { gorunurluk: 'grup' },
+    });
+  });
+});
+
+describe('kaynak duzenleme: konu ve secili ogrenciler', () => {
+  async function kaynakKur() {
+    const o = await ogretmen();
+    const ders = await gelecekDers(o);
+    const [k] = await o.adaptorler.kayit.kaynakEkle(ders.id, [
+      { baslik: 'Cebir kaydı', url: 'https://youtu.be/abc' },
+    ]);
+    return { o, kaynak: k! };
+  }
+
+  it('gorunurluk "Secili ogrenciler" olunca grubun ogrencileri listelenir; ada gore aranir ve PATCH ile gider', async () => {
+    const { o, kaynak } = await kaynakKur();
+    const guncelle = jest.spyOn(o.adaptorler.kayit, 'kaynakGuncelle');
+    const r = await ac(o, <KaynakDuzenleEkrani kaynakId={kaynak.id} baslik="Cebir" />);
+    expect(var_(r, 'kaynak-alicilar')).toBe(false);
+    await dokun(r, 'Seçili öğrenciler');
+    expect(var_(r, 'kaynak-alicilar')).toBe(true);
+    await bekle(60);
+    expect(metinler(r)).toContain('Elif Kaya');
+    expect(metinler(r)).toContain('Zeynep Demir');
+    expect(metinler(r)).toContain('0 öğrenci seçili');
+    // Hic secmeden kaydetmek reddedilir.
+    await testIDDokun(r, 'kaynak-kaydet');
+    expect(metinler(r)).toContain('En az bir öğrenci seç.');
+    expect(guncelle).not.toHaveBeenCalled();
+    // Arama ve secim.
+    await yaz(r, 'Öğrenci ara', 'zeynep');
+    expect(metinler(r)).not.toContain('Elif Kaya');
+    await dokun(r, 'Zeynep Demir');
+    expect(metinler(r)).toContain('1 öğrenci seçili');
+    await testIDDokun(r, 'kaynak-kaydet');
+    await bekle(60);
+    expect(guncelle).toHaveBeenCalledWith(kaynak.id, 1, {
+      gorunurluk: 'secili_ogrenciler',
+      ogrenciIdleri: ['ogr-zeynep'],
+    });
+    const d = await o.adaptorler.kayit.kaynakDetayi(kaynak.id);
+    expect(d).toMatchObject({ gorunurluk: 'secili_ogrenciler', ogrenciIdleri: ['ogr-zeynep'] });
+  });
+
+  it('secili ogrencili kaynak mevcut alicilarla acilir; alici eklenip cikarilabilir', async () => {
+    const { o, kaynak } = await kaynakKur();
+    await o.adaptorler.kayit.kaynakGuncelle(kaynak.id, 1, {
+      gorunurluk: 'secili_ogrenciler',
+      ogrenciIdleri: ['ogr-elif'],
+    });
+    const guncelle = jest.spyOn(o.adaptorler.kayit, 'kaynakGuncelle');
+    const r = await ac(o, <KaynakDuzenleEkrani kaynakId={kaynak.id} baslik="Cebir" />);
+    await bekle(60);
+    expect(metinler(r)).toContain('1 öğrenci seçili');
+    await dokun(r, 'Can Özkan');
+    expect(metinler(r)).toContain('2 öğrenci seçili');
+    await dokun(r, 'Elif Kaya');
+    await testIDDokun(r, 'kaynak-kaydet');
+    await bekle(60);
+    expect(guncelle).toHaveBeenCalledWith(kaynak.id, 2, {
+      gorunurluk: 'secili_ogrenciler',
+      ogrenciIdleri: ['ogr-can'],
+    });
+  });
+
+  it('konu secilir ve PATCH `konuId` ile gider; "Yalniz ders" konuyu kaldirir (null)', async () => {
+    const { o, kaynak } = await kaynakKur();
+    const guncelle = jest.spyOn(o.adaptorler.kayit, 'kaynakGuncelle');
+    const r = await ac(
+      o,
+      <KaynakDuzenleEkrani kaynakId={kaynak.id} baslik="Cebir" bransKodu="matematik" />,
+    );
+    await testIDDokun(r, 'konu-alani');
+    await testIDDokun(r, 'konu-konu-m-uslu');
+    await testIDDokun(r, 'kaynak-kaydet');
+    await bekle(60);
+    expect(guncelle).toHaveBeenCalledWith(kaynak.id, 1, { konuId: 'konu-m-uslu' });
+    expect((await o.adaptorler.kayit.kaynakDetayi(kaynak.id)).konuId).toBe('konu-m-uslu');
+    // Konu kaldirma.
+    const r2 = await ac(
+      o,
+      <KaynakDuzenleEkrani kaynakId={kaynak.id} baslik="Cebir" bransKodu="matematik" />,
+    );
+    await testIDDokun(r2, 'konu-alani');
+    await dokun(r2, 'Yalnız Matematik dersi (konu seçmeden)');
+    await testIDDokun(r2, 'kaynak-kaydet');
+    await bekle(60);
+    expect(guncelle).toHaveBeenLastCalledWith(kaynak.id, 2, { konuId: null });
+    expect((await o.adaptorler.kayit.kaynakDetayi(kaynak.id)).konuId).toBeNull();
   });
 });

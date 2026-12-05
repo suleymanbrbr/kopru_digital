@@ -53,7 +53,8 @@ export const IZINLI: readonly { yontem: string; desen: RegExp }[] = [
   { yontem: 'GET', desen: /^mufredat\/kataloglar$/ },
   { yontem: 'GET', desen: new RegExp(`^${MUF}/surumler/\\d+/(?:agac|fark)$`) },
   { yontem: 'POST', desen: new RegExp(`^${MUF}/taslak$`) },
-  { yontem: 'POST', desen: new RegExp(`^${MUF}/taslak/(?:konular|yayinla)$`) },
+  { yontem: 'POST', desen: new RegExp(`^${MUF}/taslak/(?:konular|yayinla|iptal)$`) },
+  { yontem: 'POST', desen: new RegExp(`^${MUF}/surumler/\\d+/kurumlari-tasi$`) },
   {
     yontem: 'POST',
     desen: new RegExp(`^${MUF}/taslak/konular/${UUID}/(?:adlandir|tasi|birlestir|kaldir)$`),

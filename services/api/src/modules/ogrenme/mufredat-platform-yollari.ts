@@ -8,12 +8,16 @@ import {
   PlatformKatalogListeYanitSema,
   PlatformKatalogParamSema,
   PlatformKonuEkleGirdiSema,
+  PlatformKurumlariTasiGirdiSema,
+  PlatformKurumlariTasiYanitSema,
   PlatformKonuParamSema,
   PlatformIslemYanitSema,
   PlatformSurumParamSema,
   PlatformSurumYanitSema,
   PlatformTasiGirdiSema,
   PlatformTaslakAcGirdiSema,
+  PlatformTaslakIptalGirdiSema,
+  PlatformTaslakIptalYanitSema,
   PlatformYayinlaGirdiSema,
   PlatformYayinYanitSema,
   type DegisiklikTuru,
@@ -21,7 +25,7 @@ import {
   type KonuSeviye,
 } from '@kopru/contracts';
 import type { ServicePlugin, Tx } from '@kopru/service-kit';
-import { asc, eq, sql } from 'drizzle-orm';
+import { asc, eq, isNull, sql } from 'drizzle-orm';
 import type { FastifyRequest } from 'fastify';
 
 import { mufredatDegisiklikleri, mufredatSurumleri } from '../../db/schema.js';
@@ -29,6 +33,7 @@ import { platformMufredatIslemi } from '../../sistem/mufredat-editor.js';
 import { platformIslem, platformKapisiKur } from '../hesap/index.js';
 import type { KonuSatiri } from './mufredat-deposu.js';
 import {
+  atanmisKurumSayilari,
   degisiklikleri,
   farkOzeti,
   konuAdlandir,
@@ -36,9 +41,11 @@ import {
   konuEkle,
   konuKaldir,
   konuTasi,
+  kurumlariTasi,
   surumBul,
   surumKonulari,
   taslakAc,
+  taslakIptal,
   taslakYayinla,
   type DegisiklikSatiri,
   type IslemSonucu,
@@ -155,28 +162,38 @@ export const mufredatPlatformYollari: ServicePlugin = (app) => {
         response: { 200: PlatformKatalogListeYanitSema },
       },
     },
-    async () =>
-      oku(async (tx) => {
-        const surumler = await tx
-          .select()
-          .from(mufredatSurumleri)
-          .orderBy(asc(mufredatSurumleri.katalog_kodu), asc(mufredatSurumleri.surum_no));
-        const kataloglar = [];
-        for (const kod of KATALOG_KODLARI) {
-          const liste = surumler.filter((s) => s.katalog_kodu === kod);
-          const sayilar = await degisiklikSayilari(tx, kod);
-          const yayinli = liste.filter((s) => s.yayinlandi_at !== null);
-          kataloglar.push({
-            katalog_kodu: kod,
-            surumler: liste.map((s) => surumYaniti(s, sayilar.get(s.surum_no) ?? 0)),
-            en_yuksek_yayinlanmis: yayinli.length
-              ? Math.max(...yayinli.map((s) => s.surum_no))
-              : null,
-            taslak_surum_no: liste.find((s) => s.yayinlandi_at === null)?.surum_no ?? null,
-          });
-        }
-        return { kataloglar };
-      }),
+    // Kurum atamalari kiraci tablosudur (RLS): sayilar `api_sistem` islemiyle okunur; islem denetim satiri yazar.
+    async (request) =>
+      islem(
+        request,
+        { eylem: 'katalog_listele', neden: 'Katalog ve sürüm listesi okundu' },
+        async (tx) => {
+          const surumler = await tx
+            .select()
+            .from(mufredatSurumleri)
+            .where(isNull(mufredatSurumleri.iptal_edildi_at))
+            .orderBy(asc(mufredatSurumleri.katalog_kodu), asc(mufredatSurumleri.surum_no));
+          const kataloglar = [];
+          for (const kod of KATALOG_KODLARI) {
+            const liste = surumler.filter((s) => s.katalog_kodu === kod);
+            const sayilar = await degisiklikSayilari(tx, kod);
+            const atananlar = await atanmisKurumSayilari(tx, kod);
+            const yayinli = liste.filter((s) => s.yayinlandi_at !== null);
+            kataloglar.push({
+              katalog_kodu: kod,
+              surumler: liste.map((s) => ({
+                ...surumYaniti(s, sayilar.get(s.surum_no) ?? 0),
+                atanmis_kurum_sayisi: atananlar.get(s.surum_no) ?? 0,
+              })),
+              en_yuksek_yayinlanmis: yayinli.length
+                ? Math.max(...yayinli.map((s) => s.surum_no))
+                : null,
+              taslak_surum_no: liste.find((s) => s.yayinlandi_at === null)?.surum_no ?? null,
+            });
+          }
+          return { kataloglar };
+        },
+      ),
   );
 
   app.post(
@@ -462,6 +479,84 @@ export const mufredatPlatformYollari: ServicePlugin = (app) => {
         ozet: sonuc.ozet,
         bildirilen_kurum_sayisi: sonuc.bildirilenKurum,
         yeniden_baglanan_kurum_konusu: sonuc.yenidenBaglanan,
+      };
+    },
+  );
+
+  app.post(
+    `${ONEK}/taslak/iptal`,
+    {
+      config: {
+        platformEylem: 'platform.mufredat.taslak_iptal',
+        platformRolu: 'yonetici' as const,
+      },
+      schema: {
+        tags: ['platform'],
+        summary:
+          'Açık taslağı iptal et (yalnız yayınlanmamış sürüm). Taslakta kapatılan konular yeniden açılır, taslakta doğanlar boş aralık alır; satır silinmez, sürüm numarası yeniden kullanılmaz, değişiklik günlüğü denetim izi olarak kalır.',
+        params: PlatformKatalogParamSema,
+        body: PlatformTaslakIptalGirdiSema,
+        response: { 200: PlatformTaslakIptalYanitSema },
+      },
+    },
+    async (request) => {
+      const { katalog_kodu: katalog } = request.params;
+      const sonuc = await islem(
+        request,
+        {
+          eylem: 'taslak_iptal',
+          neden: request.body.not,
+          ayrinti: { katalog_kodu: katalog },
+        },
+        (tx) => taslakIptal(tx, katalog),
+      );
+      return {
+        katalog_kodu: katalog,
+        iptal_edilen_surum_no: sonuc.surumNo,
+        geri_alinan_degisiklik: sonuc.geriAlinanDegisiklik,
+        geri_acilan_konu: sonuc.geriAcilanKonu,
+      };
+    },
+  );
+
+  app.post(
+    `${ONEK}/surumler/:surum_no/kurumlari-tasi`,
+    {
+      config: {
+        platformEylem: 'platform.mufredat.kurumlari_tasi',
+        platformRolu: 'yonetici' as const,
+      },
+      schema: {
+        tags: ['platform'],
+        summary:
+          'Kaynak sürüme atanmış kurumların atamalarını yayınlı, daha yüksek bir sürüme taşı. Atama satırları silinmez, kapsamları korunur; yalnız sürüm numarası değişir.',
+        params: PlatformSurumParamSema,
+        body: PlatformKurumlariTasiGirdiSema,
+        response: { 200: PlatformKurumlariTasiYanitSema },
+      },
+    },
+    async (request) => {
+      const { katalog_kodu: katalog, surum_no: kaynak } = request.params;
+      const g = request.body;
+      const sonuc = await islem(
+        request,
+        {
+          eylem: 'kurumlari_tasi',
+          neden: g.not,
+          ayrinti: {
+            katalog_kodu: katalog,
+            kaynak_surum_no: kaynak,
+            hedef_surum_no: g.hedef_surum_no,
+          },
+        },
+        (tx) => kurumlariTasi(tx, katalog, kaynak, g.hedef_surum_no),
+      );
+      return {
+        katalog_kodu: katalog,
+        kaynak_surum_no: kaynak,
+        hedef_surum_no: g.hedef_surum_no,
+        tasinan_atama_sayisi: sonuc.atama,
+        tasinan_kurum_sayisi: sonuc.kurum,
       };
     },
   );

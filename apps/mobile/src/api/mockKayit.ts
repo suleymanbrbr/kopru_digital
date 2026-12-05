@@ -35,7 +35,9 @@ interface MockKaynak {
   eklenme: string;
   /** Iyimser kilit surumu (yoksa 1). */
   surum?: number;
-  gorunurluk?: Exclude<KaynakGorunurluk, 'secili_ogrenciler'>;
+  gorunurluk?: KaynakGorunurluk;
+  konuId?: string | null;
+  ogrenciIdleri?: string[];
 }
 
 interface MockGeriBildirim extends GeriBildirim {
@@ -152,7 +154,7 @@ export function mockKayit(sec: MockOperasyonSecenekleri, okuma: MockOperasyonOku
       url: k.url,
       parolaVar: k.parola !== null,
       gecerlilikBitis: k.gecerlilikBitis,
-      konuId: null,
+      konuId: k.konuId ?? null,
       durum: k.durum,
       ...dersBilgisi(k),
       eklenme: k.eklenme,
@@ -166,9 +168,9 @@ export function mockKayit(sec: MockOperasyonSecenekleri, okuma: MockOperasyonOku
     return {
       ...kaynakCevir(k),
       grupId: k.grupId,
-      konuId: null,
+      konuId: k.konuId ?? null,
       gorunurluk: k.gorunurluk ?? 'grup',
-      ogrenciIdleri: null,
+      ogrenciIdleri: k.gorunurluk === 'secili_ogrenciler' ? [...(k.ogrenciIdleri ?? [])] : null,
       parola: k.parola,
       surum: k.surum ?? 1,
     };
@@ -372,10 +374,30 @@ export function mockKayit(sec: MockOperasyonSecenekleri, okuma: MockOperasyonOku
         k.gecerlilikBitis = g.gecerlilikBitis;
         if (k.durum === 'suresi_doldu') k.durum = 'aktif';
       }
-      if (g.gorunurluk !== undefined) k.gorunurluk = g.gorunurluk;
+      if (g.konuId !== undefined) k.konuId = g.konuId;
+      if (g.gorunurluk !== undefined) {
+        if (g.gorunurluk === 'secili_ogrenciler' && (g.ogrenciIdleri ?? []).length === 0) {
+          throw new ApiHata('dogrulama', undefined, {
+            durum: 422,
+            ayrinti: 'kaynak_alici_gecersiz',
+          });
+        }
+        k.gorunurluk = g.gorunurluk;
+        k.ogrenciIdleri = g.gorunurluk === 'secili_ogrenciler' ? [...(g.ogrenciIdleri ?? [])] : [];
+      } else if (g.ogrenciIdleri !== undefined && k.gorunurluk === 'secili_ogrenciler') {
+        k.ogrenciIdleri = [...g.ogrenciIdleri];
+      }
       if (k.durum === 'bozuk') k.durum = 'aktif';
       k.surum = (k.surum ?? 1) + 1;
       return detayCevir(k);
+    },
+
+    async grupOgrencileri(grupId) {
+      await gecik();
+      return okuma
+        .grupUyeleri(grupId)
+        .map((o) => ({ ogrenciId: o, ad: okuma.ogrenciAdi(o) }))
+        .sort((x, y) => x.ad.localeCompare(y.ad, 'tr'));
     },
 
     async geriBildirimBekleyen() {

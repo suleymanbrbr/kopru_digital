@@ -4836,6 +4836,12 @@
                                 "ad": {
                                   "type": "string"
                                 },
+                                "atanmis_kurum_sayisi": {
+                                  "description": "Bu sürüme açık ataması (kurum, kademe ya da grup kapsamı) olan kurum sayısı.",
+                                  "maximum": 9007199254740991,
+                                  "minimum": -9007199254740991,
+                                  "type": "integer"
+                                },
                                 "degisiklik_sayisi": {
                                   "maximum": 9007199254740991,
                                   "minimum": -9007199254740991,
@@ -4862,7 +4868,8 @@
                                 "aciklama",
                                 "yayinlandi_at",
                                 "taslak",
-                                "degisiklik_sayisi"
+                                "degisiklik_sayisi",
+                                "atanmis_kurum_sayisi"
                               ],
                               "type": "object"
                             },
@@ -5571,6 +5578,123 @@
         ]
       }
     },
+    "/platform/mufredat/kataloglar/{katalog_kodu}/surumler/{surum_no}/kurumlari-tasi": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "katalog_kodu",
+            "required": true,
+            "schema": {
+              "enum": [
+                "lgs",
+                "tyt",
+                "ayt",
+                "ydt",
+                "okul"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "surum_no",
+            "required": true,
+            "schema": {
+              "exclusiveMinimum": true,
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "hedef_surum_no": {
+                    "description": "Yayınlanmış, kaynaktan yüksek sürüm.",
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "not": {
+                    "description": "Değişiklik notu (zorunlu).",
+                    "maxLength": 1000,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "hedef_surum_no",
+                  "not"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "hedef_surum_no": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
+                    "katalog_kodu": {
+                      "enum": [
+                        "lgs",
+                        "tyt",
+                        "ayt",
+                        "ydt",
+                        "okul"
+                      ],
+                      "type": "string"
+                    },
+                    "kaynak_surum_no": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
+                    "tasinan_atama_sayisi": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
+                    "tasinan_kurum_sayisi": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "katalog_kodu",
+                    "kaynak_surum_no",
+                    "hedef_surum_no",
+                    "tasinan_atama_sayisi",
+                    "tasinan_kurum_sayisi"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Kaynak sürüme atanmış kurumların atamalarını yayınlı, daha yüksek bir sürüme taşı. Atama satırları silinmez, kapsamları korunur; yalnız sürüm numarası değişir.",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
     "/platform/mufredat/kataloglar/{katalog_kodu}/taslak": {
       "post": {
         "parameters": [
@@ -5685,6 +5809,100 @@
           }
         },
         "summary": "Yeni taslak sürüm aç. Önceki yayınlı sürümün aktif konuları taslakta da geçerlidir (kimlikler sabit); katalogda tek taslak olur.",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/platform/mufredat/kataloglar/{katalog_kodu}/taslak/iptal": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "katalog_kodu",
+            "required": true,
+            "schema": {
+              "enum": [
+                "lgs",
+                "tyt",
+                "ayt",
+                "ydt",
+                "okul"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "not": {
+                    "description": "İptal nedeni (zorunlu, denetim kaydına yazılır).",
+                    "maxLength": 1000,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "not"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "geri_acilan_konu": {
+                      "description": "Taslakta kapatılıp yeniden açılan konu sayısı.",
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
+                    "geri_alinan_degisiklik": {
+                      "description": "Taslakta yapılmış ve geri alınan işlem sayısı.",
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
+                    "iptal_edilen_surum_no": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
+                    "katalog_kodu": {
+                      "enum": [
+                        "lgs",
+                        "tyt",
+                        "ayt",
+                        "ydt",
+                        "okul"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "katalog_kodu",
+                    "iptal_edilen_surum_no",
+                    "geri_alinan_degisiklik",
+                    "geri_acilan_konu"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Açık taslağı iptal et (yalnız yayınlanmamış sürüm). Taslakta kapatılan konular yeniden açılır, taslakta doğanlar boş aralık alır; satır silinmez, sürüm numarası yeniden kullanılmaz, değişiklik günlüğü denetim izi olarak kalır.",
         "tags": [
           "platform"
         ]

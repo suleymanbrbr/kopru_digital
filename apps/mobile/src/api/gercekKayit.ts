@@ -283,11 +283,25 @@ export function kayitAdaptoru(b: OperasyonBagimliligi): KayitAdapter {
             ...(g.url !== undefined ? { url: g.url } : {}),
             ...(g.parola !== undefined ? { parola: g.parola } : {}),
             ...(g.gecerlilikBitis !== undefined ? { gecerlilik_bitis_at: g.gecerlilikBitis } : {}),
+            ...(g.konuId !== undefined ? { konu_id: g.konuId } : {}),
             ...(g.gorunurluk !== undefined ? { gorunurluk: g.gorunurluk } : {}),
+            ...(g.ogrenciIdleri !== undefined ? { ogrenci_idleri: g.ogrenciIdleri } : {}),
           },
         }),
       );
       return detayCevir(d);
+    },
+
+    async grupOgrencileri(grupId) {
+      const d = veriAl(
+        await yetkili.GET('/v1/hesap/kurumlar/{kurum_id}/gruplar/{grup_id}/uyeler', {
+          params: { path: { kurum_id: b.etkinKurum(), grup_id: grupId } },
+        }),
+      );
+      return d.uyeler
+        .filter((u) => u.bitis_tarihi === null)
+        .map((u) => ({ ogrenciId: u.ogrenci_id, ad: u.gorunen_ad ?? '' }))
+        .sort((x, y) => x.ad.localeCompare(y.ad, 'tr'));
     },
 
     async geriBildirimBekleyen() {

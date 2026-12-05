@@ -1,4 +1,4 @@
-import type { KaynakDetayi, KaynakGuncelleGirdisi } from '../api/kayitTipleri';
+import type { KaynakDetayi, KaynakGorunurluk, KaynakGuncelleGirdisi } from '../api/kayitTipleri';
 import { bugunTarihi, yerelDenUtc, yerelTarih } from '../lib/saat';
 import { baglantiyiCoz } from './saglayici';
 
@@ -8,11 +8,14 @@ export interface KaynakFormu {
   parola: string;
   /** Kurum yerel gunu `YYYY-MM-DD`; bos: suresiz. */
   sonErisim: string;
-  /** `secili_ogrenciler` ise mobilde degistirilemez; deger yok sayilir. */
-  gorunurluk: 'grup' | 'ogretmen';
+  gorunurluk: KaynakGorunurluk;
+  /** Mufredat konusu; `null`: konu yok. */
+  konuId: string | null;
+  /** `secili_ogrenciler` alicilari (ogrenci uyelik kimlikleri). */
+  ogrenciIdleri: string[];
 }
 
-export type KaynakFormHatasi = 'baslik' | 'url' | 'tarihGecmis';
+export type KaynakFormHatasi = 'baslik' | 'url' | 'tarihGecmis' | 'ogrenciSec';
 
 export function kaynakFormuOlustur(k: KaynakDetayi, tz: string): KaynakFormu {
   return {
@@ -20,7 +23,9 @@ export function kaynakFormuOlustur(k: KaynakDetayi, tz: string): KaynakFormu {
     url: k.url,
     parola: k.parola ?? '',
     sonErisim: k.gecerlilikBitis ? yerelTarih(k.gecerlilikBitis, tz) : '',
-    gorunurluk: k.gorunurluk === 'ogretmen' ? 'ogretmen' : 'grup',
+    gorunurluk: k.gorunurluk,
+    konuId: k.konuId,
+    ogrenciIdleri: [...(k.ogrenciIdleri ?? [])],
   };
 }
 
@@ -53,9 +58,20 @@ export function kaynakFarki(
     girdi.gecerlilikBitis = f.sonErisim === '' ? null : yerelDenUtc(f.sonErisim, '23:59', tz);
   }
 
-  // Secili ogrenciler mobilde duzenlenmez: gorunurluk o durumda hic gonderilmez.
-  if (k.gorunurluk !== 'secili_ogrenciler' && f.gorunurluk !== k.gorunurluk) {
+  if (f.konuId !== k.konuId) girdi.konuId = f.konuId;
+
+  // Gorunurluk ya da secili alicilar degistiyse gorunurluk (ve secili ise alici kumesi) gider.
+  const ilkAlicilar = k.ogrenciIdleri ?? [];
+  const aliciDegisti =
+    f.gorunurluk === 'secili_ogrenciler' &&
+    (f.ogrenciIdleri.length !== ilkAlicilar.length ||
+      f.ogrenciIdleri.some((id) => !ilkAlicilar.includes(id)));
+  if (f.gorunurluk !== k.gorunurluk || aliciDegisti) {
+    if (f.gorunurluk === 'secili_ogrenciler' && f.ogrenciIdleri.length === 0) {
+      return { hata: 'ogrenciSec' };
+    }
     girdi.gorunurluk = f.gorunurluk;
+    if (f.gorunurluk === 'secili_ogrenciler') girdi.ogrenciIdleri = [...f.ogrenciIdleri];
   }
   return { girdi };
 }

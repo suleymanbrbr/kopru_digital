@@ -116,6 +116,8 @@ export interface MockSurum {
   aciklama?: string;
   taslak: boolean;
   yayinlandi_at?: string;
+  /** Bu sürüme ataması olan kurum sayısı (mock'ta sayaç). */
+  atanmis_kurum_sayisi: number;
   konular: MockKonu[];
   degisiklikler: MockDegisiklik[];
 }
@@ -321,6 +323,7 @@ function katalogUret(): Record<string, MockSurum[]> {
     ad,
     taslak: !yayin,
     ...(yayin ? { yayinlandi_at: '2026-06-01T08:00:00.000Z' } : {}),
+    atanmis_kurum_sayisi: yayin ? 3 : 0,
     konular: structuredClone(lgs),
     degisiklikler: [],
   });

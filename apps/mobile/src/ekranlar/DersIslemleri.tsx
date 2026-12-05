@@ -1,7 +1,7 @@
 import { t } from '@kopru/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Modal, View } from 'react-native';
 
 import type {
@@ -13,6 +13,7 @@ import type {
   KatilimciTuru,
 } from '../api/operasyonTipleri';
 import { useHareketAzalt } from '../hooks/useHareketAzalt';
+import { adaGoreSuz } from '../lib/arama';
 import { cakisanDersleriOku } from '../lib/cakisma';
 import {
   bugunTarihi,
@@ -61,6 +62,7 @@ export function DersIslemleri({ ders, ad, tz, grupTuru, yoklamaAcik, kapat }: Pr
   const [denendi, setDenendi] = useState(false);
   const [ogrenciId, setOgrenciId] = useState<string | null>(null);
   const [katilimciTuru, setKatilimciTuru] = useState<KatilimciTuru>('misafir');
+  const [aramaMetni, setAramaMetni] = useState('');
 
   const seri = ders.seriId !== null;
   const planli = ders.durum === 'planli';
@@ -144,6 +146,12 @@ export function DersIslemleri({ ders, ad, tz, grupTuru, yoklamaAcik, kapat }: Pr
       return tumu.filter((o) => !var_.has(o.ogrenciId));
     },
   });
+
+  // Aday listesi ada gore suzulur (istemci tarafi); secili ogrenci suzmede de listede kalir.
+  const gorunenAdaylar = useMemo(
+    () => adaGoreSuz(adaylar.data ?? [], aramaMetni, (o) => o.ogrenciId === ogrenciId),
+    [adaylar.data, aramaMetni, ogrenciId],
+  );
 
   const katilimciEkle = useMutation({
     networkMode: 'always',
@@ -350,10 +358,25 @@ export function DersIslemleri({ ders, ad, tz, grupTuru, yoklamaAcik, kapat }: Pr
               <Metin varyant="ikincil">{t('mobil.ders.katilimciYok')}</Metin>
             ) : null}
             {adaylar.data && adaylar.data.length > 0 ? (
+              <MetinGirdisi
+                etiket={t('mobil.ders.katilimciAra')}
+                value={aramaMetni}
+                onChangeText={setAramaMetni}
+                autoCorrect={false}
+                returnKeyType="search"
+                testID="katilimci-ara"
+              />
+            ) : null}
+            {adaylar.data && adaylar.data.length > 0 && gorunenAdaylar.length === 0 ? (
+              <Metin varyant="ikincil" testID="katilimci-arama-bos">
+                {t('mobil.ders.katilimciAramaBos')}
+              </Metin>
+            ) : null}
+            {gorunenAdaylar.length > 0 ? (
               <Secici
                 dikey
                 baslik={t('mobil.ders.katilimciOgrenci')}
-                secenekler={adaylar.data.map((o) => ({
+                secenekler={gorunenAdaylar.map((o) => ({
                   deger: o.ogrenciId,
                   etiket: o.ad || t('mobil.ogrenciler.adsiz'),
                 }))}
