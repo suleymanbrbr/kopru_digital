@@ -90,7 +90,12 @@ export function SinifAnaliziEkrani({ grupId: baslangicGrup }: { grupId?: string 
     [gruplar.data],
   );
   const [secilenGrup, setGrup] = useState<string | null>(baslangicGrup ?? null);
-  const grup = secilenGrup ?? liste[0]?.id ?? null;
+  // Gelen grup listede yoksa (ör. birebir ya da artik erisilemeyen grup) ilk sinif grubuna dusulur;
+  // aksi halde hicbir grup secili gorunmez ve bos analiz cizilir.
+  const grup =
+    (secilenGrup && liste.some((g) => g.id === secilenGrup) ? secilenGrup : null) ??
+    liste[0]?.id ??
+    null;
   const konularSorgu = useKonular();
   const branslar = useMemo(() => bransListesi(konularSorgu.data ?? []), [konularSorgu.data]);
   const [secilenDers, setDers] = useState<string | null>(null);
