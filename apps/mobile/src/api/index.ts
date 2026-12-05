@@ -91,6 +91,7 @@ function baglanmamisAdaptorler(): Adaptorler {
       hucre: hata,
       haftalikOzet: hata,
       gorevVer: hata,
+      sinifAnalizi: hata,
     },
     degerlendirme: {
       degerlendirmeYaz: hata,
@@ -114,6 +115,7 @@ function baglanmamisAdaptorler(): Adaptorler {
       kaynakEkle: hata,
       kaynakDetayi: hata,
       kaynakGuncelle: hata,
+      grupOgrencileri: hata,
       geriBildirimBekleyen: hata,
       geriBildirimlerim: hata,
       geriBildirimVer: hata,

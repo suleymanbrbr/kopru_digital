@@ -10,13 +10,17 @@
 import type { ReactTestRenderer } from 'react-test-renderer';
 
 import { MOCK_SAAT_DILIMI } from '../api/mockOperasyon';
+import { galeridenAl } from '../foto/al';
+import { fotoHazirla } from '../foto/hazirla';
 import { bugunTarihi, tarihEkle } from '../lib/saat';
 import { GunlukKayitlarim } from './gunluk/GunlukKayitlarim';
 import { GunlukSoruFormu } from './gunluk/GunlukSoruFormu';
 import { KaynakKitaplarEkrani } from './gunluk/KaynakKitaplarEkrani';
 import { KonuAnaliziEkrani } from './gunluk/KonuAnaliziEkrani';
+import { SinifAnaliziEkrani } from './gunluk/SinifAnaliziEkrani';
 import { OgrenciBugun } from './OgrenciBugun';
 import { OgrenciKartiEkrani } from './OgrenciKartiEkrani';
+import { OgrencilerEkrani } from './OgrencilerEkrani';
 import {
   OGRENCI,
   OGRETMEN,
@@ -481,5 +485,165 @@ describe('Bugun', () => {
     expect(mockYonlendirici.push).toHaveBeenCalledWith('/gunluk-soru-yeni');
     await testIDDokun(r, 'bugun-konu-analizim');
     expect(mockYonlendirici.push).toHaveBeenCalledWith('/konu-analizi');
+  });
+});
+
+describe('Kayit duzeltmede fotograf yonetimi', () => {
+  async function fotoluKayit(o: Ortam) {
+    const bugunku = (await benimBugunum(o))[0]!;
+    await o.adaptorler.gunlukSoru.kayitDuzelt(bugunku.id, {
+      dosyaIdleri: ['dosya-a', 'dosya-b'],
+    });
+    return (await benimBugunum(o)).find((k) => k.id === bugunku.id)!;
+  }
+
+  it('mevcut fotograflar onizlemeyle gorunur; kaldirilan isaretlenir ve geri alinabilir', async () => {
+    const o = await ogrenciOrtami();
+    const kayit = await fotoluKayit(o);
+    const r = await ac(o, <GunlukSoruFormu duzelt={kayit.id} />);
+    expect(var_(r, 'gunluk-foto-mevcut-0')).toBe(true);
+    expect(var_(r, 'gunluk-foto-mevcut-1')).toBe(true);
+    expect(metinler(r)).toContain('Yanlış soruların fotoğrafı (2/5)');
+    // Adresler ogrencinin kendi hucre ayrintisindan gelir.
+    const onizleme = r.root.findAll(
+      (n) => n.props.accessibilityLabel === '1. fotoğraf' && typeof n.type !== 'string',
+    );
+    expect(onizleme.length).toBeGreaterThan(0);
+    await testIDDokun(r, 'gunluk-foto-kaldir-0');
+    expect(metinler(r)).toContain('Kaydedince kaldırılacak');
+    expect(metinler(r)).toContain('Yanlış soruların fotoğrafı (1/5)');
+    await testIDDokun(r, 'gunluk-foto-kaldir-0'); // geri al
+    expect(metinler(r)).not.toContain('Kaydedince kaldırılacak');
+  });
+
+  it('kaldirilan fotograf PATCH dosya_idleri ile kayittan cikar', async () => {
+    const o = await ogrenciOrtami();
+    const kayit = await fotoluKayit(o);
+    const duzelt = jest.spyOn(o.adaptorler.gunlukSoru, 'kayitDuzelt');
+    const r = await ac(o, <GunlukSoruFormu duzelt={kayit.id} />);
+    await testIDDokun(r, 'gunluk-foto-kaldir-0');
+    await testIDDokun(r, 'gunluk-kaydet');
+    await bekle(60);
+    expect(duzelt).toHaveBeenCalledTimes(1);
+    expect(duzelt.mock.calls[0]![1]).toMatchObject({ dosyaIdleri: ['dosya-b'] });
+    const yeni = (await benimBugunum(o)).find((k) => k.id === kayit.id)!;
+    expect(yeni.dosyalar).toEqual(['dosya-b']);
+    expect(mockYonlendirici.back).toHaveBeenCalled();
+  });
+
+  it('fotograf degismediyse dosya_idleri gonderilmez', async () => {
+    const o = await ogrenciOrtami();
+    const kayit = await fotoluKayit(o);
+    const duzelt = jest.spyOn(o.adaptorler.gunlukSoru, 'kayitDuzelt');
+    const r = await ac(o, <GunlukSoruFormu duzelt={kayit.id} />);
+    await yaz(r, 'Doğru sayısı', '19');
+    await testIDDokun(r, 'gunluk-kaydet');
+    await bekle(60);
+    expect(Object.keys(duzelt.mock.calls[0]![1])).not.toContain('dosyaIdleri');
+    expect((await benimBugunum(o)).find((k) => k.id === kayit.id)!.dosyalar).toEqual([
+      'dosya-a',
+      'dosya-b',
+    ]);
+  });
+
+  it('yeni fotograf yuklenir (hazir olunca) ve korunanlarla birlikte kayda baglanir', async () => {
+    const o = await ogrenciOrtami();
+    const kayit = await fotoluKayit(o);
+    (galeridenAl as jest.Mock).mockResolvedValueOnce({
+      durum: 'tamam',
+      fotograflar: [{ uri: 'file:///yeni.jpg', genislik: 100, yukseklik: 100 }],
+    });
+    (fotoHazirla as jest.Mock).mockResolvedValueOnce({ uri: 'file:///hazir.jpg' });
+    const duzelt = jest.spyOn(o.adaptorler.gunlukSoru, 'kayitDuzelt');
+    const r = await ac(o, <GunlukSoruFormu duzelt={kayit.id} />);
+    await testIDDokun(r, 'gunluk-foto-galeri');
+    await bekle(100);
+    expect(var_(r, 'gunluk-foto-yeni-0')).toBe(true);
+    expect(metinler(r)).toContain('Yanlış soruların fotoğrafı (3/5)');
+    await testIDDokun(r, 'gunluk-foto-kaldir-1'); // dosya-b kalkar
+    await testIDDokun(r, 'gunluk-kaydet');
+    await bekle(100);
+    expect(duzelt).toHaveBeenCalledTimes(1);
+    const ids = (duzelt.mock.calls[0]![1] as { dosyaIdleri: string[] }).dosyaIdleri;
+    expect(ids).toHaveLength(2);
+    expect(ids[0]).toBe('dosya-a');
+    expect(ids[1]).not.toBe('dosya-b');
+  });
+
+  it('en fazla 5 fotograf: doluyken ekleme dugmeleri gizlenir', async () => {
+    const o = await ogrenciOrtami();
+    const bugunku = (await benimBugunum(o))[0]!;
+    await o.adaptorler.gunlukSoru.kayitDuzelt(bugunku.id, {
+      dosyaIdleri: ['d1', 'd2', 'd3', 'd4', 'd5'],
+    });
+    const r = await ac(o, <GunlukSoruFormu duzelt={bugunku.id} />);
+    expect(metinler(r)).toContain('Yanlış soruların fotoğrafı (5/5)');
+    expect(var_(r, 'gunluk-foto-kamera')).toBe(false);
+    expect(var_(r, 'gunluk-foto-galeri')).toBe(false);
+    await testIDDokun(r, 'gunluk-foto-kaldir-4');
+    expect(var_(r, 'gunluk-foto-galeri')).toBe(true);
+  });
+});
+
+describe('Sinif analizi (ogretmen)', () => {
+  it('grup toplami, konu bazinda dogru/yanlis/bos, zorlanan ogrenci ve zayif konular', async () => {
+    const o = await ogretmenOrtami();
+    const beklenen = await o.adaptorler.gunlukSoru.sinifAnalizi('g-8a', {
+      bransKodu: 'matematik',
+      donem: '30',
+    });
+    expect(beklenen.konular.length).toBeGreaterThan(0);
+    const r = await ac(o, <SinifAnaliziEkrani grupId="g-8a" />);
+    const m = metinler(r);
+    expect(m).toContain('Sınıf konu analizi');
+    expect(var_(r, 'sinif-toplam')).toBe(true);
+    expect(m).toContain('Grupta 3 öğrenci');
+    for (const k of beklenen.konular) {
+      expect(var_(r, `sinif-konu-${k.konuId}`)).toBe(true);
+    }
+    const uslu = beklenen.konular.find((k) => k.konuId === 'konu-m-uslu')!;
+    expect(m).toContain(
+      `${String(uslu.toplam.dogru)} doğru, ${String(uslu.toplam.yanlis)} yanlış, ${String(uslu.toplam.bos)} boş`,
+    );
+    for (const z of beklenen.enCokZorlanilan) {
+      expect(var_(r, `sinif-zayif-${z.konuId}`)).toBe(true);
+    }
+    // Bireysel ogrenci adi gosterilmez.
+    expect(m).not.toContain('Elif');
+  });
+
+  it('Ogrenciler sekmesindeki sinif kartindan acilir (grup kimligiyle)', async () => {
+    const o = await ogretmenOrtami();
+    const r = await ac(o, <OgrencilerEkrani />);
+    await testIDDokun(r, 'sinif-analizi-grup-8a');
+    expect(mockYonlendirici.push).toHaveBeenCalledWith({
+      pathname: '/sinif-analizi',
+      params: { grupId: 'grup-8a' },
+    });
+  });
+
+  it('ders ve tarih araligi degisince yeniden yuklenir; veri olmayan derste bos durum', async () => {
+    const o = await ogretmenOrtami();
+    const r = await ac(o, <SinifAnaliziEkrani grupId="g-8a" />);
+    await testIDDokun(r, 'sinif-ders-fen_bilimleri');
+    expect(var_(r, 'sinif-konu-konu-f-yayilma')).toBe(true);
+    expect(var_(r, 'sinif-konu-konu-m-uslu')).toBe(false);
+    await testIDDokun(r, 'sinif-ders-turkce');
+    expect(metinler(r)).toContain('Bu derste grubun kaydı yok.');
+  });
+
+  it('grup secimi: gruplar listelenir (birebir haric), baska gruba gecilir', async () => {
+    const o = await ogretmenOrtami();
+    const r = await ac(o, <SinifAnaliziEkrani />);
+    expect(var_(r, 'sinif-grup-g-8a')).toBe(true);
+    expect(var_(r, 'sinif-grup-g-elif')).toBe(false);
+    expect(var_(r, 'sinif-toplam')).toBe(true);
+  });
+
+  it('ogrenci rolu sinif analizini cekemez (403)', async () => {
+    const o = await ogrenciOrtami();
+    await expect(
+      o.adaptorler.gunlukSoru.sinifAnalizi('g-8a', { bransKodu: 'matematik', donem: '30' }),
+    ).rejects.toMatchObject({ durum: 403 });
   });
 });
