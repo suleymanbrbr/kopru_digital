@@ -1495,6 +1495,30 @@ describe.skipIf(dbYok())('platform yönetimi çekirdeği (/platform/*)', () => {
       expect(
         ogretmenler.json<{ uyelikler: { gorunen_ad: string }[] }>().uyelikler[0]?.gorunen_ad,
       ).toBe('Deneme Öğretmen');
+      // Ad aramasi: buyuk/kucuk ve Turkce I/i farki yok sayilir; eslesmeyen bos doner.
+      const ara = async (ad: string) =>
+        (
+          await p(
+            'GET',
+            `/platform/kurumlar/${kurum.kurumId}/uyelikler?ad=${encodeURIComponent(ad)}`,
+            yonetici.token,
+          )
+        )
+          .json<{ uyelikler: { gorunen_ad: string }[] }>()
+          .uyelikler.map((u) => u.gorunen_ad);
+      expect(await ara('ÖĞRET')).toEqual(['Deneme Öğretmen']);
+      expect(await ara('deneme öğ')).toEqual(['Deneme Öğretmen']);
+      expect(await ara('yokboyle')).toEqual([]);
+      expect(await ara('%_')).toEqual([]);
+      expect(
+        (await p('GET', `/platform/kurumlar/${kurum.kurumId}/uyelikler?ad=a`, yonetici.token))
+          .statusCode,
+      ).toBe(400);
+      const [denetim] = await sistem<{ sonra: Record<string, unknown> }[]>`
+        select sonra from hesap.denetim_kayitlari
+         where eylem = 'platform.uyelik_listele' and aktor_kullanici_id = ${yonetici.kullaniciId}
+         order by created_at desc limit 1`;
+      expect(JSON.stringify(denetim)).not.toContain('Deneme');
 
       for (const v of ['100000', '0', 'abc']) {
         const r = await p(

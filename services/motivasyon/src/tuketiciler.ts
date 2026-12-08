@@ -1,5 +1,6 @@
 import {
   hesapKullaniciSilindiV1,
+  dersDersDegistiV1,
   dersGeriBildirimVerildiV1,
   dersKaynakIzlendiV1,
   dersYoklamaKaydedildiV1,
@@ -45,6 +46,7 @@ import {
   soruCozulduIsle,
   soruSorildiIsle,
   yoklamaIsle,
+  dersIptalIsle,
 } from './xp-tuketici.js';
 
 export interface TuketiciBagimliliklari {
@@ -108,6 +110,7 @@ export async function tuketicileriBaslat(b: TuketiciBagimliliklari): Promise<Tuk
     tuketici: `motivasyon.xp${ek}`,
     olaylar: [
       dersYoklamaKaydedildiV1,
+      dersDersDegistiV1,
       dersGeriBildirimVerildiV1,
       dersKaynakIzlendiV1,
       ogrenmeOdevTeslimEdildiV1,
@@ -122,6 +125,8 @@ export async function tuketicileriBaslat(b: TuketiciBagimliliklari): Promise<Tuk
       switch (olay.type) {
         case 'ders.yoklama.kaydedildi':
           return yoklamaIsle(tx, olay);
+        case 'ders.ders.degisti':
+          return dersIptalIsle(tx, olay);
         case 'ders.geri_bildirim.verildi':
           return geriBildirimIsle(tx, olay);
         case 'ders.kaynak.izlendi':

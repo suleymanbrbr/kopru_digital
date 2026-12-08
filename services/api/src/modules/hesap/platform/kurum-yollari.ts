@@ -189,7 +189,7 @@ export const platformKurumYollari: ServicePlugin = (app) => {
     },
     async (request) => {
       const { kurum_id: kurumId } = request.params;
-      const { rol, durum, limit, imlec } = request.query;
+      const { ad, rol, durum, limit, imlec } = request.query;
       if (imlec !== undefined && !uuidMi(imlec)) {
         throw new AppError(400, errorCodes.validation, 'imlec geçersiz.');
       }
@@ -197,10 +197,12 @@ export const platformKurumYollari: ServicePlugin = (app) => {
         kurumId,
         hedefTuru: 'kurum',
         hedefId: kurumId,
-        ayrinti: { rol_filtresi: rol ?? null, durum_filtresi: durum ?? null },
+        // Aranan ad kisisel veri olabilir: denetime yalniz aramanin yapildigi yazilir.
+        ayrinti: { rol_filtresi: rol ?? null, durum_filtresi: durum ?? null, ad_aramasi: !!ad },
       });
       const sonuc = await platformIslem(request, (baglam) =>
         platformUyelikleriListele(sistemDbAl(kimlik), baglam, kurumId, {
+          ad,
           rol,
           durum,
           limit,

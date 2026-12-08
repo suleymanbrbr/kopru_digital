@@ -1,4 +1,5 @@
 import {
+  type dersDersDegistiV1,
   type dersGeriBildirimVerildiV1,
   type dersKaynakIzlendiV1,
   type dersYoklamaKaydedildiV1,
@@ -113,6 +114,7 @@ export async function yoklamaIsle(
     surum: d.yoklama_surumu,
     etkin: kazanimli,
     etkinOnce,
+    baglamId: d.ders_id,
   });
   const ozne = { id: d.yoklama_id, surum: d.yoklama_surumu };
   if (kazanimli && !etkinOnce) {
@@ -123,6 +125,39 @@ export async function yoklamaIsle(
     const kazanim = await aktifKazanim(tx, b, kural.kod, d.yoklama_id);
     if (kazanim) await xpTersCevir(tx, b, kural, kazanim, ozne, 'yoklama_degisti');
     await sayacArtir(tx, b, 'toplam_yoklama', -1);
+  }
+}
+
+/**
+ * Yoklamasi alinmis ders iptal edilince o dersin yoklama XP'si geri alinir (kredi iadesi api'de;
+ * yoklama satiri kalir). Olay parcali gelir (`ogrenci_idleri` parca basina en cok 200); her parca
+ * kendi ogrencilerini isler. Tekrar olay ya da zaten geri alinmis yoklama etkisizdir (`etkin` denetimi).
+ * `baglam_id`si olmayan eski yoklama ozneleri (0010 oncesi) geri alinmaz.
+ */
+export async function dersIptalIsle(
+  tx: Islem,
+  olay: ReturnType<typeof dersDersDegistiV1.parse>,
+): Promise<void> {
+  const d = olay.data;
+  if (d.degisim_turu !== 'iptal_edildi') return;
+  const kural = await kuralZorunlu(tx, 'yoklama_geldi');
+  for (const ogrenciId of d.ogrenci_idleri) {
+    const h = await hazirla(tx, olay, ogrenciId, d.grup_id);
+    if (!h) continue;
+    const { b } = h;
+    const ozneler = await tx.execute<{ ozne_id: string; surum: string | number }>(sql`
+      select ozne_id, surum from motivasyon.xp_ozne_durumlari
+       where ogrenci_id = ${b.ogrenciId} and kural_kodu = ${kural.kod}
+         and baglam_id = ${d.ders_id} and etkin`);
+    for (const o of ozneler) {
+      const surum = Number(o.surum);
+      await ozneDurumuYaz(tx, b, kural.kod, o.ozne_id, { surum, etkin: false, etkinOnce: true });
+      const kazanim = await aktifKazanim(tx, b, kural.kod, o.ozne_id);
+      if (kazanim) {
+        await xpTersCevir(tx, b, kural, kazanim, { id: o.ozne_id, surum }, 'ders_iptal');
+      }
+      await sayacArtir(tx, b, 'toplam_yoklama', -1);
+    }
   }
 }
 

@@ -120,9 +120,22 @@ export async function platformUyelikleriListele(
   sistemDb: Database | null,
   baglam: SistemBaglami,
   kurumId: string,
-  girdi: { rol?: string | undefined; durum?: string | undefined; limit: number; imlec?: string },
+  girdi: {
+    ad?: string | undefined;
+    rol?: string | undefined;
+    durum?: string | undefined;
+    limit: number;
+    imlec?: string;
+  },
 ): Promise<{ uyelikler: UyelikSatiri[]; sonraki: string | null } | null> {
   const kosullar: SQL[] = [sql`u.kurum_id = ${kurumId}::uuid`];
+  if (girdi.ad) {
+    // Kurum ici (uye sayisi sinirli) tarama; gorunen ad uyelik, kullanici adi ya da ad+soyad olabilir.
+    const desen = `%${likeKacis(girdi.ad.replace(/[İIı]/g, 'i'))}%`;
+    kosullar.push(sql`(${adNormal(sql`coalesce(u.gorunen_ad, '')`)} ilike ${desen}
+      or ${adNormal(sql`coalesce(k.gorunen_ad, '')`)} ilike ${desen}
+      or ${adNormal(sql`btrim(coalesce(k.ad, '') || ' ' || coalesce(k.soyad, ''))`)} ilike ${desen})`);
+  }
   if (girdi.rol) kosullar.push(sql`u.rol = ${girdi.rol}`);
   if (girdi.durum) kosullar.push(sql`u.durum = ${girdi.durum}`);
   if (girdi.imlec) kosullar.push(sql`u.id < ${girdi.imlec}::uuid`);

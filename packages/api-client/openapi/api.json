@@ -4391,6 +4391,16 @@
         "parameters": [
           {
             "in": "query",
+            "name": "ad",
+            "required": false,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 2,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "rol",
             "required": false,
             "schema": {

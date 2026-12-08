@@ -251,7 +251,11 @@ describe('dosyaHazirDegilDene', () => {
 describe('hata esleme', () => {
   it('medya hata kodlarini yukleme mesaj anahtarlarina cevirir', () => {
     expect(yuklemeHataKodu(new UygulamaHatasi(413, 'dosya_cok_buyuk', 'x'))).toBe('cok_buyuk');
-    expect(yuklemeHataKodu(new UygulamaHatasi(429, 'kota_asildi', 'x'))).toBe('depolama_kotasi');
+    expect(yuklemeHataKodu(new UygulamaHatasi(413, 'depolama_kotasi_asildi', 'x'))).toBe(
+      'depolama_kotasi',
+    );
+    // Soru kotasi yukleme baglaminda depolama kotasi sayilmaz.
+    expect(yuklemeHataKodu(new UygulamaHatasi(429, 'kota_asildi', 'x'))).toBe('genel');
     expect(yuklemeHataKodu(new UygulamaHatasi(0, 'ag', 'x'))).toBe('ag');
     expect(yuklemeHataKodu(new UygulamaHatasi(500, 'bilinmeyen', 'x'))).toBe('genel');
     expect(yuklemeHataKodu(new YuklemeHatasi('islenemedi'))).toBe('islenemedi');

@@ -123,18 +123,21 @@ export async function ozneDurumuYaz(
   b: IsBaglami,
   kural: string,
   ozneId: string,
-  yeni: { surum: number; etkin: boolean; etkinOnce: boolean },
+  yeni: { surum: number; etkin: boolean; etkinOnce: boolean; baglamId?: string | null },
 ): Promise<void> {
   // Etkinlige gecis: gun ve zaman yenilenir; etkinlikten cikista gun/etkin_at korunur (azaltma icin).
   const gecis = yeni.etkin && !yeni.etkinOnce;
+  // `baglam_id`: oznenin ait oldugu ust kayit (yoklama -> ders); verilmezse onceki deger korunur.
+  const baglam = yeni.baglamId ?? null;
   await tx.execute(sql`
     insert into motivasyon.xp_ozne_durumlari
-      (ogrenci_id, kural_kodu, ozne_id, kurum_id, surum, etkin, gun, etkin_at, son_olay_at)
+      (ogrenci_id, kural_kodu, ozne_id, kurum_id, surum, etkin, gun, etkin_at, son_olay_at, baglam_id)
     values (${b.ogrenciId}, ${kural}, ${ozneId}, ${b.kurumId}, ${yeni.surum}, ${yeni.etkin},
             ${yeni.etkin ? b.gun : null}::date, ${yeni.etkin ? b.olusmaAt : null}::timestamptz,
-            ${b.olusmaAt}::timestamptz)
+            ${b.olusmaAt}::timestamptz, ${baglam}::uuid)
     on conflict (ogrenci_id, kural_kodu, ozne_id) do update
       set surum = ${yeni.surum}, etkin = ${yeni.etkin},
+          baglam_id = coalesce(${baglam}::uuid, motivasyon.xp_ozne_durumlari.baglam_id),
           gun = case when ${gecis} then ${b.gun}::date else motivasyon.xp_ozne_durumlari.gun end,
           etkin_at = case when ${gecis} then ${b.olusmaAt}::timestamptz else motivasyon.xp_ozne_durumlari.etkin_at end,
           son_olay_at = ${b.olusmaAt}::timestamptz`);

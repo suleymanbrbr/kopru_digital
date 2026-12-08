@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { T0, dk, olay, ortamKur, sn, yeniSenaryo, type Ortam, type Senaryo } from './test/ortam.js';
 import { dbYok } from './test/yardimcilar.js';
 import {
+  dersIptalIsle,
   denemeIsle,
   geriBildirimIsle,
   gunlukSoruIsle,
@@ -64,6 +65,63 @@ describe.skipIf(dbYok())('XP tuketicisi (gercek PostgreSQL, motivasyon_app)', ()
     )[0]?.toplam ?? 0;
 
   describe('yoklama', () => {
+    it('yoklamasi alinmis ders iptal edilince yoklama XP si geri alinir; tekrar ve erteleme etkisiz', async () => {
+      const s = yeniSenaryo();
+      const dersId = uuidv7();
+      const yoklamaId = uuidv7();
+      await o.isle(s.kurumId, (tx) =>
+        yoklamaIsle(tx, olay.yoklama(s, { at: T0, durum: 'geldi', yoklamaId, surum: 1, dersId })),
+      );
+      expect((await durum(s))?.toplam_xp).toBe(20);
+      expect(await sayac(s, 'toplam_yoklama')).toBe(1);
+
+      // Erteleme XP'yi etkilemez.
+      await o.isle(s.kurumId, (tx) =>
+        dersIptalIsle(tx, olay.dersDegisti(s, { at: dk(T0, 5), dersId, tur: 'ertelendi' })),
+      );
+      expect((await durum(s))?.toplam_xp).toBe(20);
+
+      // Iptal: ters kayit; ayni olay (ve yeni bir iptal olayi) ikinci kez etkisiz.
+      const iptal = olay.dersDegisti(s, { at: dk(T0, 10), dersId });
+      await o.isle(s.kurumId, (tx) => dersIptalIsle(tx, iptal));
+      await o.isle(s.kurumId, (tx) => dersIptalIsle(tx, iptal));
+      await o.isle(s.kurumId, (tx) =>
+        dersIptalIsle(tx, olay.dersDegisti(s, { at: dk(T0, 11), dersId })),
+      );
+      expect((await durum(s))?.toplam_xp).toBe(0);
+      expect(await sayac(s, 'toplam_yoklama')).toBe(0);
+      const h = await hareketler(s, 'yoklama_geldi');
+      expect(h.map((x) => x.xp)).toEqual([20, -20]);
+
+      // Iptalden sonra gelen eski surumlu yoklama olayi XP'yi geri getirmez.
+      await o.isle(s.kurumId, (tx) =>
+        yoklamaIsle(
+          tx,
+          olay.yoklama(s, { at: dk(T0, 12), durum: 'geldi', yoklamaId, surum: 1, dersId }),
+        ),
+      );
+      expect((await durum(s))?.toplam_xp).toBe(0);
+
+      // Baska dersin iptali bu ogrencinin diger yoklamasina dokunmaz.
+      const ikinciDers = uuidv7();
+      await o.isle(s.kurumId, (tx) =>
+        yoklamaIsle(
+          tx,
+          olay.yoklama(s, {
+            at: dk(T0, 20),
+            durum: 'geldi',
+            yoklamaId: uuidv7(),
+            surum: 1,
+            dersId: ikinciDers,
+          }),
+        ),
+      );
+      await o.isle(s.kurumId, (tx) =>
+        dersIptalIsle(tx, olay.dersDegisti(s, { at: dk(T0, 21), dersId: uuidv7() })),
+      );
+      expect((await durum(s))?.toplam_xp).toBe(20);
+    });
+
     it('geldi 20 XP verir, seviye 2 olur ve seviye.atladi yayimlanir; ayni olay iki kez tek XP', async () => {
       const s = yeniSenaryo();
       const yoklamaId = uuidv7();

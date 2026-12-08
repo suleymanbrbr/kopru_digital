@@ -1859,6 +1859,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    ad?: string;
                     durum?: "davetli" | "aktif" | "askida" | "ayrildi";
                     imlec?: string;
                     limit?: number;

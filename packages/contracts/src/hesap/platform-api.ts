@@ -144,6 +144,8 @@ export const PlatformKurumDetayYanitSema = PlatformKurumOzetiSema.extend({
 // --- Kurum uyeleri ---------------------------------------------------------------------------
 
 export const PlatformUyelikListeSorguSema = z.object({
+  /** Gorunen ada gore arama (buyuk/kucuk harf ve Turkce I/i farki yok sayilir). */
+  ad: z.string().trim().min(2).max(100).optional(),
   rol: RolSema.optional(),
   durum: uyelikDurumSema.optional(),
   limit: limit(50),
