@@ -29,7 +29,7 @@ export function EkSecici({
           varyant="ikincil"
           etiket={t('mobil.ekSecici.pdfSec')}
           disabled={pasif}
-          yukleniyor={depo.mesgul}
+          yukleniyor={depo.mesgulTur === 'pdf'}
           testID={`${testID}-pdf`}
           onPress={() => {
             void depo.pdfEkle();
@@ -39,6 +39,7 @@ export function EkSecici({
           varyant="ikincil"
           etiket={t('mobil.ekSecici.fotografSec')}
           disabled={pasif}
+          yukleniyor={depo.mesgulTur === 'foto'}
           testID={`${testID}-foto`}
           onPress={() => {
             void depo.fotografEkle();

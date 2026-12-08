@@ -44,7 +44,8 @@ export function useEkSecimi(
   const { yukleme } = useServisler();
   const [secimler, setSecimler] = useState<EkSecimi[]>([]);
   const [hatalar, setHatalar] = useState<string[]>([]);
-  const [mesgul, setMesgul] = useState(false);
+  /** Acik olan sistem secicisi; yukleniyor gostergesi yalniz o dugmede doner. */
+  const [mesgulTur, setMesgulTur] = useState<'pdf' | 'foto' | null>(null);
   const ref = useRef(secimler);
   useEffect(() => {
     ref.current = secimler;
@@ -116,21 +117,21 @@ export function useEkSecimi(
 
   const pdfEkle = useCallback(async () => {
     if (yer === 0) return;
-    setMesgul(true);
+    setMesgulTur('pdf');
     try {
       await sonucIsle(await pdfSec(yer));
     } finally {
-      setMesgul(false);
+      setMesgulTur(null);
     }
   }, [yer, sonucIsle]);
 
   const fotografEkle = useCallback(async () => {
     if (yer === 0) return;
-    setMesgul(true);
+    setMesgulTur('foto');
     try {
       await sonucIsle(await fotografSec(yer, t('ogrenme.ek.gorsel')));
     } finally {
-      setMesgul(false);
+      setMesgulTur(null);
     }
   }, [yer, sonucIsle]);
 
@@ -159,7 +160,8 @@ export function useEkSecimi(
   return {
     secimler: durumlu,
     hatalar,
-    mesgul,
+    mesgul: mesgulTur !== null,
+    mesgulTur,
     pdfEkle,
     fotografEkle,
     ekle,

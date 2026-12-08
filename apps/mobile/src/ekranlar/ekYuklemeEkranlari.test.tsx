@@ -132,6 +132,24 @@ describe('Odev ver: dosya ekleri', () => {
     expect(o.yukleme.liste()[0]).toMatchObject({ tur: 'odev_eki', mimeTipi: 'image/jpeg' });
   });
 
+  it('galeri acikken yukleniyor gostergesi yalniz fotograf dugmesinde doner', async () => {
+    const o = await ogretmen();
+    let kapat: (v: unknown) => void = () => undefined;
+    galeri.mockReturnValueOnce(new Promise((res) => (kapat = res)));
+    const r = await ac(o, <OdevVerEkrani />);
+    await testIDDokun(r, 'ek-secici-foto');
+    const durum = (id: string) =>
+      r.root.findAll((n) => n.props.testID === id && n.props.accessibilityState != null)[0]!.props
+        .accessibilityState as { busy: boolean; disabled: boolean };
+    expect(durum('ek-secici-foto')).toEqual({ busy: true, disabled: true });
+    expect(durum('ek-secici-pdf')).toEqual({ busy: false, disabled: true });
+    await act(async () => {
+      kapat({ canceled: true, assets: null });
+    });
+    await bekle();
+    expect(durum('ek-secici-foto').busy).toBe(false);
+  });
+
   it('tur ve boyut sinirlari web ile ayni metinle reddedilir; kuyruga girmez', async () => {
     const o = await ogretmen();
     pdfSec.mockResolvedValueOnce({
