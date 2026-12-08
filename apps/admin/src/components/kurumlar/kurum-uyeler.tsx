@@ -3,9 +3,9 @@
 import { t } from '@kopru/i18n';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { UserCog } from 'lucide-react';
-import { useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 
-import { Secim } from '../ui/alan';
+import { Alan, Secim } from '../ui/alan';
 import { Dugme } from '../ui/dugme';
 import { BosDurum, SorguHatasi, Yukleniyor } from '../ui/durum-gosterimi';
 import { Kart, KartBasligi } from '../ui/kart';
@@ -34,12 +34,18 @@ export function UyelerKarti({
   kurumId: string;
   onTaklit: (uye: Uyelik) => void;
 }) {
+  const [girdi, setGirdi] = useState('');
   const [rol, setRol] = useState('');
   const [durum, setDurum] = useState('');
+  // Ad aramasi en az 2 karakter (api siniri); yazarken her tusta istek atilmasin diye ertelenir.
+  const ertelenen = useDeferredValue(girdi.trim());
+  const ad = ertelenen.length >= 2 ? ertelenen : '';
+  const kisa = girdi.trim().length === 1;
   const liste = useInfiniteQuery({
-    queryKey: ['kurum', kurumId, 'uyelikler', rol, durum],
+    queryKey: ['kurum', kurumId, 'uyelikler', ad, rol, durum],
     queryFn: ({ pageParam }) =>
       platform.al<UyelikListesi>(`kurumlar/${kurumId}/uyelikler`, {
+        ad: ad || undefined,
         rol: rol || undefined,
         durum: durum || undefined,
         limit: 50,
@@ -58,6 +64,16 @@ export function UyelerKarti({
         aciklama={t('yonetim.uyelik.aciklama')}
       />
       <div className="mb-4 flex flex-wrap gap-3">
+        <Alan
+          etiket={t('yonetim.uyelik.adAra')}
+          type="search"
+          value={girdi}
+          onChange={(e) => {
+            setGirdi(e.target.value);
+          }}
+          hata={kisa ? t('yonetim.uyelik.kisaArama') : undefined}
+          kapsayiciSinifi="w-full sm:w-64"
+        />
         <Secim
           etiket={t('yonetim.uyelik.rolSuzgeci')}
           value={rol}

@@ -61,8 +61,12 @@ export function uyelikleriListele(k: MockKurum, sorgu: URLSearchParams): MockYan
   const bas = Number(sorgu.get('imlec') ?? 0) || 0;
   const rol = sorgu.get('rol');
   const uyelikDurum = sorgu.get('durum');
+  const ad = (sorgu.get('ad') ?? '').toLocaleLowerCase('tr');
   const sonuc = uyeleriUret(k).filter(
-    (u) => (!rol || u.rol === rol) && (!uyelikDurum || u.durum === uyelikDurum),
+    (u) =>
+      (!rol || u.rol === rol) &&
+      (!uyelikDurum || u.durum === uyelikDurum) &&
+      (!ad || u.gorunen_ad.toLocaleLowerCase('tr').includes(ad)),
   );
   return {
     durum: 200,

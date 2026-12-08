@@ -213,6 +213,8 @@ export const tr = {
       aciklama:
         'Kurumun üyelikleri (yeniden eskiye). Telefon maskelidir; e-posta gösterilmez. Taklit hedefini buradan seçin.',
       tablo: 'Kurum üyeleri',
+      adAra: 'Ada göre ara',
+      kisaArama: 'En az 2 harf yazın.',
       rolSuzgeci: 'Rol',
       durumSuzgeci: 'Durum',
       tumRoller: 'Tüm roller',

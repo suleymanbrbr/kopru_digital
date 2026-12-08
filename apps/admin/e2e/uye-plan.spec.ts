@@ -24,6 +24,17 @@ test('kurum detayı: üye listesi süzülür, maskeli telefon gösterilir, liste
   await expect(tablo.getByRole('cell', { name: 'Öğretmen' }).first()).toBeVisible();
   await expect(tablo.getByRole('cell', { name: 'Öğrenci', exact: true })).toHaveCount(0);
 
+  // Ad araması (rol süzgeciyle birlikte): ilk öğretmenin adının bir parçasıyla yalnız o kalır
+  const ilkAd = (await tablo.getByRole('row').nth(1).getByRole('cell').first().innerText()).trim();
+  const arama = kart.getByLabel('Ada göre ara');
+  await arama.fill('x');
+  await expect(kart.getByText('En az 2 harf yazın.')).toBeVisible();
+  await arama.fill(ilkAd.slice(0, 4).toLocaleUpperCase('tr'));
+  await expect(tablo.getByRole('cell', { name: ilkAd }).first()).toBeVisible();
+  await arama.fill('yokboyleisim');
+  await expect(tablo.getByRole('cell', { name: ilkAd })).toHaveCount(0);
+  await arama.fill('');
+
   // Sayfalama: öğrenci listesi 50'den uzun değilse düğme yok, uzunsa "Daha fazla" var
   await kart.getByLabel('Rol').selectOption('');
   const dahaFazla = kart.getByRole('button', { name: 'Daha fazla göster' });
