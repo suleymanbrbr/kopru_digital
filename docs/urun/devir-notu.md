@@ -82,7 +82,7 @@ Blok 21–25 betikleri yukarıdaki satırlarda. Diğer tekrar çalıştırılabi
    - `xp_hareketleri` bölümlenmedi.
    - Push (seri riski, rozet, seviye) bildirim bloğunda bağlandı (#54, #60).
    - Android, gerçek cihaz titreşimi, büyük yazı ve ekran okuyucu denenmedi.
-10. **CI.** Mobil jest testleri yalnız ayrı `mobil` işinde koşar (#51). `verify` içinde diğer testlerle aynı anda koşunca çekirdek açlığından takılıyordu. Birleştirmeden sonra `main` koşusunu da kontrol edin: PR CI'ı yeşil olup `main`'de düşen durumlar yaşandı. Geçişli bağımlılıklardaki yüksek/kritik güvenlik açıkları `pnpm-workspace.yaml` `overrides` ile yamalı sürüme zorlanıyor (#100: cross-spawn, ws, minimatch); üst paketler yamalı sürüme geçince kaldırılmalı.
+10. **CI.** Mobil jest testleri yalnız ayrı `mobil` işinde koşar (#51). `verify` içinde diğer testlerle aynı anda koşunca çekirdek açlığından takılıyordu. Birleştirmeden sonra `main` koşusunu da kontrol edin: PR CI'ı yeşil olup `main`'de düşen durumlar yaşandı. Geçişli bağımlılıklardaki yüksek/kritik güvenlik açıkları `pnpm-workspace.yaml` `overrides` ile yamalı sürüme zorlanıyor (#100: cross-spawn, ws, minimatch; #113: unzipper — exceljs); üst paketler yamalı sürüme geçince kaldırılmalı.
 
 11. **Bildirim bloğu eksikleri.**
 
