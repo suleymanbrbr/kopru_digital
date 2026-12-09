@@ -39,11 +39,11 @@ function nesne(govde: unknown): Kayit {
   return typeof govde === 'object' && govde !== null ? (govde as Kayit) : {};
 }
 
-// --- Seviye egrisi (migration tohumunun ilk 30 seviyesi) -------------------------------------
+// --- Seviye egrisi (migration 0011 tohumunun ilk 30 seviyesi) -------------------------------------
 
 const SEVIYE_ESIKLERI = [
-  0, 20, 60, 170, 380, 690, 1070, 1480, 1910, 2360, 2830, 3300, 3520, 3790, 4080, 4380, 4700, 5030,
-  5360, 5700, 6050, 6410, 6770, 7130, 7500, 8060, 8730, 9460, 10_230, 11_030,
+  0, 20, 60, 170, 380, 742, 1106, 1472, 1840, 2210, 2582, 2956, 3332, 3710, 4090, 4472, 4856, 5242,
+  5630, 6020, 6412, 6806, 7202, 7600, 8000, 8430, 8928, 9494, 10_128, 10_830,
 ];
 const seviyeOlarak = (xp: number): number => {
   let s = 1;
@@ -89,8 +89,8 @@ interface RozetTanimi {
 const ROZETLER: RozetTanimi[] = [
   [
     'seri_bronz',
-    'Bir Haftalık Seri',
-    '7 gün üst üste çalıştın.',
+    'Bir Hafta Üst Üste',
+    '7 gün üst üste çalıştın. Düzenin oturmaya başladı.',
     'devamlilik',
     'bronz',
     'en_uzun_seri',
@@ -98,8 +98,8 @@ const ROZETLER: RozetTanimi[] = [
   ],
   [
     'seri_gumus',
-    'Bir Aylık Seri',
-    '30 gün üst üste çalıştın.',
+    'Bir Ay Üst Üste',
+    '30 gün üst üste çalıştın. Artık bu bir alışkanlık.',
     'devamlilik',
     'gumus',
     'en_uzun_seri',
@@ -107,8 +107,8 @@ const ROZETLER: RozetTanimi[] = [
   ],
   [
     'seri_altin',
-    'Yüz Günlük Seri',
-    '100 gün üst üste çalıştın.',
+    'Yüz Günlük Yolculuk',
+    '100 gün üst üste çalıştın. Bu kararlılık takdire değer.',
     'devamlilik',
     'altin',
     'en_uzun_seri',
@@ -117,18 +117,34 @@ const ROZETLER: RozetTanimi[] = [
   [
     'aktif_gun_bronz',
     'On Çalışma Günü',
-    'Toplam 10 gün çalıştın.',
+    'Toplam 10 gün çalıştın. Ara verdiğin günler bu sayıyı azaltmaz.',
     'devamlilik',
     'bronz',
     'toplam_aktif_gun',
     10,
   ],
-  ['odev_bronz', 'İlk Ödevler', '5 ödev teslim ettin.', 'emek', 'bronz', 'toplam_odev_teslim', 5],
-  ['odev_gumus', 'Ödev Düzeni', '25 ödev teslim ettin.', 'emek', 'gumus', 'toplam_odev_teslim', 25],
+  [
+    'odev_bronz',
+    'İlk Ödevler',
+    '5 ödev teslim ettin. Güzel bir başlangıç.',
+    'emek',
+    'bronz',
+    'toplam_odev_teslim',
+    5,
+  ],
+  [
+    'odev_gumus',
+    'Ödev Düzeni',
+    '25 ödev teslim ettin. Düzenli çalışıyorsun.',
+    'emek',
+    'gumus',
+    'toplam_odev_teslim',
+    25,
+  ],
   [
     'odak_bronz',
     'Beş Saat Odak',
-    'Toplam 5 saat odaklandın.',
+    'Toplam 5 saat odaklandın. İlk adım atıldı.',
     'emek',
     'bronz',
     'toplam_odak_dk',
@@ -136,24 +152,40 @@ const ROZETLER: RozetTanimi[] = [
   ],
   [
     'soru_cozum_bronz',
-    'Yüz Soru',
-    'Ödevlerinde 100 soru çözdün.',
+    'İki Yüz Soru',
+    '200 soru çözdün. Pratik yaptıkça güçleniyorsun.',
     'emek',
     'bronz',
     'toplam_cozulen_soru',
-    100,
+    200,
   ],
   [
     'net_bronz',
-    'İlk Gelişim',
+    'İlk Adım Yukarı',
     'Bir denemede önceki denemelerinden daha iyi yaptın.',
     'gelisim',
     'bronz',
     'net_artisi_deneme',
     1,
   ],
-  ['merak_soru_bronz', 'Meraklı', '3 soru sordun.', 'merak', 'bronz', 'toplam_soru', 3],
-  ['merak_soru_gumus', 'Soru Avcısı', '15 soru sordun.', 'merak', 'gumus', 'toplam_soru', 15],
+  [
+    'merak_soru_bronz',
+    'Meraklı',
+    '3 soru sordun. Soru sormak öğrenmenin başlangıcıdır.',
+    'merak',
+    'bronz',
+    'toplam_soru',
+    3,
+  ],
+  [
+    'merak_soru_gumus',
+    'Soru Avcısı',
+    '20 soru sordun. Merakın seni ileri taşıyor.',
+    'merak',
+    'gumus',
+    'toplam_soru',
+    20,
+  ],
   [
     'merak_kayit_bronz',
     'Tekrar İzleyen',
@@ -166,7 +198,7 @@ const ROZETLER: RozetTanimi[] = [
   [
     'odak_altin',
     'Yüz Saat Odak',
-    'Toplam 100 saat odaklandın.',
+    'Toplam 100 saat odaklandın. Sabrın ve emeğin gerçekten etkileyici.',
     'emek',
     'altin',
     'toplam_odak_dk',
@@ -215,8 +247,8 @@ const KOZMETIKLER = [
     'nadir',
     { rozet: 'merak_soru_gumus', rozet_adi: 'Soru Avcısı' },
   ],
-  ['arka_plan_orman', 'arka_plan', 'Orman', 'yaygin', { seviye: 5 }],
-  ['sapka_mezuniyet', 'sapka', 'Mezuniyet Şapkası', 'nadir', { seviye: 10 }],
+  ['arka_plan_orman', 'arka_plan', 'Orman', 'yaygin', { seviye: 3 }],
+  ['sapka_mezuniyet', 'sapka', 'Mezuniyet Şapkası', 'nadir', { seviye: 20 }],
 ] as const;
 
 // --- Durum ------------------------------------------------------------------------------------

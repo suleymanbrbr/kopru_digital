@@ -179,7 +179,8 @@ export async function ogrenciDurumuOku(
     ogrenci_id: ogrenciId,
     toplam_xp: toplamXp,
     seviye,
-    seviye_baslangic_xp: s?.taban ?? 0,
+    // Egri degistiginde (ya da elle yukseltilmis) seviyenin tabani toplam XP'den buyuk olabilir; ilerleme negatif olmasin.
+    seviye_baslangic_xp: Math.min(s?.taban ?? 0, toplamXp),
     sonraki_seviye_xp: sonrakiXp,
     sonraki_seviyeye_kalan: sonrakiXp === null ? null : Math.max(sonrakiXp - toplamXp, 0),
     bu_hafta_xp: buHafta,
