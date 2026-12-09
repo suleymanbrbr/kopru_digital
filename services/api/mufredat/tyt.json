@@ -1,0 +1,1445 @@
+{
+  "katalog_kodu": "tyt",
+  "surum_adi": "2027 YKS TYT (taslak)",
+  "aciklama": "TYT konu kataloğu taslağı. ÖSYM YKS TYT konu kapsamı ve MEB lise öğretim programları (9-11. sınıf) temel alınmıştır; kazanım kodları öğretmen kontrolüyle girilecektir. Yayından önce branş öğretmeni kontrolü gerekir.",
+  "branslar": [
+    {
+      "brans_kodu": "turkce",
+      "uniteler": [
+        {
+          "ad": "Sözcükte Anlam",
+          "konular": [
+            {
+              "ad": "Gerçek, mecaz ve terim anlam"
+            },
+            {
+              "ad": "Yan anlam, eş sesli ve çok anlamlı sözcükler"
+            },
+            {
+              "ad": "Eş anlamlı, zıt anlamlı ve eş sesli sözcükler"
+            },
+            {
+              "ad": "Deyimler ve atasözleri"
+            },
+            {
+              "ad": "Sözcükler arası anlam ilişkileri"
+            }
+          ]
+        },
+        {
+          "ad": "Cümlede Anlam",
+          "konular": [
+            {
+              "ad": "Cümle yorumlama (neden-sonuç, amaç-sonuç, koşul)"
+            },
+            {
+              "ad": "Karşılaştırma, tanımlama ve örneklendirme"
+            },
+            {
+              "ad": "Öznel ve nesnel anlatım"
+            },
+            {
+              "ad": "Anlatımı destekleyen ve kesen cümleler"
+            },
+            {
+              "ad": "Cümle tamamlama ve cümle sıralama"
+            }
+          ]
+        },
+        {
+          "ad": "Paragraf",
+          "konular": [
+            {
+              "ad": "Konu, ana düşünce ve yardımcı düşünce"
+            },
+            {
+              "ad": "Paragrafın yapısı ve paragraf tamamlama"
+            },
+            {
+              "ad": "Anlatım teknikleri"
+            },
+            {
+              "ad": "Düşünceyi geliştirme yolları"
+            },
+            {
+              "ad": "Paragraf sıralama ve bölme"
+            },
+            {
+              "ad": "Tablo, grafik ve görsel yorumlama"
+            }
+          ]
+        },
+        {
+          "ad": "Ses Bilgisi",
+          "konular": [
+            {
+              "ad": "Ses olayları (ünlü ve ünsüz benzeşmesi, daralma, düşme, türeme)"
+            },
+            {
+              "ad": "Ses uyumları"
+            },
+            {
+              "ad": "Vurgu ve ses bilgisi ile ilgili kurallar"
+            }
+          ]
+        },
+        {
+          "ad": "Sözcükte Yapı",
+          "konular": [
+            {
+              "ad": "Kök ve ekler"
+            },
+            {
+              "ad": "Yapım ekleri ve çekim ekleri"
+            },
+            {
+              "ad": "Basit, türemiş ve birleşik sözcükler"
+            }
+          ]
+        },
+        {
+          "ad": "Sözcük Türleri",
+          "konular": [
+            {
+              "ad": "İsimler"
+            },
+            {
+              "ad": "Sıfatlar"
+            },
+            {
+              "ad": "Zamirler"
+            },
+            {
+              "ad": "Zarflar"
+            },
+            {
+              "ad": "Edat, bağlaç ve ünlem"
+            },
+            {
+              "ad": "Fiiller",
+              "alt_konular": [
+                {
+                  "ad": "Fiilde kip ve zaman"
+                },
+                {
+                  "ad": "Ek fiil"
+                },
+                {
+                  "ad": "Fiilimsiler"
+                },
+                {
+                  "ad": "Fiilde çatı"
+                },
+                {
+                  "ad": "Fiilde yapı"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ad": "Cümle Bilgisi",
+          "konular": [
+            {
+              "ad": "Cümlenin ögeleri"
+            },
+            {
+              "ad": "Cümle türleri (yapısına, yüklemin türüne ve anlamına göre)"
+            },
+            {
+              "ad": "Cümle vurgusu ve cümlede anlatım"
+            }
+          ]
+        },
+        {
+          "ad": "Yazım Kuralları",
+          "konular": [
+            {
+              "ad": "Yazım kuralları"
+            }
+          ]
+        },
+        {
+          "ad": "Noktalama İşaretleri",
+          "konular": [
+            {
+              "ad": "Noktalama işaretleri"
+            }
+          ]
+        },
+        {
+          "ad": "Anlatım Bozuklukları",
+          "konular": [
+            {
+              "ad": "Anlamsal anlatım bozuklukları"
+            },
+            {
+              "ad": "Yapısal anlatım bozuklukları"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "matematik",
+      "uniteler": [
+        {
+          "ad": "Temel Kavramlar",
+          "konular": [
+            {
+              "ad": "Sayı kümeleri"
+            },
+            {
+              "ad": "Tek ve çift sayılar, ardışık sayılar"
+            },
+            {
+              "ad": "Asal sayılar ve asal çarpanlara ayırma"
+            },
+            {
+              "ad": "Faktöriyel"
+            }
+          ]
+        },
+        {
+          "ad": "Sayı Basamakları",
+          "konular": [
+            {
+              "ad": "Basamak kavramı ve çözümleme"
+            },
+            {
+              "ad": "Sayı basamaklarına dair problemler"
+            }
+          ]
+        },
+        {
+          "ad": "Bölme ve Bölünebilme",
+          "konular": [
+            {
+              "ad": "Bölme işlemi ve kalan"
+            },
+            {
+              "ad": "Bölünebilme kuralları"
+            }
+          ]
+        },
+        {
+          "ad": "EBOB ve EKOK",
+          "konular": [
+            {
+              "ad": "EBOB ve EKOK hesaplama"
+            },
+            {
+              "ad": "EBOB ve EKOK problemleri"
+            }
+          ]
+        },
+        {
+          "ad": "Rasyonel Sayılar",
+          "konular": [
+            {
+              "ad": "Rasyonel sayılarda işlemler"
+            },
+            {
+              "ad": "Ondalık gösterim ve devirli ondalık sayılar"
+            },
+            {
+              "ad": "Rasyonel sayılarda sıralama"
+            }
+          ]
+        },
+        {
+          "ad": "Basit Eşitsizlikler",
+          "konular": [
+            {
+              "ad": "Eşitsizliklerde çözüm kümesi"
+            },
+            {
+              "ad": "Aralık kavramı"
+            }
+          ]
+        },
+        {
+          "ad": "Mutlak Değer",
+          "konular": [
+            {
+              "ad": "Mutlak değerin özellikleri"
+            },
+            {
+              "ad": "Mutlak değerli denklemler ve eşitsizlikler"
+            }
+          ]
+        },
+        {
+          "ad": "Üslü Sayılar",
+          "konular": [
+            {
+              "ad": "Üslü ifadelerde işlemler"
+            },
+            {
+              "ad": "Üslü denklemler"
+            }
+          ]
+        },
+        {
+          "ad": "Köklü Sayılar",
+          "konular": [
+            {
+              "ad": "Köklü ifadelerde işlemler"
+            },
+            {
+              "ad": "Köklü ifadelerin sadeleştirilmesi ve paydayı rasyonel yapma"
+            }
+          ]
+        },
+        {
+          "ad": "Çarpanlara Ayırma",
+          "konular": [
+            {
+              "ad": "Ortak çarpan paranteze alma ve gruplama"
+            },
+            {
+              "ad": "Özdeşlikler ve iki kare farkı"
+            },
+            {
+              "ad": "Üç terimli ifadeler"
+            }
+          ]
+        },
+        {
+          "ad": "Oran ve Orantı",
+          "konular": [
+            {
+              "ad": "Oran ve orantı"
+            },
+            {
+              "ad": "Doğru ve ters orantı"
+            },
+            {
+              "ad": "Orantı problemleri"
+            }
+          ]
+        },
+        {
+          "ad": "Denklem Çözme",
+          "konular": [
+            {
+              "ad": "Birinci dereceden denklemler"
+            },
+            {
+              "ad": "Denklem sistemleri"
+            },
+            {
+              "ad": "Kök ve kat sayı ilişkileri"
+            }
+          ]
+        },
+        {
+          "ad": "Problemler",
+          "konular": [
+            {
+              "ad": "Sayı ve kesir problemleri"
+            },
+            {
+              "ad": "Yaş problemleri"
+            },
+            {
+              "ad": "Yüzde, kâr-zarar ve faiz problemleri"
+            },
+            {
+              "ad": "Karışım problemleri"
+            },
+            {
+              "ad": "Hareket (hız) problemleri"
+            },
+            {
+              "ad": "İşçi ve havuz problemleri"
+            },
+            {
+              "ad": "Grafik ve tablo problemleri"
+            }
+          ]
+        },
+        {
+          "ad": "Kümeler ve Kartezyen Çarpım",
+          "konular": [
+            {
+              "ad": "Kümeler"
+            },
+            {
+              "ad": "Kartezyen çarpım"
+            }
+          ]
+        },
+        {
+          "ad": "Mantık",
+          "konular": [
+            {
+              "ad": "Önermeler ve bileşik önermeler"
+            },
+            {
+              "ad": "Niceleyiciler"
+            }
+          ]
+        },
+        {
+          "ad": "Fonksiyonlar",
+          "konular": [
+            {
+              "ad": "Fonksiyon kavramı ve fonksiyonlarda işlemler"
+            },
+            {
+              "ad": "Bileşke fonksiyon ve ters fonksiyon"
+            },
+            {
+              "ad": "Fonksiyon grafikleri"
+            }
+          ]
+        },
+        {
+          "ad": "Polinomlar",
+          "konular": [
+            {
+              "ad": "Polinomlarda işlemler"
+            },
+            {
+              "ad": "Polinomlarda bölme ve kalan"
+            }
+          ]
+        },
+        {
+          "ad": "İkinci Dereceden Denklemler",
+          "konular": [
+            {
+              "ad": "İkinci dereceden denklemlerin çözümü"
+            },
+            {
+              "ad": "Kök ve katsayı ilişkileri"
+            }
+          ]
+        },
+        {
+          "ad": "Permütasyon ve Kombinasyon",
+          "konular": [
+            {
+              "ad": "Sayma yöntemleri"
+            },
+            {
+              "ad": "Permütasyon"
+            },
+            {
+              "ad": "Kombinasyon"
+            }
+          ]
+        },
+        {
+          "ad": "Olasılık",
+          "konular": [
+            {
+              "ad": "Olasılık hesaplama"
+            },
+            {
+              "ad": "Koşullu olasılık ve bağımsız olaylar"
+            }
+          ]
+        },
+        {
+          "ad": "Veri ve İstatistik",
+          "konular": [
+            {
+              "ad": "Merkezî eğilim ve yayılım ölçüleri"
+            },
+            {
+              "ad": "Grafik yorumlama"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "geometri",
+      "uniteler": [
+        {
+          "ad": "Temel Kavramlar",
+          "konular": [
+            {
+              "ad": "Nokta, doğru, düzlem ve açı kavramları"
+            }
+          ]
+        },
+        {
+          "ad": "Doğruda ve Üçgende Açılar",
+          "konular": [
+            {
+              "ad": "Doğruda açılar"
+            },
+            {
+              "ad": "Üçgende açılar"
+            }
+          ]
+        },
+        {
+          "ad": "Üçgenler",
+          "konular": [
+            {
+              "ad": "Dik üçgen ve Pisagor bağıntısı"
+            },
+            {
+              "ad": "İkizkenar ve eşkenar üçgen"
+            },
+            {
+              "ad": "Açıortay ve kenarortay"
+            },
+            {
+              "ad": "Eşlik ve benzerlik"
+            },
+            {
+              "ad": "Üçgende alan"
+            },
+            {
+              "ad": "Açı-kenar bağıntıları"
+            }
+          ]
+        },
+        {
+          "ad": "Çokgenler ve Dörtgenler",
+          "konular": [
+            {
+              "ad": "Çokgenler"
+            },
+            {
+              "ad": "Paralelkenar, eşkenar dörtgen ve dikdörtgen"
+            },
+            {
+              "ad": "Kare, yamuk ve deltoid"
+            }
+          ]
+        },
+        {
+          "ad": "Çember ve Daire",
+          "konular": [
+            {
+              "ad": "Çemberde açılar"
+            },
+            {
+              "ad": "Çemberde uzunluk ve teğet"
+            },
+            {
+              "ad": "Dairede alan ve çevre"
+            }
+          ]
+        },
+        {
+          "ad": "Analitik Geometri",
+          "konular": [
+            {
+              "ad": "Noktanın analitik incelemesi"
+            },
+            {
+              "ad": "Doğrunun analitik incelemesi"
+            }
+          ]
+        },
+        {
+          "ad": "Katı Cisimler",
+          "konular": [
+            {
+              "ad": "Prizmalar"
+            },
+            {
+              "ad": "Piramitler"
+            },
+            {
+              "ad": "Silindir, koni ve küre"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "fizik",
+      "uniteler": [
+        {
+          "ad": "Fizik Bilimine Giriş",
+          "konular": [
+            {
+              "ad": "Fizik biliminin alt dalları"
+            },
+            {
+              "ad": "Fiziksel nicelikler ve ölçme"
+            }
+          ]
+        },
+        {
+          "ad": "Madde ve Özellikleri",
+          "konular": [
+            {
+              "ad": "Kütle, hacim ve öz kütle"
+            },
+            {
+              "ad": "Dayanıklılık, adezyon ve kohezyon"
+            }
+          ]
+        },
+        {
+          "ad": "Hareket ve Kuvvet",
+          "konular": [
+            {
+              "ad": "Vektörler ve hareket"
+            },
+            {
+              "ad": "Düzgün doğrusal hareket"
+            },
+            {
+              "ad": "Bir boyutta sabit ivmeli hareket"
+            },
+            {
+              "ad": "Newton'un hareket yasaları"
+            },
+            {
+              "ad": "Sürtünme kuvveti"
+            }
+          ]
+        },
+        {
+          "ad": "İş, Güç ve Enerji",
+          "konular": [
+            {
+              "ad": "İş, güç ve verim"
+            },
+            {
+              "ad": "Mekanik enerji ve korunumu"
+            }
+          ]
+        },
+        {
+          "ad": "Isı, Sıcaklık ve Genleşme",
+          "konular": [
+            {
+              "ad": "Isı ve sıcaklık"
+            },
+            {
+              "ad": "Hâl değişimi ve ısı alışverişi"
+            },
+            {
+              "ad": "Isı iletimi ve genleşme"
+            }
+          ]
+        },
+        {
+          "ad": "Basınç",
+          "konular": [
+            {
+              "ad": "Katı basıncı"
+            },
+            {
+              "ad": "Sıvı basıncı"
+            },
+            {
+              "ad": "Gaz basıncı"
+            }
+          ]
+        },
+        {
+          "ad": "Kaldırma Kuvveti",
+          "konular": [
+            {
+              "ad": "Kaldırma kuvveti ve yüzme-batma"
+            }
+          ]
+        },
+        {
+          "ad": "Elektrostatik",
+          "konular": [
+            {
+              "ad": "Elektrik yükleri ve Coulomb kuvveti"
+            },
+            {
+              "ad": "Elektrik alan"
+            }
+          ]
+        },
+        {
+          "ad": "Elektrik ve Manyetizma",
+          "konular": [
+            {
+              "ad": "Elektrik akımı, direnç ve Ohm kanunu"
+            },
+            {
+              "ad": "Elektrik devreleri"
+            },
+            {
+              "ad": "Mıknatıs ve manyetik alan"
+            }
+          ]
+        },
+        {
+          "ad": "Dalgalar",
+          "konular": [
+            {
+              "ad": "Dalgaların temel özellikleri"
+            },
+            {
+              "ad": "Yay, su ve ses dalgaları"
+            }
+          ]
+        },
+        {
+          "ad": "Optik",
+          "konular": [
+            {
+              "ad": "Aydınlanma ve gölge"
+            },
+            {
+              "ad": "Düzlem aynalar"
+            },
+            {
+              "ad": "Küresel aynalar"
+            },
+            {
+              "ad": "Işığın kırılması, mercekler ve prizmalar"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "kimya",
+      "uniteler": [
+        {
+          "ad": "Kimya Bilimi",
+          "konular": [
+            {
+              "ad": "Kimyanın alt dalları ve laboratuvar güvenliği"
+            }
+          ]
+        },
+        {
+          "ad": "Atom ve Periyodik Sistem",
+          "konular": [
+            {
+              "ad": "Atom modelleri"
+            },
+            {
+              "ad": "Atomun yapısı ve elektron dizilimi"
+            },
+            {
+              "ad": "Periyodik sistem ve periyodik özellikler"
+            }
+          ]
+        },
+        {
+          "ad": "Kimyasal Türler Arası Etkileşimler",
+          "konular": [
+            {
+              "ad": "Güçlü etkileşimler (iyonik, kovalent, metalik bağ)"
+            },
+            {
+              "ad": "Zayıf etkileşimler"
+            }
+          ]
+        },
+        {
+          "ad": "Maddenin Halleri",
+          "konular": [
+            {
+              "ad": "Katı, sıvı ve gaz hâlleri"
+            },
+            {
+              "ad": "Hâl değişimleri"
+            },
+            {
+              "ad": "Plazma"
+            }
+          ]
+        },
+        {
+          "ad": "Doğa ve Kimya",
+          "konular": [
+            {
+              "ad": "Su ve hayat"
+            },
+            {
+              "ad": "Çevre kimyası"
+            }
+          ]
+        },
+        {
+          "ad": "Kimyanın Temel Kanunları",
+          "konular": [
+            {
+              "ad": "Kütlenin korunumu ve sabit oranlar"
+            },
+            {
+              "ad": "Katlı oranlar"
+            }
+          ]
+        },
+        {
+          "ad": "Kimyasal Hesaplamalar",
+          "konular": [
+            {
+              "ad": "Mol kavramı"
+            },
+            {
+              "ad": "Kimyasal tepkimelerde hesaplamalar"
+            }
+          ]
+        },
+        {
+          "ad": "Karışımlar",
+          "konular": [
+            {
+              "ad": "Homojen ve heterojen karışımlar"
+            },
+            {
+              "ad": "Ayırma ve saflaştırma yöntemleri"
+            }
+          ]
+        },
+        {
+          "ad": "Asitler, Bazlar ve Tuzlar",
+          "konular": [
+            {
+              "ad": "Asit ve bazların özellikleri"
+            },
+            {
+              "ad": "Tuzlar"
+            }
+          ]
+        },
+        {
+          "ad": "Kimya Her Yerde",
+          "konular": [
+            {
+              "ad": "Temizlik maddeleri"
+            },
+            {
+              "ad": "Kimyanın günlük hayattaki uygulamaları"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "biyoloji",
+      "uniteler": [
+        {
+          "ad": "Canlıların Ortak Özellikleri",
+          "konular": [
+            {
+              "ad": "Canlıların yaşamsal faaliyetleri"
+            }
+          ]
+        },
+        {
+          "ad": "Canlıların Temel Bileşenleri",
+          "konular": [
+            {
+              "ad": "İnorganik bileşikler"
+            },
+            {
+              "ad": "Organik bileşikler (karbonhidrat, lipit, protein, vitamin, nükleik asit)"
+            }
+          ]
+        },
+        {
+          "ad": "Hücre ve Organeller",
+          "konular": [
+            {
+              "ad": "Hücre teorisi"
+            },
+            {
+              "ad": "Prokaryot ve ökaryot hücre"
+            },
+            {
+              "ad": "Hücre organelleri"
+            }
+          ]
+        },
+        {
+          "ad": "Hücre Zarından Madde Geçişi",
+          "konular": [
+            {
+              "ad": "Pasif taşıma"
+            },
+            {
+              "ad": "Aktif taşıma ve endositoz-ekzositoz"
+            }
+          ]
+        },
+        {
+          "ad": "Canlıların Sınıflandırılması",
+          "konular": [
+            {
+              "ad": "Sınıflandırma basamakları ve adlandırma"
+            },
+            {
+              "ad": "Âlemler (bakteri, protista, mantar, bitki, hayvan) ve virüsler"
+            }
+          ]
+        },
+        {
+          "ad": "Hücre Bölünmeleri ve Üreme",
+          "konular": [
+            {
+              "ad": "Mitoz"
+            },
+            {
+              "ad": "Mayoz"
+            },
+            {
+              "ad": "Eşeysiz ve eşeyli üreme"
+            }
+          ]
+        },
+        {
+          "ad": "Kalıtımın Genel İlkeleri",
+          "konular": [
+            {
+              "ad": "Mendel ilkeleri ve çaprazlamalar"
+            },
+            {
+              "ad": "Kan grupları ve eşeye bağlı kalıtım"
+            }
+          ]
+        },
+        {
+          "ad": "Ekosistem Ekolojisi",
+          "konular": [
+            {
+              "ad": "Ekosistemin bileşenleri ve enerji akışı"
+            },
+            {
+              "ad": "Madde döngüleri"
+            },
+            {
+              "ad": "Güncel çevre sorunları"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "tarih",
+      "uniteler": [
+        {
+          "ad": "Tarih ve Zaman",
+          "konular": [
+            {
+              "ad": "Tarih bilimi ve tarihin kaynakları"
+            },
+            {
+              "ad": "Zaman ve takvim"
+            }
+          ]
+        },
+        {
+          "ad": "İnsanlığın İlk Dönemleri",
+          "konular": [
+            {
+              "ad": "Taş ve maden devirleri"
+            },
+            {
+              "ad": "İlk uygarlıklar"
+            }
+          ]
+        },
+        {
+          "ad": "Orta Çağ'da Dünya",
+          "konular": [
+            {
+              "ad": "Avrupa ve Asya'da Orta Çağ"
+            }
+          ]
+        },
+        {
+          "ad": "İlk ve Orta Çağlarda Türk Dünyası",
+          "konular": [
+            {
+              "ad": "İslamiyet öncesi Türk devletleri"
+            },
+            {
+              "ad": "Türklerde devlet teşkilatı ve kültür"
+            }
+          ]
+        },
+        {
+          "ad": "İslam Medeniyetinin Doğuşu",
+          "konular": [
+            {
+              "ad": "İslamiyet'in doğuşu ve ilk İslam devletleri"
+            }
+          ]
+        },
+        {
+          "ad": "Türklerin İslamiyet'i Kabulü ve İlk Türk-İslam Devletleri",
+          "konular": [
+            {
+              "ad": "Karahanlılar, Gazneliler ve Büyük Selçuklu Devleti"
+            }
+          ]
+        },
+        {
+          "ad": "Yerleşme ve Devletleşme Sürecinde Selçuklu Türkiyesi",
+          "konular": [
+            {
+              "ad": "Anadolu'nun Türkleşmesi"
+            },
+            {
+              "ad": "Anadolu Selçuklu Devleti ve beylikler"
+            }
+          ]
+        },
+        {
+          "ad": "Beylikten Devlete Osmanlı Siyaseti",
+          "konular": [
+            {
+              "ad": "Osmanlı Devleti'nin kuruluşu ve yükselişi"
+            }
+          ]
+        },
+        {
+          "ad": "Devletleşme Sürecinde Savaşçılar ve Askerler",
+          "konular": [
+            {
+              "ad": "Osmanlı ordusu ve askerî teşkilat"
+            }
+          ]
+        },
+        {
+          "ad": "Beylikten Devlete Osmanlı Medeniyeti",
+          "konular": [
+            {
+              "ad": "Osmanlı kuruluş dönemi medeniyeti"
+            }
+          ]
+        },
+        {
+          "ad": "Dünya Gücü Osmanlı",
+          "konular": [
+            {
+              "ad": "Fetihler ve yükselme dönemi"
+            }
+          ]
+        },
+        {
+          "ad": "Sultan ve Osmanlı Merkez Teşkilatı",
+          "konular": [
+            {
+              "ad": "Padişah, divan ve devlet yönetimi"
+            }
+          ]
+        },
+        {
+          "ad": "Klasik Çağda Osmanlı Toplum Düzeni",
+          "konular": [
+            {
+              "ad": "Osmanlı toplum yapısı ve ekonomisi"
+            }
+          ]
+        },
+        {
+          "ad": "Değişen Dünya Dengeleri Karşısında Osmanlı Siyaseti",
+          "konular": [
+            {
+              "ad": "Osmanlı Devleti'nin duraklama dönemi"
+            }
+          ]
+        },
+        {
+          "ad": "Değişim Çağında Avrupa ve Osmanlı",
+          "konular": [
+            {
+              "ad": "Avrupa'da yenilikler ve Osmanlı'da gerileme"
+            }
+          ]
+        },
+        {
+          "ad": "Uluslararası İlişkilerde Denge Stratejisi",
+          "konular": [
+            {
+              "ad": "Osmanlı Devleti'nin dış politikası (1774-1914)"
+            }
+          ]
+        },
+        {
+          "ad": "Devrimler Çağında Değişen Devlet-Toplum İlişkileri",
+          "konular": [
+            {
+              "ad": "Fransız İhtilali ve Osmanlı'da yenilikler"
+            }
+          ]
+        },
+        {
+          "ad": "Sermaye ve Emek",
+          "konular": [
+            {
+              "ad": "Sanayi Devrimi ve toplumsal etkileri"
+            }
+          ]
+        },
+        {
+          "ad": "XX. Yüzyıl Başlarında Osmanlı Devleti ve Dünya",
+          "konular": [
+            {
+              "ad": "Meşrutiyet dönemi, Balkan Savaşları ve I. Dünya Savaşı"
+            }
+          ]
+        },
+        {
+          "ad": "Millî Mücadele",
+          "konular": [
+            {
+              "ad": "Mondros'tan Lozan'a Kurtuluş Savaşı"
+            }
+          ]
+        },
+        {
+          "ad": "Atatürkçülük ve Türk İnkılabı",
+          "konular": [
+            {
+              "ad": "Atatürk ilke ve inkılapları"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "cografya",
+      "uniteler": [
+        {
+          "ad": "Doğa ve İnsan",
+          "konular": [
+            {
+              "ad": "Coğrafya biliminin konusu ve alt dalları"
+            }
+          ]
+        },
+        {
+          "ad": "Dünya'nın Şekli ve Hareketleri",
+          "konular": [
+            {
+              "ad": "Dünya'nın şekli ve sonuçları"
+            },
+            {
+              "ad": "Dünya'nın hareketleri ve sonuçları"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafi Konum",
+          "konular": [
+            {
+              "ad": "Matematik konum"
+            },
+            {
+              "ad": "Özel konum"
+            }
+          ]
+        },
+        {
+          "ad": "Harita Bilgisi",
+          "konular": [
+            {
+              "ad": "Haritalar, ölçek ve izohipsler"
+            },
+            {
+              "ad": "Kesit ve profil çıkarma"
+            }
+          ]
+        },
+        {
+          "ad": "Atmosfer ve Sıcaklık",
+          "konular": [
+            {
+              "ad": "Atmosferin katmanları"
+            },
+            {
+              "ad": "Sıcaklık ve dağılışı"
+            }
+          ]
+        },
+        {
+          "ad": "İklimler",
+          "konular": [
+            {
+              "ad": "İklim elemanları ve iklim tipleri"
+            }
+          ]
+        },
+        {
+          "ad": "Basınç ve Rüzgârlar",
+          "konular": [
+            {
+              "ad": "Basınç ve dağılışı"
+            },
+            {
+              "ad": "Rüzgârlar"
+            }
+          ]
+        },
+        {
+          "ad": "Nem, Yağış ve Buharlaşma",
+          "konular": [
+            {
+              "ad": "Nem ve yağış türleri"
+            }
+          ]
+        },
+        {
+          "ad": "İç Kuvvetler",
+          "konular": [
+            {
+              "ad": "Levha hareketleri, deprem ve volkanizma"
+            }
+          ]
+        },
+        {
+          "ad": "Dış Kuvvetler",
+          "konular": [
+            {
+              "ad": "Aşınma, taşınma ve birikme"
+            },
+            {
+              "ad": "Akarsu, rüzgâr, buzul ve dalga şekilleri"
+            }
+          ]
+        },
+        {
+          "ad": "Su, Toprak ve Bitki Varlığı",
+          "konular": [
+            {
+              "ad": "Su kaynakları"
+            },
+            {
+              "ad": "Toprak oluşumu ve toprak tipleri"
+            },
+            {
+              "ad": "Bitki toplulukları"
+            }
+          ]
+        },
+        {
+          "ad": "Nüfus",
+          "konular": [
+            {
+              "ad": "Nüfusun dağılışı ve özellikleri"
+            }
+          ]
+        },
+        {
+          "ad": "Göç",
+          "konular": [
+            {
+              "ad": "Göç türleri ve sonuçları"
+            }
+          ]
+        },
+        {
+          "ad": "Yerleşme",
+          "konular": [
+            {
+              "ad": "Kırsal ve kentsel yerleşme"
+            }
+          ]
+        },
+        {
+          "ad": "Türkiye'nin Yer Şekilleri",
+          "konular": [
+            {
+              "ad": "Türkiye'nin yer şekillerinin genel özellikleri"
+            }
+          ]
+        },
+        {
+          "ad": "Ekonomik Faaliyetler",
+          "konular": [
+            {
+              "ad": "Tarım, hayvancılık ve madencilik"
+            },
+            {
+              "ad": "Sanayi, ticaret ve turizm"
+            }
+          ]
+        },
+        {
+          "ad": "Bölgeler ve Ülkeler",
+          "konular": [
+            {
+              "ad": "Türkiye'nin coğrafi bölgeleri"
+            },
+            {
+              "ad": "Uluslararası ulaşım hatları"
+            }
+          ]
+        },
+        {
+          "ad": "Çevre ve Toplum",
+          "konular": [
+            {
+              "ad": "Çevre sorunları ve doğal afetler"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "felsefe",
+      "uniteler": [
+        {
+          "ad": "Felsefenin Konusu",
+          "konular": [
+            {
+              "ad": "Felsefenin alanı, bilgi türleri ve felsefi düşünce"
+            }
+          ]
+        },
+        {
+          "ad": "Bilgi Felsefesi",
+          "konular": [
+            {
+              "ad": "Bilginin imkânı ve kaynağı"
+            },
+            {
+              "ad": "Bilgi çeşitleri ve doğruluk"
+            }
+          ]
+        },
+        {
+          "ad": "Varlık Felsefesi",
+          "konular": [
+            {
+              "ad": "Varlığın ne olduğu sorunu"
+            },
+            {
+              "ad": "Temel varlık görüşleri"
+            }
+          ]
+        },
+        {
+          "ad": "Ahlak Felsefesi",
+          "konular": [
+            {
+              "ad": "Ahlakın temelleri ve temel yaklaşımlar"
+            }
+          ]
+        },
+        {
+          "ad": "Sanat Felsefesi",
+          "konular": [
+            {
+              "ad": "Sanat ve güzellik"
+            }
+          ]
+        },
+        {
+          "ad": "Din Felsefesi",
+          "konular": [
+            {
+              "ad": "Din, tanrı ve insan"
+            }
+          ]
+        },
+        {
+          "ad": "Siyaset Felsefesi",
+          "konular": [
+            {
+              "ad": "Devlet, adalet ve özgürlük"
+            }
+          ]
+        },
+        {
+          "ad": "Bilim Felsefesi",
+          "konular": [
+            {
+              "ad": "Bilimin doğası ve bilimsel yöntem"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "din_kulturu",
+      "uniteler": [
+        {
+          "ad": "Bilgi ve İnanç",
+          "konular": [
+            {
+              "ad": "Din ve bilgi"
+            },
+            {
+              "ad": "İnanç esasları"
+            }
+          ]
+        },
+        {
+          "ad": "Din ve İslam",
+          "konular": [
+            {
+              "ad": "Dinin tanımı ve İslam'ın temel kavramları"
+            }
+          ]
+        },
+        {
+          "ad": "İslam ve İbadet",
+          "konular": [
+            {
+              "ad": "İbadetlerin anlam ve önemi"
+            }
+          ]
+        },
+        {
+          "ad": "Gençlik ve Değerler",
+          "konular": [
+            {
+              "ad": "Gençlik ve ahlaki değerler"
+            }
+          ]
+        },
+        {
+          "ad": "Allah-İnsan İlişkisi",
+          "konular": [
+            {
+              "ad": "İnsanın Allah'a karşı sorumluluğu"
+            }
+          ]
+        },
+        {
+          "ad": "Hz. Muhammed",
+          "konular": [
+            {
+              "ad": "Hz. Muhammed'in hayatı ve örnekliği"
+            }
+          ]
+        },
+        {
+          "ad": "Vahiy ve Akıl",
+          "konular": [
+            {
+              "ad": "Vahiy ve akıl ilişkisi"
+            }
+          ]
+        },
+        {
+          "ad": "İslam Düşüncesinde Yorumlar",
+          "konular": [
+            {
+              "ad": "Mezhepler ve yorum farklılıkları"
+            }
+          ]
+        },
+        {
+          "ad": "Din, Kültür ve Medeniyet",
+          "konular": [
+            {
+              "ad": "Din ve kültür ilişkisi"
+            },
+            {
+              "ad": "İslam medeniyeti"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

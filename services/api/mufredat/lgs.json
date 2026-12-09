@@ -1,0 +1,745 @@
+{
+  "katalog_kodu": "lgs",
+  "surum_adi": "2027 LGS (taslak)",
+  "aciklama": "8. sınıf LGS konu kataloğu taslağı. MEB 8. sınıf öğretim programları (2018 programları) ve MEB LGS kılavuzu temel alınmıştır; kazanım kodları öğretmen kontrolüyle girilecektir. Yayından önce branş öğretmeni kontrolü gerekir.",
+  "branslar": [
+    {
+      "brans_kodu": "turkce",
+      "sinif_seviyesi": 8,
+      "uniteler": [
+        {
+          "ad": "Sözcükte Anlam",
+          "konular": [
+            {
+              "ad": "Gerçek, mecaz ve terim anlam"
+            },
+            {
+              "ad": "Yan anlam, eş sesli ve çok anlamlı sözcükler"
+            },
+            {
+              "ad": "Eş anlamlı ve zıt anlamlı sözcükler"
+            },
+            {
+              "ad": "Deyimler ve atasözleri"
+            },
+            {
+              "ad": "Söz öbekleri (ikileme, pekiştirme, deyim)"
+            }
+          ]
+        },
+        {
+          "ad": "Cümlede Anlam",
+          "konular": [
+            {
+              "ad": "Cümle yorumlama ve anlam ilişkileri (neden-sonuç, amaç-sonuç, koşul)"
+            },
+            {
+              "ad": "Karşılaştırma, tanımlama ve örneklendirme"
+            },
+            {
+              "ad": "Öznel ve nesnel yargılar"
+            },
+            {
+              "ad": "Duygu ve düşünce ifade eden cümleler"
+            },
+            {
+              "ad": "Cümle tamamlama ve cümle sıralama"
+            }
+          ]
+        },
+        {
+          "ad": "Paragraf",
+          "konular": [
+            {
+              "ad": "Konu, ana düşünce ve yardımcı düşünce"
+            },
+            {
+              "ad": "Paragrafın yapısı (giriş, gelişme, sonuç)"
+            },
+            {
+              "ad": "Anlatım biçimleri ve düşünceyi geliştirme yolları"
+            },
+            {
+              "ad": "Paragraf tamamlama, bölme ve sıralama"
+            },
+            {
+              "ad": "Görsel, tablo ve grafik yorumlama"
+            }
+          ]
+        },
+        {
+          "ad": "Dil Bilgisi",
+          "konular": [
+            {
+              "ad": "Fiilimsiler",
+              "alt_konular": [
+                {
+                  "ad": "İsim-fiil"
+                },
+                {
+                  "ad": "Sıfat-fiil"
+                },
+                {
+                  "ad": "Zarf-fiil"
+                }
+              ]
+            },
+            {
+              "ad": "Cümlenin ögeleri",
+              "alt_konular": [
+                {
+                  "ad": "Yüklem ve özne"
+                },
+                {
+                  "ad": "Nesne ve dolaylı tümleç"
+                },
+                {
+                  "ad": "Zarf tümleci"
+                }
+              ]
+            },
+            {
+              "ad": "Fiillerde çatı"
+            },
+            {
+              "ad": "Cümle çeşitleri (yapısına, anlamına ve yüklemin türüne göre)"
+            }
+          ]
+        },
+        {
+          "ad": "Yazım Kuralları ve Noktalama İşaretleri",
+          "konular": [
+            {
+              "ad": "Yazım kuralları"
+            },
+            {
+              "ad": "Noktalama işaretleri"
+            }
+          ]
+        },
+        {
+          "ad": "Edebî Metinler ve Söz Sanatları",
+          "konular": [
+            {
+              "ad": "Metin türleri"
+            },
+            {
+              "ad": "Söz sanatları"
+            }
+          ]
+        },
+        {
+          "ad": "Anlatım Bozuklukları",
+          "konular": [
+            {
+              "ad": "Anlamsal anlatım bozuklukları"
+            },
+            {
+              "ad": "Yapısal anlatım bozuklukları"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "matematik",
+      "sinif_seviyesi": 8,
+      "uniteler": [
+        {
+          "ad": "Çarpanlar ve Katlar",
+          "konular": [
+            {
+              "ad": "Asal çarpanlara ayırma"
+            },
+            {
+              "ad": "EBOB ve EKOK"
+            },
+            {
+              "ad": "Problemler"
+            }
+          ]
+        },
+        {
+          "ad": "Üslü İfadeler",
+          "konular": [
+            {
+              "ad": "Tam sayıların negatif kuvvetleri"
+            },
+            {
+              "ad": "Bilimsel gösterim",
+              "alt_konular": [
+                {
+                  "ad": "Çok büyük sayıların bilimsel gösterimi"
+                },
+                {
+                  "ad": "Çok küçük sayıların bilimsel gösterimi"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ad": "Kareköklü İfadeler",
+          "konular": [
+            {
+              "ad": "Tam kare sayılar ve kareköklü sayılar"
+            },
+            {
+              "ad": "Kareköklü ifadelerde çarpma ve bölme"
+            },
+            {
+              "ad": "Kareköklü ifadelerde toplama ve çıkarma"
+            },
+            {
+              "ad": "Gerçek sayılar"
+            }
+          ]
+        },
+        {
+          "ad": "Veri Analizi",
+          "konular": [
+            {
+              "ad": "Çizgi ve sütun grafikleri"
+            },
+            {
+              "ad": "Daire grafiği"
+            },
+            {
+              "ad": "Veri türleri ve grafik seçimi"
+            }
+          ]
+        },
+        {
+          "ad": "Basit Olayların Olma Olasılığı",
+          "konular": [
+            {
+              "ad": "Olasılık hesaplama"
+            },
+            {
+              "ad": "Deney, olay, çıktı ve örnek uzay"
+            }
+          ]
+        },
+        {
+          "ad": "Cebirsel İfadeler ve Özdeşlikler",
+          "konular": [
+            {
+              "ad": "Cebirsel ifadelerde çarpma"
+            },
+            {
+              "ad": "Özdeşlikler"
+            },
+            {
+              "ad": "Çarpanlara ayırma"
+            }
+          ]
+        },
+        {
+          "ad": "Doğrusal Denklemler",
+          "konular": [
+            {
+              "ad": "Doğrusal ilişkiler ve eğim"
+            },
+            {
+              "ad": "Doğrusal denklemler ve grafikleri"
+            },
+            {
+              "ad": "Denklem sistemleri"
+            }
+          ]
+        },
+        {
+          "ad": "Eşitsizlikler",
+          "konular": [
+            {
+              "ad": "Eşitsizlik kurma ve çözme"
+            },
+            {
+              "ad": "Eşitsizliklerin sayı doğrusunda gösterimi"
+            }
+          ]
+        },
+        {
+          "ad": "Üçgenler",
+          "konular": [
+            {
+              "ad": "Üçgen eşitsizliği ve açı-kenar ilişkisi"
+            },
+            {
+              "ad": "Pisagor bağıntısı"
+            }
+          ]
+        },
+        {
+          "ad": "Eşlik ve Benzerlik",
+          "konular": [
+            {
+              "ad": "Eşlik"
+            },
+            {
+              "ad": "Benzerlik"
+            },
+            {
+              "ad": "Benzer üçgenler"
+            }
+          ]
+        },
+        {
+          "ad": "Dönüşüm Geometrisi",
+          "konular": [
+            {
+              "ad": "Öteleme"
+            },
+            {
+              "ad": "Yansıma"
+            },
+            {
+              "ad": "Dönme (orta nokta etrafında)"
+            }
+          ]
+        },
+        {
+          "ad": "Geometrik Cisimler",
+          "konular": [
+            {
+              "ad": "Dik prizmalar"
+            },
+            {
+              "ad": "Dik silindir"
+            },
+            {
+              "ad": "Dik koni ve küre"
+            },
+            {
+              "ad": "Hacim ve yüzey alanı"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "fen_bilimleri",
+      "sinif_seviyesi": 8,
+      "uniteler": [
+        {
+          "ad": "Mevsimler ve İklim",
+          "konular": [
+            {
+              "ad": "Mevsimlerin oluşumu"
+            },
+            {
+              "ad": "İklim ve hava olayları"
+            },
+            {
+              "ad": "Küresel iklim değişikliği"
+            }
+          ]
+        },
+        {
+          "ad": "DNA ve Genetik Kod",
+          "konular": [
+            {
+              "ad": "DNA ve genetik kod"
+            },
+            {
+              "ad": "Kalıtım (dominant ve çekinik özellikler, çaprazlamalar)"
+            },
+            {
+              "ad": "Mutasyon ve modifikasyon"
+            },
+            {
+              "ad": "Adaptasyon ve evrim"
+            },
+            {
+              "ad": "Biyoteknoloji ve genetik mühendisliği"
+            }
+          ]
+        },
+        {
+          "ad": "Basınç",
+          "konular": [
+            {
+              "ad": "Katılarda basınç"
+            },
+            {
+              "ad": "Sıvılarda basınç"
+            },
+            {
+              "ad": "Gazlarda basınç ve açık hava basıncı"
+            },
+            {
+              "ad": "Kaldırma kuvveti"
+            }
+          ]
+        },
+        {
+          "ad": "Madde ve Endüstri",
+          "konular": [
+            {
+              "ad": "Periyodik sistem"
+            },
+            {
+              "ad": "Fiziksel ve kimyasal değişimler"
+            },
+            {
+              "ad": "Kimyasal tepkimeler"
+            },
+            {
+              "ad": "Asitler ve bazlar"
+            },
+            {
+              "ad": "Maddenin ısı ile etkileşimi ve endüstride kimya"
+            }
+          ]
+        },
+        {
+          "ad": "Basit Makineler",
+          "konular": [
+            {
+              "ad": "Kaldıraçlar"
+            },
+            {
+              "ad": "Makaralar ve çıkrık"
+            },
+            {
+              "ad": "Eğik düzlem ve vida"
+            },
+            {
+              "ad": "Dişliler ve kasnaklar"
+            }
+          ]
+        },
+        {
+          "ad": "Enerji Dönüşümleri ve Çevre Bilimi",
+          "konular": [
+            {
+              "ad": "Enerji dönüşümleri"
+            },
+            {
+              "ad": "Besin zinciri ve enerji akışı"
+            },
+            {
+              "ad": "Madde döngüleri"
+            },
+            {
+              "ad": "Geri dönüşüm ve sürdürülebilir kalkınma"
+            },
+            {
+              "ad": "Yenilenebilir enerji kaynakları"
+            }
+          ]
+        },
+        {
+          "ad": "Elektrik Yükleri ve Elektrik Enerjisi",
+          "konular": [
+            {
+              "ad": "Elektrik yükleri ve elektriklenme"
+            },
+            {
+              "ad": "Elektroskop ve topraklama"
+            },
+            {
+              "ad": "Elektrik enerjisi ve dönüşümleri"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "inkilap_tarihi",
+      "sinif_seviyesi": 8,
+      "uniteler": [
+        {
+          "ad": "Bir Kahraman Doğuyor",
+          "konular": [
+            {
+              "ad": "Avrupa ve Osmanlı'nın durumu (I. Dünya Savaşı öncesi)"
+            },
+            {
+              "ad": "Mustafa Kemal'in çocukluğu ve eğitimi"
+            },
+            {
+              "ad": "Mustafa Kemal'in askerî ve siyasi hayatı"
+            }
+          ]
+        },
+        {
+          "ad": "Millî Uyanış: Bağımsızlık Yolunda Atılan Adımlar",
+          "konular": [
+            {
+              "ad": "I. Dünya Savaşı ve Mondros Ateşkes Antlaşması"
+            },
+            {
+              "ad": "Cemiyetler ve işgallere tepkiler"
+            },
+            {
+              "ad": "Mustafa Kemal'in Samsun'a çıkışı, Amasya Genelgesi, kongreler"
+            },
+            {
+              "ad": "Misak-ı Millî ve Türkiye Büyük Millet Meclisi'nin açılışı"
+            }
+          ]
+        },
+        {
+          "ad": "Millî Bir Destan: Ya İstiklal Ya Ölüm!",
+          "konular": [
+            {
+              "ad": "Kurtuluş Savaşı'nda cepheler"
+            },
+            {
+              "ad": "Sakarya Meydan Muharebesi ve Büyük Taarruz"
+            },
+            {
+              "ad": "Mudanya Ateşkes Antlaşması ve Lozan Barış Antlaşması"
+            }
+          ]
+        },
+        {
+          "ad": "Atatürkçülük ve Çağdaşlaşan Türkiye",
+          "konular": [
+            {
+              "ad": "Atatürk ilkeleri"
+            },
+            {
+              "ad": "Siyasi alandaki inkılaplar"
+            },
+            {
+              "ad": "Hukuk, eğitim ve kültür alanındaki inkılaplar"
+            },
+            {
+              "ad": "Toplumsal ve ekonomik alandaki inkılaplar"
+            }
+          ]
+        },
+        {
+          "ad": "Demokratikleşme Çabaları",
+          "konular": [
+            {
+              "ad": "Çok partili hayata geçiş denemeleri"
+            },
+            {
+              "ad": "Atatürk dönemi ve sonrası demokratikleşme"
+            }
+          ]
+        },
+        {
+          "ad": "Atatürk Dönemi Türk Dış Politikası",
+          "konular": [
+            {
+              "ad": "Hatay'ın anavatana katılması"
+            },
+            {
+              "ad": "Balkan Antantı ve Sadabat Paktı"
+            },
+            {
+              "ad": "Montrö Boğazlar Sözleşmesi"
+            }
+          ]
+        },
+        {
+          "ad": "Atatürk'ün Ölümü ve Sonrası",
+          "konular": [
+            {
+              "ad": "Atatürk'ün ölümü"
+            },
+            {
+              "ad": "Atatürk sonrası Türkiye ve II. Dünya Savaşı"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "din_kulturu",
+      "sinif_seviyesi": 8,
+      "uniteler": [
+        {
+          "ad": "Kader İnancı",
+          "konular": [
+            {
+              "ad": "Kader ve kaza"
+            },
+            {
+              "ad": "Evrende ve insan hayatında kader"
+            },
+            {
+              "ad": "Kader inancının insan hayatına etkileri"
+            }
+          ]
+        },
+        {
+          "ad": "Zekât ve Sadaka",
+          "konular": [
+            {
+              "ad": "Zekât ibadeti"
+            },
+            {
+              "ad": "Sadaka ve infak"
+            },
+            {
+              "ad": "Zekât ve sadakanın bireysel ve toplumsal faydaları"
+            }
+          ]
+        },
+        {
+          "ad": "Din ve Hayat",
+          "konular": [
+            {
+              "ad": "Din ve ahlak"
+            },
+            {
+              "ad": "Dinin insan hayatındaki yeri"
+            },
+            {
+              "ad": "Dinî hayat ve sorumluluklar"
+            }
+          ]
+        },
+        {
+          "ad": "Hz. Muhammed'in Örnekliği",
+          "konular": [
+            {
+              "ad": "Hz. Muhammed'in örnek kişiliği"
+            },
+            {
+              "ad": "Hz. Muhammed'in ailesi ve çevresiyle ilişkileri"
+            },
+            {
+              "ad": "Hz. Muhammed'in insan sevgisi ve evrensel mesajı"
+            }
+          ]
+        },
+        {
+          "ad": "Kur'an-ı Kerim ve Özellikleri",
+          "konular": [
+            {
+              "ad": "Kur'an-ı Kerim'in temel özellikleri"
+            },
+            {
+              "ad": "Kur'an'ın yorumlanması"
+            },
+            {
+              "ad": "Kur'an'da ele alınan konular"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "ingilizce",
+      "sinif_seviyesi": 8,
+      "uniteler": [
+        {
+          "ad": "Friendship",
+          "konular": [
+            {
+              "ad": "Making, accepting and refusing invitations"
+            },
+            {
+              "ad": "Making apologies and excuses"
+            }
+          ]
+        },
+        {
+          "ad": "Teen Life",
+          "konular": [
+            {
+              "ad": "Expressing likes, dislikes and preferences"
+            },
+            {
+              "ad": "Talking about daily routines and feelings"
+            }
+          ]
+        },
+        {
+          "ad": "In the Kitchen",
+          "konular": [
+            {
+              "ad": "Describing food and giving recipes"
+            },
+            {
+              "ad": "Comparing food and cooking habits"
+            }
+          ]
+        },
+        {
+          "ad": "On the Phone",
+          "konular": [
+            {
+              "ad": "Making phone calls and leaving messages"
+            },
+            {
+              "ad": "Making plans and arrangements"
+            }
+          ]
+        },
+        {
+          "ad": "The Internet",
+          "konular": [
+            {
+              "ad": "Talking about internet use and safety"
+            },
+            {
+              "ad": "Giving opinions and advice"
+            }
+          ]
+        },
+        {
+          "ad": "Adventures",
+          "konular": [
+            {
+              "ad": "Talking about past experiences and adventures"
+            },
+            {
+              "ad": "Narrating events"
+            }
+          ]
+        },
+        {
+          "ad": "Tourism",
+          "konular": [
+            {
+              "ad": "Describing places and giving directions"
+            },
+            {
+              "ad": "Making travel plans and comparisons"
+            }
+          ]
+        },
+        {
+          "ad": "Chores",
+          "konular": [
+            {
+              "ad": "Talking about household chores"
+            },
+            {
+              "ad": "Making requests and offers"
+            }
+          ]
+        },
+        {
+          "ad": "Science",
+          "konular": [
+            {
+              "ad": "Talking about inventions and scientists"
+            },
+            {
+              "ad": "Describing scientific developments"
+            }
+          ]
+        },
+        {
+          "ad": "Natural Forces",
+          "konular": [
+            {
+              "ad": "Talking about natural disasters and precautions"
+            },
+            {
+              "ad": "Giving warnings and making predictions"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
