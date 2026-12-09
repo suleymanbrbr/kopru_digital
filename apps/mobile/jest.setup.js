@@ -22,3 +22,6 @@ jest.mock('react-native-mmkv', () => ({
     };
   },
 }));
+// Yerel belge tarayici modulu (Vision/Core Image) jest'te yok; varsayilan: modul yok -> elle kirpma.
+// Algilama davranisini denemek isteyen testler ./belgeModulu'yu kendisi sahteler (bkz. belge.test.ts).
+jest.mock('./src/foto/belgeModulu', () => ({ belgeYerelModulu: null }));

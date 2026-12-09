@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["KopruBelgeTarayiciModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.koprubelgetarayici.KopruBelgeTarayiciModule"]
+  }
+}
