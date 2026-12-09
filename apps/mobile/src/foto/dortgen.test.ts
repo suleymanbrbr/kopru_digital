@@ -168,15 +168,15 @@ describe('algilamaSonucunuIsle', () => {
   it('sinir disini kenetler', () => {
     const d = algilamaSonucunuIsle(
       ham([
-        [-0.05, -0.05],
-        [1.05, -0.02],
-        [1.02, 1.04],
-        [-0.03, 0.98],
+        [-0.05, 0.1],
+        [0.95, 0.12],
+        [0.93, 0.9],
+        [-0.03, 0.92],
       ]),
     );
     expect(d).not.toBeNull();
-    expect(d?.[0]).toEqual({ x: 0, y: 0 });
-    expect(d?.[2]).toEqual({ x: 1, y: 1 });
+    expect(d?.[0]).toEqual({ x: 0, y: 0.1 });
+    expect(d?.[3]).toEqual({ x: 0, y: 0.92 });
   });
 
   it('bicim hatasi, eksik kose, sayi olmayan deger ve null icin null', () => {
@@ -216,6 +216,19 @@ describe('algilamaSonucunuIsle', () => {
           [0.4 + k, 0.4],
           [0.4 + k, 0.4 + k],
           [0.4, 0.4 + k],
+        ]),
+      ),
+    ).toBeNull();
+  });
+
+  it('tum kareyi kaplayan dortgeni (belgesiz sahne) reddeder', () => {
+    expect(
+      algilamaSonucunuIsle(
+        ham([
+          [0.007, 0.004],
+          [1, 0.004],
+          [1, 0.996],
+          [0.007, 0.996],
         ]),
       ),
     ).toBeNull();

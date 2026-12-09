@@ -15,6 +15,11 @@ export type Dortgen = readonly [Nokta, Nokta, Nokta, Nokta];
 export const DORTGEN_EN_AZ_ALAN = 0.05;
 /** Algilanan dortgen bu orandan kucukse guvenilmez sayilir ve elle kirpmaya dusulur. */
 export const ALGILAMA_EN_AZ_ALAN = 0.1;
+/**
+ * Dortgen neredeyse tum kareyi kapliyorsa (Vision belgesiz sahnede kareyi geri verebilir) gercek bir
+ * sayfa algilanmamis sayilir: kirpilacak/duzeltilecek bir sey yok, elle kirpmaya dusulur.
+ */
+export const ALGILAMA_EN_FAZLA_ALAN = 0.97;
 
 /** Dizideki `i`. noktayi verir (indeks disinda orijin; dortgenlerde indeks hep 0..3). */
 export function nokta(d: readonly Nokta[], i: number): Nokta {
@@ -105,6 +110,7 @@ export function algilamaSonucunuIsle(ham: unknown): Dortgen | null {
   }
   const sirali = koseleriSirala(noktalar);
   if (!sirali || !dortgenGecerli(sirali, ALGILAMA_EN_AZ_ALAN)) return null;
+  if (dortgenAlani(sirali) > ALGILAMA_EN_FAZLA_ALAN) return null;
   return sirali;
 }
 
