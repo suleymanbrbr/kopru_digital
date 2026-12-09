@@ -107,7 +107,18 @@ export default function Kod() {
           maxLength={HANE}
           autoFocus
           caretHidden
-          style={{ position: 'absolute', opacity: 0.02, height: 56, left: 0, right: 0, top: 0 }}
+          // opacity 0 iOS'ta otomatik doldurmayi bozabildigi icin cok dusuk tutulur; rakamlarin
+          // kutularin ustunde silik gorunmemesi icin metin ve secim rengi saydam.
+          selectionColor="transparent"
+          style={{
+            position: 'absolute',
+            opacity: 0.02,
+            color: 'transparent',
+            height: 56,
+            left: 0,
+            right: 0,
+            top: 0,
+          }}
         />
       </View>
       {hata ? (
