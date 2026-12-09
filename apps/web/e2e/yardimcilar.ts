@@ -67,7 +67,8 @@ export async function platformMesaji(
 }
 
 /**
- * Durumlu mock yalitimi (`mock_durum` cerezi; motivasyon, gunluk soru, degerlendirme/koçluk mock'lari):
+ * Durumlu mock yalitimi (`mock_durum` cerezi; motivasyon, gunluk soru, degerlendirme/koçluk, ogrenme, ders,
+ * finans, bildirim, duyuru, kayit ve soru mock'lari; hesap mock'u ortaktir):
  * durumlu spec'ler kendi durumunu kullanir; baska spec'lerin eylemleri (XP, odak, soru kaydi, degerlendirme
  * vb.) onu etkilemez (ve tersi). Anahtar `describe` basina (dosya + ust basliklar), `--repeat-each` tekrari
  * basina ve isci basina turetilir: seri `describe` icindeki testler durumu paylasir, ayni testin tekrari ve

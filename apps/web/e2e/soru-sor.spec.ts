@@ -3,7 +3,7 @@ import { deflateSync } from 'node:zlib';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 
-import { girisYap, test } from './yardimcilar';
+import { durumluTest as test, girisYap } from './yardimcilar';
 
 /**
  * Mock modda "soru sor": ogrenci fotografla sorar -> ogretmen metin + cizimli fotografla cevaplar -> ogrenci
@@ -103,6 +103,13 @@ async function soruSor(page: Page, not: string) {
 test.describe('soru sor akisi', () => {
   test.describe.configure({ mode: 'serial' });
   test.skip(({ isMobile }) => isMobile, 'Durumlu mock veri: yalniz masaustu projesi');
+  // Soru sormak XP verir; temiz motivasyon durumunda seviye atlama kutlamasi acilip arkadaki
+  // ogeleri erisilebilirlik agacindan gizleyebilir. Acilirsa kapatilir.
+  test.beforeEach(async ({ page }) => {
+    await page.addLocatorHandler(page.getByRole('dialog', { name: /^Seviye \d+!$/ }), async () => {
+      await page.getByRole('button', { name: 'Harika' }).click();
+    });
+  });
 
   test('yonetici: gunluk kotayi 2 yapar, masa olusturur, olcum ve bildirimleri gorur', async ({
     page,

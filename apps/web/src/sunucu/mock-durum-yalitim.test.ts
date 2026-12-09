@@ -48,8 +48,12 @@ const kayitSayisi = async (cerez?: string) =>
 
 describe('mock_durum cerezi: gunluk soru ve degerlendirme/kocluk yalitimi', () => {
   it('anahtarli gunluk soru kaydi yalniz kendi durumunda gorunur', async () => {
+    // Ogrenme mock'u da anahtar basina ayri tohumlanir (konu kimlikleri depoya ozgu): konu anahtarli
+    // durumdan okunur, tarayicinin kendi cereziyle okudugu gibi.
+    mockDurumAnahtariAyarla('abc1');
     const konu =
       gunlukSoruKoprusu(OGRENCI).konular.find((k) => k.ad === 'Bilimsel gösterim')?.id ?? '';
+    mockDurumAnahtariAyarla(undefined);
     const varsayilan = await kayitSayisi();
     expect(await kayitSayisi('abc1')).toBe(varsayilan);
 

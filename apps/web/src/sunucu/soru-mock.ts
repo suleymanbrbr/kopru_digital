@@ -14,6 +14,7 @@ import {
 
 import { MOCK_KURUM_ROLLERI, mockKurumVerisi } from './hesap-mock';
 import { medyaMockAdres, medyaMockHazirMi } from './medya-mock';
+import { mockDurumAnahtari } from './mock-durum';
 import { mockSimdi } from './mock-zaman';
 import type { MockIstek, MockYanit } from './vekil';
 
@@ -170,7 +171,7 @@ function normalle(s: string): string {
 
 // --- Depo ---------------------------------------------------------------------------------------
 
-const kutu = globalThis as unknown as { __kopruSoruMock?: Depo };
+const kutu = globalThis as unknown as { __kopruSoruMock?: Record<string, Depo> };
 
 export function soruMockSifirla(): void {
   kutu.__kopruSoruMock = undefined;
@@ -341,7 +342,8 @@ function tohum(): Depo {
   };
 }
 
-const depo = (): Depo => (kutu.__kopruSoruMock ??= tohum());
+/** E2E yalitimi: `mock_durum` anahtari ayri depo (bkz. `mock-durum.ts`). */
+const depo = (): Depo => ((kutu.__kopruSoruMock ??= {})[mockDurumAnahtari()] ??= tohum());
 
 // --- Bicimlendirme ------------------------------------------------------------------------------
 

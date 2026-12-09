@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 
-import { girisYap, test } from './yardimcilar';
+import { durumluTest as test, girisYap } from './yardimcilar';
 
 /**
  * Mock modda bildirim kutusu ve tercihleri: zil rozeti, acilir liste, derin baglantilar, bildirimler

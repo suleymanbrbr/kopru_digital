@@ -1,5 +1,6 @@
 import { duyuruEkDeposu, ekleriCoz } from './duyuru-ek-mock';
 import { MOCK_KURUM_ROLLERI, mockKurumVerisi } from './hesap-mock';
+import { mockDurumDepoAnahtari } from './mock-durum';
 import { mockSimdi } from './mock-zaman';
 import type { MockIstek, MockYanit } from './vekil';
 
@@ -234,10 +235,12 @@ function tohumla(kurumId: string): MockDuyuru[] {
 }
 
 function depo(kurumId: string): MockDuyuru[] {
-  let d = depolar.get(kurumId);
+  // E2E yalitimi: `mock_durum` anahtari ayri depo (bkz. `mock-durum.ts`).
+  const anahtar = mockDurumDepoAnahtari(kurumId);
+  let d = depolar.get(anahtar);
   if (!d) {
     d = tohumla(kurumId);
-    depolar.set(kurumId, d);
+    depolar.set(anahtar, d);
   }
   return d;
 }
