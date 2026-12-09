@@ -137,6 +137,24 @@ pnpm --filter @kopru/api dev                 # API http://localhost:4000
 - Tablo sahibi RLS'i atladığı için kiracı tablolarında `ortak.kiraci_tablosu_koru('sema', 'tablo')` çağrılır (RLS ENABLE + FORCE, politika, tetikleyiciler).
 - `ortak.outbox` olayları iş verisiyle aynı işlemde yazılır; worker (`dev:worker`) `api_sistem` bağlantısıyla relay'i çalıştırır.
 
+### Müfredat kataloğunu yükleme (LGS, TYT, AYT taslağı)
+
+Gerçek konu listesi `services/api/mufredat/{lgs,tyt,ayt}.json` dosyalarındadır (insan tarafından gözden geçirilen kaynak; bkz. [müfredat şeması](schema/api.md#müfredat-kataloğu)). Dosya: katalog > branş (`brans_kodu`, `ortak.bransler`'deki kod) > ünite > konu > alt konu; `sira` dosya sırasından türer; `kazanim_kodu` yalnız emin olunan kodlar için doldurulur (şu an boş). Betik **taslak** sürüm üretir, yayınlamaz:
+
+```sh
+# api_sistem bağlantısı gerekir (RLS'i atlayan rol; uygulama rolü global konu yazamaz)
+export API_DATABASE_SISTEM_URL=postgres://api_sistem:api_sistem@localhost:5433/<veritabani>
+pnpm --filter @kopru/api mufredat:yukle -- hepsi --kuru   # yazmadan: eklenecek sayılar
+pnpm --filter @kopru/api mufredat:yukle -- lgs            # lgs | tyt | ayt | hepsi
+```
+
+- Platform editörüyle aynı yolu kullanır (`taslakAc` + `konuEkle`): her konu `mufredat_degisiklikleri`ne `ekle` olarak ve işlem `hesap.denetim_kayitlari`na `sistem.mufredat_yukle` olarak düşer. Taslak açıksa ona, yoksa yeni taslağa yazar.
+- **Idempotent:** taslakta (taslak yoksa son yayınlı sürümde) `branş / ünite / konu / alt konu` yoluyla (ad büyük/küçük harf ve boşluk duyarsız) eşleşen konular atlanır; yalnız eksikler eklenir. İkinci çalıştırma taslak bile açmaz.
+- **Güncelleme akışı:** dosyayı düzenle (yeni konu ekle), testi koş (`pnpm --filter @kopru/api exec vitest run src/mufredat-veri.test.ts`), betiği çalıştır; yeni konular açık taslağa eklenir. Dosyadan silmek ya da yeniden adlandırmak betikle yapılmaz (betik yalnız ekler); bunlar admin **Müfredat editörü**ndedir (adlandır, taşı, birleştir, kaldır).
+- **Yayın:** admin > Müfredat editörü > taslağı gözden geçir (fark) > yayınla. Yayından önce branş öğretmeni kontrolü gerekir; kurumlar atamaları gereği eski sürümde kalabilir ("Kurumları yeni sürüme taşı").
+- Yerel yığın: `mufredat-tohum.sql` yalnız yapıyı gösteren 5 konuluk örnektir; gerçek katalog için önce tohum (ya da boş veritabanı) sonra `mufredat:yukle -- hepsi`, ardından editörden yayın.
+- Prod imajında dosyalar `mufredat/` altında gelir (`files`); betik aynı `pnpm`/`tsx` komutuyla ya da derlenmiş `dist/mufredat-yukle-cli.js` ile çalışır.
+
 ### Yerelde giriş ve kurum oluşturma (curl)
 
 OTP kodu `API_SMS_SAGLAYICI=log` iken API loguna `[DEV SMS]` satırı olarak düşer (`dev_telefon`/`dev_kod` alanları; normal `telefon`/`kod` alanları log redaksiyonuyla maskelenir). `NODE_ENV=production` iken içerik hiç loglanmaz. Gerçek Netgsm gönderimi `bildirim` servisiyle gelecek (`SmsGonderici` arayüzü).
