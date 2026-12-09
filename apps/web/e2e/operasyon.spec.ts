@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 
-import { girisYap, simdi, test } from './yardimcilar';
+import { durumluTest as test, girisYap, simdi } from './yardimcilar';
 
 /**
  * Mock modda takvim, yoklama ve finans ekranlari. Mock veri sunucu surecinde ortaktir; testler yalniz

@@ -1,5 +1,6 @@
 import { mockDersBaglami, type MockDers } from './ders-mock';
 import { MOCK_KURUM_ROLLERI, mockKurumVerisi } from './hesap-mock';
+import { mockDurumAnahtari } from './mock-durum';
 import { mockSimdi } from './mock-zaman';
 import type { MockIstek, MockYanit } from './vekil';
 
@@ -257,10 +258,10 @@ function tohum(): Depo {
   return { kaynaklar, izlemeler, sorunlar, geriBildirimler };
 }
 
-const kutu = globalThis as unknown as { __kopruKayitMock?: Depo };
+const kutu = globalThis as unknown as { __kopruKayitMock?: Record<string, Depo> };
+/** E2E yalitimi: `mock_durum` anahtari ayri depo (bkz. `mock-durum.ts`). */
 function depo(): Depo {
-  kutu.__kopruKayitMock ??= tohum();
-  return kutu.__kopruKayitMock;
+  return ((kutu.__kopruKayitMock ??= {})[mockDurumAnahtari()] ??= tohum());
 }
 
 /** Testler: kayit ve geri bildirim verisini bastan kurar. */

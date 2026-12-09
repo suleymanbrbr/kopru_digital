@@ -1,6 +1,7 @@
 /**
  * E2E durum yalitimi (yalniz mock modu): `mock_durum` cerezi bir durum anahtari tasir. Durumlu mock'lar
- * (motivasyon, gunluk soru, degerlendirme/kocluk) deposunu `<anahtar>|<kurum>` ile tutar; boylece anahtarli
+ * (motivasyon, gunluk soru, degerlendirme/kocluk, ogrenme, ders, finans, bildirim, duyuru, kayit, soru)
+ * deposunu anahtara gore ayirir (kurum bazli olanlar `<anahtar>|<kurum>` ile); boylece anahtarli
  * bir test kendi durumunu gorur, baska spec'lerin eylemleri onu etkilemez (ve tersi). Cerez yoksa ya da
  * gecersizse anahtar bos: varsayilan (ortak) durum. Cerez yalniz `vekil.ts` icinde, mock modunda okunur.
  *

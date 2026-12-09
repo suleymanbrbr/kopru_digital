@@ -6,6 +6,7 @@ import {
   medyaMockMime,
   medyaMockTur,
 } from './medya-mock';
+import { mockDurumDepoAnahtari } from './mock-durum';
 import { mockSimdi } from './mock-zaman';
 import type { MockIstek, MockYanit } from './vekil';
 import { xlsxOku, xlsxYaz, type Hucre } from './xlsx-mini';
@@ -576,8 +577,10 @@ function kur(kurumId: string): Durum {
 
 function durum(kurumId: string): Durum {
   kutu.__kopruOgrenmeMock ??= {};
-  kutu.__kopruOgrenmeMock[kurumId] ??= kur(kurumId);
-  return kutu.__kopruOgrenmeMock[kurumId];
+  // E2E yalitimi: `mock_durum` anahtari ayri depo (bkz. `mock-durum.ts`).
+  const anahtar = mockDurumDepoAnahtari(kurumId);
+  kutu.__kopruOgrenmeMock[anahtar] ??= kur(kurumId);
+  return kutu.__kopruOgrenmeMock[anahtar];
 }
 
 function sayfala<T extends { id: unknown }>(liste: T[], sorgu: URLSearchParams, varsayilan = 50) {

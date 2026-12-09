@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 
-import { girisYap, test } from './yardimcilar';
+import { durumluTest as test, girisYap } from './yardimcilar';
 
 /**
  * Mock modda ders kayitlari, materyaller ve ders sonu geri bildirimi. Kayit/geri bildirim mock deposu
