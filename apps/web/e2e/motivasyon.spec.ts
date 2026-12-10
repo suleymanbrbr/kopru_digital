@@ -123,7 +123,7 @@ test.describe('ogrenci', () => {
 
     // Rozetler: kazanilan ve kilitli (ilerlemeli); gizli rozet listelenmez.
     await expect(page.getByTestId('rozet-kazanilan')).toContainText('Bir Hafta Üst Üste');
-    await expect(page.getByTestId('rozet-kilitli')).toContainText('Bir Aylık Seri');
+    await expect(page.getByTestId('rozet-kilitli')).toContainText('Bir Ay Üst Üste');
     await expect(page.getByTestId('rozet-kilitli')).toContainText('23 / 30');
     await expect(page.getByText('Yüz Saat Odak')).toHaveCount(0);
 
