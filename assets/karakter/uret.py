@@ -1,8 +1,9 @@
 import math, sys, os
 OUT = sys.argv[1] if len(sys.argv)>1 else "."
 def svg(body, defs=""):
+    """Evre govdesi: tam belge degil, <svg> ici (defs + govde). Belge sarmalini en altta ekleriz."""
     d = f"<defs>{defs}</defs>" if defs else ""
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img">{d}{body}</svg>\n'
+    return f'{d}{body}'
 def shadow(rx=60): return f'<ellipse cx="128" cy="238" rx="{rx}" ry="8" fill="#000" opacity=".13"/>'
 def eye(cx, cy, r, col="#2A1A38"):
     return (f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{col}"/><circle cx="{cx+r*.3:.1f}" cy="{cy-r*.35:.1f}" r="{r*.38:.1f}" fill="#fff"/>'
@@ -84,8 +85,8 @@ def kivilcim(n):
         b += f'<path d="M118 134Q128 142 138 134" stroke="{KD}" stroke-width="4" fill="none" stroke-linecap="round"/>'
         b += f'<path d="M118 150L128 162L138 150Z" fill="{KF}"/>'
     else:
-        defs = aura("a",KF,.55)
-        b = '<circle cx="128" cy="130" r="124" fill="url(#a)"/>' + shadow(78)
+        defs = aura("kg5",KF,.55)
+        b = '<circle cx="128" cy="130" r="124" fill="url(#kg5)"/>' + shadow(78)
         b += f'<circle cx="128" cy="130" r="108" fill="none" stroke="{KF}" stroke-width="2" stroke-dasharray="3 9" opacity=".8"/>'
         b += mirror(kwing(1.25)) + kwing(1.25)
         b += f'<path d="M172 214C236 220 252 158 220 112C226 164 208 196 172 198Z" fill="{KS}"/>' + flame(222,120,66,18,KF,KF2)
@@ -152,8 +153,8 @@ def dinamo(n):
         b += f'<path d="M62 70L46 56V96L62 104Z M194 70L210 56V96L194 104Z" fill="{DS}"/>'
         b += dface(76,68,104,60,24,98,9)
     else:
-        defs = aura("a",DG,.5)
-        b = '<circle cx="128" cy="130" r="124" fill="url(#a)"/>' + shadow(76)
+        defs = aura("dg5",DG,.5)
+        b = '<circle cx="128" cy="130" r="124" fill="url(#dg5)"/>' + shadow(76)
         b += f'<ellipse cx="128" cy="124" rx="108" ry="30" fill="none" stroke="{DG}" stroke-width="4" opacity=".85" transform="rotate(-18 128 124)"/>'
         b += f'<ellipse cx="128" cy="124" rx="108" ry="30" fill="none" stroke="{DA}" stroke-width="3" stroke-dasharray="4 10" transform="rotate(18 128 124)"/>'
         b += gear(128,36,24,8,DA,8,DS)
@@ -231,8 +232,8 @@ def sedir(n):
         b += f'<path d="M128 68L118 86L128 96L138 86Z" fill="{SG}"/>'
         b += sface(128,114,1,10)
     else:
-        defs = aura("a",SGL,.6)
-        b = '<circle cx="128" cy="124" r="124" fill="url(#a)"/>' + shadow(74)
+        defs = aura("sg5",SGL,.6)
+        b = '<circle cx="128" cy="124" r="124" fill="url(#sg5)"/>' + shadow(74)
         b += f'<path d="M176 220C250 230 262 140 214 98C220 154 206 188 176 200Z" fill="{SS}"/>' + leaf(218,112,52,-74,SGL,SG)+leaf(212,142,38,-24,SG,SGD)+leaf(204,172,30,10,SGL)
         b += f'<ellipse cx="128" cy="184" rx="54" ry="48" fill="{SF}"/><ellipse cx="128" cy="198" rx="34" ry="30" fill="#fff" opacity=".7"/>'
         b += f'<ellipse cx="100" cy="230" rx="19" ry="9" fill="{SW}"/><ellipse cx="156" cy="230" rx="19" ry="9" fill="{SW}"/>'
@@ -247,11 +248,3 @@ def sedir(n):
         b += leaf(36,70,16,-30,SGL)+leaf(226,60,14,40,SGL)+leaf(30,176,14,20,SG)+leaf(228,196,16,-50,SGL)
     return svg(b, defs)
 
-SC_={("kivilcim",4):.86,("kivilcim",5):.76,("sedir",3):.92,("sedir",4):.88,("sedir",5):.82,("dinamo",5):.92}
-for name, fn in (("kivilcim",kivilcim),("dinamo",dinamo),("sedir",sedir)):
-    for n in range(1,6):
-        t=fn(n); k=SC_.get((name,n))
-        if k:
-            i=t.index('>',t.index('<svg'))+1; j=t.rindex('</svg>')
-            t=t[:i]+f'<g transform="translate(128 238) scale({k}) translate(-128 -238)">'+t[i:j]+'</g>'+t[j:]
-        open(f"{OUT}/{name}-{n}.svg","w").write(t)
