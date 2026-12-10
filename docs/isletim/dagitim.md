@@ -4,15 +4,16 @@ Karar kaydı: [ADR 0005](../adr/0005-dagitim-docker-kamal.md) (topoloji, sağlay
 
 ## Özet
 
-| Parça                 | Nerede                                                                                                   |
-| --------------------- | -------------------------------------------------------------------------------------------------------- |
-| Altı imaj             | `services/{api,motivasyon,bildirim,medya}/Dockerfile`, `apps/{web,admin}/Dockerfile` (bağlam: repo kökü) |
-| Kamal yapılandırması  | `config/deploy.yml` (ortak) + `config/deploy.staging.yml` / `config/deploy.production.yml` (hedefe özel) |
-| Servis seçimi         | `KOPRU_SERVIS=api\|motivasyon\|bildirim\|medya\|web\|admin` (her uygulama ayrı bir Kamal service'i)      |
-| Sırlar                | `.kamal/secrets-common`, `.kamal/secrets.<hedef>` (git'e girmez; örnek: `.kamal/secrets.example`)        |
-| Göç                   | `.kamal/hooks/pre-deploy` (owner rolü, yeni imajdan)                                                     |
-| Sıralı dağıtım        | `infra/scripts/dagit.sh <hedef> [servis...]`                                                             |
-| Yerel üretim denemesi | `infra/docker/compose.prod-yerel.yaml` + `infra/scripts/duman-testi.sh`                                  |
+| Parça                 | Nerede                                                                                                                                  |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Altı imaj             | `services/{api,motivasyon,bildirim,medya}/Dockerfile`, `apps/{web,admin}/Dockerfile` (bağlam: repo kökü)                                |
+| Kamal yapılandırması  | `config/deploy.yml` (ortak) + `config/deploy.staging.yml` / `config/deploy.production.yml` (hedefe özel)                                |
+| Servis seçimi         | `KOPRU_SERVIS=api\|motivasyon\|bildirim\|medya\|web\|admin` (her uygulama ayrı bir Kamal service'i)                                     |
+| Sırlar                | `.kamal/secrets-common`, `.kamal/secrets.<hedef>` (git'e girmez; örnek: `.kamal/secrets.example`)                                       |
+| Göç                   | `.kamal/hooks/pre-deploy` (owner rolü, yeni imajdan)                                                                                    |
+| Sıralı dağıtım        | `infra/scripts/dagit.sh <hedef> [servis...]`                                                                                            |
+| Staging provası       | `scripts/staging-prova/` (Docker içinde sunucu + Kamal; bkz. "Staging provası"); sağlayıcı: [karşılaştırma](saglayici-karsilastirma.md) |
+| Yerel üretim denemesi | `infra/docker/compose.prod-yerel.yaml` + `infra/scripts/duman-testi.sh`                                                                 |
 
 Roller: her servis uygulamasında `web` (HTTP, kamal-proxy önünde) ve `worker` (aynı imaj, `node dist/worker.js`, HTTP yok). `web` ve `admin` yalnız `web` rolü çalıştırır.
 
@@ -50,15 +51,22 @@ kamal-proxy yeni sürümü `/ready` 200 verene kadar trafiğe almaz; eski sürü
 1. **Sanal makineler** (staging 1, production 2; ADR 0005): Ubuntu LTS, özel ağda. `deploy` kullanıcısı, `docker` grubunda, SSH anahtarıyla; parola girişi kapalı; yalnız yük dengeleyiciden 80/443 ve yönetim ağından 22 açık. Docker Engine kurulumu `kamal setup` ile otomatik yapılır (root ya da sudo gerekir); elle kurarsanız `docker` grubuna `deploy`'u ekleyin.
 2. **Veri katmanı** (uygulama VM'lerinde değil): PostgreSQL (birincil + replika, pgBackRest), NATS JetStream (`-js`, dosya depolamalı), S3 uyumlu depolama (`medya-ozel` kovası; kovada tarayıcı PUT için CORS kuralı: izinli origin web alan adı, yöntemler `GET, PUT, HEAD`). Bu repoda altyapı kurulumu yoktur; gereksinimler ADR 0005'te.
 3. **PostgreSQL rolleri ve veritabanları**: her servis için `<servis>` veritabanı ve `<servis>` (sahip, giriş yapabilen), `<servis>_owner` (girişsiz), `<servis>_app` (`NOBYPASSRLS`), `<servis>_sistem` (`BYPASSRLS`) rolleri; yerel örnek `infra/docker/postgres/init/01-roles-and-databases.sql`. Göç koşucusu rolleri `if not exists` oluşturmayı dener ama üretimde yetkiyi altyapı verir; şifreleri sır deposundan atayın (`ALTER ROLE ... PASSWORD`). `<servis>_APP_PASSWORD` göç değişkenleri yalnız geliştirme içindir, üretimde **verilmez**.
-4. **Kayıt defteri** (Türkiye'de, özel): `config/deploy.yml` içindeki `registry.server`/`username` yer tutucularını doldurun, parolayı `KAMAL_REGISTRY_PASSWORD` sırrına koyun. Kayıt defterine yalnız CI/dağıtım makinesi yazar, sunucular okur.
-5. **Alan adları ve TLS**: `deploy.<hedef>.yml` başındaki `api_alan`, `web_alan`, `admin_alan` ve `<ALAN_ADI>` yer tutucularını doldurun. Production'da TLS yük dengeleyicide sonlanır (`ssl: false`; iki sunucuda Kamal Let's Encrypt desteklemez). Staging tek sunucuda `ssl: true` ile Let's Encrypt kullanır; önünde yük dengeleyici varsa `false` yapın.
+4. **Kayıt defteri** (Türkiye'de, özel): `KAYIT_DEFTERI_ADRESI` ve `KAYIT_DEFTERI_KULLANICI` ortam değişkenlerini verin (`config/deploy.yml` bunları okur; `pre-deploy` hook'u da aynı değişkeni kullanır; verilmezse yer tutucu kalır ve hook durur), parolayı `KAMAL_REGISTRY_PASSWORD` sırrına koyun. Kayıt defterine yalnız CI/dağıtım makinesi yazar, sunucular okur.
+5. **Alan adları ve TLS**: staging'de değerler ortam değişkenlerinden gelir (`STAGING_ALAN_ADI`, `STAGING_TLS`, ... aşağıdaki "Staging" bölümü); production'da `deploy.production.yml` başındaki `<ALAN_ADI>` yer tutucularını doldurun. Production'da TLS yük dengeleyicide sonlanır (`ssl: false`; iki sunucuda Kamal Let's Encrypt desteklemez). Staging tek sunucuda varsayılan olarak Let's Encrypt kullanır (`STAGING_TLS=letsencrypt`); önünde yük dengeleyici varsa `STAGING_TLS=yok`.
 6. **Kamal**: dağıtım makinenize Kamal 2 kurun (`gem install kamal` ya da `docker run ghcr.io/basecamp/kamal`; sürüm 2.12 ile doğrulandı). `kamal config -d staging` komutuyla şema doğrulanır (hata yoksa yapı geçerlidir):
 
    ```sh
    KOPRU_SERVIS=api kamal config -d staging --version deneme
    ```
 
-7. **Ağ ve güvenilir proxy** (ADR 0009): ilk dağıtımdan sonra `docker network inspect kamal` ile alt ağı öğrenin ve `deploy.<hedef>.yml` içindeki `<KAMAL_AG_ALT_AGI>` yerine yazın (örn. `172.18.0.0/16`). `*`, `true` ve `/0` kabul edilmez; servis açılışta durur. Servisler genel internete doğrudan açılmaz, yalnız kamal-proxy üzerinden.
+7. **Ağ ve güvenilir proxy** (ADR 0009): **ilk dağıtımdan önce**, sunucuda `kamal` ağını sabit bir alt ağla kendiniz oluşturun (Kamal ağı yoksa kendisi yaratır, alt ağı Docker seçer ve `TRUST_PROXY` için dağıtımdan sonra öğrenmek gerekirdi):
+
+   ```sh
+   ssh deploy@<sunucu> docker network create --subnet 172.30.0.0/16 kamal
+   ```
+
+   Sonra aynı değeri `STAGING_KAMAL_AG` (production: `deploy.production.yml` içindeki `<KAMAL_AG_ALT_AGI>`) olarak verin. `*`, `true` ve `/0` kabul edilmez; servis açılışta durur. Servisler genel internete doğrudan açılmaz, yalnız kamal-proxy üzerinden. Alt ağ, sağlayıcının özel ağıyla (VPC) çakışmamalıdır.
+
 8. **Sırlar**: `.kamal/secrets.example`'ı kopyalayıp `sir-oku` yer tutucularını sır yöneticinizin komutuyla değiştirin (aşağıdaki liste).
 9. `kamal setup` her servis için bir kez (`KOPRU_SERVIS=<servis> kamal setup -d <hedef>`): Docker'ı, `kamal` ağını ve `kamal-proxy`'yi sunucuya kurar. kamal-proxy sunucu başına bir kez çalışır; sonraki servisler aynı proxy'ye kaydolur.
 
@@ -146,6 +154,77 @@ Not: web ve admin `NEXT_PUBLIC_*` değişkenlerini derleme zamanında okur; çal
 - Otomatik ölçekleme yoktur (ADR 0005). Yatay ölçek: sunucu eklemek için `deploy.<hedef>.yml` içindeki `makineler` listesine yeni IP eklenir, `kamal deploy` ya da `kamal app boot` çalıştırılır; yük dengeleyiciye eklenir. Tüm roller her makinede çalıştığı için `network-alias` yerel çözülür.
 - **Worker çoğaltma güvenliği:** outbox relay satırları `for update skip locked` ile çeker; iki makinede iki worker güvenle çalışır (olay sırası aynı kurum içinde garanti değildir, tüketiciler idempotenttir ve olay kimliğiyle tekilleştirir). Zamanlanmış işler (`api`: ders serisi, abonelik geçişleri, ödeme işleri; `bildirim`: gönderim; `medya`: bakım) idempotent ve çoklu worker güvenli olacak şekilde yazılmıştır; yine de yeni bir zamanlanmış iş eklerken bu kuralı koruyun.
 - Kubernetes geçiş ölçütleri ADR 0005'tedir; imajlar, sağlık uçları ve ortam değişkenleri aynen taşınır.
+
+## Staging (tek sanal makine)
+
+`config/deploy.staging.yml` hedefe özel değerleri **ortam değişkenlerinden** okur; verilmeyen değişken `<ADI>` yer tutucusu olarak kalır ve yer tutucuyla dağıtım yapılmaz.
+
+| Değişken                                                         | Anlamı                                                                                                                                              |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `STAGING_VM_IP`                                                  | Sunucu adresi (ssh `deploy@...`)                                                                                                                    |
+| `STAGING_ALAN_ADI`                                               | Kök alan adı: `api.staging.<alan>`, `staging.<alan>`, `admin.staging.<alan>`, `s3.staging.<alan>` bu makineye çözülmeli                             |
+| `STAGING_TLS`                                                    | `letsencrypt` (varsayılan), `ozel` (kendi sertifikan; sırlar `STAGING_TLS_SERTIFIKA`/`STAGING_TLS_ANAHTAR`), `yok` (TLS önündeki yük dengeleyicide) |
+| `STAGING_KAMAL_AG`                                               | Kamal docker ağı alt ağı (ADR 0009), ör. `172.30.0.0/16`                                                                                            |
+| `STAGING_SMTP_ADRESI`, `STAGING_PLATFORM_IP`, `STAGING_OTEL_URL` | SMTP sunucusu, `/platform/*` için izinli IP/CIDR, OTLP toplayıcı                                                                                    |
+| `STAGING_S3_BOLGE`                                               | S3 bölgesi (varsayılan `us-east-1`)                                                                                                                 |
+| `KAYIT_DEFTERI_ADRESI`, `KAYIT_DEFTERI_KULLANICI`                | Kayıt defteri (`config/deploy.yml`, `pre-deploy` hook'u)                                                                                            |
+| `KOPRU_BUILD_ARCH`, `KOPRU_BUILD_DRIVER`                         | Derleme mimarisi (varsayılan `amd64`) ve sürücüsü (`docker-container`); yalnız arm64 Mac'ten derlerken/yerel kayıt defterinde değiştirilir          |
+
+**Veri katmanı** staging'de aynı makinede Kamal accessory'leridir (yalnız `api` service'inde tanımlı): `postgres` (17; roller ilk açılışta `config/staging/postgres-roller.sh` ile geliştirme betiğinden, parolalar sırdan), `nats` (`-js`, dosya depolamalı), `s3` (RustFS; `s3.staging.<alan>` adında kamal-proxy arkasında; kova elle oluşturulur). Ağ adları `postgres`, `nats`, `s3`; veri `kopru_pgdata`, `kopru_natsdata`, `kopru_s3data` Docker hacimlerindedir. Accessory'ler dağıtımla güncellenmez ve sıfır kesintili değildir. Sürüm yükseltmesi `kamal accessory reboot <ad>` ile ve planlı yapılır. Production'da veri katmanı ayrı makinelerdedir; accessory yoktur.
+
+**Sıra (ilk kurulum, staging):**
+
+```sh
+export STAGING_VM_IP=... STAGING_ALAN_ADI=... STAGING_KAMAL_AG=172.30.0.0/16 STAGING_SMTP_ADRESI=... STAGING_PLATFORM_IP=... \
+       KAYIT_DEFTERI_ADRESI=... KAYIT_DEFTERI_KULLANICI=...
+ssh deploy@$STAGING_VM_IP docker network create --subnet 172.30.0.0/16 kamal     # bir kez
+export KOPRU_SERVIS=api
+kamal proxy boot -d staging                                   # accessory'lerden ve dağıtımdan ÖNCE (s3 accessory'si proxy ister)
+kamal accessory boot postgres -d staging && kamal accessory boot nats -d staging
+kamal deploy -d staging                                       # api: göç + /ready kapısı
+kamal accessory boot s3 -d staging
+# kova: curl --aws-sigv4 "aws:amz:us-east-1:s3" --user ANAHTAR:GIZLI -X PUT http://s3:9000/medya-ozel   (kamal ağından)
+infra/scripts/dagit.sh staging motivasyon bildirim medya web admin
+```
+
+`kamal setup` yerine bu sıra kullanılır: `setup` accessory'leri proxy'den önce açmaya çalışır ve `s3` (proxy'li) `No such container: kamal-proxy` ile düşer. Kova CORS kuralı (tarayıcı PUT: `GET, PUT, HEAD`, izinli origin web alanı) sağlayıcı/RustFS aracıyla ayrıca verilir; yerel provada denenmedi.
+
+## Staging provası (yerel, Docker içinde)
+
+`scripts/staging-prova/` Kamal dağıtımını yerelde, "sunucu" rolünde bir Docker konteynerine karşı uçtan uca dener; Mac'e hiçbir sistem yazılımı kurulmaz.
+
+```sh
+scripts/staging-prova/senaryo.sh            # hazırla + kurulum + 6 servis + denemeler (ilk çalıştırma ~30-40 dk: imaj derlemeleri)
+scripts/staging-prova/yedek-denemesi.sh     # yedek alma / geri yükleme (senaryodan sonra)
+scripts/staging-prova/senaryo.sh temizle    # kendi konteyner, ağ, hacim, anahtar ve sırlarını kaldırır
+scripts/staging-prova/prova.sh kamal api deploy --version s2     # elle kamal (otomatik -d staging)
+scripts/staging-prova/prova.sh curl api.staging.kopru.test /ready
+```
+
+Düzenek: `kopru-prova` ağında (1) `kopru-prova-sunucu` (Ubuntu 24.04 + sshd + Docker Engine, `--privileged`; Kamal ona gerçek bir VM gibi `deploy` kullanıcısıyla ssh yapar), (2) `registry:2` (Mac'te `127.0.0.1:15000`; sunucuda aynı adres `socat` ile iletilir; ad `localhost` değil `127.0.0.1` olmalı, çünkü Kamal `localhost:` kayıt defterini kendi yerel kayıt defteri/tünel moduna alır), (3) Kamal `ghcr.io/basecamp/kamal:v2.12.0` imajıyla her komutta tek seferlik konteyner (Docker soketi ve depo bağlı). Tüm istekler `127.0.0.1:18443` (HTTPS) ve `:18080` (HTTP) üzerinden `--resolve` ile `*.staging.kopru.test` adlarıyla yapılır; sertifika kendinden imzalı (`STAGING_TLS=ozel`). Kullanılan portlar: 15000, 18022, 18080, 18443.
+
+Prova sırları `.kamal/secrets.staging` ve `.kamal/secrets-common` dosyalarına yazılır (ilk satırı `# prova.sh tarafından üretilir`); başka bir sır dosyası varsa prova üstüne yazmaz ve durur.
+
+Prova ne kanıtlar, ne kanıtlamaz:
+
+- Kanıtlar: yapılandırma şeması (6 servis), imaj derleme/itme/çekme, `pre-deploy` göçü, kamal-proxy `/ready` kapısı, özel sertifikayla TLS ve host/yol yönlendirmesi, sıfır kesintili yeniden dağıtım, `kamal rollback`, başarısız dağıtımın eskiyi koruması, accessory'ler, yedek/geri yükleme tatbikatı.
+- Kanıtlamaz: Let's Encrypt (internete açık alan adı gerekir), gerçek kayıt defteri kimlik doğrulaması, amd64 derlemesi (prova arm64), sağlayıcı ağı/güvenlik duvarı, S3 CORS, pgBackRest (aşağıya bakın).
+
+### Provada bulunan ve düzeltilen hatalar
+
+1. **`pre-deploy` hook'u `bash` istiyordu**; Kamal'ın resmî (Alpine) imajında bash yok: `env: can't execute 'bash'`. Hook POSIX `sh`'a çevrildi (`${!ad}` yerine `eval`, `pipefail` kaldırıldı).
+2. **Hook, imaj adını `config/deploy.yml`'den awk ile okuyordu**; kayıt defteri artık ortamdan geldiği için `KAYIT_DEFTERI_ADRESI` önceliklidir, yer tutucu kalmışsa hook net hatayla durur.
+3. **Hook'un `docker run`'ı varsayılan ağda çalışıyordu**; veritabanı `kamal` ağındaki accessory ise adı (`postgres`) çözülmez. Hook, `kamal` ağı varsa `--network kamal` ekler.
+4. **`TRUST_PROXY` alt ağı dağıtımdan sonra öğrenilecekti** (kamal ağını Docker seçer): ağı önceden sabit alt ağla oluşturma adımı eklendi (ilk kurulum 7).
+5. **Yapılandırmada veri katmanı yoktu** (NATS, S3, PostgreSQL adresleri yer tutucuydu): staging accessory'leri ve ağ adları eklendi.
+6. **`.dockerignore`** `scripts/staging-prova` (ssh anahtarı, sırlar, günlükler) imaj bağlamına girmesin ve önbelleği boşuna bozmasın diye eklendi.
+7. **Kamal 2.12 sınırlaması:** accessory proxy'si özel sertifika yolunu yazmaz (`unable to load certificate`); `STAGING_TLS=ozel` iken S3 alanı düz HTTP'dir (yalnız prova). `letsencrypt` ve `yok` etkilenmez.
+8. **Sıra:** `kamal setup` yerine "ilk kurulum, staging" sırası (yukarıda).
+
+### Yedek, WAL ve alarmların bağlanması
+
+- **Yedek alma/geri yükleme:** staging'de accessory PostgreSQL'e karşı `infra/scripts/geri-yukleme-tatbikati.sh` (mantıksal: `pg_dump`/`pg_restore`; fiziksel: `pg_basebackup` + kurtarma) çalıştırılır; `yedek-denemesi.sh` bunu sunucunun içinde yapar. Sonuçlar aşağıda. **pgBackRest** (`infra/postgres/pgbackrest/`) PostgreSQL'in makinede kurulu olduğunu varsayar (production, ADR 0005); staging accessory imajında (`postgres:17`) pgBackRest yoktur ve bu provada denenmedi. Staging için en azından günlük `pg_dump` + sağlayıcı snapshot'ı yeterlidir; WAL arşivi staging'de gerekmez.
+- **Alarm girdileri** (kurallar `infra/gozlem/alarmlar/alarmlar.yaml`): disk (`node_filesystem_avail_bytes`, node_exporter), WAL boyutu ve arşiv hatası (`pg_wal_size_bytes`, `pg_stat_archiver_failed_count`, postgres_exporter), yedek yaşı (`kopru_pgbackrest_son_basarili_yedek_zaman`, `yedek.sh`'in yazdığı textfile metriği). Bağlama taslağı: sunucuya node_exporter (textfile dizini `/var/lib/node_exporter/textfile_collector`) ve postgres_exporter'ı ek accessory/servis olarak koyup Prometheus/Grafana toplayıcısına (Türkiye'de, ADR 0005) bağlamak, `infra/gozlem/scripts/alarmlari-dogrula.sh` ile kuralları doğrulamak. Bu bağlantı **kurulmadı ve denenmedi**; yalnız `yedek-denemesi.sh` alarmların okuyacağı kaynak değerleri (disk, WAL boyutu, `pg_stat_archiver`) sunucuda okuyabildiğini gösterir.
 
 ## Yerel üretim denemesi
 
