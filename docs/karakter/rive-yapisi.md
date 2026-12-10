@@ -1,5 +1,7 @@
 # Yol Arkadaşı: Rive Teknik Şartnamesi
 
+> **Durum: Faz 2 (ertelendi).** Rive, bir illüstratör/animatör gerektirdiği için Faz 1'de kullanılmıyor; Faz 1 karakteri SVG'dir ([ADR 0011](../adr/0011-karakter-animasyonu-svg-rive-faz2.md)). Bu belge Faz 2 başlarken yeniden gözden geçirilir (runtime girdileri yerine View Model veri bağlama kararı dahil). `apps/mobile/src/karakter/CompanionRive.tsx` bu sözleşmeye göre hazır bekler ama hiçbir ekran tarafından çağrılmaz.
+
 Hedef okur: Rive animatörü ve mobil geliştiriciler. Bu belge **sözleşmedir**: animatör ve uygulama arasındaki isimler (artboard, state machine, input, event) değişmez; değişirse `contract_version` yükseltilir.
 
 Rive sürümü: Teslimde animatörle kararlaştırılan güncel Rive editörü/runtime sürümü yazılı olarak sabitlenir (öneri: teslim anındaki kararlı sürüm) ve `manifest` içine yazılır. Bu belgedeki özellik adları (Solo, Nested Artboard, Events, Listeners, Data Binding) Rive editöründeki güncel karşılıklarıyla eşlenir; runtime sürümünün desteklemediği özellik kullanılmaz.
@@ -259,7 +261,7 @@ Test: En az 3 cihazda (düşük/orta/üst) 60 sn idle + kutlama + evrim; kare s�
 ## 8. Hareket azaltma ve yedekler
 
 - **`reduce_motion` fallback = statik evre görseli.** İşletim sistemi "animasyonları kaldır/azalt" ayarı açıksa ya da uygulama içi ayar kapalıysa Rive çalıştırılmaz; yerine karakterin evre ve varyanta uygun **statik görsel** (SVG ya da WebP) gösterilir.
-- Statik görsel adı: `<tur>-<asama>[-<varyant>].svg|webp` (ör. `kivilcim-3-v1.webp`; geçici yer tutucular `assets/karakter/placeholder/<tur>-<asama>.svg`).
+- Statik görsel adı: `<tur>-<asama>[-<varyant>].svg|webp` (ör. `kivilcim-3-v1.webp`; Faz 1 SVG çizimleri `assets/karakter/svg/<tur>-<asama>.svg`, kozmetik katmanları `assets/karakter/katmanlar.json`).
 - Statik görsel üzerine kozmetik bindirme: Kozmetik de statik PNG/WebP olarak `anchor` tablosundan hesaplanıp bindirilir (ya da kombinasyon önceden pişirilir); karakter kozmetiği yine görünür.
 - Rive yüklenemez, bozuk ya da çok yavaşsa (kare süresi sürekli > 33 ms) otomatik statik görsele düşülür.
 - Hareket azaltma modunda **kutlama/evrim** için parlama yerine yumuşak fade geçiş (süre 0.3 s), parlama ve zıplama yok.

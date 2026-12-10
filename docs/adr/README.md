@@ -14,6 +14,7 @@ Biçim: Michael Nygard. Her kayıt `Başlık`, `Durum`, `Bağlam`, `Karar`, `Son
 | [0008](0008-erisim-belirteci-iptali-sid-listesi.md) | Erişim belirteci iptali: NATS KV `sid` listesi | Kabul edildi |
 | [0009](0009-guvenilir-proxy-istemci-ip.md) | Güvenilir proxy ve gerçek istemci IP'si | Kabul edildi |
 | [0010](0010-kullanici-duzeyi-olaylar-ve-kvkk-silme.md) | Kullanıcı düzeyi olaylar ve KVKK hesap silme | Kabul edildi |
+| [0011](0011-karakter-animasyonu-svg-rive-faz2.md) | Karakter animasyonu: Faz 1'de SVG, Rive Faz 2 | Kabul edildi |
 
 Şema dokümanları: [../schema/README.md](../schema/README.md).
 
