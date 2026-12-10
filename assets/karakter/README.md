@@ -10,7 +10,7 @@ Faz 1 karakteri SVG'dir ([ADR 0011](../../docs/adr/0011-karakter-animasyonu-svg-
 | `uret_katmanlar.py` | Kozmetik katmanları, ruh hali ifadeleri, sahne/plaka, birleştirme ve çıktılar |
 | `katmanlar.json` | Uygulamaların kullandığı parçalar: gövde, kozmetik (tür × aşama), ruh hali, plaka, yuva yedekleri |
 | `svg/<tur>-<asama>.svg` | Kozmetiksiz tam çizim (plaka + gövde), 15 dosya: önizleme ve doküman için |
-| `onizleme.html` / `onizleme.png` | Tüm kozmetikler × 15 karakter, 4 ruh hali, kombinasyonlar, 48 px satırı |
+| `onizleme.html` | Tüm kozmetikler × 15 karakter, 4 ruh hali, kombinasyonlar, 48 px satırı |
 
 Aşama eşlemesi: 1 = tohum/yumurta (seviye 1), 2 = yavru (5), 3 = genç (12), 4 = usta (25), 5 = efsane (40).
 
