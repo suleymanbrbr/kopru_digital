@@ -99,4 +99,16 @@ describe('app.config', () => {
       expect(v.NSPrivacyCollectedDataTypeTracking).toBe(false);
     }
   });
+  it('evrensel baglanti: iOS associatedDomains ve Android autoVerify intent filter ayni alan adi', () => {
+    const alan = 'app.koprudigital.com';
+    expect(c.ios?.associatedDomains).toEqual([`applinks:${alan}`]);
+    expect(c.android?.intentFilters).toEqual([
+      {
+        action: 'VIEW',
+        autoVerify: true,
+        data: [{ scheme: 'https', host: alan, pathPrefix: '/davet' }],
+        category: ['BROWSABLE', 'DEFAULT'],
+      },
+    ]);
+  });
 });

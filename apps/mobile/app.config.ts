@@ -6,6 +6,8 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  *  APP_BUNDLE_ID       iOS bundleIdentifier ve Android package (varsayilan com.koprudigital.app)
  *  APP_ADI             ana ekranda gorunen ad
  *  APP_SCHEME          derin baglanti semasi
+ *  KOPRU_WEB_ALANI    evrensel baglanti / app link alan adi (varsayilan app.koprudigital.com, YER TUTUCU;
+ *                     web'in herkese acik alan adi ile ayni olmali; bkz. docs/isletim/uygulama-baglantilari.md)
  *  APP_PUSH_MODU       `production`: APNs uretim ortami (magaza ve ad hoc derlemeleri)
  *  EAS_PROJE_KIMLIGI   EAS proje kimligi (`eas init` sonrasi; bos: expo-notifications `extra.eas` yok)
  * EXPO_PUBLIC_* degiskenleri istemci kodunda dogrudan okunur (bkz. src/ortam.ts).
@@ -17,6 +19,9 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  */
 const env = (ad: string) => (process.env as Record<string, string | undefined>)[ad];
 const bundleId = env('APP_BUNDLE_ID') ?? 'com.koprudigital.app';
+const webAlani = (env('KOPRU_WEB_ALANI') ?? 'app.koprudigital.com').trim();
+/** Davet baglantisinin web yolu (`/davet/<belirtec>`); web ve `+native-intent` ile ayni. */
+export const DAVET_YOL_ONEKI = '/davet';
 const arkaPlan = '#2F7BF6';
 const easProjeKimligi = env('EAS_PROJE_KIMLIGI');
 const MIKROFON_METNI =
@@ -63,6 +68,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ios: {
       bundleIdentifier: bundleId,
       supportsTablet: false,
+      associatedDomains: [`applinks:${webAlani}`],
       infoPlist: { ITSAppUsesNonExemptEncryption: false },
       // Apple "required reason API" bildirimi: paket `PrivacyInfo.xcprivacy` olarak uretilir.
       // Bagimliliklarin kendi bildirimleri de (React Native, expo-*) pakete eklenir; burada uygulamanin
@@ -104,6 +110,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     android: {
       package: bundleId,
+      intentFilters: [
+        {
+          action: 'VIEW',
+          autoVerify: true,
+          data: [{ scheme: 'https', host: webAlani, pathPrefix: DAVET_YOL_ONEKI }],
+          category: ['BROWSABLE', 'DEFAULT'],
+        },
+      ],
       adaptiveIcon: {
         foregroundImage: './assets/ikon-on.png',
         backgroundColor: arkaPlan,
