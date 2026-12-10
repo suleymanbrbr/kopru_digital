@@ -83,13 +83,11 @@ export function karakterIcerigi(veri: KatmanVerisi, g: BelgeGirdisi): string {
     );
   const sahnesiz = !kodlar.some((c) => veri.kozmetik[c]?.yuva === 'arka_plan');
   const ruh =
-    g.ruhHali && g.ruhHali in veri.ruhHali ? (veri.ruhHali[g.ruhHali as IfadeRuhHali][anahtar] ?? '') : '';
+    g.ruhHali && g.ruhHali in veri.ruhHali
+      ? (veri.ruhHali[g.ruhHali as IfadeRuhHali][anahtar] ?? '')
+      : '';
 
-  return [
-    sahnesiz ? veri.plaka[g.tur] : '',
-    ...arka.map(parca),
-    govde,
-    ruh,
-    ...on.map(parca),
-  ].join('');
+  return [sahnesiz ? veri.plaka[g.tur] : '', ...arka.map(parca), govde, ruh, ...on.map(parca)].join(
+    '',
+  );
 }

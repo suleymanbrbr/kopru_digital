@@ -1,10 +1,4 @@
-import {
-  companionEtiketi,
-  evrimGerekli,
-  riveGirdileri,
-  RIVE,
-  ruhHaliTetikleri,
-} from './girdiler';
+import { companionEtiketi, evrimGerekli, riveGirdileri, RIVE, ruhHaliTetikleri } from './girdiler';
 
 describe('Companion -> Rive girdileri', () => {
   it('props sozlesmedeki girdi adlarina eslenir', () => {

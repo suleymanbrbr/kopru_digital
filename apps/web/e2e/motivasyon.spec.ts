@@ -133,7 +133,10 @@ test.describe('ogrenci', () => {
     await expect(page.getByRole('button', { name: 'Kasket kostümünü çıkar' })).toBeVisible();
     // Kozmetik karakterin ustune SVG katmani olarak cizilir; erisilebilir ad takili olani soyler.
     await expect(page.getByTestId('kusanim-sapka')).toBeVisible();
-    await expect(page.getByTestId('kusanim-sapka')).toHaveAttribute('data-kozmetik', 'sapka_kasket');
+    await expect(page.getByTestId('kusanim-sapka')).toHaveAttribute(
+      'data-kozmetik',
+      'sapka_kasket',
+    );
     await expect(page.getByRole('img', { name: /aşama \d, takılı: .+/ }).first()).toBeVisible();
     await page.getByRole('button', { name: 'Kasket kostümünü çıkar' }).click();
     await expect(page.getByRole('button', { name: 'Kasket kostümünü giydir' })).toBeVisible();
