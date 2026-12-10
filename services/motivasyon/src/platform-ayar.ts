@@ -251,9 +251,9 @@ export function dogrula(
 /** Seviye hedefleri (duzenli-ogrenci tohumunda gun): ilk evrim, 3. asama, 4. asama, efsane. */
 export const SEVIYE_HEDEFLERI: readonly { seviye: number; gun: number; ad: string }[] = [
   { seviye: 5, gun: 7, ad: 'ilk evrim (seviye 5)' },
-  { seviye: 12, gun: 59, ad: '3. aşama (seviye 12)' },
-  { seviye: 25, gun: 134, ad: '4. aşama (seviye 25)' },
-  { seviye: 40, gun: 356, ad: 'efsane (seviye 40)' },
+  { seviye: 12, gun: 49, ad: '3. aşama (seviye 12)' },
+  { seviye: 25, gun: 133, ad: '4. aşama (seviye 25)' },
+  { seviye: 40, gun: 358, ad: 'efsane (seviye 40)' },
 ];
 export const HAFTALIK_SAPMA_ESIGI = 0.1;
 export const HEDEF_SAPMA_ESIGI = 0.25;

@@ -45,9 +45,9 @@ const kural = (d: PlatformAyarDegerleri, kod: string): PlatformKuralDegeri => {
 const seviyeler = new Map<number, number>([
   [3, 60],
   [5, 380],
-  [12, 3300],
-  [25, 7500],
-  [40, 20000],
+  [12, 2956],
+  [25, 8000],
+  [40, 21590],
 ]);
 
 describe('platform ayar dogrulamasi (saf)', () => {
