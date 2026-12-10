@@ -91,3 +91,51 @@
   stroke-dashoffset: 0;
   animation: kemer-ciz 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+
+/*
+ * Yol arkadasi (components/karakter.tsx, docs/adr/0011): hafif nefes ve sevinc ziplamasi. Yalniz
+ * `prefers-reduced-motion: no-preference` iken tanimlidir; azaltilmis harekette karakter statik kalir.
+ * Ayaklardan sabit (transform-origin altta) oldugu icin zeminden kopmaz.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes karakter-nefes {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.03);
+    }
+  }
+
+  @keyframes karakter-sevinc {
+    0%,
+    100% {
+      transform: translateY(0) scale(1, 1);
+    }
+    18% {
+      transform: translateY(0) scale(1.05, 0.94);
+    }
+    42% {
+      transform: translateY(-11%) scale(0.98, 1.04);
+    }
+    66% {
+      transform: translateY(0) scale(1.04, 0.95);
+    }
+    82% {
+      transform: translateY(-4%) scale(1, 1);
+    }
+  }
+
+  .karakter-hareket {
+    transform-origin: 50% 94%;
+  }
+
+  .karakter-hareket[data-nefes='true'] {
+    animation: karakter-nefes 4.4s ease-in-out infinite;
+  }
+
+  .karakter-hareket[data-sevinc='true'] {
+    animation: karakter-sevinc 0.85s ease-out 2;
+  }
+}

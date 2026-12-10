@@ -5,7 +5,7 @@ import globals from 'globals';
 
 export default [
   {
-    ignores: ['.next/**', 'next-env.d.ts', 'public/**', 'playwright-report/**', 'test-results/**'],
+    ignores: ['.next/**', 'next-env.d.ts', 'public/**', 'src/lib/karakter/katmanlar.generated.ts', 'playwright-report/**', 'test-results/**'],
   },
   ...createConfig({ rootDir: import.meta.dirname }),
   {

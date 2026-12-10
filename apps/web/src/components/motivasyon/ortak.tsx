@@ -1,9 +1,14 @@
 'use client';
 
-import { t, type MessageKey } from '@kopru/i18n';
+import { t } from '@kopru/i18n';
 import type { ReactNode } from 'react';
 
-import { Karakter, type KarakterAsamasi, type KarakterTuru } from '@/components/karakter';
+import {
+  Karakter,
+  type KarakterAsamasi,
+  type KarakterRuhHali,
+  type KarakterTuru,
+} from '@/components/karakter';
 import { cn } from '@/lib/cn';
 
 /**
@@ -60,7 +65,10 @@ export function karakterAsamasi(asama: number): KarakterAsamasi {
   return Math.min(5, Math.max(1, Math.round(asama))) as KarakterAsamasi;
 }
 
-/** Sunucudan gelen karakter (tur kodu + asama) icin yer tutucu cizim. */
+/**
+ * Sunucudan gelen karakter (tur kodu + asama) icin cizim; kuşanılan kozmetikler karakterin ustune
+ * SVG katmani olarak cizilir. `adlar` (kozmetik kodu -> Turkce ad) yalniz erisilebilir ad icindir.
+ */
 export function KarakterGorseli({
   turKodu,
   asama,
@@ -68,36 +76,32 @@ export function KarakterGorseli({
   oncelikli,
   kusanilanlar,
   adlar,
+  ruhHali,
+  canli,
 }: {
   turKodu: string;
   asama: number;
   boyut?: number;
   oncelikli?: boolean;
   kusanilanlar?: readonly { slot: string; kozmetik_kodu: string }[];
-  /** Kozmetik kodu -> Turkce ad (yoksa yuva adi gosterilir). */
+  /** Kozmetik kodu -> Turkce ad. */
   adlar?: Readonly<Record<string, string>>;
+  ruhHali?: KarakterRuhHali;
+  canli?: boolean;
 }) {
+  const kozmetikAdlari = (kusanilanlar ?? [])
+    .map((k) => adlar?.[k.kozmetik_kodu])
+    .filter((a): a is string => !!a);
   return (
-    <span className="relative inline-block">
-      <Karakter
-        tur={karakterTuru(turKodu)}
-        asama={karakterAsamasi(asama)}
-        boyut={boyut}
-        {...(oncelikli ? { oncelikli } : {})}
-      />
-      {kusanilanlar && kusanilanlar.length > 0 ? (
-        <span className="absolute -bottom-1 left-1/2 flex -translate-x-1/2 gap-1" aria-hidden>
-          {kusanilanlar.map((k) => (
-            <span
-              key={k.slot}
-              data-testid={`kusanim-${k.slot}`}
-              className="rounded-full bg-yuzey px-1.5 py-0.5 text-[0.6875rem] font-medium text-metin-ikincil ring-1 ring-kenar"
-            >
-              {adlar?.[k.kozmetik_kodu] ?? t(`motivasyon.kozmetik.slot.${k.slot}` as MessageKey)}
-            </span>
-          ))}
-        </span>
-      ) : null}
-    </span>
+    <Karakter
+      tur={karakterTuru(turKodu)}
+      asama={karakterAsamasi(asama)}
+      boyut={boyut}
+      {...(oncelikli ? { oncelikli } : {})}
+      {...(ruhHali ? { ruhHali } : {})}
+      {...(canli ? { canli } : {})}
+      kusanilan={(kusanilanlar ?? []).map((k) => ({ slot: k.slot, kod: k.kozmetik_kodu }))}
+      kozmetikAdlari={kozmetikAdlari}
+    />
   );
 }
