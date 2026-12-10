@@ -143,6 +143,7 @@ function EvrimSahnesi({
             seviye={olay.durum.seviye}
             beceriler={becerilerNesnesi(olay.durum)}
             ruhHali={yeni ? 'kutlama' : 'normal'}
+            kusanilan={k.kusanilanlar.map((x) => ({ slot: x.slot, kod: x.kozmetik_kodu }))}
             ad={k.ad}
             boyut={260}
           />

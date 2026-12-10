@@ -5,7 +5,7 @@ import globals from 'globals';
 
 export default defineConfig(
   {
-    ignores: ['.expo/**', 'ios/**', 'android/**', 'dist/**', 'src/karakter/gorseller.generated.ts'],
+    ignores: ['.expo/**', 'ios/**', 'android/**', 'dist/**', 'src/karakter/katmanlar.generated.ts'],
   },
   ...createConfig({ rootDir: import.meta.dirname }),
   {

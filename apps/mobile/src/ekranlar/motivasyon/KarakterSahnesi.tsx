@@ -64,8 +64,9 @@ interface Props {
 }
 
 /**
- * Karakter sahnesi: tur + asama + ruh hali + kuşanılan kozmetikler. Yer tutucu SVG kozmetikleri
- * cizmez; kuşanılanlar etiket olarak altta listelenir ve Rive girdisine sayisal gecer.
+ * Karakter sahnesi: tur + asama + ruh hali + kuşanılan kozmetikler. Kuşanılanlar SVG katmani olarak
+ * karakterin ustune cizilir (docs/adr/0011); altta ad etiketleri de listelenir (renk/cizim tek sinyal
+ * degildir) ve Faz 2 Rive girdisine sayisal gecer.
  */
 export function KarakterSahnesi({
   durum,
@@ -90,6 +91,8 @@ export function KarakterSahnesi({
         beceriler={g.beceriler}
         ruhHali={g.ruhHali}
         kozmetik={kozmetikGirdileri(kusan, kozmetikler)}
+        kusanilan={g.kusanilan}
+        kozmetikAdlari={adlar.map((z) => z.ad)}
         ad={g.ad}
         boyut={boyut}
       />

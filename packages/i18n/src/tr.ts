@@ -982,6 +982,7 @@ export const tr = {
     dinamo: 'Dinamo',
     sedir: 'Sedir',
     gorselAlt: '{ad}, aşama {asama}',
+    gorselAltKozmetik: '{ad}, aşama {asama}, takılı: {liste}',
   },
   yerTutucu: {
     baslik: 'Bu bölüm hazırlanıyor',
@@ -5304,6 +5305,7 @@ export const tr = {
         kutlama: 'kutluyor',
       },
       etiket: 'Yol arkadaşın {ad}, {asama}. evre, {ruhHali}',
+      etiketKozmetik: 'Yol arkadaşın {ad}, {asama}. evre, {ruhHali}. Takılı: {liste}',
       beceri: {
         sayisal: 'Sayısal',
         sozel: 'Sözel',

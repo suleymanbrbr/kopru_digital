@@ -19,7 +19,8 @@ packages/api-client/openapi
 apps/mobile/ios
 apps/mobile/android
 apps/mobile/.expo
-apps/mobile/src/karakter/gorseller.generated.ts
+apps/mobile/src/karakter/katmanlar.generated.ts
+apps/web/src/lib/karakter/katmanlar.generated.ts
 apps/mobile/expo-env.d.ts
 .claude
 

@@ -163,6 +163,7 @@ export function Odaklan() {
       seviye={k.seviye}
       beceriler={k.beceriler}
       ruhHali={k.ruhHali}
+      kusanilan={k.kusanilan}
       ad={k.ad}
       boyut={calisiyor ? 200 : 160}
     />
