@@ -113,19 +113,28 @@ interface ModulSinirlari {
   gruplar: Set<string>;
 }
 
-/** Kademe/grup duzeyi modul kapatma: ADR 0004; ogrenci kurali yazma yollariyla (deneme-deposu) ayni. */
+type Adaylar = readonly { id: string; kademe_id: string | null }[];
+
+/** Kapsamdaki ogrenciler ve kademeleri (modul sinirlarinin adaylari). */
+const kapsamAdaylari = (tx: Tx, y: YetkiBaglami): Promise<Adaylar> =>
+  tx.execute<{ id: string; kademe_id: string | null }>(
+    sql`select id, kademe_id from hesap.uyelikler where id in ${kapsamdakiOgrenciler(tx, y)}`,
+  );
+
+/**
+ * Kademe/grup duzeyi modul kapatma: ADR 0004; ogrenci kurali yazma yollariyla (deneme-deposu) ayni.
+ * `adaylar` verilirse (ozet ucu uc modul icin bir kez okur) yeniden okunmaz.
+ */
 async function modulSinirlari(
   tx: Tx,
   y: YetkiBaglami,
   modul: ModulKodu,
   acik: boolean,
+  adaylar?: Adaylar,
 ): Promise<ModulSinirlari> {
   if (!acik) return { ogrenciler: new Set(), gruplar: new Set() };
-  const adaylar = await tx.execute<{ id: string; kademe_id: string | null }>(
-    sql`select id, kademe_id from hesap.uyelikler where id in ${kapsamdakiOgrenciler(tx, y)}`,
-  );
   const [ogrenciler, gruplar] = await Promise.all([
-    ogrencilerIcinModulKapali(tx, y.kurumId, adaylar, modul),
+    ogrencilerIcinModulKapali(tx, y.kurumId, adaylar ?? (await kapsamAdaylari(tx, y)), modul),
     kapaliGruplariBul(tx, y.kurumId, modul),
   ]);
   return { ogrenciler, gruplar };
@@ -143,10 +152,11 @@ export async function ogrenmeRaporOzeti(
     modulAcikMi(tx, y.kurumId, 'haftalik_plan'),
     modulAcikMi(tx, y.kurumId, 'soru_sor'),
   ]);
+  const adaylar = odevAcik || planAcik || soruAcik ? await kapsamAdaylari(tx, y) : [];
   const [odevSinir, planSinir, soruSinir] = await Promise.all([
-    modulSinirlari(tx, y, 'odev', odevAcik),
-    modulSinirlari(tx, y, 'haftalik_plan', planAcik),
-    modulSinirlari(tx, y, 'soru_sor', soruAcik),
+    modulSinirlari(tx, y, 'odev', odevAcik, adaylar),
+    modulSinirlari(tx, y, 'haftalik_plan', planAcik, adaylar),
+    modulSinirlari(tx, y, 'soru_sor', soruAcik, adaylar),
   ]);
 
   const odev = odevAcik

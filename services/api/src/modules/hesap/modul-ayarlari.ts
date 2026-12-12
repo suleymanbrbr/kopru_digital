@@ -51,8 +51,10 @@ export async function modulDurumlari(
 
 /**
  * Modul grup duzeyinde (kademe ve kurum duzeyi dahil, ADR 0004) kapali olan gruplar. `grupIdleri`
- * verilmezse kurumun tum gruplari (arsivlenmisler dahil) taranir. Cozum grup basina bir kez yapilir.
- * Rapor ve gosterge uclari kapali grubun verisini disarida birakmak icin kullanir.
+ * verilmezse kurumun tum gruplari (arsivlenmisler dahil) taranir. Tum gruplar tek sorguda, grup basina
+ * `hesap.modul_acik_mi` ile cozulur (tekil `modulAcikMi` ile ayni sonuc; grup basina ayri sorgu, 50 gruplu
+ * kurumda raporu yuzlerce gidis-donuse boguyordu). Rapor ve gosterge uclari kapali grubun verisini disarida
+ * birakmak icin kullanir.
  */
 export async function kapaliGruplariBul(
   tx: Tx,
@@ -60,18 +62,45 @@ export async function kapaliGruplariBul(
   modul: ModulKodu,
   grupIdleri?: readonly string[],
 ): Promise<Set<string>> {
-  const adaylar =
-    grupIdleri ??
-    (
-      await tx.execute<{ id: string }>(
-        sql`select id from hesap.gruplar where kurum_id = ${kurumId}::uuid`,
-      )
-    ).map((g) => g.id);
-  const kapali = new Set<string>();
-  for (const g of new Set(adaylar)) {
-    if (!(await modulAcikMi(tx, kurumId, modul, { grupId: g }))) kapali.add(g);
-  }
-  return kapali;
+  if (grupIdleri) return kapaliBaglamlar(tx, kurumId, modul, 'grup', grupIdleri);
+  const rows = await tx.execute<{ id: string }>(
+    sql`select g.id from hesap.gruplar g
+        where g.kurum_id = ${kurumId}::uuid
+          and hesap.modul_acik_mi(${kurumId}::uuid, ${modul}, null, g.id) is false`,
+  );
+  return new Set(rows.map((r) => r.id));
+}
+
+/** Modulun kademe duzeyinde (kurum duzeyi dahil) kapali oldugu kademeler; tek sorgu. */
+export function kapaliKademeleriBul(
+  tx: Tx,
+  kurumId: string,
+  modul: ModulKodu,
+  kademeIdleri: readonly string[],
+): Promise<Set<string>> {
+  return kapaliBaglamlar(tx, kurumId, modul, 'kademe', kademeIdleri);
+}
+
+async function kapaliBaglamlar(
+  tx: Tx,
+  kurumId: string,
+  modul: ModulKodu,
+  tur: 'kademe' | 'grup',
+  idler: readonly string[],
+): Promise<Set<string>> {
+  const tekil = [...new Set(idler)];
+  if (tekil.length === 0) return new Set();
+  const degerler = sql.join(
+    tekil.map((id) => sql`(${id}::uuid)`),
+    sql`, `,
+  );
+  const kademe = tur === 'kademe' ? sql`b.id` : sql`null::uuid`;
+  const grup = tur === 'grup' ? sql`b.id` : sql`null::uuid`;
+  const rows = await tx.execute<{ id: string }>(
+    sql`select b.id from (values ${degerler}) as b(id)
+        where hesap.modul_acik_mi(${kurumId}::uuid, ${modul}, ${kademe}, ${grup}) is false`,
+  );
+  return new Set(rows.map((r) => r.id));
 }
 
 /** `kolon not in (kimlikler)` (uuid); kume bossa her satiri kabul eden kosul. */

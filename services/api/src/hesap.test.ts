@@ -6,7 +6,7 @@ import { uuidv7 } from 'uuidv7';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { kurumlar } from './db/schema.js';
-import { modulAcikMi } from './modules/hesap/index.js';
+import { kapaliGruplariBul, kapaliKademeleriBul, modulAcikMi } from './modules/hesap/index.js';
 import { withSistem } from './sistem/with-sistem.js';
 import {
   bearer,
@@ -493,6 +493,35 @@ describe.skipIf(dbYok())('hesap: KVKK, kurum, uyelik, modul, izin, outbox', () =
       await yaz('haftalik_plan', 'kademe', k1, false);
       await yaz('haftalik_plan', 'kurum', undefined, true);
       expect(await etkin('haftalik_plan', k1)).toBe(false);
+    });
+
+    it('toplu cozum (kapali grup/kademe kumeleri) tekil modulAcikMi ile ayni', async () => {
+      const { k, k1, k2, g1, g2, yaz, etkin } = await hazirla();
+      await yaz('odev', 'kademe', k1, false); // g1 kademeden kapali
+      await yaz('soru_sor', 'grup', g2, false); // yalniz g2
+      await yaz('finans', 'kurum', undefined, false); // her yer
+      const toplu = (modul: 'odev' | 'soru_sor' | 'finans' | 'deneme') =>
+        withTenant(appDb, { kurumId: k.kurumId, kullaniciId: k.kullaniciId }, async (tx) => ({
+          tum: await kapaliGruplariBul(tx, k.kurumId, modul),
+          verilen: await kapaliGruplariBul(tx, k.kurumId, modul, [g1, g2, g1]),
+          kademeler: await kapaliKademeleriBul(tx, k.kurumId, modul, [k1, k2]),
+          bos: await kapaliKademeleriBul(tx, k.kurumId, modul, []),
+        }));
+      for (const modul of ['odev', 'soru_sor', 'finans', 'deneme'] as const) {
+        const tekilGrup = new Set<string>();
+        for (const g of [g1, g2]) if (!(await etkin(modul, undefined, g))) tekilGrup.add(g);
+        const tekilKademe = new Set<string>();
+        for (const kd of [k1, k2]) if (!(await etkin(modul, kd))) tekilKademe.add(kd);
+        const t = await toplu(modul);
+        expect(t.verilen, modul).toEqual(tekilGrup);
+        expect(new Set([...t.tum].filter((g) => g === g1 || g === g2)), modul).toEqual(tekilGrup);
+        expect(t.kademeler, modul).toEqual(tekilKademe);
+        expect(t.bos.size).toBe(0);
+      }
+      expect((await toplu('odev')).verilen).toEqual(new Set([g1]));
+      expect((await toplu('soru_sor')).verilen).toEqual(new Set([g2]));
+      expect((await toplu('finans')).kademeler).toEqual(new Set([k1, k2]));
+      expect((await toplu('deneme')).verilen.size).toBe(0);
     });
 
     it('baska kurumun kademesi/grubu 404; modul kapaliyken ilgili izin 403 modul_kapali (izinden once)', async () => {
