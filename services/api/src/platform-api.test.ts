@@ -350,7 +350,8 @@ describe.skipIf(dbYok())('platform yönetimi çekirdeği (/platform/*)', () => {
         await s.service.stop();
         await iz2.temizle();
       }
-    });
+      // Ayri veritabani kurulumu (goc dahil) CI'da 15 sn varsayilanini asabiliyor.
+    }, 60_000);
 
     it('geçersiz CIDR açılışta reddedilir', () => {
       expect(() => testServisi({ PLATFORM_IP_IZINLI: '0.0.0.0/0' }, iz.urls)).toThrow(

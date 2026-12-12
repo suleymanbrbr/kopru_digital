@@ -11,26 +11,37 @@ import {
   OTURUM_SAKLAMA_GUN,
   kimlikKayitlariniTemizle,
 } from './sistem/kimlik-temizlik.js';
-import { dbYok, otpIleGiris, testDb, testServisi } from './test/yardimcilar.js';
+import {
+  dbYok,
+  izoleVeritabani,
+  otpIleGiris,
+  testServisi,
+  type TestServisi,
+} from './test/yardimcilar.js';
 
 /** S1-14: `hesap.otp_istekleri` ve benzeri biriken kimlik tablolarinin gunluk temizligi. */
 describe.skipIf(dbYok())('kimlik kayitlari temizligi', () => {
-  const urls = testDb();
-  const t = testServisi({ RATE_LIMIT_MAX: '100000' });
+  // Ayri veritabani: ortak test veritabaninda paralel testlerin OTP akisi (Better Auth) suresi dolmus
+  // dogrulama kayitlarini toptan siler ve bu testin "suresi dolmus ama saklama penceresinde" satirini
+  // yarisarak goturuyordu.
+  let iz: Awaited<ReturnType<typeof izoleVeritabani>>;
+  let t: TestServisi;
   let sistem: postgres.Sql;
   let sistemDb: Database;
   const sonek = randomUUID().slice(0, 8);
 
-  beforeAll(() => {
-    if (!urls) return;
-    sistem = postgres(urls.sistemUrl, { max: 3, onnotice: () => undefined });
-    sistemDb = createDb({ url: urls.sistemUrl, max: 4 });
-  });
+  beforeAll(async () => {
+    iz = await izoleVeritabani();
+    t = testServisi({ RATE_LIMIT_MAX: '100000' }, iz.urls);
+    sistem = postgres(iz.urls.sistemUrl, { max: 3, onnotice: () => undefined });
+    sistemDb = createDb({ url: iz.urls.sistemUrl, max: 4 });
+  }, 60_000);
   afterAll(async () => {
     await sistemDb.close();
     await t.service.stop();
     await sistem.end();
-  });
+    await iz.temizle();
+  }, 60_000);
 
   const saat = (n: number) => `${String(n)} hours`;
 
