@@ -1,35 +1,42 @@
 /**
- * Seviye egrisi (docs/schema/motivasyon.md "Seviye egrisi"). Migration'daki `motivasyon.seviyeler` tohumu bu
- * fonksiyonla uretilmis degerlerdir (`seviye-egrisi.test.ts` tohumun bu fonksiyonla ayni oldugunu denetler);
- * canlida degerler tabloda degistirilebilir, bu dosya yalniz tohumun ve hedef denetiminin kaynagidir.
+ * Seviye egrisi (docs/schema/motivasyon.md "Seviye egrisi"). Migration'daki `motivasyon.seviyeler` degerleri bu
+ * fonksiyonla uretilmistir (`seviye-egrisi.test.ts` tabloyu bu fonksiyonla karsilastirir); canlida degerler
+ * tabloda degistirilebilir, bu dosya tohumun ve hedef denetiminin kaynagidir.
  *
  * Hedefler (ozellik sartnamesi "XP ve seviye"): ilk gun seviye 3, ilk hafta seviye 5 (ilk evrim), duzenli
- * calisanda ~2 ayda seviye 12, ~4,5 ayda seviye 25, bir yilda seviye 40. Sabit gunluk hiz altinda bu
- * noktalar tek bir duzgun (maliyeti hep artan) egriye oturmaz; bu yuzden capa noktalarindan gecen, her
- * aralikta maliyeti artan parcali bir egri secildi (seviye 12'den sonra kisa bir "evrim sonrasi" ucuzlugu
- * vardir; ayrinti docs/schema/motivasyon.md).
+ * calisanda ~2 ayda seviye 12, ~4,5 ayda seviye 25, bir yilda seviye 40.
+ *
+ * Egri SEVIYE BASI MALIYETLE tanimlanir ve maliyet KESIN ARTAN'dir (hicbir seviye bir oncekinden ucuz degil;
+ * onceki parcali egride seviye 12'de maliyet dusuyordu). Sabit gunluk hizda bes hedefin hepsi kesin artan tek
+ * bir maliyet dizisine tam oturmaz; secilen biçim:
+ *   - 1..4: elle (20, 40, 110, 210): ilk gun seviye 3, ilk hafta seviye 5;
+ *   - 5..24: cok yavas artan duz bant (362 XP'den, seviye basina +2): seviye 25 tam 8.000 XP, seviye 12 ~49. gun;
+ *   - 25..39: 430 XP'den seviye basina +68: seviye 40 ~357. gun;
+ *   - 40..59: her seviye bir oncekinin %4 fazlasi (efsane sonrasi uzun kuyruk).
+ * Seviye 12 hedefi ~60. gunden ~49. gune kayar (artan maliyet kisitinin bedeli; ayrinti docs/schema/motivasyon.md).
  */
 
 export const SEVIYE_SINIRI = 60;
 
-/** [seviye, gereken toplam XP]. 1..5 elle (ilk gun ve ilk hafta hedefleri), sonrasi hedef gunlerden. */
-export const SEVIYE_CAPALARI: readonly (readonly [number, number])[] = [
-  [1, 0],
-  [2, 20],
-  [3, 60],
-  [4, 170],
-  [5, 380],
-  [12, 3300],
-  [25, 7500],
-  [40, 20000],
-];
+/** Seviye 1..4'ten bir sonrakine gecis maliyetleri (ilk gun ve ilk hafta hedefleri icin elle). */
+const ILK_MALIYETLER: readonly number[] = [20, 40, 110, 210];
+/** 5..24: ilk maliyet ve seviye basina artis. */
+const DUZ_BANT = { ilk: 362, artis: 2 } as const;
+/** 25..39 */
+const YUKSELIS_BANDI = { ilk: 430, artis: 68 } as const;
+/** 40..59: bir onceki maliyetin bu kati. */
+const SONRASI_CARPAN = 1.04;
 
-/** Aralik ici maliyet artisi: `T(n) = T0 + dT * ((n - n0) / (n1 - n0)) ** US`. */
-const ARALIK_US = 1.15;
-/** Seviye 40'tan sonra (41..60) her seviyenin maliyeti bir oncekinin bu kati. */
-const SONRASI_CARPAN = 1.06;
-
-const yuvarla10 = (n: number) => Math.round(n / 10) * 10;
+/** `maliyet[n - 1]`: `n`. seviyeden `n+1`'e gecis maliyeti (1 <= n < SEVIYE_SINIRI). */
+export function seviyeMaliyetleri(): number[] {
+  const m: number[] = [...ILK_MALIYETLER];
+  for (let n = 5; n < SEVIYE_SINIRI; n++) {
+    if (n <= 24) m.push(DUZ_BANT.ilk + DUZ_BANT.artis * (n - 5));
+    else if (n <= 39) m.push(YUKSELIS_BANDI.ilk + YUKSELIS_BANDI.artis * (n - 25));
+    else m.push(Math.floor((m[n - 2] ?? 0) * SONRASI_CARPAN));
+  }
+  return m;
+}
 
 export interface SeviyeSatiri {
   seviye: number;
@@ -37,25 +44,15 @@ export interface SeviyeSatiri {
 }
 
 export function seviyeEgrisi(): SeviyeSatiri[] {
-  const toplam = new Map<number, number>(SEVIYE_CAPALARI);
-  for (const [i, [n0, t0]] of SEVIYE_CAPALARI.entries()) {
-    const sonraki = SEVIYE_CAPALARI[i + 1];
-    if (!sonraki) break;
-    const [n1, t1] = sonraki;
-    for (let n = n0 + 1; n < n1; n++) {
-      if (n0 < 5) continue; // 1..5 capalari elle verildi
-      toplam.set(n, yuvarla10(t0 + (t1 - t0) * ((n - n0) / (n1 - n0)) ** ARALIK_US));
-    }
+  const maliyet = seviyeMaliyetleri();
+  const egri: SeviyeSatiri[] = [{ seviye: 1, gereken_toplam_xp: 0 }];
+  for (let n = 2; n <= SEVIYE_SINIRI; n++) {
+    egri.push({
+      seviye: n,
+      gereken_toplam_xp: (egri[n - 2]?.gereken_toplam_xp ?? 0) + (maliyet[n - 2] ?? 0),
+    });
   }
-  let maliyet = (toplam.get(40) ?? 0) - (toplam.get(39) ?? 0);
-  for (let n = 41; n <= SEVIYE_SINIRI; n++) {
-    maliyet = yuvarla10(maliyet * SONRASI_CARPAN);
-    toplam.set(n, (toplam.get(n - 1) ?? 0) + maliyet);
-  }
-  return Array.from({ length: SEVIYE_SINIRI }, (_, i) => ({
-    seviye: i + 1,
-    gereken_toplam_xp: toplam.get(i + 1) ?? 0,
-  }));
+  return egri;
 }
 
 /** Toplam XP'nin ulastirdigi en yuksek seviye. */
