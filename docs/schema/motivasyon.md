@@ -92,7 +92,7 @@ Yapılandırma değişikliklerinin günlüğü (yalnızca ekleme, kiracısız, R
 
 ### `motivasyon.seviyeler`
 
-Seviye eşikleri. Sütunlar: `seviye int PK`, `gereken_toplam_xp bigint NOT NULL UNIQUE`, `ad text NULL`. CHECK `seviye >= 1`, `gereken_toplam_xp >= 0`; seviye 1 = 0 XP; `gereken_toplam_xp` seviye ile kesin artan. **Tohum 1..60 ve `50·(n−1)²` değil**: şartnamenin hedeflerine oturan parçalı eğri (aşağıda "Seviye eğrisi"). Ayar tablosudur, platform yöneticisi değiştirir.
+Seviye eşikleri. Sütunlar: `seviye int PK`, `gereken_toplam_xp bigint NOT NULL UNIQUE`, `ad text NULL`. CHECK `seviye >= 1`, `gereken_toplam_xp >= 0`; seviye 1 = 0 XP; `gereken_toplam_xp` seviye ile kesin artan. **Tohum 1..60 ve `50·(n−1)²` değil**: şartnamenin hedeflerine oturan, seviye başı maliyeti kesin artan eğri (aşağıda "Seviye eğrisi"; göç 0011). Ayar tablosudur, platform yöneticisi değiştirir.
 
 ### `motivasyon.rozet_tanimlari`
 
@@ -116,7 +116,7 @@ Hangi branşta kazanılan XP hangi beceriyi besler. `brans_kodu text PK` (`ortak
 
 ### `motivasyon.kozmetik_tanimlari`
 
-`kod text UNIQUE`, `slot text NOT NULL` (CHECK `IN ('sapka','gozluk','aksesuar','arka_plan','cerceve')`), `ad`, `nadirlik text` (`yaygin`,`nadir`,`efsanevi`), `acilma_kosulu jsonb NOT NULL` (`{"rozet":"kod"}` veya `{"seviye":10}` veya `{"seri":30}`), `aktif boolean`.
+`kod text UNIQUE`, `slot text NOT NULL` (CHECK `IN ('sapka','gozluk','aksesuar','arka_plan','cerceve')`), `ad`, `aciklama text NOT NULL` (göç 0011; en çok 160 karakter, kostüm dolabında gösterilecek kısa tanım), `nadirlik text` (`yaygin`,`nadir`,`efsanevi`), `acilma_kosulu jsonb NOT NULL` (`{"rozet":"kod"}` veya `{"seviye":10}` veya `{"seri":30}`), `aktif boolean`. Gerçek içerik: aşağıda "İçerik kararları".
 
 ## Öğrenci durumu
 
@@ -377,7 +377,7 @@ Her tüketici `ortak.processed_events` ile idempotent çalışır ([ADR 0002](..
 
 ## Açık sorular (bu servis)
 
-- Rozet listesi ve kozmetik tanımları yer tutucudur (ad, açıklama, eşik); ürün/tasarım onayı bekler.
+- Rozet adları, açıklamaları, eşikleri ve kozmetik tanımları gerçek içeriğe çevrildi (göç 0011). Proje sahibi bu içerik kararlarını Claude'a bıraktı (2026-12-09); ileride değiştirilebilir (aşağıda "İçerik kararları").
 - `haftanin_yildizi.ogretmen_haftalik_limit` varsayılanı (3) ürün onayı bekler (orkestratör kararı: 3 kalsın).
 - Net artışı referansı: öğrencinin aynı sınav türündeki önceki 3 denemesinin ortalaması ve 50 XP sınırı yalnızca net artışı bonusu için varsayıldı (toplam deneme XP'si en çok 60).
 - `oyunlastirma.oku` izni öğretmene verilmedi (izin sözlüğü sürüm 7); öğretmen özeti şimdilik uçta rol + atama kapsamıyla açılıyor. Sözlüğe `ogretmen: oyunlastirma.oku = grup` eklenip sürüm artırılmalı.
@@ -389,34 +389,112 @@ Bu bölüm şemadan **bilinçli sapmaları** ve orkestratör/uygulama kararları
 
 ### Seviye eğrisi (tohum 1..60)
 
-Üretici: `services/motivasyon/src/seviye-egrisi.ts` (`pnpm --filter @kopru/motivasyon egri` tabloyu yazdırır); testler tohumun fonksiyonla aynı olduğunu ve hedefleri denetler. Şemadaki `50·(n−1)²` hedefleri tutmuyordu: seviye 5 için 800 XP (haftalık ~393 XP ile ~14 gün), seviye 12 için 6.050 XP (~108 gün), seviye 40 için 76.050 XP (~7 yıl).
+Üretici: `services/motivasyon/src/seviye-egrisi.ts` (`pnpm --filter @kopru/motivasyon egri` tabloyu yazdırır); testler tablonun fonksiyonla aynı olduğunu, seviye başı maliyetin **kesin artan** olduğunu ve hedefleri denetler. Şemadaki `50·(n−1)²` hedefleri tutmuyordu: seviye 5 için 800 XP (haftalık ~393 XP ile ~14 gün), seviye 12 için 6.050 XP (~108 gün), seviye 40 için 76.050 XP (~7 yıl).
 
-**"Düzenli çalışan öğrenci" varsayımları** (`services/motivasyon/src/duzenli-ogrenci.ts`, XP değerleri `xp_kurallari` tohumundan): haftada 3 ders (yoklama 20 + geri bildirim 2), 2 ödev (zamanında teslim 15 + onay 10), 5 gün × 3 plan görevi (5 XP, günlük tavan 40 altında), 5 gün × 30 dk odak (1 XP/dk, tavan 120 altında), 4 gün × (1 soru sorma 3 + 1 "anladım" 5), haftada 2 ders kaydı (5), iki haftada bir deneme (10 + ortalama 2 net artışı × 5). **Haftalık 393 XP, günlük ortalama ~56 XP**; ders gününde ilk gün XP'si 75 (20+2+15+30+8). **Günlük soru takibi eklenince (migration 0008, güncel model):** 5 gün × 3 günlük soru kaydı (her biri en az 5 soru, 2 XP, günlük tavan 10 altında → 6 XP/gün) eklenir: **haftalık 423 XP, günlük ortalama ~60 XP**, ilk gün XP'si 81 (75 + 6). Haftalık artış %7,6'dır (platform uyarı eşiği %10'un altında); seviye hedef günleri %25 sınırı içinde kalır (seviye eğrisi değişmedi). Günlük 300 genel tavanı bu modelin çok üstündedir.
+**"Düzenli çalışan öğrenci" varsayımları** (`services/motivasyon/src/duzenli-ogrenci.ts`, XP değerleri `xp_kurallari` tohumundan): haftada 3 ders (yoklama 20 + geri bildirim 2), 2 ödev (zamanında teslim 15 + onay 10), 5 gün × 3 plan görevi (5 XP, günlük tavan 40 altında), 5 gün × 30 dk odak (1 XP/dk, tavan 120 altında), 4 gün × (1 soru sorma 3 + 1 "anladım" 5), haftada 2 ders kaydı (5), iki haftada bir deneme (10 + ortalama 2 net artışı × 5), 5 gün × 3 günlük soru kaydı (2 XP, günlük tavan 10). **Haftalık 423 XP, günlük ortalama ~60,4 XP**, ilk gün XP'si 81. Günlük 300 genel tavanı bu modelin çok üstündedir.
 
-| Hedef               | Seviye | Toplam XP | Düzenli öğrencide gün     | Şartname hedefi          |
-| ------------------- | ------ | --------- | ------------------------- | ------------------------ |
-| İlk gün             | 3      | 60        | 1 (ilk gün XP'si 75)      | ilk gün 2 seviye         |
-| İlk evrim (aşama 2) | 5      | 380       | 7                         | ilk hafta                |
-| 3. aşama            | 12     | 3.300     | 59                        | ~2 ay                    |
-| 4. aşama            | 25     | 7.500     | 134                       | dönem sonu, ~4,5 ay      |
-| Efsane (aşama 5)    | 40     | 20.000    | 356                       | bir yıl                  |
-| Üst sınır           | 60     | 57.210    | 1019                      |                          |
+**Eğri (göç 0011).** Önceki parçalı eğride seviye 12'ye geçişte maliyet düşüyordu (11→12: 470 XP, 12→13: 220 XP). Yeni eğri seviye başı maliyetle tanımlanır ve **hiçbir seviye bir öncekinden ucuz değildir**:
 
-Çapa noktalarından aralık içinde `T0 + ΔT·((n−n0)/(n1−n0))^1,15` (maliyet aralık içinde artar); seviye 41–60 her seviye öncekinin %6 fazlası. **Sınırlama:** hedefler sabit günlük hızda tek bir düzgün (maliyeti hep artan) eğriye oturmaz; seviye 12'ye geçişte maliyet kısa süre düşer (11→12: 470 XP, 12→13: 220 XP; "evrim sonrası hızlı seviye"), 25→26'da yeniden artar. Eğri `seviyeler` tablosunda ayardır.
+| Seviyeler | Seviye başı maliyet (XP) |
+| --------- | ------------------------ |
+| 1→5       | elle: 20, 40, 110, 210   |
+| 5→25      | 362'den başlar, seviye başına +2 (en yavaş artan bant; 24→25: 400) |
+| 25→40     | 430'dan başlar, seviye başına +68 (39→40: 1.382) |
+| 40→60     | her seviye bir öncekinin %4 fazlası (efsane sonrası uzun kuyruk) |
 
-### Rozet listesi (33 rozet, 5 kategori × bronz/gümüş/altın)
+Hedef karşılaştırması (düzenli öğrenci, günlük 60,4 XP; "önceki" göç 0004–0010 tohumu):
 
-Her rozet bir sayaç eşiğidir. Gizli (`gizli=true`) olanlar kazanılana kadar listelenmez: `odak_altin`, `yildiz_*`.
+| Hedef               | Seviye | Toplam XP | Gün (yeni) | Gün (önceki eğri) | Şartname hedefi     | Sapma    |
+| ------------------- | ------ | --------- | ---------- | ----------------- | ------------------- | -------- |
+| İlk gün             | 3      | 60        | 1 (ilk gün XP'si 81) | 1       | ilk gün 2 seviye (→ seviye 3) | tutuyor  |
+| İlk evrim (aşama 2) | 5      | 380       | 7          | 7                 | ilk hafta           | tutuyor  |
+| 3. aşama            | 12     | 2.956     | 49         | 55                | ~2 ay (~60. gün)    | −11 gün (%18 erken) |
+| 4. aşama            | 25     | 8.000     | 133        | 125               | dönem sonu ~4,5 ay (135. gün) | −2 gün (%1) |
+| Efsane (aşama 5)    | 40     | 21.590    | 358        | 331               | bir yıl (365. gün)  | −7 gün (%2) |
+| Üst sınır           | 60     | 64.260    | 1.064      | 947               |                     |          |
 
-| Kategori      | Aileler (sayaç; bronz/gümüş/altın eşiği)                                                                                                                                                                | Sayacı güncelleyen                 |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| `devamlilik`  | `seri_*` (`en_uzun_seri`; 7/30/100), `aktif_gun_*` (`toplam_aktif_gun`; 10/50/150)                                                                                                                      | seri paketi                        |
-| `emek`        | `odev_*` (`toplam_odev_teslim`; 5/25/100), `odak_*` (`toplam_odak_dk`; 300/1500/6000), `soru_cozum_*` (`toplam_cozulen_soru` = ödevlerdeki `yapilan_soru_sayisi` toplamı; 100/500/2000)                  | XP tüketicisi (odak: odak paketi)  |
-| `gelisim`     | `net_*` (`net_artisi_deneme` = net artışı > 0 olan deneme sayısı; 1/5/15), `net_toplam_*` (`toplam_net_artisi` = artışların tam kısımlarının toplamı; 10/50/150)                                         | XP tüketicisi                      |
-| `merak`       | `merak_soru_*` (`toplam_soru`; 3/15/50), `merak_anladim_*` (`toplam_anladim`; 3/15/50), `merak_kayit_*` (`toplam_kayit_izleme`; 3/15/50)                                                                | XP tüketicisi                      |
-| `ozel`        | `yildiz_*` (`haftanin_yildizi`; 1/3/10)                                                                                                                                                                 | yıldız ucu                         |
+**Neden seviye 12 ~49. günde:** beş hedefi kesin artan tek maliyet dizisine sığdırmak matematiksel olarak mümkün değildir (5→12 aralığının ortalama maliyeti 12→25 aralığınınkinden büyük olmak zorunda kalırdı). Maliyet artış kısıtı altında seviye 12'nin en geç ulaşılabileceği nokta ~2.950–3.100 XP'dir (~49–51. gün); diğer iki hedef (25, 40) bunun karşılığında tam oturur. Seviye 12 yine "~2 ay"ın yakınındadır (7 hafta). Platform ayar uyarılarının referans günleri (`SEVIYE_HEDEFLERI`) yeni eğriye göre 7/49/133/357'dir.
 
-Ek sayaçlar: `toplam_yoklama` (rozeti yok; yoklama etkin duruma göre artar/azalır), `toplam_deneme`. Rozet bir kez kazanılır ve sayaç azalsa da geri alınmaz. Kozmetik tanımları (12 yer tutucu): `seri` 3/7/14/30/60/100/365, rozet (`odev_bronz`, `merak_soru_gumus`, `yildiz_bronz`), seviye 5 ve 10.
+**Mevcut öğrencilere etkisi.** `ogrenci_durumlari.seviye` saklanır ve yalnız yükselir (`seviyeKontrol`); göç 0011 bu sütuna ve XP'ye dokunmaz, **kimsenin seviyesi ya da karakter aşaması düşmez**. Eşikler 8–14 ve 29–34. seviyelerde düştüğü için (örn. seviye 12: 3.300 → 2.956) o seviyelere gelen öğrenciler daha erken atlar; 6–7, 15–28 ve 35–60. seviyelerde yükseldiği için (örn. seviye 25: 7.500 → 8.000, seviye 40: 20.000 → 21.590) o seviyelere sonradan gelenler biraz daha geç atlar. Saklı seviyesi yeni eşikten yüksek kalan öğrencide `seviye_baslangic_xp` toplam XP ile sınırlanır (ilerleme çubuğu negatif olmaz) ve çubuk bir sonraki eşiğe kadar dolar. Yeni eşik, saklı seviyenin altında kalan XP'yi yeniden hesaplayıp seviye düşürmez. Kozmetik koşulları değişti (aşağıda); yeni koşulu sağlayıp da kozmetiğe sahip olmayanlar sonraki seviye/rozet olayında açılır. Eşik değişiklikleri `yapilandirma_gecmisi`'ne (`tablo = 'seviyeler'`) yazılır.
+
+### İçerik kararları: rozetler, kozmetikler, karakter adı (göç 0011, 2026-12-09)
+
+**Karar sahibi:** proje sahibi bu içerik kararlarını Claude'a bıraktı (2026-12-09); ileride değiştirilebilir. Değerler tanım tablolarındadır (`rozet_tanimlari`, `kozmetik_tanimlari`, `seviyeler`); değişiklik yeni bir migration (ya da platform yöneticisi) ile yapılır ve her değişen satır `yapilandirma_gecmisi`'ne (`tablo`, `anahtar`, `once`, `sonra`, `neden`) yazılır. Göç 0011 yalnız ad, açıklama, eşik ve açılma koşulunu (kozmetiklerde ayrıca yeni `aciklama` sütununu) değiştirir; **kod, slot, kategori, kademe, nadirlik, sayaç kodu ve gizli bayrağı değişmez**, böylece kazanılmış rozetler ve kuşanılmış kozmetikler bozulmaz. Üslup: "sen" dili, olumlu ve cesaretlendirici; hiçbir rozet başkasıyla kıyaslamaz, kaçırılan güne ya da eksiğe değinmez (`docs/karakter/stil-rehberi.md`, şartname "Başkasıyla kıyaslayan rozet yok").
+
+#### Rozet listesi (33 rozet, 5 kategori × bronz/gümüş/altın)
+
+Her rozet bir sayaç eşiğidir. Gizli (`gizli=true`) olanlar kazanılana kadar listelenmez: `odak_altin`, `yildiz_*`. Eşikler "düzenli çalışan öğrenci" modeline (haftada 3 ders, 2 ödev, 5 gün × 30 dk odak, ~4 soru, 5 gün × ≥15 soru çözümü, 2 kayıt, iki haftada bir deneme) göre ayarlandı: bronz ~1–3 hafta, gümüş ~1–3 ay, altın ~6–12 ay. "Yaklaşık süre" bu modelin tahminidir.
+
+| Kod | Ad | Açıklama | Sayaç | Eşik | Yaklaşık süre |
+| --- | --- | --- | --- | --- | --- |
+| `seri_bronz` | Bir Hafta Üst Üste | 7 gün üst üste çalıştın. Düzenin oturmaya başladı. | `en_uzun_seri` | 7 | 1 hafta |
+| `seri_gumus` | Bir Ay Üst Üste | 30 gün üst üste çalıştın. Artık bu bir alışkanlık. | `en_uzun_seri` | 30 | 1 ay |
+| `seri_altin` | Yüz Günlük Yolculuk | 100 gün üst üste çalıştın. Bu kararlılık takdire değer. | `en_uzun_seri` | 100 | 3,5 ay |
+| `aktif_gun_bronz` | On Çalışma Günü | Toplam 10 gün çalıştın. Ara verdiğin günler bu sayıyı azaltmaz. | `toplam_aktif_gun` | 10 | 2 hafta |
+| `aktif_gun_gumus` | Elli Çalışma Günü | Toplam 50 gün çalıştın. Emeğin birikiyor. | `toplam_aktif_gun` | 50 | 10 hafta |
+| `aktif_gun_altin` | Bir Okul Yılı Emeği | Toplam 180 gün çalıştın; bir okul yılı kadar emek verdin. | `toplam_aktif_gun` | 180 | 36 hafta |
+| `odev_bronz` | İlk Ödevler | 5 ödev teslim ettin. Güzel bir başlangıç. | `toplam_odev_teslim` | 5 | 2,5 hafta |
+| `odev_gumus` | Ödev Düzeni | 25 ödev teslim ettin. Düzenli çalışıyorsun. | `toplam_odev_teslim` | 25 | 3 ay |
+| `odev_altin` | Ödev Ustası | 75 ödev teslim ettin. Sorumluluk almayı biliyorsun. | `toplam_odev_teslim` | 75 | 8,5 ay |
+| `odak_bronz` | Beş Saat Odak | Toplam 5 saat odaklandın. İlk adım atıldı. | `toplam_odak_dk` | 300 | 2 hafta |
+| `odak_gumus` | Yirmi Beş Saat Odak | Toplam 25 saat odaklandın. Dikkatin güçleniyor. | `toplam_odak_dk` | 1.500 | 10 hafta |
+| `odak_altin` (gizli) | Yüz Saat Odak | Toplam 100 saat odaklandın. Sabrın ve emeğin gerçekten etkileyici. | `toplam_odak_dk` | 6.000 | 40 hafta |
+| `soru_cozum_bronz` | İki Yüz Soru | 200 soru çözdün. Pratik yaptıkça güçleniyorsun. | `toplam_cozulen_soru` | 200 | 3 hafta |
+| `soru_cozum_gumus` | Bin Soru | 1.000 soru çözdün. Bol pratik, sağlam temel. | `toplam_cozulen_soru` | 1.000 | 3 ay |
+| `soru_cozum_altin` | Dört Bin Soru | 4.000 soru çözdün. Gerçek bir soru çözücüsün. | `toplam_cozulen_soru` | 4.000 | 12 ay |
+| `net_bronz` | İlk Adım Yukarı | Bir denemende önceki denemelerinden daha iyi yaptın. | `net_artisi_deneme` | 1 | 2–4 hafta |
+| `net_gumus` | Gelişen Denemeler | 4 denemede önceki denemelerinden daha iyi yaptın. | `net_artisi_deneme` | 4 | 3 ay |
+| `net_altin` | Sürekli Gelişim | 10 denemede önceki denemelerinden daha iyi yaptın. | `net_artisi_deneme` | 10 | 8 ay |
+| `net_toplam_bronz` | On Net Yukarı | Denemelerinde toplam 10 net artırdın. | `toplam_net_artisi` | 10 | 3 ay |
+| `net_toplam_gumus` | Otuz Net Yukarı | Denemelerinde toplam 30 net artırdın. | `toplam_net_artisi` | 30 | 8 ay |
+| `net_toplam_altin` | Altmış Net Yukarı | Denemelerinde toplam 60 net artırdın. Emeğin sayıya dönüştü. | `toplam_net_artisi` | 60 | 15 ay |
+| `merak_soru_bronz` | Meraklı | 3 soru sordun. Soru sormak öğrenmenin başlangıcıdır. | `toplam_soru` | 3 | 1 hafta |
+| `merak_soru_gumus` | Soru Avcısı | 20 soru sordun. Merakın seni ileri taşıyor. | `toplam_soru` | 20 | 5 hafta |
+| `merak_soru_altin` | Soru Ustası | 60 soru sordun. Merak ettikçe öğreniyorsun. | `toplam_soru` | 60 | 15 hafta |
+| `merak_anladim_bronz` | Anladım! | 3 soruyu "anladım" diyerek tamamladın. | `toplam_anladim` | 3 | 1 hafta |
+| `merak_anladim_gumus` | Bir Şey Öğrendim | 20 soruyu "anladım" diyerek tamamladın. | `toplam_anladim` | 20 | 5 hafta |
+| `merak_anladim_altin` | Taşlar Yerine Oturdu | 60 soruyu "anladım" diyerek tamamladın. | `toplam_anladim` | 60 | 15 hafta |
+| `merak_kayit_bronz` | Tekrar İzleyen | 3 ders kaydını izledin. | `toplam_kayit_izleme` | 3 | 1,5 hafta |
+| `merak_kayit_gumus` | Kayıt Takipçisi | 15 ders kaydını izledin. | `toplam_kayit_izleme` | 15 | 7,5 hafta |
+| `merak_kayit_altin` | Tekrar Ustası | 50 ders kaydını izledin. Tekrar, öğrenmenin anahtarı. | `toplam_kayit_izleme` | 50 | 25 hafta |
+| `yildiz_bronz` (gizli) | Haftanın Yıldızı | Öğretmenin seni haftanın yıldızı seçti. | `haftanin_yildizi` | 1 | öğretmene bağlı |
+| `yildiz_gumus` (gizli) | Üç Kez Yıldız | Öğretmenin seni 3 kez haftanın yıldızı seçti. | `haftanin_yildizi` | 3 | öğretmene bağlı |
+| `yildiz_altin` (gizli) | Parlayan Yıldız | Öğretmenin seni 10 kez haftanın yıldızı seçti. | `haftanin_yildizi` | 10 | öğretmene bağlı |
+
+Önceki yer tutucudan değişen eşikler: `aktif_gun_altin` 150 → 180 (bir okul yılı), `odev_altin` 100 → 75, `soru_cozum_*` 100/500/2.000 → 200/1.000/4.000 (sayaç ödev ve günlük soru kaydı sorularını sayar; düzenli öğrencide haftada ≥ 75 soru), `net_artisi_deneme` 1/5/15 → 1/4/10, `toplam_net_artisi` 10/50/150 → 10/30/60 (yalnız artışlar sayılır; iki haftada bir denemede 150 net bir yıla sığmazdı), `merak_soru_*` ve `merak_anladim_*` 3/15/50 → 3/20/60. Diğerleri aynı kaldı (seri 7/30/100, aktif gün 10/50, ödev 5/25, odak 300/1.500/6.000, kayıt 3/15/50, yıldız 1/3/10). **Mevcut öğrenciler:** rozet bir kez kazanılır ve geri alınmaz; daha önce kazanılmış rozet eşik yükselse de kalır. Eşiği düşen rozetler, sayaç değeri yeni eşiği geçmişse o sayacı güncelleyen sonraki olayda kazanılır; eşiği yükselenler yeni eşikle değerlendirilir. Sayaç değerlerine dokunulmaz.
+
+Ek sayaçlar: `toplam_yoklama` (rozeti yok; yoklama etkin duruma göre artar/azalır), `toplam_deneme`.
+
+#### Kozmetik listesi (12; kod, slot ve ad sabit, çizimler başka bir iş kolunda hazırlanıyor)
+
+Gerçek parayla satılmaz; yalnız seviye, rozet ya da seri ile açılır. Düzenli öğrencide yaklaşık ilerleme: 1. gün Orman, 3. gün Kasket, 7. gün Yuvarlak Gözlük, ~3. hafta Kitap, 14. gün Atkı, 30. gün Gece Gökyüzü ve ~5. hafta Bilgin Gözlüğü, 60. gün Gümüş Çerçeve, ~100. gün Mezuniyet Şapkası (seviye 20) ve Taç (100 gün seri), 365. gün Altın Çerçeve. Yıldızlı Arka Plan öğretmenin seçimiyle (özel). Nadirlik değişmedi; açılma süresiyle uyumludur (yaygın ≤ ~3 hafta, nadir ≤ ~4 ay, efsanevi ≥ 100 gün seri ya da öğretmen seçimi).
+
+| Kod | Slot | Ad | Nadirlik | Açılma koşulu | Açıklama |
+| --- | --- | --- | --- | --- | --- |
+| `arka_plan_orman` | arka_plan | Orman | yaygın | seviye 3 (önceden 5) | Sakin, yemyeşil bir orman manzarası. İlk seviyelerde seni karşılar. |
+| `sapka_kasket` | sapka | Kasket | yaygın | seri 3 | Her gün takabileceğin rahat bir kasket. 3 gün üst üste çalışınca açılır. |
+| `gozluk_yuvarlak` | gozluk | Yuvarlak Gözlük | yaygın | seri 7 | Yuvarlak çerçeveli, sevimli bir gözlük. 7 gün üst üste çalışınca açılır. |
+| `aksesuar_kitap` | aksesuar | Kitap | yaygın | rozet `odev_bronz` | Koltuğunun altında taşıdığı kalın bir kitap. İlk ödevlerini teslim edince açılır. |
+| `aksesuar_atki` | aksesuar | Atkı | nadir | seri 14 | Soğuk günlerde sarınacak yumuşak bir atkı. 14 gün üst üste çalışınca açılır. |
+| `arka_plan_gece` | arka_plan | Gece Gökyüzü | nadir | seri 30 | Yıldızlarla dolu sakin bir gece gökyüzü. 30 gün üst üste çalışınca açılır. |
+| `gozluk_bilgin` | gozluk | Bilgin Gözlüğü | nadir | rozet `merak_soru_gumus` | Her şeyi merak eden birinin gözlüğü. Sorular sordukça açılır. |
+| `cerceve_gumus` | cerceve | Gümüş Çerçeve | nadir | seri 60 | Karakterini çevreleyen parlak gümüş bir çerçeve. 60 gün üst üste çalışınca açılır. |
+| `sapka_mezuniyet` | sapka | Mezuniyet Şapkası | nadir | seviye 20 (önceden 10) | Emeğin karşılığı bir mezuniyet şapkası. Seviye 20'ye ulaşınca açılır. |
+| `sapka_tac` | sapka | Taç | efsanevi | seri 100 | Yüz günlük kararlılığın tacı. 100 gün üst üste çalışınca açılır. |
+| `arka_plan_yildiz` | arka_plan | Yıldızlı Arka Plan | efsanevi | rozet `yildiz_bronz` | Öğretmenin seni haftanın yıldızı seçince açılan, ışıl ışıl bir gökyüzü. |
+| `cerceve_altin` | cerceve | Altın Çerçeve | efsanevi | seri 365 | Bir yıl boyunca vazgeçmeyenlerin altın çerçevesi. 365 gün üst üste çalışınca açılır. |
+
+`aciklama` yeni sütun (göç 0011); API yanıtına henüz konmadı (`/karakter/kozmetikler` `ad`, `nadirlik`, `acilma_kosulu` döner; istemcide gösterim `packages/contracts` + `api-client` ile ayrı bir iş). **Mevcut öğrenciler:** sahip olunan ve kuşanılan kozmetikler korunur; koşulu gevşeyenler (`arka_plan_orman`: seviye 3) sonraki seviye ya da rozet olayında açılır; koşulu sıkılaşanlar (`sapka_mezuniyet`: seviye 10 → 20) zaten sahip olanlardan geri alınmaz.
+
+#### Karakter adı süzgeci
+
+`services/motivasyon/src/karakter-ad.ts` (mantık) ve `karakter-ad-liste.ts` (listeler; genişletme yalnız bu dosyada). Biçim: kırpılmış 1–24 karakter, yalnız harf/rakam/tek boşluk, aynı sözcükte Latin ile Kiril/Yunan harfi karışık olamaz (aksi 422 `karakter_adi_uygunsuz`, `neden: bicim`). Yasaklı ad (`neden: yasakli`):
+
+- **Kişisel veri deseni:** adda toplam ≥ 7 rakam (telefon, TC kimlik, IBAN) ya da `1488`; e-posta ve iletişim ipuçları (`gmail`, `hotmail`, `outlook`, `yahoo`, `icloud`, `yandex`, `protonmail`, `instagram`, `whatsapp`, `snapchat`, `telegram`, `tiktok`, `facebook`, `discord`, `noktacom`, `dotcom`, `http`, `www`). `@` ve nokta biçim denetiminde zaten reddedilir.
+- **Kategoriler:** küfür, cinsellik ve hakaret (Türkçe ve yaygın İngilizce), nefret söylemi ve ayrımcı sözcükler, şiddet ve kendine zarar, terör örgütleri, tarihî suçlular (Hitler, Himmler, Goebbels, Mussolini, Pol Pot, Bin Ladin, Breivik...), güncel siyasi figürler (ayırt edici soyad ya da ad-soyad), kişisel veri ve iletişim.
+- **Atlatmaya dayanıklılık:** Türkçe büyük/küçük harf (`İ/ı/I/i`), aksan ve Türkçe harfler (`ş→s`, `ç→c`...), Latin'e benzeyen Kiril/Yunan harfler, rakamla harf (`0→o 1→i 3→e 4→a 5→s 7→t`, ayrıca `1→l`), rakamı silme ya da ayraç sayma (`a1m2k`, `amk123`), harf tekrarı (`siiiktir`, `yarrak`→`yarak`), boşluk ve tek harfli parçaları birleştirme (`o r o s p u`, `A M K`), `BüyükHarfleBitişik` yazım (`SiktirGit`).
+- **Scunthorpe önlemi (üç kademe):** `KELIME`: kısa ya da masum sözcükle çakışan kökler (`sik`, `got`, `bok`, `pic`, `yarak`, `shit`, `dick`, `cock`, `cunt`, `erdogan`...) yalnız **tam kelime** olarak; `PARCA`: en az 4 harfli ve masum sözcüğün içinde geçme ihtimali ihmal edilebilir kökler birleşik adın **içinde** (`orospu`, `siktir`, `hitler`...); `SADECE_RAKAMLI`: yalnız rakamla yazıldığında yasak (`am1na`; `Amina` yaygın bir ad olduğu için rakamsız yazımı serbest). `MASUM` istisna sözcükler (`Niger`, `Nigeria`). `karakter-ad.test.ts` 230'dan fazla durum içerir: `Sikke`, `Basik`, `Kamkat`, `Amasya`, `Kayarak`, `Uyarak`, `Beşiktaş`, `Hancock`, `Cockpit`, `Scunthorpe`, `Trumpet`, `Disputing`, `Reşit`, `Amina Koyuncu` ve yaygın Türkçe adlar reddedilmez; listenin her girdisi kendi başına reddedilir.
+- **Bilinen sınırlar:** süzgeç sezgiseldir; harf ya da büyük/küçük harf ipucu vermeyen bitişik yazımlar ("xxamkxx" gibi kısa küfürler) ve bilinmeyen yeni argo yakalanmaz. Yanlış reddedilen masum ad olursa listeden çıkarılır ya da `MASUM`'a eklenir. Siyasi figür listesi bilinçli olarak dardır; `Erdoğan`, `Bahçeli` gibi tek sözcük soyadlar tam kelime olarak reddedilir ve gerçek soyadı bu olan öğrenci başka bir ad seçer.
 
 ### Şemadan sapmalar ve ek tablolar
 
@@ -515,7 +593,7 @@ Hafta Pazartesi 04:00 (kurum saati). Öğretmen için sayım `pg_advisory_xact_l
 ### Karakter
 
 - Aşama seçimde mevcut seviyeden hesaplanır; sonrasını XP işleyicisi evrimleştirir. Tür değişiminde aşama ve kuşanımlar korunur, `tur_degistirme_hakki` 0 olur.
-- Ad süzgeci (`karakter-ad.ts`): kırpılmış 1-24 karakter, yalnız harf/rakam/tek boşluk (aksi 422 `karakter_adi_uygunsuz`); küçük harfe, aksansız ASCII'ye ve leet rakamlara (0134 57 → oi ea st) indirgenmiş ad küçük bir yasaklı kelime listesiyle karşılaştırılır: 5 harften kısa kelimeler yalnız tam kelime (ya da boşluksuz birleşik adın tamamı), uzunlar alt dize olarak aranır. Liste yer tutucudur; moderasyonla genişletilir.
+- Ad süzgeci (`karakter-ad.ts`): kırpılmış 1-24 karakter, yalnız harf/rakam/tek boşluk (aksi 422 `karakter_adi_uygunsuz`); küçük harfe, aksansız ASCII'ye, leet rakamlara ve harf tekrarına indirgenmiş ad kapsamlı bir yasaklı listeyle (küfür, nefret, şiddet, terör, siyasi figür, tarihî suçlu, kişisel veri) taranır; ayrıntı ve Scunthorpe önlemi "İçerik kararları" bölümünde (göç 0011 ile genişletildi; moderasyonla genişletilir).
 - Kuşan: karakter seçilmemişse 422 `karakter_secilmemis`; sahip olunmayan (ya da bilinmeyen) kozmetik 422 `kozmetik_sahip_degil`; slot uyuşmazlığı 422 `kozmetik_slot_uyusmuyor`. Çıkarma boş slot için de başarılıdır.
 - `benim.karakter` zaten kuşanımları içerir (çekirdekte); `tur_degistirme_hakki` gibi ek alanlar `GET /karakter`'dedir.
 - Betik: `services/motivasyon/scripts/odak-karakter-akisi.sh`.
