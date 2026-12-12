@@ -1,9 +1,13 @@
 import * as ImagePicker from 'expo-image-picker';
 
+import { belgeKamerasindanTara } from './belge';
+
 export interface AlinanFoto {
   uri: string;
   genislik: number;
   yukseklik: number;
+  /** Belge kamerasi (VisionKit) sayfayi zaten kesip duzeltti: otomatik algilama denenmez. */
+  taranmis?: boolean;
 }
 
 export type AlmaSonucu =
@@ -47,6 +51,26 @@ export async function galeridenAl(sinir: number): Promise<AlmaSonucu> {
       exif: false,
     });
     return s.canceled ? { durum: 'iptal' } : { durum: 'tamam', fotograflar: s.assets.map(cevir) };
+  } catch {
+    return { durum: 'yok' };
+  }
+}
+
+/**
+ * Belge kamerasiyla (VisionKit; yalniz gercek iOS cihaz) sayfayi tarar: kenarlar ve perspektif
+ * kamerada duzeltilir. Desteklenmiyorsa ya da acilamazsa `yok` (arayuz sistem kamerasina yonlendirir).
+ */
+export async function belgeKamerasindanAl(): Promise<AlmaSonucu> {
+  try {
+    const s = await belgeKamerasindanTara();
+    return s
+      ? {
+          durum: 'tamam',
+          fotograflar: [
+            { uri: s.uri, genislik: s.genislik, yukseklik: s.yukseklik, taranmis: true },
+          ],
+        }
+      : { durum: 'iptal' };
   } catch {
     return { durum: 'yok' };
   }

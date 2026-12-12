@@ -1,7 +1,8 @@
-# Expo / native (CNG: ios ve android dizinleri prebuild ile uretilir)
+# Expo / native (CNG: ios ve android dizinleri prebuild ile uretilir). Kalip koke sabit: yerel modullerin
+# (`modules/*/ios`, `modules/*/android`) kaynak kodu repoda kalmali.
 .expo/
-ios/
-android/
+/ios/
+/android/
 dist/
 web-build/
 expo-env.d.ts

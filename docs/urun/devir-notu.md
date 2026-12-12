@@ -52,7 +52,7 @@ Blok 21–25 betikleri yukarıdaki satırlarda. Diğer tekrar çalıştırılabi
 
 7. **Blok 21–25 eksikleri.**
    - Soru sor:
-     - **Otomatik kenar algılama yok** (şartname Faz 1). Mobilde sistem kamerası ve elle kırpma var; VisionKit tabanlı belge tarayıcı gerçek cihazla eklenmeli.
+     - ~~Otomatik kenar algılama yok~~: iOS'ta yerel modülle (`modules/kopru-belge-tarayici`; Vision dörtgen algılama + Core Image perspektif düzeltme) fotoğraf seçilince (galeri dahil) sayfa köşe tutamaçlarıyla önerilir, kullanıcı onaylar ya da düzeltir; algılanamazsa elle kırpma aynen kalır. Gerçek cihazda ayrı "Sayfayı tara" (VisionKit belge kamerası). **Yeni yerel modül: yeni dev build gerekir.** Modül iPhone simülatörü derlemesinde derlendi ve algoritma (Vision + Core Image) eğik sayfa görüntülerinde ana makinede doğrulandı (`apps/mobile/docs/ekranlar/belge-algilama-*`); simülatörde arayüz akışı (galeri → öneri → Tamam) ve gerçek cihaz kamerası/VisionKit denenmedi. **Android'de algılama yok** (ML Kit Document Scanner eklenmedi; elle kırpma). Ayrıntı `docs/gelistirme.md` Soru sor (mobil).
      - Fotoğraf boyutu gerçek telefon fotoğrafıyla ölçülmedi. Sentetik görselde 146 KB çıktı; hedef 250–400 KB.
      - Mobilde gerçek arka plan yüklemesi ve uygulama öldürülünce devam etme yalnız birim testte denendi.
      - Soru kotası `kota_asildi` (429), medya depolama kotası `depolama_kotasi_asildi` (413) olarak ayrıldı; web yükleme eşlemesindeki eski `kota_asildi` → depolama kotası geriye uyumu kaldırıldı (mobil zaten ayırıyordu). Takip sorusu fotoğrafı web ve mobilde var (işaret/çizim yalnız ilk soruda; mobilde kırpma arayüzü yok).

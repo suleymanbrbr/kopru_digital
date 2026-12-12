@@ -11,6 +11,16 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { belgeAlgila, belgeAlgilamaVar, belgeHazirla } from '../foto/belge';
+import {
+  dortgenDondur,
+  dortgenKoseTasi,
+  dortgenSinirKutusu,
+  nokta as dortgenNoktasi,
+  uzaklik,
+  type Dortgen,
+  type Nokta,
+} from '../foto/dortgen';
 import {
   TUM_ALAN,
   dondurulmusBoyut,
@@ -31,6 +41,85 @@ const KOSELER: { kose: Kose; anahtar: 'ustSol' | 'ustSag' | 'altSol' | 'altSag' 
   { kose: 'alt-sag', anahtar: 'altSag' },
 ];
 const TUTAMAC = 44;
+const DORTGEN_ETIKETLERI = ['ustSol', 'ustSag', 'altSag', 'altSol'] as const;
+
+/** Iki nokta arasina (piksel) ince bir cizgi cizer. */
+function Cizgi({ a, b }: { a: Nokta; b: Nokta }) {
+  const uzunluk = uzaklik(a, b);
+  const aci = Math.atan2(b.y - a.y, b.x - a.x);
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: (a.x + b.x) / 2 - uzunluk / 2,
+        top: (a.y + b.y) / 2 - 1.5,
+        width: uzunluk,
+        height: 3,
+        backgroundColor: '#FFFFFF',
+        transform: [{ rotate: `${aci}rad` }],
+      }}
+    />
+  );
+}
+
+/** Serbest dortgenin kose tutamaci: surukleme goruntu koordinatina (0..1) cevrilir. */
+function DortgenTutamac({
+  indeks,
+  etiket,
+  nokta,
+  boyut,
+  tasi,
+}: {
+  indeks: number;
+  etiket: string;
+  /** Kosenin ekrandaki konumu (px). */
+  nokta: Nokta;
+  /** Goruntunun ekrandaki yerlesimi: normalize koordinat = (px - sol) / genislik. */
+  boyut: { genislik: number; yukseklik: number; sol: number; ust: number };
+  tasi: (indeks: number, hedef: Nokta) => void;
+}) {
+  const bas = useRef({ px: 0, py: 0, kx: 0, ky: 0 });
+  return (
+    <View
+      onStartShouldSetResponder={() => true}
+      onResponderTerminationRequest={() => false}
+      onResponderGrant={(e) => {
+        bas.current = {
+          px: e.nativeEvent.pageX,
+          py: e.nativeEvent.pageY,
+          kx: nokta.x,
+          ky: nokta.y,
+        };
+      }}
+      onResponderMove={(e) => {
+        const b = bas.current;
+        tasi(indeks, {
+          x: (b.kx + e.nativeEvent.pageX - b.px - boyut.sol) / boyut.genislik,
+          y: (b.ky + e.nativeEvent.pageY - b.py - boyut.ust) / boyut.yukseklik,
+        });
+      }}
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={etiket}
+      testID={`dortgen-${indeks}`}
+      style={{
+        position: 'absolute',
+        left: nokta.x - TUTAMAC / 2,
+        top: nokta.y - TUTAMAC / 2,
+        width: TUTAMAC,
+        height: TUTAMAC,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <View
+        className="h-6 w-6 rounded-tam border-2 bg-birincil"
+        style={{ borderColor: '#FFFFFF' }}
+      />
+    </View>
+  );
+}
 
 function Tutamac({
   kose,
@@ -100,17 +189,24 @@ function Tutamac({
 
 /**
  * Kirp ve dondur (tam ekran). Dondurme asil fotograftan yapilir (nesil kaybi yok); onizleme kucuk
- * surumdur. "Tamam": dondur + kirp + 2000 px + JPEG (250-400 KB hedefi). Otomatik kenar
- * algilama yok (bkz. rapor): kullanici kosegi surukleyerek kirpar.
+ * surumdur. "Tamam": dondur + kirp + 2000 px + JPEG (250-400 KB hedefi).
+ *
+ * Otomatik kenar algilama (iOS: Vision): acilista sayfa dortgeni aranir; bulunursa dort serbest kose
+ * tutamaci ile onerilir ("Tamam" perspektifi duzeltir). Algilanamazsa, cihaz desteklemezse ya da
+ * `taranmis` (belge kamerasi zaten duzeltti) ise eski elle kirpma (eksen hizali dikdortgen) aynen
+ * kalir; "Elle kirp" / "Sayfayi algila" ile ikisi arasinda gecilir.
  */
 export function FotoDuzenle({
   uri,
   boyut,
+  taranmis = false,
   onTamam,
   onVazgec,
 }: {
   uri: string;
   boyut: Boyut;
+  /** Belge kamerasindan geldi (duzeltilmis): otomatik algilama denenmez. */
+  taranmis?: boolean;
   onTamam: (f: HazirFoto) => void;
   onVazgec: () => void;
 }) {
@@ -121,6 +217,34 @@ export function FotoDuzenle({
   const [onizleme, setOnizleme] = useState<string>(uri);
   const [mesgul, setMesgul] = useState(false);
   const [hata, setHata] = useState(false);
+
+  // Otomatik algilama: `dortgen` doluysa dortgen kipi, bossa elle (dikdortgen) kirpma.
+  const algilamaVar = !taranmis && belgeAlgilamaVar();
+  const [algi, setAlgi] = useState<'bekliyor' | 'bulundu' | 'yok'>(
+    algilamaVar ? 'bekliyor' : 'yok',
+  );
+  const [algilanan, setAlgilanan] = useState<Dortgen | null>(null);
+  const [dortgen, setDortgen] = useState<Dortgen | null>(null);
+  const dereceRef = useRef(0);
+  useEffect(() => {
+    dereceRef.current = derece;
+  }, [derece]);
+  const elleRef = useRef(false);
+
+  useEffect(() => {
+    if (!algilamaVar) return;
+    let iptal = false;
+    void belgeAlgila(uri).then((d) => {
+      if (iptal) return;
+      setAlgilanan(d);
+      setAlgi(d ? 'bulundu' : 'yok');
+      // Kullanici algilama sirasinda elle kirpmaya basladiysa onu ezme.
+      if (d && !elleRef.current) setDortgen(dortgenDondur(d, dereceRef.current));
+    });
+    return () => {
+      iptal = true;
+    };
+  }, [uri, algilamaVar]);
 
   const donmusBoyut = dondurulmusBoyut(boyut, derece);
 
@@ -161,7 +285,11 @@ export function FotoDuzenle({
     setMesgul(true);
     setHata(false);
     try {
-      onTamam(await fotoHazirla(uri, boyut, { dondur: derece, kirp: alan }));
+      onTamam(
+        dortgen
+          ? await belgeHazirla(uri, boyut, dortgen, derece)
+          : await fotoHazirla(uri, boyut, { dondur: derece, kirp: alan }),
+      );
     } catch {
       setHata(true);
       setMesgul(false);
@@ -209,71 +337,110 @@ export function FotoDuzenle({
                 resizeMode="stretch"
                 accessibilityLabel={t('mobil.soru.ogrenci.fotografEtiketi', { n: 1 })}
               />
-              {/* Kirpma disini karart */}
-              <View
-                style={{
-                  position: 'absolute',
-                  left: yerlesim.sol,
-                  top: yerlesim.ust,
-                  width: yerlesim.genislik,
-                  height: alan.y * yerlesim.yukseklik,
-                  backgroundColor: 'rgba(0,0,0,0.55)',
-                }}
-              />
-              <View
-                style={{
-                  position: 'absolute',
-                  left: yerlesim.sol,
-                  top: ust + yuk,
-                  width: yerlesim.genislik,
-                  height: Math.max(0, yerlesim.ust + yerlesim.yukseklik - ust - yuk),
-                  backgroundColor: 'rgba(0,0,0,0.55)',
-                }}
-              />
-              <View
-                style={{
-                  position: 'absolute',
-                  left: yerlesim.sol,
-                  top: ust,
-                  width: alan.x * yerlesim.genislik,
-                  height: yuk,
-                  backgroundColor: 'rgba(0,0,0,0.55)',
-                }}
-              />
-              <View
-                style={{
-                  position: 'absolute',
-                  left: sol + gen,
-                  top: ust,
-                  width: Math.max(0, yerlesim.sol + yerlesim.genislik - sol - gen),
-                  height: yuk,
-                  backgroundColor: 'rgba(0,0,0,0.55)',
-                }}
-              />
-              <View
-                pointerEvents="none"
-                style={{
-                  position: 'absolute',
-                  left: sol,
-                  top: ust,
-                  width: gen,
-                  height: yuk,
-                  borderWidth: 2,
-                  borderColor: '#FFFFFF',
-                }}
-              />
-              {KOSELER.map(({ kose, anahtar }) => (
-                <Tutamac
-                  key={kose}
-                  kose={kose}
-                  etiket={t('mobil.soru.kirp.kose', { kose: t(`mobil.soru.kirp.${anahtar}`) })}
-                  x={kose.endsWith('sag') ? sol + gen : sol}
-                  y={kose.startsWith('alt') ? ust + yuk : ust}
-                  alan={alan}
-                  boyut={yerlesim}
-                  degistir={setAlan}
-                />
-              ))}
+              {dortgen ? (
+                <>
+                  {dortgen.map((p, i) => {
+                    const a = {
+                      x: yerlesim.sol + p.x * yerlesim.genislik,
+                      y: yerlesim.ust + p.y * yerlesim.yukseklik,
+                    };
+                    const sonraki = dortgenNoktasi(dortgen, (i + 1) % 4);
+                    const b = {
+                      x: yerlesim.sol + sonraki.x * yerlesim.genislik,
+                      y: yerlesim.ust + sonraki.y * yerlesim.yukseklik,
+                    };
+                    return <Cizgi key={`c${i}`} a={a} b={b} />;
+                  })}
+                  {dortgen.map((p, i) => (
+                    <DortgenTutamac
+                      key={`t${i}`}
+                      indeks={i}
+                      etiket={t('mobil.soru.kirp.kose', {
+                        kose: t(`mobil.soru.kirp.${DORTGEN_ETIKETLERI[i] ?? 'ustSol'}`),
+                      })}
+                      nokta={{
+                        x: yerlesim.sol + p.x * yerlesim.genislik,
+                        y: yerlesim.ust + p.y * yerlesim.yukseklik,
+                      }}
+                      boyut={yerlesim}
+                      tasi={(indeks, hedef) => {
+                        setDortgen((d) => (d ? dortgenKoseTasi(d, indeks, hedef) : d));
+                      }}
+                    />
+                  ))}
+                </>
+              ) : (
+                <>
+                  {/* Kirpma disini karart */}
+                  <View
+                    style={{
+                      position: 'absolute',
+                      left: yerlesim.sol,
+                      top: yerlesim.ust,
+                      width: yerlesim.genislik,
+                      height: alan.y * yerlesim.yukseklik,
+                      backgroundColor: 'rgba(0,0,0,0.55)',
+                    }}
+                  />
+                  <View
+                    style={{
+                      position: 'absolute',
+                      left: yerlesim.sol,
+                      top: ust + yuk,
+                      width: yerlesim.genislik,
+                      height: Math.max(0, yerlesim.ust + yerlesim.yukseklik - ust - yuk),
+                      backgroundColor: 'rgba(0,0,0,0.55)',
+                    }}
+                  />
+                  <View
+                    style={{
+                      position: 'absolute',
+                      left: yerlesim.sol,
+                      top: ust,
+                      width: alan.x * yerlesim.genislik,
+                      height: yuk,
+                      backgroundColor: 'rgba(0,0,0,0.55)',
+                    }}
+                  />
+                  <View
+                    style={{
+                      position: 'absolute',
+                      left: sol + gen,
+                      top: ust,
+                      width: Math.max(0, yerlesim.sol + yerlesim.genislik - sol - gen),
+                      height: yuk,
+                      backgroundColor: 'rgba(0,0,0,0.55)',
+                    }}
+                  />
+                  <View
+                    pointerEvents="none"
+                    style={{
+                      position: 'absolute',
+                      left: sol,
+                      top: ust,
+                      width: gen,
+                      height: yuk,
+                      borderWidth: 2,
+                      borderColor: '#FFFFFF',
+                    }}
+                  />
+                  {KOSELER.map(({ kose, anahtar }) => (
+                    <Tutamac
+                      key={kose}
+                      kose={kose}
+                      etiket={t('mobil.soru.kirp.kose', { kose: t(`mobil.soru.kirp.${anahtar}`) })}
+                      x={kose.endsWith('sag') ? sol + gen : sol}
+                      y={kose.startsWith('alt') ? ust + yuk : ust}
+                      alan={alan}
+                      boyut={yerlesim}
+                      degistir={(a) => {
+                        elleRef.current = true;
+                        setAlan(a);
+                      }}
+                    />
+                  ))}
+                </>
+              )}
             </>
           ) : null}
         </View>
@@ -284,8 +451,14 @@ export function FotoDuzenle({
               {t('mobil.soru.ogrenci.fotografHazirlanamadi')}
             </Metin>
           ) : (
-            <Metin varyant="kucuk" style={{ color: '#FFFFFF' }}>
-              {t('mobil.soru.kirp.ipucu')}
+            <Metin varyant="kucuk" style={{ color: '#FFFFFF' }} testID="kirp-ipucu">
+              {algi === 'bekliyor'
+                ? t('mobil.soru.kirp.algilaniyor')
+                : dortgen
+                  ? t('mobil.soru.kirp.algilandi')
+                  : algi === 'yok' && algilamaVar
+                    ? t('mobil.soru.kirp.algilanamadi')
+                    : t('mobil.soru.kirp.ipucu')}
             </Metin>
           )}
           <View className="flex-row gap-3">
@@ -294,7 +467,8 @@ export function FotoDuzenle({
               accessibilityLabel={t('mobil.soru.kirp.dondur')}
               onPress={() => {
                 setDerece((d) => (d + 90) % 360);
-                setAlan(TUM_ALAN);
+                if (dortgen) setDortgen(dortgenDondur(dortgen, 90));
+                else setAlan(TUM_ALAN);
               }}
               className="min-h-dokunma flex-row items-center gap-2 rounded-buyuk border px-5"
               style={{ borderColor: '#FFFFFF' }}
@@ -311,6 +485,7 @@ export function FotoDuzenle({
               onPress={() => {
                 setDerece(0);
                 setAlan(TUM_ALAN);
+                if (dortgen) setDortgen(algilanan);
               }}
               className="min-h-dokunma flex-row items-center gap-2 rounded-buyuk border px-5"
               style={{ borderColor: '#FFFFFF' }}
@@ -321,6 +496,29 @@ export function FotoDuzenle({
               </Metin>
             </Pressable>
           </View>
+          {algilanan ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                dortgen ? t('mobil.soru.kirp.elleKirp') : t('mobil.soru.kirp.sayfayiAlgila')
+              }
+              onPress={() => {
+                if (dortgen) {
+                  elleRef.current = true;
+                  setAlan(dortgenSinirKutusu(dortgen));
+                  setDortgen(null);
+                } else {
+                  setDortgen(dortgenDondur(algilanan, derece));
+                }
+              }}
+              className="min-h-dokunma flex-row items-center gap-2 px-5"
+              testID="kirp-kip"
+            >
+              <Metin varyant="etiket" style={{ color: '#FFFFFF' }}>
+                {dortgen ? t('mobil.soru.kirp.elleKirp') : t('mobil.soru.kirp.sayfayiAlgila')}
+              </Metin>
+            </Pressable>
+          ) : null}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('mobil.soru.kirp.tamam')}

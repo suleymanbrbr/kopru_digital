@@ -5,7 +5,8 @@ import { ActivityIndicator, Image, View } from 'react-native';
 
 import { SORU_EN_FAZLA_FOTOGRAF } from '../../api/soruTipleri';
 import type { CizimVerisi } from '../../cizim/model';
-import { galeridenAl, kameradanAl, type AlinanFoto } from '../../foto/al';
+import { belgeKamerasindanAl, galeridenAl, kameradanAl, type AlinanFoto } from '../../foto/al';
+import { belgeKamerasiVar } from '../../foto/belge';
 import { type fotoHazirla } from '../../foto/hazirla';
 import { yeniIstekId } from '../../lib/kimlik';
 import { bransAdi } from '../../ogrenme/konu';
@@ -255,6 +256,16 @@ export function SoruYeniEkrani() {
                 void kameradanAl().then(ekle);
               }}
             />
+            {belgeKamerasiVar() ? (
+              <Dugme
+                className="flex-1"
+                etiket={t('mobil.soru.ogrenci.belgeTara')}
+                onPress={() => {
+                  void belgeKamerasindanAl().then(ekle);
+                }}
+                testID="soru-belge-tara"
+              />
+            ) : null}
             <Dugme
               className="flex-1"
               varyant="ikincil"
@@ -345,6 +356,7 @@ export function SoruYeniEkrani() {
           key={yeniden ?? duzenlenen.uri}
           uri={duzenlenen.uri}
           boyut={{ genislik: duzenlenen.genislik, yukseklik: duzenlenen.yukseklik }}
+          taranmis={duzenlenen.taranmis}
           onTamam={duzenlemeBitti}
           onVazgec={duzenlemeVazgec}
         />

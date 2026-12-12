@@ -6012,6 +6012,7 @@ export const tr = {
         fotograflar: 'Fotoğraflar ({n}/{en})',
         fotografEkle: 'Fotoğraf ekle',
         kameraIleCek: 'Kamerayla çek',
+        belgeTara: 'Sayfayı tara',
         galeridenSec: 'Galeriden seç',
         fotografSil: 'Fotoğrafı kaldır',
         fotografDuzenle: 'Kırp ve döndür',
@@ -6224,6 +6225,12 @@ export const tr = {
         altSol: 'Sol alt',
         altSag: 'Sağ alt',
         ipucu: 'Köşeleri sürükleyerek sorunun çevresini kırp.',
+        algilaniyor: 'Sayfa aranıyor…',
+        algilandi:
+          'Sayfa bulundu. Köşeler doğruysa Tamam’a bas; değilse köşeleri sürükleyerek düzelt.',
+        algilanamadi: 'Sayfa algılanamadı. Köşeleri sürükleyerek elle kırp.',
+        elleKirp: 'Elle kırp',
+        sayfayiAlgila: 'Sayfayı algıla',
       },
       isaret: {
         baslik: 'Takıldığın yeri işaretle',

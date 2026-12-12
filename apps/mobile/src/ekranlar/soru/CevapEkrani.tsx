@@ -5,7 +5,8 @@ import { Image, View } from 'react-native';
 
 import type { OkumaAdresi } from '../../api/soruTipleri';
 import type { CizimVerisi } from '../../cizim/model';
-import { galeridenAl, kameradanAl, type AlinanFoto } from '../../foto/al';
+import { belgeKamerasindanAl, galeridenAl, kameradanAl, type AlinanFoto } from '../../foto/al';
+import { belgeKamerasiVar } from '../../foto/belge';
 import type { HazirFoto } from '../../foto/hazirla';
 import { yeniIstekId } from '../../lib/kimlik';
 import { bransAdi } from '../../ogrenme/konu';
@@ -78,9 +79,14 @@ export function CevapEkrani({ id }: { id: string }) {
     } else setSecim(mod);
   }
 
-  async function fotografAl(kaynak: 'kamera' | 'galeri') {
+  async function fotografAl(kaynak: 'kamera' | 'belge' | 'galeri') {
     setMesaj(null);
-    const s = kaynak === 'kamera' ? await kameradanAl() : await galeridenAl(1);
+    const s =
+      kaynak === 'kamera'
+        ? await kameradanAl()
+        : kaynak === 'belge'
+          ? await belgeKamerasindanAl()
+          : await galeridenAl(1);
     if (s.durum === 'izin') setIzin(true);
     else if (s.durum === 'yok') setMesaj(t('mobil.soru.ogrenci.kameraYok'));
     else if (s.durum === 'tamam' && s.fotograflar[0]) {
@@ -207,6 +213,15 @@ export function CevapEkrani({ id }: { id: string }) {
                   etiket={t('mobil.soru.ogrenci.kameraIleCek')}
                   onPress={() => void fotografAl('kamera')}
                 />
+                {belgeKamerasiVar() ? (
+                  <Dugme
+                    className="flex-1"
+                    varyant="ikincil"
+                    etiket={t('mobil.soru.ogrenci.belgeTara')}
+                    onPress={() => void fotografAl('belge')}
+                    testID="cevap-belge-tara"
+                  />
+                ) : null}
                 <Dugme
                   className="flex-1"
                   varyant="ikincil"
@@ -375,6 +390,7 @@ export function CevapEkrani({ id }: { id: string }) {
         <FotoDuzenle
           uri={duzenlenecek.uri}
           boyut={{ genislik: duzenlenecek.genislik, yukseklik: duzenlenecek.yukseklik }}
+          taranmis={duzenlenecek.taranmis}
           onTamam={fotografBitti}
           onVazgec={() => {
             setDuzenlenecek(null);
