@@ -1,15 +1,34 @@
 <%#
   STAGING hedefi (ADR 0005: staging tek sanal makine). Kullanim: KOPRU_SERVIS=<servis> kamal deploy -d staging
-  <...> ile yazilanlar YER TUTUCUDUR; gercek degerlerle degistirmeden dagitim yapilmaz.
+  Hedefe ozel degerler ORTAM DEGISKENLERINDEN gelir; verilmeyenler <...> YER TUTUCUDUR ve yer tutucuyla dagitim
+  yapilmaz. Degisken listesi ve ilk kurulum: docs/isletim/dagitim.md ("Staging").
+
+    STAGING_VM_IP            sunucu adresi (ssh ile erisilen)
+    STAGING_ALAN_ADI         kok alan adi (api.staging.<alan>, staging.<alan>, admin.staging.<alan>, s3.staging.<alan>)
+    STAGING_TLS              letsencrypt (varsayilan) | ozel (sertifika sirlari) | yok (TLS onundeki yuk dengeleyicide)
+    STAGING_KAMAL_AG         Kamal docker agi alt agi (ADR 0009; once sabitlenir: docker network create --subnet ... kamal)
+    STAGING_SMTP_ADRESI, STAGING_PLATFORM_IP, STAGING_OTEL_URL, STAGING_S3_BOLGE
+
+  Veri katmani (PostgreSQL, NATS, S3) staging'de AYNI makinede Kamal "accessory" olarak calisir (yalniz `api`
+  service'inde tanimli: KOPRU_SERVIS=api kamal accessory boot all -d staging). Uretimde veri katmani ayri
+  makinelerdedir (ADR 0005); orada accessory yoktur, adresler deploy.production.yml'dedir.
   Sirlar: .kamal/secrets-common ve .kamal/secrets.staging (ornek: .kamal/secrets.example).
 %>
 <%
   servis = ENV.fetch('KOPRU_SERVIS')
-  makineler = ['<STAGING_VM_IP>']
+  ortam = ->(ad) { ENV.fetch(ad, "<#{ad}>") }
 
-  api_alan = 'api.staging.<ALAN_ADI>'
-  web_alan = 'staging.<ALAN_ADI>'
-  admin_alan = 'admin.staging.<ALAN_ADI>'
+  vm_ip = ortam.('STAGING_VM_IP')
+  makineler = [vm_ip]
+  alan_adi = ortam.('STAGING_ALAN_ADI')
+  tls = ENV.fetch('STAGING_TLS', 'letsencrypt')
+  raise "STAGING_TLS letsencrypt | ozel | yok olmali (verilen: #{tls})" unless %w[letsencrypt ozel yok].include?(tls)
+
+  api_alan = "api.staging.#{alan_adi}"
+  web_alan = "staging.#{alan_adi}"
+  admin_alan = "admin.staging.#{alan_adi}"
+  s3_alan = "s3.staging.#{alan_adi}"
+  s3_genel = "#{tls == 'ozel' ? 'http' : 'https'}://#{s3_alan}"   # ozel: bkz. accessories.s3.proxy notu
 
   # Mobil istemci tek taban adresle (api_alan) yol tabanli yonlendirmeyle servislere ulasir (ADR 0005 uygulama notu).
   # /ic/* yollari hicbir zaman bir yol onekiyle disari acilmaz.
@@ -22,16 +41,20 @@
     'admin' => { 'host' => admin_alan },
   }.fetch(servis)
 
-  # ADR 0009: yalniz Kamal docker agi (kamal-proxy + dis konteynerler). `docker network inspect kamal` ile dogrulayin.
-  guvenilen = '<KAMAL_AG_ALT_AGI>'   # ornek bicim: 172.18.0.0/16
+  # ADR 0009: yalniz Kamal docker agi (kamal-proxy + dis konteynerler). Alt ag ilk kurulumda sabitlenir (docs).
+  guvenilen = ortam.('STAGING_KAMAL_AG')   # ornek bicim: 172.30.0.0/16
+
+  # Istemci -> [yuk dengeleyici] -> kamal-proxy -> uygulama: guvenilen sicrama sayisi (ADR 0009). TLS onundeki
+  # dengeleyicide sonlaniyorsa (STAGING_TLS=yok) 2, kamal-proxy dogrudan internete bakiyorsa 1.
+  guvenilen_sicrama = tls == 'yok' ? '2' : '1'
 
   ortak = {
     'TRUST_PROXY' => guvenilen,
     'JWKS_URL' => 'http://api:4000/.well-known/jwks.json',
     'JWT_ISSUER' => "https://#{api_alan}",
     'JWT_AUDIENCE' => 'kopru',
-    'NATS_URL' => '<NATS_URL>',
-    'OTEL_EXPORTER_OTLP_ENDPOINT' => '<OTEL_TOPLAYICI_URL>',
+    'NATS_URL' => 'nats://nats:4222',
+    'OTEL_EXPORTER_OTLP_ENDPOINT' => ortam.('STAGING_OTEL_URL'),
   }
   servise_ozel = {
     'api' => {
@@ -45,20 +68,21 @@
       'API_KVKK_ARALIK_MS' => '3600000',
       'CORS_ORIGINS' => "https://#{web_alan}",
       'EPOSTA_SAGLAYICI' => 'smtp',
-      'SMTP_HOST' => '<SMTP_ADRESI>',
+      'SMTP_HOST' => ortam.('STAGING_SMTP_ADRESI'),
       'SMTP_PORT' => '587',
-      'EPOSTA_GONDEREN' => 'Köprü <no-reply@<ALAN_ADI>>',
-      'PLATFORM_IP_IZINLI' => '<PLATFORM_YONETIM_IP_ARALIGI>',
+      'EPOSTA_GONDEREN' => "Köprü <no-reply@#{alan_adi}>",
+      'PLATFORM_IP_IZINLI' => ortam.('STAGING_PLATFORM_IP'),
       'ODEME_IYZICO' => 'kapali',
     },
-    'motivasyon' => { 'AUTH_ENABLED' => 'true', 'PLATFORM_IP_IZINLI' => '<PLATFORM_YONETIM_IP_ARALIGI>' },
+    'motivasyon' => { 'AUTH_ENABLED' => 'true', 'PLATFORM_IP_IZINLI' => ortam.('STAGING_PLATFORM_IP') },
     'bildirim' => { 'AUTH_ENABLED' => 'true', 'PUSH_SAGLAYICI' => 'expo' },
     'medya' => {
       'AUTH_ENABLED' => 'true',
-      'S3_ENDPOINT' => '<S3_UC_NOKTASI>',
-      'S3_GENEL_ENDPOINT' => '<S3_GENEL_UC_NOKTASI>',
+      'S3_ENDPOINT' => 'http://s3:9000',
+      'S3_GENEL_ENDPOINT' => s3_genel,
       'S3_BUCKET' => 'medya-ozel',
-      'S3_REGION' => '<S3_BOLGE>',
+      'S3_REGION' => ENV.fetch('STAGING_S3_BOLGE', 'us-east-1'),
+      'S3_FORCE_PATH_STYLE' => 'true',
       'CORS_ORIGINS' => "https://#{web_alan}",
     },
     'web' => {
@@ -66,20 +90,23 @@
       'MEDYA_URL' => 'http://medya:4003',
       'BILDIRIM_URL' => 'http://bildirim:4002',
       'MOTIVASYON_URL' => 'http://motivasyon:4001',
-      # Istemci -> yuk dengeleyici -> kamal-proxy -> web: iki guvenilen sicrama (ADR 0009). LB yoksa 1.
-      'WEB_GUVENILEN_PROXY_SAYISI' => '2',
+      'WEB_GUVENILEN_PROXY_SAYISI' => guvenilen_sicrama,
       # CSP connect/img/media icin S3 uyumlu depolamanin GENEL adresi (presigned yukleme/okuma)
-      'WEB_CSP_EK_KAYNAKLAR' => '<S3_GENEL_UC_NOKTASI>',
+      'WEB_CSP_EK_KAYNAKLAR' => s3_genel,
     },
     'admin' => {
       'API_URL' => 'http://api:4000',
       'MOTIVASYON_URL' => 'http://motivasyon:4001',
-      'ADMIN_GUVENILEN_PROXY_SAYISI' => '2',
-      'WEB_CSP_EK_KAYNAKLAR' => '<S3_GENEL_UC_NOKTASI>',
+      'ADMIN_GUVENILEN_PROXY_SAYISI' => guvenilen_sicrama,
+      'WEB_CSP_EK_KAYNAKLAR' => s3_genel,
     },
   }.fetch(servis)
   # web/admin Next.js uygulamalari servis ortak sozlesmesini (TRUST_PROXY, JWKS...) kullanmaz.
   env_clear = %w[web admin].include?(servis) ? servise_ozel : ortak.merge(servise_ozel)
+
+  # Veri katmani sirlari (accessory ortami): ad:SIR_ADI
+  db_parola_sirlari = %w[API API_APP API_SISTEM MOTIVASYON MOTIVASYON_APP MOTIVASYON_SISTEM BILDIRIM BILDIRIM_APP
+                         BILDIRIM_SISTEM MEDYA MEDYA_APP MEDYA_SISTEM].map { |a| "DB_PAROLA_#{a}:VERI_DB_PAROLA_#{a}" }
 %>
 servers:
   web:
@@ -96,7 +123,15 @@ servers:
 <% end %>
 
 proxy:
-  ssl: true   # Let's Encrypt (alan adi bu makineye cozulmeli). Onunde saglayici yuk dengeleyici varsa: ssl: false + dengeleyicide TLS.
+<% if tls == 'letsencrypt' %>
+  ssl: true   # Let's Encrypt (alan adi bu makineye cozulmeli, 80/443 internetten acik)
+<% elsif tls == 'ozel' %>
+  ssl:   # kendi sertifikan (ornegin kurum/CA ya da deneme icin kendinden imzali): sirlar .kamal/secrets.staging'de
+    certificate_pem: STAGING_TLS_SERTIFIKA
+    private_key_pem: STAGING_TLS_ANAHTAR
+<% else %>
+  ssl: false  # TLS onundeki saglayici yuk dengeleyicide sonlanir
+<% end %>
   host: "<%= proxy['host'] %>"
 <% if proxy['path_prefix'] %>
   path_prefix: "<%= proxy['path_prefix'] %>"
@@ -106,4 +141,67 @@ env:
   clear:
 <% env_clear.each do |anahtar, deger| %>
     <%= anahtar %>: "<%= deger %>"
+<% end %>
+
+<% if servis == 'api' %>
+# --- Veri katmani (accessory; yalniz api service'inde) -----------------------------------------------------------
+# Accessory'ler dagitimla guncellenmez, sifir kesinti yoktur (Kamal belgesi). Ag adlari (network-alias) uygulamalarin
+# bekledigi adlardir: postgres, nats, s3. Veri adlandirilmis Docker hacimlerindedir (kopru_*).
+accessories:
+  postgres:
+    service: kopru-postgres
+    image: postgres:17
+    host: "<%= vm_ip %>"
+    options:
+      network-alias: postgres
+      health-cmd: "pg_isready -U postgres"
+      health-interval: 5s
+    env:
+      secret:
+        - POSTGRES_PASSWORD:VERI_POSTGRES_PAROLA
+<% db_parola_sirlari.each do |s| %>
+        - <%= s %>
+<% end %>
+    files:
+      - infra/docker/postgres/init/01-roles-and-databases.sql:/seed/roller.sql:ro
+      - config/staging/postgres-roller.sh:/docker-entrypoint-initdb.d/01-roller.sh:ro
+    volumes:
+      - kopru_pgdata:/var/lib/postgresql/data
+  nats:
+    service: kopru-nats
+    image: nats:2-alpine
+    host: "<%= vm_ip %>"
+    cmd: "-js -sd /data -m 8222"
+    options:
+      network-alias: nats
+    volumes:
+      - kopru_natsdata:/data
+  s3:
+    service: kopru-s3
+    image: rustfs/rustfs:latest
+    host: "<%= vm_ip %>"
+    options:
+      network-alias: s3
+    env:
+      secret:
+        - RUSTFS_ACCESS_KEY:VERI_S3_ANAHTAR
+        - RUSTFS_SECRET_KEY:VERI_S3_GIZLI
+    volumes:
+      - kopru_s3data:/data
+    # Tarayici presigned adresle dogrudan depolamaya PUT/GET yapar: depolama genel bir alan adinda olmali.
+    proxy:
+      host: "<%= s3_alan %>"
+      app_port: 9000
+<% if tls == 'letsencrypt' %>
+      ssl: true
+<% elsif tls == 'ozel' %>
+      # Kamal 2.12: accessory proxy'si ozel sertifika yolunu (tls/cert.pem) yazmaz, yalniz uygulama rolleri yazar
+      # (tls/web/cert.pem); accessory dagitimi "unable to load certificate" ile basarisiz olur. Bu yuzden ozel
+      # sertifikada S3 alani duz HTTP calisir (yalniz yerel prova icin; gercek staging letsencrypt/yok kullanir).
+      ssl: false
+<% else %>
+      ssl: false
+<% end %>
+      healthcheck:
+        path: /health
 <% end %>

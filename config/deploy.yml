@@ -38,8 +38,11 @@
 service: kopru-<%= servis %>
 image: kopru/<%= servis %>
 
+# Derleme mimarisi/surucusu ortamdan gelir (varsayilan: amd64, docker-container). Yerel prova (Apple Silicon Mac,
+# yerel kayit defteri) arm64 + docker surucusuyle calisir: scripts/staging-prova/prova.sh
 builder:
-  arch: amd64
+  arch: <%= ENV.fetch('KOPRU_BUILD_ARCH', 'amd64') %>
+  driver: <%= ENV.fetch('KOPRU_BUILD_DRIVER', 'docker-container') %>
   context: .
   dockerfile: <%= dizin %>/<%= servis %>/Dockerfile
 
@@ -77,9 +80,10 @@ proxy:
 
 # Kamal 2'de proxy kapatma: worker rolu `proxy: false`. SSL (Let's Encrypt) hedef dosyalarinda acilir.
 
+# Kayit defteri adresi/kullanicisi ortamdan gelir (yoksa yer tutucu); pre-deploy hook'u da ayni degiskenleri okur.
 registry:
-  server: <KAYIT_DEFTERI_ADRESI>
-  username: <KAYIT_DEFTERI_KULLANICI>
+  server: <%= ENV.fetch('KAYIT_DEFTERI_ADRESI', '<KAYIT_DEFTERI_ADRESI>') %>
+  username: <%= ENV.fetch('KAYIT_DEFTERI_KULLANICI', '<KAYIT_DEFTERI_KULLANICI>') %>
   password:
     - KAMAL_REGISTRY_PASSWORD
 

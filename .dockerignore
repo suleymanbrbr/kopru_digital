@@ -35,6 +35,7 @@ docs
 *.md
 config
 .kamal
+scripts/staging-prova
 infra/*
 !infra/docker
 infra/docker/*

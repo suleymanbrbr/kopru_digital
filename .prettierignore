@@ -27,3 +27,4 @@ apps/mobile/expo-env.d.ts
 # Kamal yapilandirmasi ERB (<% %>) icerir, YAML olarak bicimlendirilemez
 /config
 /.kamal
+scripts/staging-prova/.durum
