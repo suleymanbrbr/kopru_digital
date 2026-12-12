@@ -74,13 +74,13 @@ export function karakterIcerigi(veri: KatmanVerisi, g: BelgeGirdisi): string {
   };
   const kodlar = [...yuvaya.values()];
   const arka = kodlar.filter((c) => veri.kozmetik[c]?.katman === 'arka');
+  const onSirasi = (kod: string) => {
+    const yuva = veri.kozmetik[kod]?.yuva;
+    return yuva === undefined ? 9 : (ON_SIRASI[yuva] ?? 9);
+  };
   const on = kodlar
     .filter((c) => veri.kozmetik[c]?.katman === 'on')
-    .sort(
-      (a, b) =>
-        (ON_SIRASI[veri.kozmetik[a]?.yuva as KozmetikYuvasi] ?? 9) -
-        (ON_SIRASI[veri.kozmetik[b]?.yuva as KozmetikYuvasi] ?? 9),
-    );
+    .sort((a, b) => onSirasi(a) - onSirasi(b));
   const sahnesiz = !kodlar.some((c) => veri.kozmetik[c]?.yuva === 'arka_plan');
   const ruh =
     g.ruhHali && g.ruhHali in veri.ruhHali
