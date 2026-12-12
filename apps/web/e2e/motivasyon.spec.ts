@@ -131,10 +131,26 @@ test.describe('ogrenci', () => {
     await expect(page.getByText('100 günlük seriye ulaşınca açılır.')).toBeVisible();
     await page.getByRole('button', { name: 'Kasket kostümünü giydir' }).click();
     await expect(page.getByRole('button', { name: 'Kasket kostümünü çıkar' })).toBeVisible();
+    // Kozmetik karakterin ustune SVG katmani olarak cizilir; erisilebilir ad takili olani soyler.
     await expect(page.getByTestId('kusanim-sapka')).toBeVisible();
+    await expect(page.getByTestId('kusanim-sapka')).toHaveAttribute(
+      'data-kozmetik',
+      'sapka_kasket',
+    );
+    await expect(page.getByRole('img', { name: /aşama \d, takılı: .+/ }).first()).toBeVisible();
     await page.getByRole('button', { name: 'Kasket kostümünü çıkar' }).click();
     await expect(page.getByRole('button', { name: 'Kasket kostümünü giydir' })).toBeVisible();
     await expect(page.getByTestId('kusanim-sapka')).toHaveCount(0);
+    await expect(page.getByRole('img', { name: /takılı:/ })).toHaveCount(0);
+
+    // Hareket: karakter nefes alir; azaltilmis harekette animasyon hic tanimli degildir.
+    const canli = page.locator('.karakter-hareket[data-nefes="true"]').first();
+    const animasyon = () => canli.evaluate((el) => getComputedStyle(el).animationName);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    expect(await animasyon()).toBe('karakter-nefes');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await animasyon()).toBe('none');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
 
     await expect(page.getByTestId('hareketler').getByRole('listitem').first()).toBeVisible();
     await expect(page.getByTestId('yildizlarim')).toContainText('Öğretmenin notu');

@@ -225,6 +225,8 @@ export interface KarakterGorunumu {
   ad: string;
   beceriler: Beceriler;
   ruhHali: RuhHali;
+  /** Kuşanılan kozmetikler (SVG katmanlari icin yuva + kod). */
+  kusanilan: { slot: KozmetikSlotu; kod: string }[];
 }
 
 const TURLER: readonly string[] = ['kivilcim', 'dinamo', 'sedir'];
@@ -276,6 +278,7 @@ export function karakterGorunumu(
     seviye: d.seviye,
     ad: k.ad,
     beceriler: becerilerNesnesi(d),
+    kusanilan: k.kusanilanlar.map((x) => ({ slot: x.slot, kod: x.kozmetik_kodu })),
     ruhHali: ruhHaliSec({
       odakta,
       kutlama,

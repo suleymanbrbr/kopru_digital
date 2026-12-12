@@ -32,12 +32,16 @@ export interface CompanionProps {
   beceriler?: Partial<Beceriler>;
   varyant?: Varyant;
   kozmetik?: Kozmetik;
+  /** Kuşanılan kozmetikler (yuva + kod): SVG katmanlari karakterin ustune cizilir. */
+  kusanilan?: readonly { slot: string; kod: string }[];
+  /** Kuşanılan kozmetiklerin Turkce adlari (yalniz erisilebilirlik etiketi icin). */
+  kozmetikAdlari?: readonly string[];
   /** Karakter adi (erisilebilirlik etiketi icin); yoksa tur adi kullanilir. */
   ad?: string;
   /** dp cinsinden kenar uzunlugu (48-320). */
   boyut?: number;
-  /** Verilirse ve hareket serbestse Rive ile cizilir; yoksa statik SVG yer tutucu. */
+  /** Faz 2: verilirse ve hareket serbestse Rive ile cizilir; yoksa (Faz 1) SVG. */
   riveKaynagi?: RiveKaynagi | null;
-  /** Statik gorseli zorlar (ornegin liste onizlemesi). */
+  /** Animasyonsuz cizim (ornegin liste onizlemesi). */
   statik?: boolean;
 }

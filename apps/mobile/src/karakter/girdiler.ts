@@ -102,24 +102,17 @@ export const TUR_ADLARI: Record<
   sedir: 'mobil.karakter.sedir',
 };
 
-/** Statik gorsel anahtari: once `<tur>-<asama>-v<varyant>` (nihai gorseller), yoksa `<tur>-<asama>`. */
-export function statikAnahtarlar(
-  tur: TurKodu,
-  asama: number,
-  varyant: 0 | 1 | undefined,
-): string[] {
-  const a = asamaSinirla(asama);
-  return [`${tur}-${a}-v${varyant ?? 0}`, `${tur}-${a}`];
-}
-
 /** Ekran okuyucu etiketi (Rive icinde metin yok; etiketi uygulama verir). */
 export function companionEtiketi(
-  p: Pick<CompanionProps, 'tur' | 'ad' | 'asama' | 'ruhHali'>,
+  p: Pick<CompanionProps, 'tur' | 'ad' | 'asama' | 'ruhHali' | 'kozmetikAdlari'>,
 ): string {
-  const ruhHali = t(`mobil.karakter.ruhHali.${p.ruhHali ?? 'normal'}`);
-  return t('mobil.karakter.etiket', {
+  const degerler = {
     ad: p.ad ?? t(TUR_ADLARI[p.tur]),
     asama: asamaSinirla(p.asama),
-    ruhHali,
-  });
+    ruhHali: t(`mobil.karakter.ruhHali.${p.ruhHali ?? 'normal'}`),
+  };
+  const adlar = p.kozmetikAdlari ?? [];
+  return adlar.length > 0
+    ? t('mobil.karakter.etiketKozmetik', { ...degerler, liste: adlar.join(', ') })
+    : t('mobil.karakter.etiket', degerler);
 }

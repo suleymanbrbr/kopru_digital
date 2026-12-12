@@ -3,7 +3,7 @@
 Proje: kopru_digital, Türk ortaokul (LGS) ve lise (YKS) öğrencileri için eğitim uygulaması
 Konu: Öğrencinin "yol arkadaşı" karakter seti (3 tür, 5 evre, 2 varyant), animasyon ve kozmetikler
 Dil: Türkçe/İngilizce iletişim; teslim dosyaları ASCII adlandırma
-Durum: v0.1 taslak (bütçe, tarih ve iletişim bilgileri başvuru öncesi doldurulacak)
+Durum: v0.1 taslak, **Faz 2** (bütçe, tarih ve iletişim bilgileri başvuru öncesi doldurulacak). Faz 1'de karakterler SVG ile çıkar ([ADR 0011](../adr/0011-karakter-animasyonu-svg-rive-faz2.md)); bu brif Rive aşaması başlayınca kullanılır.
 
 ## 1. Proje özeti
 
@@ -13,7 +13,7 @@ Durum: v0.1 taslak (bütçe, tarih ve iletişim bilgileri başvuru öncesi doldu
 
 Görsel dil: **"Sevimli ama havalı."** 11 yaşındakine tatlı, 17 yaşındakine bebeksi gelmeyen karakterler. İki varyant: ortaokul (daha yuvarlak, canlı) ve lise (daha keskin, sakin palet).
 
-Referans belgeler (size verilecek): `stil-rehberi.md`, `istem-seti.md` (konsept görseller), `rive-yapisi.md` (teknik sözleşme), placeholder SVG'ler (`assets/karakter/placeholder/`).
+Referans belgeler (size verilecek): `stil-rehberi.md`, `istem-seti.md` (konsept görseller), `rive-yapisi.md` (teknik sözleşme), Faz 1 SVG çizimleri ve kozmetik katmanları (`assets/karakter/svg/`, `assets/karakter/onizleme.html`; kozmetik çizimleri renk/oran/bağlantı noktası referansı olarak kullanılabilir).
 
 ## 2. Aranan profil
 

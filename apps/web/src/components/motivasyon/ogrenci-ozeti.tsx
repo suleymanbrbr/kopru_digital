@@ -143,7 +143,12 @@ function OzetIcerigi({ kurumId, ogrenciId }: { kurumId: string; ogrenciId: strin
       >
         {k ? (
           <div className="shrink-0 self-center rounded-full bg-vurgu-yumusak p-3">
-            <KarakterGorseli turKodu={k.tur_kodu} asama={k.asama} boyut={112} />
+            <KarakterGorseli
+              turKodu={k.tur_kodu}
+              asama={k.asama}
+              boyut={112}
+              kusanilanlar={k.kusanilanlar}
+            />
           </div>
         ) : null}
         <div className="min-w-0 flex-1">

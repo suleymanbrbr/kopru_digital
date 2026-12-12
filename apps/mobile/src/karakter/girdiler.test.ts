@@ -1,13 +1,4 @@
-import {
-  companionEtiketi,
-  evrimGerekli,
-  riveGirdileri,
-  RIVE,
-  ruhHaliTetikleri,
-  statikAnahtarlar,
-} from './girdiler';
-import { KARAKTER_GORSELLERI } from './gorseller.generated';
-import { ASAMALAR, TURLER } from './tipler';
+import { companionEtiketi, evrimGerekli, riveGirdileri, RIVE, ruhHaliTetikleri } from './girdiler';
 
 describe('Companion -> Rive girdileri', () => {
   it('props sozlesmedeki girdi adlarina eslenir', () => {
@@ -79,26 +70,24 @@ describe('Companion -> Rive girdileri', () => {
   });
 });
 
-describe('statik yer tutucular', () => {
-  it('3 tur x 5 evre = 15 gorselin hepsi uretilmis haritada var', () => {
-    for (const tur of TURLER) {
-      for (const a of ASAMALAR) {
-        expect(statikAnahtarlar(tur, a, 0).some((k) => k in KARAKTER_GORSELLERI)).toBe(true);
-      }
-    }
-    expect(Object.keys(KARAKTER_GORSELLERI)).toHaveLength(15);
-  });
-
-  it('once varyantli, sonra varyantsiz anahtar denenir', () => {
-    expect(statikAnahtarlar('sedir', 3, 1)).toEqual(['sedir-3-v1', 'sedir-3']);
-  });
-
-  it('erisilebilirlik etiketi tur, evre ve ruh halini soyler', () => {
+describe('erisilebilirlik etiketi', () => {
+  it('tur, evre ve ruh halini soyler', () => {
     expect(companionEtiketi({ tur: 'kivilcim', asama: 3, ruhHali: 'uykulu' })).toBe(
       'Yol arkadaşın Kıvılcım, 3. evre, uykuda',
     );
     expect(companionEtiketi({ tur: 'dinamo', asama: 2, ad: 'Çıtır' })).toBe(
       'Yol arkadaşın Çıtır, 2. evre, keyifli',
     );
+  });
+
+  it('kuşanılan kozmetikler etikete eklenir', () => {
+    expect(
+      companionEtiketi({
+        tur: 'sedir',
+        asama: 4,
+        ad: 'Fıstık',
+        kozmetikAdlari: ['Kasket', 'Atkı'],
+      }),
+    ).toBe('Yol arkadaşın Fıstık, 4. evre, keyifli. Takılı: Kasket, Atkı');
   });
 });

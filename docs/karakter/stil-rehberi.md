@@ -1,7 +1,9 @@
 # Yol Arkadaşı: Stil Rehberi
 
 Kapsam: kopru_digital öğrenci "yol arkadaşı" karakterleri (3 tür, 5 evre, 2 varyant).
-Durum: v0.1 taslak. Nihai çizim ve animasyonu insan illüstratör/animatör yapacaktır; bu belge onun ve yapay zekâ konsept üretiminin ortak referansıdır.
+Durum: v0.1 taslak. Faz 1'de karakterler bu rehbere göre SVG ile çizildi (`assets/karakter/`, [ADR 0011](../adr/0011-karakter-animasyonu-svg-rive-faz2.md)); nihai çizim ve Rive animasyonu Faz 2'de insan illüstratör/animatör tarafından yapılacaktır. Bu belge onun ve yapay zekâ konsept üretiminin ortak referansıdır.
+
+Faz 1 SVG notları: 5 kozmetik yuvası (şapka, gözlük, aksesuar, arka plan, çerçeve; sunucu `MOTIVASYON_KOZMETIK_SLOTLARI`) tür × aşama başına çizilir. Evre 1'de (yumurta/kapsül/tohum) şapka tepeye oturtulur, Kıvılcım yumurtasında göz olmadığı için gözlük yoktur. Dinamo'nun anteni şapkanın tepesinden çıkar (imza öğe gizlenmez); Kıvılcım'ın alevi ve Sedir'in filizi şapkanın arkasından görünür. Karakter, kozmetik arka planı yokken tür tonlu bir sahne yuvarlağında (plaka) durur.
 
 ## 1. Vizyon
 

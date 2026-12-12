@@ -12,8 +12,15 @@ import { dugmeStili } from '@/components/ui/button';
 import { Iskelet, Kart } from '@/components/ui/kart';
 import { useKurum } from '@/kurum/baglam';
 import { hataMesaji } from '@/lib/api';
+import { ruhHaliSec } from '@/lib/motivasyon/ruh-hali';
 import { seriMesaji } from '@/lib/motivasyon/seri';
-import { modulKapaliMi, useBenim, useKarakterim, useSeri } from '@/lib/motivasyon/veri';
+import {
+  modulKapaliMi,
+  useBenim,
+  useKarakterim,
+  useKozmetikler,
+  useSeri,
+} from '@/lib/motivasyon/veri';
 
 /**
  * Ogrenci "Bugun" ekraninda: karakter, seri alevi, gunun hedef cubugu ve bugunku XP. Modul kapaliysa
@@ -26,6 +33,14 @@ export function BugunMotivasyonKarti() {
   const benim = useBenim(kurumId);
   const karakter = useKarakterim(kurumId);
   const seri = useSeri(kurumId);
+  // Kozmetik adlari yalniz erisilebilir ad icin; kuşanılan yoksa istek atilmaz.
+  const kozmetikler = useKozmetikler(
+    kurumId,
+    (karakter.data?.karakter?.kusanilanlar.length ?? 0) > 0,
+  );
+  const kozmetikAdlari = Object.fromEntries(
+    (kozmetikler.data?.kozmetikler ?? []).map((z) => [z.kod, z.ad]),
+  );
 
   if (modulKapaliMi(benim.error) || modulKapaliMi(karakter.error)) return null;
 
@@ -82,6 +97,9 @@ export function BugunMotivasyonKarti() {
               boyut={104}
               oncelikli
               kusanilanlar={k.kusanilanlar}
+              adlar={kozmetikAdlari}
+              ruhHali={ruhHaliSec(d)}
+              canli
             />
           </div>
           <div className="min-w-0">

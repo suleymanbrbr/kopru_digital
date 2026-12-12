@@ -113,6 +113,8 @@ export function xpOlasiMi(servis: string, yontem: string, yol: string): boolean 
 
 /** Pencere olayinin adi: `servisIstek` basarili bir XP'li eylemden sonra bunu yayar. */
 export const XP_OLAYI = 'kopru:xp-olasi';
+/** XP kazanimi/seviye atlama aninda karakterin sevinmesi icin (detail: `{ kutlama: boolean }`). */
+export const KARAKTER_SEVINC_OLAYI = 'kopru:karakter-sevinc';
 
 /** `benim` yeniden cekme araligi (ms): sunucu XP'yi olay isleyicisiyle gecikmeli yazabilir. */
 export const XP_YENIDEN_CEKME_MS: readonly number[] = [900, 2000, 4000, 7000];

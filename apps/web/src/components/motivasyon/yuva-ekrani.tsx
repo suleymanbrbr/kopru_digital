@@ -31,6 +31,7 @@ import { useKurum } from '@/kurum/baglam';
 import { hataMesaji } from '@/lib/api';
 import { motivasyonIstek } from '@/lib/hesap-istek';
 import { motivasyonHataMesaji } from '@/lib/motivasyon/hata';
+import { ruhHaliSec } from '@/lib/motivasyon/ruh-hali';
 import {
   motivasyonAnahtari,
   useAldigiYildizlar,
@@ -163,6 +164,8 @@ function SeviyeKarti({ kurumId, durum }: { kurumId: string; durum: MotivasyonOgr
           oncelikli
           kusanilanlar={karakter.kusanilanlar}
           adlar={adlar}
+          ruhHali={ruhHaliSec(durum)}
+          canli
         />
       </div>
       <div className="flex w-full min-w-0 flex-col gap-3">

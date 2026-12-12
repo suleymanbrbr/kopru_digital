@@ -14,6 +14,7 @@ import { useKurum } from '@/kurum/baglam';
 import { motivasyonIstek } from '@/lib/hesap-istek';
 import { benimAnahtari, motivasyonAnahtari, useBenim } from '@/lib/motivasyon/veri';
 import {
+  KARAKTER_SEVINC_OLAYI,
   XP_OLAYI,
   XP_YENIDEN_CEKME_MS,
   xpFarklari,
@@ -78,6 +79,12 @@ function XpDinleyici({ kurumId }: { kurumId: string }) {
     gosteriyor.current = true;
     sayac.current += 1;
     setRozet({ ...siradaki, id: sayac.current });
+    // Karakter sevinir (zıplama + mutlu yuz); azaltilmis harekette CSS animasyonu zaten calismaz.
+    window.dispatchEvent(
+      new CustomEvent(KARAKTER_SEVINC_OLAYI, {
+        detail: { kutlama: siradaki.seviyeAtladi || siradaki.evrim },
+      }),
+    );
     if (siradaki.seviyeAtladi || siradaki.evrim) setKutlama(siradaki);
     rozetZamani.current = window.setTimeout(
       goster,
@@ -199,7 +206,14 @@ function XpDinleyici({ kurumId }: { kurumId: string }) {
         <div className="flex flex-col items-center gap-4 py-2">
           {karakter ? (
             <div className="rounded-full bg-vurgu-yumusak p-3">
-              <KarakterGorseli turKodu={karakter.tur_kodu} asama={karakter.asama} boyut={140} />
+              <KarakterGorseli
+                turKodu={karakter.tur_kodu}
+                asama={karakter.asama}
+                boyut={140}
+                kusanilanlar={karakter.kusanilanlar}
+                ruhHali="kutlama"
+                canli
+              />
             </div>
           ) : null}
           {kutlama && kutlama.xp > 0 ? (
