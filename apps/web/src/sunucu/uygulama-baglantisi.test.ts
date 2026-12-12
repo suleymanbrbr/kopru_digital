@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import { appleDogrulamaBelgesi, assetlinksBelgesi } from './uygulama-baglantisi';
+
 import { GET as aasa } from '@/app/.well-known/apple-app-site-association/route';
 import { GET as assetlinks } from '@/app/.well-known/assetlinks.json/route';
-
-import { appleDogrulamaBelgesi, assetlinksBelgesi } from './uygulama-baglantisi';
 
 const IZ = Array.from({ length: 32 }, (_, i) => i.toString(16).padStart(2, '0').toUpperCase()).join(
   ':',
@@ -16,6 +16,17 @@ describe('uygulama baglantisi belgeleri', () => {
     ).toEqual({
       applinks: {
         details: [{ appIDs: ['ABCDE12345.com.x.app'], components: [{ '/': '/davet/*' }] }],
+      },
+    });
+  });
+  it('bos APP_BUNDLE_ID varsayilan paket adina duser', () => {
+    expect(
+      appleDogrulamaBelgesi({ KOPRU_APPLE_TEAM_ID: 'ABCDE12345', APP_BUNDLE_ID: '  ' }),
+    ).toEqual({
+      applinks: {
+        details: [
+          { appIDs: ['ABCDE12345.com.koprudigital.app'], components: [{ '/': '/davet/*' }] },
+        ],
       },
     });
   });

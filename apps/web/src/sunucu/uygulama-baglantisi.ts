@@ -9,10 +9,17 @@ type Ortam = Record<string, string | undefined>;
 
 export const DAVET_YOL_ONEKI = '/davet';
 
+/** Bos ya da yalniz bosluktan olusan deger de varsayilana duser. */
+function paketAdi(env: Ortam): string {
+  const deger = env.APP_BUNDLE_ID?.trim();
+  if (deger) return deger;
+  return 'com.koprudigital.app';
+}
+
 export function appleDogrulamaBelgesi(env: Ortam): object | null {
   const ekip = env.KOPRU_APPLE_TEAM_ID?.trim();
   if (!ekip || !/^[A-Z0-9]{10}$/.test(ekip)) return null;
-  const bundleId = env.APP_BUNDLE_ID?.trim() || 'com.koprudigital.app';
+  const bundleId = paketAdi(env);
   return {
     applinks: {
       details: [{ appIDs: [`${ekip}.${bundleId}`], components: [{ '/': `${DAVET_YOL_ONEKI}/*` }] }],
@@ -31,7 +38,7 @@ export function assetlinksBelgesi(env: Ortam): object[] | null {
       relation: ['delegate_permission/common.handle_all_urls'],
       target: {
         namespace: 'android_app',
-        package_name: env.APP_BUNDLE_ID?.trim() || 'com.koprudigital.app',
+        package_name: paketAdi(env),
         sha256_cert_fingerprints: parmakIzleri,
       },
     },
