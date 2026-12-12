@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 
 import { xlsxOku, xlsxYaz } from '../src/sunucu/xlsx-mini';
-import { girisYap, simdi, test } from './yardimcilar';
+import { durumluTest as test, girisYap, simdi } from './yardimcilar';
 
 /**
  * Mock modda ogrenme ekranlari: mufredat, odev, haftalik plan, deneme. Mock veri sunucu surecinde

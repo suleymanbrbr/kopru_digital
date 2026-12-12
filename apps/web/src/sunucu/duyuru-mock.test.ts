@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { bildirimMock, bildirimMockSifirla } from './bildirim-mock';
 import { mockDuyuruKimligi } from './duyuru-mock';
+import { mockDurumAnahtariAyarla } from './mock-durum';
 
 const cagir = (kurum: string, yontem: string, yol: string, govde?: unknown, sorgu = {}) =>
   bildirimMock({
@@ -36,6 +37,23 @@ describe('duyuru mock: alici (ogrenci)', () => {
       cagir(K, 'GET', '', undefined, { okunmamis: 'true' }).govde,
     );
     expect(okunmamis.ogeler.map((o) => o.okundu_at)).toEqual([null, null]);
+  });
+
+  it('mock_durum anahtari ayri durum tutar: anahtarli okuma varsayilani ve baska anahtari etkilemez', () => {
+    const okunmamis = () =>
+      DuyuruAliciListesiSema.parse(cagir(K, 'GET', '', undefined, { okunmamis: 'true' }).govde)
+        .toplam;
+    try {
+      mockDurumAnahtariAyarla('e2ea');
+      cagir(K, 'POST', `/${mockDuyuruKimligi(1)}/okundu`, {});
+      expect(okunmamis()).toBe(1);
+      mockDurumAnahtariAyarla('e2eb');
+      expect(okunmamis()).toBe(2);
+      mockDurumAnahtariAyarla(undefined);
+      expect(okunmamis()).toBe(2);
+    } finally {
+      mockDurumAnahtariAyarla(undefined);
+    }
   });
 
   it('acilinca okundu isaretlenir (idempotent) ve listeden okunmamis duser', () => {

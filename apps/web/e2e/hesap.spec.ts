@@ -32,7 +32,8 @@ for (const tema of ['light', 'dark'] as const) {
       await expect(page.getByRole('link', { name: /9-A Sınıfı/ })).toBeVisible();
       expect(await ihlaller(page)).toEqual([]);
 
-      const ad = `Deneme Sınıfı ${tema}`;
+      // Mock veri sunucu surecinde kalir: tekrar ve yeniden denemede ad cakismasin diye benzersiz.
+      const ad = `Deneme Sınıfı ${tema} ${Math.random().toString(36).slice(2, 7)}`;
       await page.getByRole('button', { name: 'Grup oluştur' }).first().click();
       const pencere = page.getByRole('dialog');
       await pencere.getByLabel('Grup adı').fill(ad);

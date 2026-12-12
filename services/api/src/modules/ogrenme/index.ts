@@ -79,3 +79,11 @@ export {
   planBugunu,
   tarihEkle,
 } from './plan-zaman.js';
+
+// Mufredat katalogu yukleme betigi (`sistem/mufredat-yukle.ts`) platform editoru islemlerini bu yuzeyden kullanir.
+export {
+  konuEkle as mufredatKonuEkle,
+  surumKonulari as mufredatSurumKonulari,
+  taslakAc as mufredatTaslakAc,
+  taslakBul as mufredatTaslakBul,
+} from './mufredat-editor.js';

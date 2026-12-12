@@ -2,7 +2,7 @@ import postgres from 'postgres';
 import { describe, expect, it } from 'vitest';
 
 import { DUZENLI_OGRENCI, TOHUM_KURALLAR, haftalikXp, ilkGunXp } from './duzenli-ogrenci.js';
-import { SEVIYE_SINIRI, seviyeEgrisi, seviyeHesapla } from './seviye-egrisi.js';
+import { SEVIYE_SINIRI, seviyeEgrisi, seviyeHesapla, seviyeMaliyetleri } from './seviye-egrisi.js';
 import { dbYok, testDb } from './test/yardimcilar.js';
 
 const egri = seviyeEgrisi();
@@ -25,6 +25,20 @@ describe('seviye egrisi hedefleri (duzenli ogrenci modeli)', () => {
     }
   });
 
+  it('seviye basi maliyet KESIN artar (12. seviyede dusus yok)', () => {
+    const m = seviyeMaliyetleri();
+    expect(m).toHaveLength(SEVIYE_SINIRI - 1);
+    for (let i = 1; i < m.length; i++) {
+      expect(m[i], `seviye ${String(i + 1)} -> ${String(i + 2)}`).toBeGreaterThan(m[i - 1] ?? 0);
+    }
+    // egri ile maliyetler tutarli
+    for (let i = 1; i < egri.length; i++) {
+      expect((egri[i]?.gereken_toplam_xp ?? 0) - (egri[i - 1]?.gereken_toplam_xp ?? 0)).toBe(
+        m[i - 1],
+      );
+    }
+  });
+
   it('ilk gun seviye 3', () => {
     expect(seviyeHesapla(egri, ilkGunXp())).toBe(3);
   });
@@ -34,7 +48,7 @@ describe('seviye egrisi hedefleri (duzenli ogrenci modeli)', () => {
     expect(seviyeGun(3)).toBeLessThan(5);
   });
 
-  it('~2 ayda 3. asama (seviye 12)', () => {
+  it('~2 ayda 3. asama (seviye 12): kesin artan maliyetin kisitiyla ~7 hafta (50. gun)', () => {
     expect(seviyeGun(60)).toBeGreaterThanOrEqual(12);
     expect(seviyeGun(45)).toBeLessThan(12);
   });

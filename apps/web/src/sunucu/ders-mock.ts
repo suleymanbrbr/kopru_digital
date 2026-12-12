@@ -1,8 +1,9 @@
 import { finansKrediUygula } from './finans-mock';
 import { MOCK_KURUM_ROLLERI, mockKurumVerisi } from './hesap-mock';
+import { mockDurumDepoAnahtari } from './mock-durum';
 import { mockSimdi } from './mock-zaman';
 import type { MockIstek, MockYanit } from './vekil';
-import { YOGUN_HAFTALIK_DERS, yogunDepoOnegi, yogunMu } from './yogun-senaryo';
+import { YOGUN_HAFTALIK_DERS, yogunMu } from './yogun-senaryo';
 
 /**
  * `NEXT_PUBLIC_API_MOCK=1` iken `/api/ders/*` ucunun bellek ici karsiligi: takvim, seri, ders
@@ -241,7 +242,8 @@ function yogunDersleriEkle(kurumId: string, dersler: Ders[], pazartesi: string):
 
 function durum(kurumId: string): DersDurumu {
   kutu.__kopruDersMock ??= {};
-  const anahtar = `${yogunDepoOnegi()}${kurumId}`;
+  // E2E yalitimi ve yogun senaryo: `mock_durum` anahtari ayri depo (bkz. `mock-durum.ts`).
+  const anahtar = mockDurumDepoAnahtari(kurumId);
   kutu.__kopruDersMock[anahtar] ??= kur(kurumId);
   return kutu.__kopruDersMock[anahtar];
 }

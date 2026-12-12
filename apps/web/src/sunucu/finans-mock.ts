@@ -1,4 +1,5 @@
 import { MOCK_KURUM_ROLLERI, mockKurumVerisi } from './hesap-mock';
+import { mockDurumDepoAnahtari } from './mock-durum';
 import { mockSimdi } from './mock-zaman';
 import type { MockIstek, MockYanit } from './vekil';
 
@@ -245,8 +246,10 @@ function tahsilatYap(
 
 function durumu(kurumId: string): FinansDurumu {
   kutu.__kopruFinansMock ??= {};
-  kutu.__kopruFinansMock[kurumId] ??= kur(kurumId);
-  return kutu.__kopruFinansMock[kurumId];
+  // E2E yalitimi: `mock_durum` anahtari ayri depo (bkz. `mock-durum.ts`).
+  const anahtar = mockDurumDepoAnahtari(kurumId);
+  kutu.__kopruFinansMock[anahtar] ??= kur(kurumId);
+  return kutu.__kopruFinansMock[anahtar];
 }
 
 /**

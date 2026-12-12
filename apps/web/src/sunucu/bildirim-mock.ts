@@ -1,4 +1,5 @@
 import { duyuruMock, duyuruMockSifirla, mockDuyuruKimligi } from './duyuru-mock';
+import { mockDurumDepoAnahtari } from './mock-durum';
 import { mockSimdi } from './mock-zaman';
 import type { MockIstek, MockYanit } from './vekil';
 
@@ -289,10 +290,12 @@ export function bildirimMockSifirla(): void {
 }
 
 function depo(kurumId: string): KurumDeposu {
-  let d = depolar.get(kurumId);
+  // E2E yalitimi: `mock_durum` anahtari ayri depo (bkz. `mock-durum.ts`).
+  const anahtar = mockDurumDepoAnahtari(kurumId);
+  let d = depolar.get(anahtar);
   if (!d) {
     d = { ogeler: tohumla(kurumId), tercihler: new Map(), ayarlar: { ...VARSAYILAN_AYARLAR } };
-    depolar.set(kurumId, d);
+    depolar.set(anahtar, d);
   }
   return d;
 }

@@ -1,0 +1,1460 @@
+{
+  "katalog_kodu": "ayt",
+  "surum_adi": "2027 YKS AYT (taslak)",
+  "aciklama": "AYT konu kataloğu taslağı (Matematik, Geometri, Fizik, Kimya, Biyoloji, Edebiyat, Tarih-1/2, Coğrafya-1/2, Felsefe grubu). ÖSYM YKS AYT konu kapsamı ve MEB lise öğretim programları (9-12. sınıf) temel alınmıştır; kazanım kodları öğretmen kontrolüyle girilecektir. Tarih ve Coğrafya için Tarih-1/Tarih-2 ve Coğrafya-1/Coğrafya-2 ayrımı ünite adı önekidir; yayından önce branş öğretmeni kontrolü gerekir.",
+  "branslar": [
+    {
+      "brans_kodu": "matematik",
+      "uniteler": [
+        {
+          "ad": "Fonksiyonlar",
+          "konular": [
+            {
+              "ad": "Fonksiyonlarda işlemler"
+            },
+            {
+              "ad": "Bileşke ve ters fonksiyon"
+            },
+            {
+              "ad": "Fonksiyon grafikleri ve dönüşümler"
+            }
+          ]
+        },
+        {
+          "ad": "Polinomlar",
+          "konular": [
+            {
+              "ad": "Polinomlarda işlemler ve bölme"
+            },
+            {
+              "ad": "Polinomların çarpanlara ayrılması"
+            }
+          ]
+        },
+        {
+          "ad": "İkinci Dereceden Denklemler",
+          "konular": [
+            {
+              "ad": "İkinci dereceden denklemler ve kök-katsayı ilişkileri"
+            },
+            {
+              "ad": "İkinci dereceden eşitsizlikler"
+            }
+          ]
+        },
+        {
+          "ad": "Karmaşık Sayılar",
+          "konular": [
+            {
+              "ad": "Karmaşık sayılarda işlemler"
+            },
+            {
+              "ad": "Kutupsal gösterim"
+            }
+          ]
+        },
+        {
+          "ad": "Parabol",
+          "konular": [
+            {
+              "ad": "Parabolün grafiği ve tepe noktası"
+            },
+            {
+              "ad": "Parabol ve doğrunun konumu"
+            }
+          ]
+        },
+        {
+          "ad": "Trigonometri",
+          "konular": [
+            {
+              "ad": "Trigonometrik oranlar ve birim çember"
+            },
+            {
+              "ad": "Trigonometrik fonksiyonlar ve grafikleri"
+            },
+            {
+              "ad": "Toplam-fark ve yarım açı formülleri"
+            },
+            {
+              "ad": "Trigonometrik denklemler"
+            }
+          ]
+        },
+        {
+          "ad": "Üstel ve Logaritmik Fonksiyonlar",
+          "konular": [
+            {
+              "ad": "Üstel fonksiyonlar"
+            },
+            {
+              "ad": "Logaritma fonksiyonu ve özellikleri"
+            },
+            {
+              "ad": "Üstel ve logaritmik denklemler"
+            }
+          ]
+        },
+        {
+          "ad": "Diziler",
+          "konular": [
+            {
+              "ad": "Aritmetik diziler"
+            },
+            {
+              "ad": "Geometrik diziler"
+            }
+          ]
+        },
+        {
+          "ad": "Limit ve Süreklilik",
+          "konular": [
+            {
+              "ad": "Limit kavramı ve limit hesaplama"
+            },
+            {
+              "ad": "Sonsuzda limit ve belirsizlikler"
+            },
+            {
+              "ad": "Süreklilik"
+            }
+          ]
+        },
+        {
+          "ad": "Türev",
+          "konular": [
+            {
+              "ad": "Türev kavramı ve kuralları"
+            },
+            {
+              "ad": "Türevin uygulamaları (artan-azalan, ekstremum)"
+            },
+            {
+              "ad": "Maksimum-minimum problemleri"
+            }
+          ]
+        },
+        {
+          "ad": "İntegral",
+          "konular": [
+            {
+              "ad": "Belirsiz integral"
+            },
+            {
+              "ad": "Belirli integral"
+            },
+            {
+              "ad": "İntegral ile alan hesabı"
+            }
+          ]
+        },
+        {
+          "ad": "Permütasyon, Kombinasyon, Binom ve Olasılık",
+          "konular": [
+            {
+              "ad": "Permütasyon ve kombinasyon"
+            },
+            {
+              "ad": "Binom açılımı"
+            },
+            {
+              "ad": "Olasılık"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "geometri",
+      "uniteler": [
+        {
+          "ad": "Üçgenler ve Trigonometrik Bağıntılar",
+          "konular": [
+            {
+              "ad": "Sinüs ve kosinüs teoremi"
+            },
+            {
+              "ad": "Üçgende alan ve özel noktalar"
+            }
+          ]
+        },
+        {
+          "ad": "Çokgenler ve Dörtgenler",
+          "konular": [
+            {
+              "ad": "Dörtgenlerde alan ve özellikler"
+            },
+            {
+              "ad": "Çokgenler"
+            }
+          ]
+        },
+        {
+          "ad": "Çember ve Daire",
+          "konular": [
+            {
+              "ad": "Çemberde açı ve uzunluk"
+            },
+            {
+              "ad": "Çemberde teğet ve çevre"
+            },
+            {
+              "ad": "Daire dilimi ve alan"
+            }
+          ]
+        },
+        {
+          "ad": "Analitik Geometri",
+          "konular": [
+            {
+              "ad": "Doğrunun analitik incelemesi"
+            },
+            {
+              "ad": "Çemberin analitik incelemesi"
+            }
+          ]
+        },
+        {
+          "ad": "Dönüşüm Geometrisi",
+          "konular": [
+            {
+              "ad": "Öteleme, yansıma ve dönme"
+            }
+          ]
+        },
+        {
+          "ad": "Katı Cisimler",
+          "konular": [
+            {
+              "ad": "Prizma ve piramit"
+            },
+            {
+              "ad": "Silindir, koni ve küre"
+            },
+            {
+              "ad": "Hacim ve yüzey alanı"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "fizik",
+      "uniteler": [
+        {
+          "ad": "Vektörler",
+          "konular": [
+            {
+              "ad": "Vektörlerde toplama ve bileşenlere ayırma"
+            }
+          ]
+        },
+        {
+          "ad": "Bağıl Hareket",
+          "konular": [
+            {
+              "ad": "Bağıl hız ve nehir problemleri"
+            }
+          ]
+        },
+        {
+          "ad": "Newton'un Hareket Yasaları",
+          "konular": [
+            {
+              "ad": "Dinamik ve hareket problemleri"
+            },
+            {
+              "ad": "Sürtünme"
+            }
+          ]
+        },
+        {
+          "ad": "Bir Boyutta Sabit İvmeli Hareket",
+          "konular": [
+            {
+              "ad": "Hız-zaman ve konum-zaman grafikleri"
+            }
+          ]
+        },
+        {
+          "ad": "İki Boyutta Hareket",
+          "konular": [
+            {
+              "ad": "Atışlar (yatay, eğik, düşey)"
+            }
+          ]
+        },
+        {
+          "ad": "Enerji ve Hareket",
+          "konular": [
+            {
+              "ad": "İş, güç ve enerji"
+            },
+            {
+              "ad": "Mekanik enerjinin korunumu"
+            }
+          ]
+        },
+        {
+          "ad": "İtme ve Momentum",
+          "konular": [
+            {
+              "ad": "İtme, momentum ve çarpışmalar"
+            }
+          ]
+        },
+        {
+          "ad": "Tork ve Denge",
+          "konular": [
+            {
+              "ad": "Tork ve denge koşulları"
+            },
+            {
+              "ad": "Ağırlık merkezi"
+            }
+          ]
+        },
+        {
+          "ad": "Kütle Merkezi",
+          "konular": [
+            {
+              "ad": "Kütle merkezinin belirlenmesi"
+            }
+          ]
+        },
+        {
+          "ad": "Basit Makineler",
+          "konular": [
+            {
+              "ad": "Basit makineler"
+            }
+          ]
+        },
+        {
+          "ad": "Elektriksel Kuvvet ve Elektrik Alan",
+          "konular": [
+            {
+              "ad": "Coulomb kuvveti ve elektrik alan"
+            }
+          ]
+        },
+        {
+          "ad": "Elektriksel Potansiyel",
+          "konular": [
+            {
+              "ad": "Potansiyel ve potansiyel farkı"
+            },
+            {
+              "ad": "İş ve enerji"
+            }
+          ]
+        },
+        {
+          "ad": "Düzgün Elektrik Alan ve Sığa",
+          "konular": [
+            {
+              "ad": "Paralel levhalar"
+            },
+            {
+              "ad": "Sığaçlar"
+            }
+          ]
+        },
+        {
+          "ad": "Manyetizma ve Elektromanyetik İndüklenme",
+          "konular": [
+            {
+              "ad": "Manyetik alan ve manyetik kuvvet"
+            },
+            {
+              "ad": "Elektromanyetik indüklenme"
+            },
+            {
+              "ad": "Alternatif akım"
+            },
+            {
+              "ad": "Transformatörler"
+            }
+          ]
+        },
+        {
+          "ad": "Çembersel Hareket",
+          "konular": [
+            {
+              "ad": "Düzgün çembersel hareket"
+            },
+            {
+              "ad": "Dönme, yuvarlanma ve açısal momentum"
+            }
+          ]
+        },
+        {
+          "ad": "Kütle Çekim ve Kepler Yasaları",
+          "konular": [
+            {
+              "ad": "Kütle çekim kuvveti ve potansiyel enerjisi"
+            },
+            {
+              "ad": "Kepler yasaları"
+            }
+          ]
+        },
+        {
+          "ad": "Basit Harmonik Hareket",
+          "konular": [
+            {
+              "ad": "Yay sarkacı ve basit sarkaç"
+            }
+          ]
+        },
+        {
+          "ad": "Dalga Mekaniği",
+          "konular": [
+            {
+              "ad": "Dalgalarda kırınım ve girişim"
+            },
+            {
+              "ad": "Doppler olayı"
+            },
+            {
+              "ad": "Elektromanyetik dalgalar"
+            }
+          ]
+        },
+        {
+          "ad": "Atom Fiziğine Giriş ve Radyoaktivite",
+          "konular": [
+            {
+              "ad": "Atom modelleri"
+            },
+            {
+              "ad": "Radyoaktivite"
+            }
+          ]
+        },
+        {
+          "ad": "Modern Fizik",
+          "konular": [
+            {
+              "ad": "Özel görelilik"
+            },
+            {
+              "ad": "Kuantum fiziği (fotoelektrik, Compton, de Broglie)"
+            }
+          ]
+        },
+        {
+          "ad": "Modern Fiziğin Teknolojideki Uygulamaları",
+          "konular": [
+            {
+              "ad": "Görüntüleme ve yarı iletken teknolojileri"
+            },
+            {
+              "ad": "Lazer, süper iletkenler ve nanoteknoloji"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "kimya",
+      "uniteler": [
+        {
+          "ad": "Modern Atom Teorisi",
+          "konular": [
+            {
+              "ad": "Atom modelleri ve kuantum sayıları"
+            },
+            {
+              "ad": "Elektron dizilimi ve periyodik özellikler"
+            }
+          ]
+        },
+        {
+          "ad": "Gazlar",
+          "konular": [
+            {
+              "ad": "Gaz yasaları"
+            },
+            {
+              "ad": "İdeal gaz denklemi"
+            },
+            {
+              "ad": "Gaz karışımları"
+            }
+          ]
+        },
+        {
+          "ad": "Sıvı Çözeltiler ve Çözünürlük",
+          "konular": [
+            {
+              "ad": "Derişim birimleri"
+            },
+            {
+              "ad": "Koligatif özellikler"
+            },
+            {
+              "ad": "Çözünürlük"
+            }
+          ]
+        },
+        {
+          "ad": "Kimyasal Tepkimelerde Enerji",
+          "konular": [
+            {
+              "ad": "Tepkime ısıları ve entalpi"
+            },
+            {
+              "ad": "Hess yasası"
+            }
+          ]
+        },
+        {
+          "ad": "Kimyasal Tepkimelerde Hız",
+          "konular": [
+            {
+              "ad": "Tepkime hızı ve etkileyen faktörler"
+            }
+          ]
+        },
+        {
+          "ad": "Kimyasal Tepkimelerde Denge",
+          "konular": [
+            {
+              "ad": "Denge sabiti ve Le Chatelier ilkesi"
+            }
+          ]
+        },
+        {
+          "ad": "Asit-Baz Dengesi",
+          "konular": [
+            {
+              "ad": "Asit ve baz kuvveti"
+            },
+            {
+              "ad": "pH ve pOH"
+            },
+            {
+              "ad": "Tampon çözeltiler"
+            }
+          ]
+        },
+        {
+          "ad": "Çözünürlük Dengesi",
+          "konular": [
+            {
+              "ad": "Çözünürlük çarpımı"
+            }
+          ]
+        },
+        {
+          "ad": "Kimya ve Elektrik",
+          "konular": [
+            {
+              "ad": "Redoks tepkimeleri"
+            },
+            {
+              "ad": "Elektrokimyasal piller"
+            },
+            {
+              "ad": "Elektroliz"
+            }
+          ]
+        },
+        {
+          "ad": "Organik Kimya",
+          "konular": [
+            {
+              "ad": "Karbon kimyasına giriş"
+            },
+            {
+              "ad": "Hidrokarbonlar"
+            },
+            {
+              "ad": "Fonksiyonel gruplar (alkol, eter, aldehit, keton, karboksilik asit, ester)"
+            }
+          ]
+        },
+        {
+          "ad": "Enerji Kaynakları ve Bilimsel Gelişmeler",
+          "konular": [
+            {
+              "ad": "Enerji kaynakları"
+            },
+            {
+              "ad": "Kimya ve teknoloji"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "biyoloji",
+      "uniteler": [
+        {
+          "ad": "Sinir Sistemi",
+          "konular": [
+            {
+              "ad": "Sinir sisteminin yapısı ve çalışması"
+            },
+            {
+              "ad": "Merkezî ve çevresel sinir sistemi"
+            }
+          ]
+        },
+        {
+          "ad": "Endokrin Sistem",
+          "konular": [
+            {
+              "ad": "Hormonlar ve salgı bezleri"
+            }
+          ]
+        },
+        {
+          "ad": "Duyu Organları",
+          "konular": [
+            {
+              "ad": "Göz, kulak, deri, burun ve dil"
+            }
+          ]
+        },
+        {
+          "ad": "Destek ve Hareket Sistemi",
+          "konular": [
+            {
+              "ad": "İskelet ve kas sistemi"
+            }
+          ]
+        },
+        {
+          "ad": "Sindirim Sistemi",
+          "konular": [
+            {
+              "ad": "Sindirim organları ve enzimler"
+            }
+          ]
+        },
+        {
+          "ad": "Dolaşım Sistemi",
+          "konular": [
+            {
+              "ad": "Kalp ve damarlar"
+            },
+            {
+              "ad": "Kan ve lenf"
+            },
+            {
+              "ad": "Bağışıklık"
+            }
+          ]
+        },
+        {
+          "ad": "Solunum Sistemi",
+          "konular": [
+            {
+              "ad": "Solunum organları ve gaz alışverişi"
+            }
+          ]
+        },
+        {
+          "ad": "Boşaltım Sistemi",
+          "konular": [
+            {
+              "ad": "Böbrek ve idrar oluşumu"
+            }
+          ]
+        },
+        {
+          "ad": "Üreme Sistemi ve Embriyonik Gelişim",
+          "konular": [
+            {
+              "ad": "Üreme organları ve gametogenez"
+            },
+            {
+              "ad": "Embriyonik gelişim"
+            }
+          ]
+        },
+        {
+          "ad": "Komünite ve Popülasyon Ekolojisi",
+          "konular": [
+            {
+              "ad": "Komünite ekolojisi"
+            },
+            {
+              "ad": "Popülasyon ekolojisi"
+            }
+          ]
+        },
+        {
+          "ad": "Genden Proteine",
+          "konular": [
+            {
+              "ad": "Nükleik asitler ve DNA replikasyonu"
+            },
+            {
+              "ad": "Genetik şifre ve protein sentezi"
+            }
+          ]
+        },
+        {
+          "ad": "Genetik Mühendisliği ve Biyoteknoloji",
+          "konular": [
+            {
+              "ad": "Gen mühendisliği"
+            },
+            {
+              "ad": "Biyoteknolojik uygulamalar"
+            }
+          ]
+        },
+        {
+          "ad": "Canlılarda Enerji Dönüşümleri",
+          "konular": [
+            {
+              "ad": "Fotosentez ve kemosentez"
+            },
+            {
+              "ad": "Hücresel solunum ve fermantasyon"
+            }
+          ]
+        },
+        {
+          "ad": "Bitki Biyolojisi",
+          "konular": [
+            {
+              "ad": "Bitkilerde madde taşınması"
+            },
+            {
+              "ad": "Bitkilerde büyüme, hormonlar ve üreme"
+            }
+          ]
+        },
+        {
+          "ad": "Canlılar ve Çevre",
+          "konular": [
+            {
+              "ad": "Canlılar ve çevre ilişkileri"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "edebiyat",
+      "uniteler": [
+        {
+          "ad": "Edebiyat ve Güzel Sanatlar",
+          "konular": [
+            {
+              "ad": "Güzel sanatlar ve edebiyat ilişkisi"
+            },
+            {
+              "ad": "Edebî metinlerin dili ve anlatımı"
+            }
+          ]
+        },
+        {
+          "ad": "Şiir Bilgisi",
+          "konular": [
+            {
+              "ad": "Şiir yapısı (nazım birimi, ölçü, kafiye, redif)"
+            },
+            {
+              "ad": "Söz sanatları"
+            },
+            {
+              "ad": "Anlam bilgisi ve sanatlı söz"
+            }
+          ]
+        },
+        {
+          "ad": "Metin Türleri",
+          "konular": [
+            {
+              "ad": "Olay çevresinde oluşan edebî metinler (hikâye, roman)"
+            },
+            {
+              "ad": "Öğretici metinler"
+            },
+            {
+              "ad": "Sahne metinleri (tiyatro)"
+            }
+          ]
+        },
+        {
+          "ad": "İslamiyet Öncesi Türk Edebiyatı",
+          "konular": [
+            {
+              "ad": "Sözlü ve yazılı edebiyat ürünleri"
+            }
+          ]
+        },
+        {
+          "ad": "Geçiş Dönemi Türk Edebiyatı",
+          "konular": [
+            {
+              "ad": "Karahanlılar ve Harezm dönemi"
+            }
+          ]
+        },
+        {
+          "ad": "Halk Edebiyatı",
+          "konular": [
+            {
+              "ad": "Âşık, tekke ve anonim halk edebiyatı"
+            }
+          ]
+        },
+        {
+          "ad": "Divan Edebiyatı",
+          "konular": [
+            {
+              "ad": "Nazım biçimleri ve nazım türleri"
+            },
+            {
+              "ad": "Divan şiiri ve divan nesri"
+            }
+          ]
+        },
+        {
+          "ad": "Tanzimat Dönemi Edebiyatı",
+          "konular": [
+            {
+              "ad": "Tanzimat edebiyatı (I. ve II. dönem)"
+            }
+          ]
+        },
+        {
+          "ad": "Servet-i Fünun ve Fecr-i Ati",
+          "konular": [
+            {
+              "ad": "Servet-i Fünun edebiyatı"
+            },
+            {
+              "ad": "Fecr-i Ati topluluğu"
+            }
+          ]
+        },
+        {
+          "ad": "Millî Edebiyat",
+          "konular": [
+            {
+              "ad": "Millî Edebiyat dönemi"
+            }
+          ]
+        },
+        {
+          "ad": "Cumhuriyet Dönemi Türk Edebiyatı",
+          "konular": [
+            {
+              "ad": "Cumhuriyet dönemi şiiri"
+            },
+            {
+              "ad": "Cumhuriyet dönemi hikâye ve romanı"
+            },
+            {
+              "ad": "Cumhuriyet dönemi tiyatrosu ve öğretici metinleri"
+            }
+          ]
+        },
+        {
+          "ad": "Edebî Akımlar ve Batı Edebiyatı",
+          "konular": [
+            {
+              "ad": "Batı edebiyatındaki akımlar"
+            },
+            {
+              "ad": "Dünya edebiyatı"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "tarih",
+      "uniteler": [
+        {
+          "ad": "Tarih-1: Tarih ve Zaman",
+          "konular": [
+            {
+              "ad": "Tarih bilimi ve zaman"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-1: İnsanlığın İlk Dönemleri",
+          "konular": [
+            {
+              "ad": "Taş ve maden devirleri ve ilk uygarlıklar"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-1: Orta Çağ'da Dünya",
+          "konular": [
+            {
+              "ad": "Avrupa ve Asya'da Orta Çağ"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-1: İlk ve Orta Çağlarda Türk Dünyası",
+          "konular": [
+            {
+              "ad": "İslamiyet öncesi Türk devletleri"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-1: İslam Medeniyetinin Doğuşu",
+          "konular": [
+            {
+              "ad": "İslamiyet'in doğuşu ve ilk İslam devletleri"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-1: Türklerin İslamiyet'i Kabulü ve İlk Türk-İslam Devletleri",
+          "konular": [
+            {
+              "ad": "Karahanlılar, Gazneliler ve Büyük Selçuklu Devleti"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-1: Yerleşme ve Devletleşme Sürecinde Selçuklu Türkiyesi",
+          "konular": [
+            {
+              "ad": "Anadolu Selçuklu Devleti ve beylikler"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-1: Beylikten Devlete Osmanlı Siyaseti",
+          "konular": [
+            {
+              "ad": "Osmanlı Devleti'nin kuruluşu"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-1: Devletleşme Sürecinde Savaşçılar ve Askerler",
+          "konular": [
+            {
+              "ad": "Osmanlı askerî teşkilatı"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-1: Beylikten Devlete Osmanlı Medeniyeti",
+          "konular": [
+            {
+              "ad": "Kuruluş dönemi medeniyeti"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-1: Dünya Gücü Osmanlı",
+          "konular": [
+            {
+              "ad": "Fetihler ve yükselme dönemi"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-1: Sultan ve Osmanlı Merkez Teşkilatı",
+          "konular": [
+            {
+              "ad": "Merkez teşkilatı"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-1: Klasik Çağda Osmanlı Toplum Düzeni",
+          "konular": [
+            {
+              "ad": "Toplum yapısı ve ekonomi"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-2: Değişen Dünya Dengeleri Karşısında Osmanlı Siyaseti",
+          "konular": [
+            {
+              "ad": "Duraklama dönemi"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-2: Değişim Çağında Avrupa ve Osmanlı",
+          "konular": [
+            {
+              "ad": "Avrupa'da yenilikler ve Osmanlı"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-2: Uluslararası İlişkilerde Denge Stratejisi (1774-1914)",
+          "konular": [
+            {
+              "ad": "Dönemin dış politikası"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-2: Devrimler Çağında Değişen Devlet-Toplum İlişkileri",
+          "konular": [
+            {
+              "ad": "Fransız İhtilali ve Osmanlı'da yenilikler"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-2: Sermaye ve Emek",
+          "konular": [
+            {
+              "ad": "Sanayi Devrimi ve etkileri"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-2: XX. Yüzyıl Başlarında Osmanlı Devleti ve Dünya",
+          "konular": [
+            {
+              "ad": "Meşrutiyet, Balkan Savaşları ve I. Dünya Savaşı"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-2: Millî Mücadele",
+          "konular": [
+            {
+              "ad": "Mondros'tan Lozan'a Kurtuluş Savaşı"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-2: Atatürkçülük ve Türk İnkılabı",
+          "konular": [
+            {
+              "ad": "Atatürk ilke ve inkılapları"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-2: İki Savaş Arasındaki Dönemde Türkiye ve Dünya",
+          "konular": [
+            {
+              "ad": "Dünya ekonomik bunalımı ve Türkiye"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-2: II. Dünya Savaşı Sürecinde Türkiye ve Dünya",
+          "konular": [
+            {
+              "ad": "II. Dünya Savaşı"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-2: Soğuk Savaş Dönemi'nde Türkiye ve Dünya",
+          "konular": [
+            {
+              "ad": "Soğuk Savaş ve Türkiye"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-2: Yumuşama Dönemi ve Sonrasında Türkiye ve Dünya",
+          "konular": [
+            {
+              "ad": "Yumuşama dönemi"
+            }
+          ]
+        },
+        {
+          "ad": "Tarih-2: Küreselleşen Dünya",
+          "konular": [
+            {
+              "ad": "Küreselleşme ve Türkiye"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "cografya",
+      "uniteler": [
+        {
+          "ad": "Coğrafya-1: Doğa ve İnsan",
+          "konular": [
+            {
+              "ad": "Coğrafyanın konusu ve doğal sistemler"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafya-1: Dünya'nın Şekli ve Hareketleri",
+          "konular": [
+            {
+              "ad": "Şekil, hareketler ve sonuçları"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafya-1: Coğrafi Konum",
+          "konular": [
+            {
+              "ad": "Matematik ve özel konum"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafya-1: Harita Bilgisi",
+          "konular": [
+            {
+              "ad": "Ölçek, izohips ve kesit"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafya-1: Atmosfer ve Sıcaklık",
+          "konular": [
+            {
+              "ad": "Atmosfer ve sıcaklık dağılışı"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafya-1: İklimler",
+          "konular": [
+            {
+              "ad": "İklim elemanları ve iklim tipleri"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafya-1: Basınç ve Rüzgârlar",
+          "konular": [
+            {
+              "ad": "Basınç ve rüzgâr sistemleri"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafya-1: Nem, Yağış ve Buharlaşma",
+          "konular": [
+            {
+              "ad": "Nem ve yağış türleri"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafya-1: İç Kuvvetler",
+          "konular": [
+            {
+              "ad": "Levha hareketleri ve yer şekilleri"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafya-1: Dış Kuvvetler",
+          "konular": [
+            {
+              "ad": "Aşındırma ve biriktirme şekilleri"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafya-1: Su, Toprak ve Bitki Varlığı",
+          "konular": [
+            {
+              "ad": "Su kaynakları, topraklar ve bitki toplulukları"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafya-1: Türkiye'nin Fiziki Coğrafyası",
+          "konular": [
+            {
+              "ad": "Türkiye'nin yer şekilleri, iklimi ve bitki örtüsü"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafya-2: Ekosistem ve Madde Döngüleri",
+          "konular": [
+            {
+              "ad": "Ekosistem, biyoçeşitlilik ve madde döngüleri"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafya-2: Nüfus",
+          "konular": [
+            {
+              "ad": "Nüfusun dağılışı ve nüfus politikaları"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafya-2: Göç",
+          "konular": [
+            {
+              "ad": "Göç türleri ve sonuçları"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafya-2: Yerleşme ve Şehirleşme",
+          "konular": [
+            {
+              "ad": "Kırsal ve kentsel yerleşme"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafya-2: Ekonomik Faaliyetler",
+          "konular": [
+            {
+              "ad": "Tarım, hayvancılık, madencilik, sanayi, ticaret ve turizm"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafya-2: Türkiye'nin Beşerî ve Ekonomik Coğrafyası",
+          "konular": [
+            {
+              "ad": "Türkiye'de nüfus ve ekonomik faaliyetler"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafya-2: Bölgeler ve Ulaşım",
+          "konular": [
+            {
+              "ad": "Türkiye'nin coğrafi bölgeleri ve uluslararası ulaşım hatları"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafya-2: Çevre ve Toplum",
+          "konular": [
+            {
+              "ad": "Çevre sorunları ve doğal afetler"
+            }
+          ]
+        },
+        {
+          "ad": "Coğrafya-2: Küresel Ortam ve Jeopolitik",
+          "konular": [
+            {
+              "ad": "Küresel ortam: bölgeler ve ülkeler"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "felsefe",
+      "uniteler": [
+        {
+          "ad": "Felsefe: Felsefenin Konusu",
+          "konular": [
+            {
+              "ad": "Felsefe, bilgi ve felsefi düşünce"
+            }
+          ]
+        },
+        {
+          "ad": "Felsefe: Bilgi Felsefesi",
+          "konular": [
+            {
+              "ad": "Bilginin imkânı, kaynağı ve doğruluk"
+            }
+          ]
+        },
+        {
+          "ad": "Felsefe: Varlık Felsefesi",
+          "konular": [
+            {
+              "ad": "Temel varlık görüşleri"
+            }
+          ]
+        },
+        {
+          "ad": "Felsefe: Ahlak Felsefesi",
+          "konular": [
+            {
+              "ad": "Ahlak yaklaşımları"
+            }
+          ]
+        },
+        {
+          "ad": "Felsefe: Sanat Felsefesi",
+          "konular": [
+            {
+              "ad": "Sanat ve güzellik"
+            }
+          ]
+        },
+        {
+          "ad": "Felsefe: Din Felsefesi",
+          "konular": [
+            {
+              "ad": "Din, tanrı ve insan"
+            }
+          ]
+        },
+        {
+          "ad": "Felsefe: Siyaset Felsefesi",
+          "konular": [
+            {
+              "ad": "Devlet, adalet ve özgürlük"
+            }
+          ]
+        },
+        {
+          "ad": "Felsefe: Bilim Felsefesi",
+          "konular": [
+            {
+              "ad": "Bilimin doğası ve yöntemi"
+            }
+          ]
+        },
+        {
+          "ad": "Felsefe: Felsefe Tarihi",
+          "konular": [
+            {
+              "ad": "MÖ 6. yy - MS 2. yy felsefesi"
+            },
+            {
+              "ad": "MS 2. yy - MS 15. yy felsefesi"
+            },
+            {
+              "ad": "15. yy - 17. yy felsefesi"
+            },
+            {
+              "ad": "18. yy - 19. yy felsefesi"
+            },
+            {
+              "ad": "20. yy felsefesi"
+            }
+          ]
+        },
+        {
+          "ad": "Psikoloji: Psikoloji Bilimini Tanıyalım",
+          "konular": [
+            {
+              "ad": "Psikolojinin konusu ve yöntemleri"
+            }
+          ]
+        },
+        {
+          "ad": "Psikoloji: Psikolojinin Temel Süreçleri",
+          "konular": [
+            {
+              "ad": "Algı, dikkat, bellek ve öğrenme"
+            },
+            {
+              "ad": "Düşünme, duygu ve motivasyon"
+            }
+          ]
+        },
+        {
+          "ad": "Psikoloji: Ruh Sağlığının Temelleri",
+          "konular": [
+            {
+              "ad": "Ruh sağlığı ve kişilik"
+            },
+            {
+              "ad": "Gelişim ve uyum"
+            }
+          ]
+        },
+        {
+          "ad": "Sosyoloji: Sosyolojiye Giriş",
+          "konular": [
+            {
+              "ad": "Sosyolojinin konusu ve yöntemleri"
+            }
+          ]
+        },
+        {
+          "ad": "Sosyoloji: Birey ve Toplum",
+          "konular": [
+            {
+              "ad": "Toplumsallaşma ve toplumsal gruplar"
+            }
+          ]
+        },
+        {
+          "ad": "Sosyoloji: Toplumsal Yapı",
+          "konular": [
+            {
+              "ad": "Toplumsal yapı ve toplumsal tabakalaşma"
+            }
+          ]
+        },
+        {
+          "ad": "Sosyoloji: Toplumsal Değişme ve Gelişme",
+          "konular": [
+            {
+              "ad": "Toplumsal değişme biçimleri"
+            }
+          ]
+        },
+        {
+          "ad": "Sosyoloji: Toplum ve Kültür",
+          "konular": [
+            {
+              "ad": "Kültür ve kültürel değişme"
+            }
+          ]
+        },
+        {
+          "ad": "Sosyoloji: Toplumsal Kurumlar",
+          "konular": [
+            {
+              "ad": "Aile, eğitim, ekonomi ve siyaset kurumları"
+            }
+          ]
+        },
+        {
+          "ad": "Mantık: Mantığa Giriş",
+          "konular": [
+            {
+              "ad": "Mantığın konusu ve temel kavramlar"
+            }
+          ]
+        },
+        {
+          "ad": "Mantık: Klasik Mantık",
+          "konular": [
+            {
+              "ad": "Kavram, terim, önerme ve çıkarım"
+            }
+          ]
+        },
+        {
+          "ad": "Mantık: Mantık ve Dil",
+          "konular": [
+            {
+              "ad": "Dil ve mantık ilişkisi"
+            }
+          ]
+        },
+        {
+          "ad": "Mantık: Sembolik Mantık",
+          "konular": [
+            {
+              "ad": "Önermeler mantığı ve sembolleştirme"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
