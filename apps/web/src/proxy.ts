@@ -45,6 +45,7 @@ function yonlendir(request: NextRequest, istekBasliklari: Headers): NextResponse
 }
 
 export const config = {
-  // API, Next ic dosyalari ve statik varliklar disindaki tum yollar.
-  matcher: ['/((?!api|_next|karakter|favicon.ico|.*\\..*).*)'],
+  // API, Next ic dosyalari, `.well-known` (uygulama baglantisi dogrulamasi; oturumsuz ve CSP'siz
+  // erisilir) ve statik varliklar disindaki tum yollar.
+  matcher: ['/((?!api|_next|karakter|favicon.ico|\\.well-known|.*\\..*).*)'],
 };
