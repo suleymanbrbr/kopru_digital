@@ -238,6 +238,25 @@ Kozmetikler yalnızca oyun içi kazanımla açılır (rozet, seri, seviye); ger�
 - Kozmetikler **evre bağımsız** çizilir, ölçek parametresiyle uyarlanır; çok farklı olan evre 1'de (yumurta) şapka yoktur.
 - Kozmetik havuzu: 20-30 adet; çizim dili karakterle aynı (flat, 2 ton). Kültürel/dini/siyasi sembol içermez; marka/logo yok; spor takım forması yok.
 
+**Lansman kozmetikleri (12; ad, açılma koşulu ve ilerleme: `docs/schema/motivasyon.md` "İçerik kararları", göç 0011).** Sunucu tarafında beş slot vardır (`sapka`, `gozluk`, `aksesuar`, `arka_plan`, `cerceve`); yukarıdaki dört slotluk tablo çizim bağlantı noktalarıdır (`gozluk` yüz/şapka bölgesine, `cerceve` arka planın dış halkasına eklenir). Kodlar ve adlar çizimlerle eşleşir, değişmez:
+
+| Kod | Ad | Slot | Nasıl açılır |
+|---|---|---|---|
+| `arka_plan_orman` | Orman | arka plan | Seviye 3 (ilk gün) |
+| `sapka_kasket` | Kasket | şapka | 3 gün seri |
+| `gozluk_yuvarlak` | Yuvarlak Gözlük | gözlük | 7 gün seri |
+| `aksesuar_kitap` | Kitap | aksesuar | "İlk Ödevler" rozeti |
+| `aksesuar_atki` | Atkı | aksesuar | 14 gün seri |
+| `arka_plan_gece` | Gece Gökyüzü | arka plan | 30 gün seri |
+| `gozluk_bilgin` | Bilgin Gözlüğü | gözlük | "Soru Avcısı" rozeti |
+| `cerceve_gumus` | Gümüş Çerçeve | çerçeve | 60 gün seri |
+| `sapka_mezuniyet` | Mezuniyet Şapkası | şapka | Seviye 20 |
+| `sapka_tac` | Taç | şapka | 100 gün seri |
+| `arka_plan_yildiz` | Yıldızlı Arka Plan | arka plan | "Haftanın Yıldızı" rozeti (öğretmen) |
+| `cerceve_altin` | Altın Çerçeve | çerçeve | 365 gün seri |
+
+Her kozmetiğin kısa açıklaması (`kozmetik_tanimlari.aciklama`) çizim brifi olarak da okunabilir (örn. Atkı: "soğuk günlerde sarınacak yumuşak bir atkı"; Taç: "yüz günlük kararlılığın tacı"). İçerik kararı proje sahibinden Claude'a bırakıldı (2026-12-09); ileride değiştirilebilir.
+
 ## 13. Arka plan / ortam stili
 
 - Karakter bir **sahne yuvarlağında** (daire veya yumuşak rounded-square) durur; sahne içi ortam basit, 2-3 katmanlı (ön, orta, arka) düz şekillerden oluşur.
