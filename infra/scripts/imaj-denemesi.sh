@@ -5,7 +5,7 @@
 #   infra/scripts/imaj-denemesi.sh api 4000 /health           # kopru/api:ci
 #   infra/scripts/imaj-denemesi.sh web 3000 /api/saglik
 #
-# 1) HTTP sureci: NODE_ENV=production, AUTH_ENABLED=true; saglik ucu 200 ve imajdaki HEALTHCHECK betigi 0 donmeli.
+# 1) HTTP sureci: NODE_ENV=production, AUTH_ENABLED=true, uretim denetimini gecen yapilandirma (yer tutucular izinli); saglik ucu 200 ve imajdaki HEALTHCHECK betigi 0 donmeli.
 # 2) Worker (yalniz servis imajlari): ayni imaj, `node dist/worker.js`; kendi NATS konteyneri ile BAGLI calisir
 #    (NATS baglantisi surecin ayakta kalmasini ve canlilik dosyasinin yazilmasini saglar) ve HEALTHCHECK 0 donmeli.
 # Actigi tum konteyner ve agi cikista siler.
@@ -37,7 +37,17 @@ ortak=(
   -e BETTER_AUTH_SECRET=ci-icin-uretilmis-sir-0123456789abcdef
   -e AUTH_ENABLED=true
   -e JWKS_URL=http://127.0.0.1:9/.well-known/jwks.json
-  -e S3_ENDPOINT=http://127.0.0.1:9 -e S3_ACCESS_KEY_ID=ci -e S3_SECRET_ACCESS_KEY=ci
+  -e S3_ENDPOINT=http://127.0.0.1:9 -e S3_GENEL_ENDPOINT=https://s3.ci.kopru.test
+  -e S3_ACCESS_KEY_ID=ci-erisim -e S3_SECRET_ACCESS_KEY=ci-gizli-anahtar
+  # Uretim yapilandirma denetimi (fail-fast): imaj gercekten uretim ayariyla acilir. SMS/e-Arsiv/push/e-posta
+  # yer tutucudur ve bilerek izinlidir; geri kalan zorunlu degerler ciddi (sahte) degerlerle verilir.
+  -e URETIM_YER_TUTUCU_IZINLI=sms,eposta,earsiv,push
+  -e TRUST_PROXY=172.16.0.0/12 -e PLATFORM_IP_IZINLI=203.0.113.0/24
+  -e PUBLIC_URL=https://api.ci.kopru.test -e WEB_URL=https://app.ci.kopru.test
+  -e API_URL=http://api:4000 -e MEDYA_URL=http://medya:4003 -e BILDIRIM_URL=http://bildirim:4002
+  -e MOTIVASYON_URL=http://motivasyon:4001
+  -e WEB_GUVENILEN_PROXY_SAYISI=1 -e ADMIN_GUVENILEN_PROXY_SAYISI=1
+  -e WEB_CSP_EK_KAYNAKLAR=https://s3.ci.kopru.test
 )
 
 docker network create "$ag" >/dev/null
