@@ -396,10 +396,25 @@ Profil: `KS`. RLS: evet. Kod çözme: `hesap.katilim_kodu_coz(kod text)` (`SECUR
 | `kullanim_sayisi` | int | hayır | 0 | |
 | `iptal_at` | timestamptz | evet | | |
 
-Kısıtlar: `UNIQUE (kod)`, `UNIQUE (kurum_id, id)` (isteklerin bileşik FK'si için). Bir grup için tek etkin kod: `UNIQUE (grup_id) WHERE aktif`. Yenileme eski kodu `aktif=false` yapar. `grup_id` türü `sinif` olmalıdır (tetikleyici `sinif_katilim_kodlari_tur_trg`). Kod çözme hız sınırı: IP başına dakikada 10, başarısız çözüm 5'te 15 dakika bekleme (IP ve kullanıcı anahtarlı, süreç belleğinde sayılır; ilk sürümde çok kopyalı çalışmada her kopya kendi sayacını tutar).
+Kısıtlar: `UNIQUE (kod)`, `UNIQUE (kurum_id, id)` (isteklerin bileşik FK'si için). Bir grup için tek etkin kod: `UNIQUE (grup_id) WHERE aktif`. Yenileme eski kodu `aktif=false` yapar. `grup_id` türü `sinif` olmalıdır (tetikleyici `sinif_katilim_kodlari_tur_trg`). Kod çözme hız sınırı: IP başına dakikada 10 (Fastify hız sınırlayıcısı, süreç başına; bkz. `docs/isletim/coklu-kopya.md`), başarısız çözüm 5'te 15 dakika bekleme (IP ve kullanıcı anahtarlı; sayaç `hesap.sinif_kodu_denemeleri` tablosunda tutulur, bu yüzden kopya sayısından bağımsız toplamda 5'tir).
 Olaylar: yok. Öğretmen onayından sonra katılım `grup_uyeleri` yazımıyla (`katilim_yolu='sinif_kodu'`) olay üretir.
 
 **Karar (8 Kasım 2026).** Kod 8 karakterdir ve katılım **öğretmen onaylıdır**: öğrenci kodu girince `sinif_katilim_istekleri`ne bekleyen istek yazılır; sahip/yönetici ya da gruba atanmış öğretmen onaylar (öğrenci gruba `katilim_yolu='sinif_kodu'` ile eklenir) ya da reddeder (eklenmez). `kullanim_sayisi` onayda artar; `max_kullanim` hem katılımda (kod çözme) hem onayda denetlenir (onayda dolmuşsa `409 kod_kullanim_doldu`). Kod kapatılsa ya da yenilense de bekleyen istekler korunur ve onaylanabilir; yeni istek yalnız etkin koda yapılır.
+
+#### `hesap.sinif_kodu_denemeleri`
+
+Sınıf kodu başarısız deneme sayacı (kaba kuvvet sınırı). Profil: `G` (kiracısız, RLS yok; migration 0027). Kod çözme giriş öncesi, kurum dışı bir akıştır ([ADR 0003](../adr/0003-kiraci-izolasyonu-rls.md) madde 6) ve sayaç anahtarı kullanıcı/IP'dir, `kurum_id` taşımaz. Uygulama rolü `hesap` şemasındaki varsayılan yetkilerle okur ve yazar; temizliği `api_sistem` yapar. Erişim yalnız `BasarisizDenemeSiniri` üzerinden.
+
+| Sütun | Tür | Boş | Varsayılan | Not |
+|---|---|---|---|---|
+| `id` | uuid | hayır | | UUIDv7 |
+| `created_at` / `updated_at` | timestamptz | hayır | `now()` | `updated_at` tetikleyiciyle güncellenir (temizlik ölçütü) |
+| `anahtar_ozeti` | text | hayır | | `HMAC-SHA256(BETTER_AUTH_SECRET, 'ip:<ip>' veya 'kullanici:<id>')`, base64url. Düz IP/kullanıcı kimliği saklanmaz. `UNIQUE` |
+| `pencere_basi` | timestamptz | hayır | | Penceredeki ilk başarısız denemenin zamanı (15 dk sonra sayaç sıfırlanır) |
+| `sayi` | int | hayır | | Penceredeki başarısız deneme sayısı (`CHECK sayi > 0`) |
+| `engel_bitis` | timestamptz | evet | | `sayi >= 5` olunca `şimdi + 15 dk`; doluysa ve gelecekteyse `429` |
+
+Artırma tek atomik `INSERT ... ON CONFLICT (anahtar_ozeti) DO UPDATE` ifadesidir (kopyalar arası eşzamanlı artırımda kayıp yok); zamanlar veritabanı saatindendir (`now()`), kopyalar arası saat kayması etkisizdir. Günlük bakım `updated_at` 1 günden eski ve engeli bitmiş satırları siler (`sistem/kimlik-temizlik.ts`, `api_sistem`, parti parti `FOR UPDATE SKIP LOCKED`).
 
 #### `hesap.sinif_katilim_istekleri`
 
@@ -627,7 +642,7 @@ Kök yolda (`/v1` değil) ve `hesap` modülünün kök eklentisinde kayıtlıdı
 | POST | `/taklit` | destek | `{ hedef_kullanici_id, kurum_id, neden(≥10) }` → 15 dk, yenilenemez, salt okunur JWT. Hedef: aktif, o kurumda aktif üye, platform kullanıcısı değil (`403`/`404`) |
 | POST | `/taklit/:taklit_id/sonlandir` | destek | Başlatan veya yönetici; belirteç hemen `401` (DB doğrulaması + `sid` iptal listesi). Zaten bitmişse `200` |
 | GET | `/denetim` | yonetici | `?kurum_id&aktor_id&eylem(tam veya onek.*)&baslangic&bitis&limit&imlec`; `(created_at, id)` azalan, imleç mikrosaniye hassasiyetli |
-| GET | `/sistem-sagligi` | destek | `outbox` (bekleyen, en eski yaş sn, hatalı), `kuyruklar` (`pgboss_kurulu`, derinlikler, başarısız), `http` (süreç içi son 60 dk istek/5xx/oran) |
+| GET | `/sistem-sagligi` | destek | `outbox` (bekleyen, en eski yaş sn, hatalı), `kuyruklar` (`pgboss_kurulu`, derinlikler, başarısız), `http` (süreç içi son 60 dk istek/5xx/oran; yalnız isteği karşılayan api kopyasının sayacı, tüm kopyalar için Grafana) |
 | GET | `/mesajlar` | destek | Son 50 mesaj (iptal edilenler dahil) |
 | POST | `/mesajlar` | yonetici | `{ baslik, metin, onem, baslangic_at?, bitis_at }` |
 | POST | `/mesajlar/:mesaj_id/iptal` | yonetici | Erken kaldırır; yoksa/iptalse `404` |

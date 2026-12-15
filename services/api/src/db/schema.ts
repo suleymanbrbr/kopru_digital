@@ -164,6 +164,17 @@ export const otpIstekleri = hesap.table('otp_istekleri', {
   ip: inet('ip'),
 });
 
+/** Sinif kodu basarisiz deneme sayaci (kopyalar arasi paylasilan; kiracisiz, anahtar HMAC ozetidir). */
+export const sinifKoduDenemeleri = hesap.table('sinif_kodu_denemeleri', {
+  id: uuid('id').primaryKey(),
+  created_at: olusturma(),
+  updated_at: guncelleme(),
+  anahtar_ozeti: text('anahtar_ozeti').notNull(),
+  pencere_basi: tstz('pencere_basi').notNull(),
+  sayi: integer('sayi').notNull(),
+  engel_bitis: tstz('engel_bitis'),
+});
+
 export const roller = hesap.table('roller', {
   id: uuid('id').primaryKey(),
   created_at: olusturma(),

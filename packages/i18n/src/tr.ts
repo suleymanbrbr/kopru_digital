@@ -433,7 +433,8 @@ export const tr = {
       durum: 'Durum',
       sayi: 'Sayı',
       http: 'HTTP istekleri',
-      httpKaynak: 'Yalnızca bu süreçte, son {dk} dakika.',
+      httpKaynak:
+        'Yalnızca isteği karşılayan api kopyasında, son {dk} dakika. Tüm kopyalar için Grafana.',
       istek: 'İstek',
       hata5xx: '5xx hata',
       oran: '5xx oranı',
