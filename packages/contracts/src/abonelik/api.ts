@@ -19,6 +19,8 @@ export const abonelikHataKodlari = {
   faturaBilgisiGerekli: 'fatura_bilgisi_gerekli',
   /** Odeme saglayicisi bu ortamda yapilandirilmamis (env eksik). */
   odemeKanaliKapali: 'odeme_kanali_kapali',
+  /** Faturanin PDF'i henuz yok (`pdf_dosya_id` bos) ya da medyada hazir degil; sonra yeniden denenir. */
+  faturaPdfHazirDegil: 'fatura_pdf_hazir_degil',
 } as const;
 
 const zaman = z.iso.datetime({ offset: true });
@@ -230,7 +232,24 @@ export const FaturaKaydiSema = z.object({
   pdf_dosya_id: z.uuid().nullable(),
 });
 
-export const FaturaGecmisiYanitSema = z.object({ faturalar: z.array(FaturaKaydiSema) });
+export const FaturaGecmisiSorguSema = z.object({
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+  imlec: z.uuid().optional().describe('Onceki sayfanin `sonraki_imlec` degeri.'),
+});
+
+export const FaturaGecmisiYanitSema = z.object({
+  faturalar: z.array(FaturaKaydiSema),
+  sonraki_imlec: z.string().nullable(),
+});
+
+export const FaturaParamSema = AbonelikKurumParamSema.extend({ fatura_id: z.uuid() });
+
+/** Fatura PDF'i icin kisa omurlu (medya: 10 dk) imzali okuma adresi. Adres kayda gecirilmez/paylasilmaz. */
+export const FaturaPdfAdresiYanitSema = z.object({
+  url: z.url(),
+  mime_tipi: z.string(),
+  gecerlilik_bitis_at: zaman,
+});
 
 /** iyzico odeme sayfasi donus (callback) ve webhook uclarinin ortak yaniti. */
 export const WebhookYanitSema = z.object({ durum: z.enum(['alindi', 'tekrar', 'yoksayildi']) });

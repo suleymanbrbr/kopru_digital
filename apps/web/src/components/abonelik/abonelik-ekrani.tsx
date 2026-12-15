@@ -15,7 +15,8 @@ import { useEffect, useRef, useState } from 'react';
 
 import { DurumKarti, KullanimKarti } from './durum-ve-kullanim';
 import { FaturaFormu } from './fatura-formu';
-import { FaturaGecmisi, OdemeGecmisi } from './gecmis';
+import { FaturaTablosu } from './fatura-tablosu';
+import { OdemeGecmisi } from './gecmis';
 import { PlanKartlari } from './plan-kartlari';
 
 import { BosDurum } from '@/components/bos-durum';
@@ -309,7 +310,16 @@ function AbonelikIcerigi() {
         )}
 
         {odemeler.data ? <OdemeGecmisi odemeler={odemeler.data.odemeler} /> : null}
-        {faturalar.data ? <FaturaGecmisi faturalar={faturalar.data.faturalar} /> : null}
+        {faturalar.data ? (
+          <FaturaTablosu
+            kurumId={kurumId}
+            faturalar={faturalar.data.pages.flatMap((s) => s.faturalar)}
+            daha={faturalar.hasNextPage}
+            yukleniyor={faturalar.isFetchingNextPage}
+            yukle={() => void faturalar.fetchNextPage()}
+            yenile={() => void qc.invalidateQueries({ queryKey: faturalarAnahtari(kurumId) })}
+          />
+        ) : null}
         {odemeler.isError || faturalar.isError ? (
           <Kart>
             <BosDurum

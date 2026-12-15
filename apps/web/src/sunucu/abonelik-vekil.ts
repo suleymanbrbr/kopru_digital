@@ -10,6 +10,7 @@ import { servisVekili, yolIzinliMi as ortakYolIzinliMi, type VekilTanimi } from 
  */
 export const ABONELIK_IZINLI_YOLLAR: readonly RegExp[] = [
   /^kurumlar\/[^/]+\/(planlar|abonelik|fatura-bilgileri|odemeler|faturalar)$/,
+  /^kurumlar\/[^/]+\/faturalar\/[^/]+\/pdf-adresi$/,
   /^kurumlar\/[^/]+\/abonelik\/(iptal|plan-degistir)$/,
   /^kurumlar\/[^/]+\/odeme\/baslat$/,
 ];

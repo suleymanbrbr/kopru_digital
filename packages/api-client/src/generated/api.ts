@@ -3758,10 +3758,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** e-Arsiv fatura gecmisi (meta). PDF dosyasi hazir degilse `pdf_dosya_id` null doner; en yeni ustte. */
+        /** e-Arsiv fatura gecmisi (meta; yeniden eskiye, `imlec` ile sayfali). PDF dosyasi hazir degilse `pdf_dosya_id` null doner; indirme adresi `GET .../faturalar/:fatura_id/pdf-adresi`. */
         get: {
             parameters: {
                 query?: {
+                    /** @description Onceki sayfanin `sonraki_imlec` degeri. */
+                    imlec?: string;
                     limit?: number;
                 };
                 header?: never;
@@ -3798,6 +3800,52 @@ export interface paths {
                                 /** @enum {string} */
                                 tur: "e_arsiv" | "iade";
                             }[];
+                            sonraki_imlec: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/abonelik/kurumlar/{kurum_id}/faturalar/{fatura_id}/pdf-adresi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fatura PDF'i icin kisa omurlu (10 dk) imzali okuma adresi (medya). Baska kurumun/olmayan fatura 404; PDF yoksa ya da medyada hazir degilse 409 `fatura_pdf_hazir_degil`; medya yanit vermezse 503. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    fatura_id: string;
+                    kurum_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            gecerlilik_bitis_at: string;
+                            mime_tipi: string;
+                            /** Format: uri */
+                            url: string;
                         };
                     };
                 };

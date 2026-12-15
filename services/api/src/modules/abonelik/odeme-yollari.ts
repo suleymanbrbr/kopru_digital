@@ -1,7 +1,10 @@
 import {
   AbonelikKaynakSema,
   AbonelikKurumParamSema,
+  FaturaGecmisiSorguSema,
   FaturaGecmisiYanitSema,
+  FaturaParamSema,
+  FaturaPdfAdresiYanitSema,
   OdemeBaslatGirdiSema,
   OdemeBaslatYanitSema,
   OdemeGecmisiSorguSema,
@@ -11,7 +14,7 @@ import {
   type Periyot,
 } from '@kopru/contracts';
 import { AppError, withTenant, type ServicePlugin } from '@kopru/service-kit';
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq, lt } from 'drizzle-orm';
 import { uuidv7 } from 'uuidv7';
 
 import {
@@ -22,7 +25,7 @@ import {
   odemeOturumlari,
 } from '../../db/schema.js';
 import { abonelikSistemIslemi } from '../../sistem/abonelik-sistem.js';
-import { requirePermission } from '../hesap/index.js';
+import { okumaAdresleriAl, requirePermission } from '../hesap/index.js';
 import { guncelAbonelik, planBul } from './abonelik-deposu.js';
 import { kdvEkle } from './kdv.js';
 import { ETKIN_DURUMLAR, sistemVeritabani } from './ortak.js';
@@ -220,24 +223,29 @@ export const odemeYollari: ServicePlugin = (app) => {
       schema: {
         tags,
         summary:
-          'e-Arsiv fatura gecmisi (meta). PDF dosyasi hazir degilse `pdf_dosya_id` null doner; en yeni ustte.',
+          'e-Arsiv fatura gecmisi (meta; yeniden eskiye, `imlec` ile sayfali). PDF dosyasi hazir degilse `pdf_dosya_id` null doner; indirme adresi `GET .../faturalar/:fatura_id/pdf-adresi`.',
         params: AbonelikKurumParamSema,
-        querystring: OdemeGecmisiSorguSema,
+        querystring: FaturaGecmisiSorguSema,
         response: { 200: FaturaGecmisiYanitSema },
       },
     },
     async (request) => {
       const y = yetkiAl(request);
+      const { limit, imlec } = request.query;
       const satirlar = await withTenant(veritabani(), kiraci(y), (tx) =>
         tx
           .select()
           .from(faturalar)
-          .where(eq(faturalar.kurum_id, y.kurumId))
-          .orderBy(desc(faturalar.created_at), desc(faturalar.id))
-          .limit(request.query.limit),
+          .where(
+            and(eq(faturalar.kurum_id, y.kurumId), imlec ? lt(faturalar.id, imlec) : undefined),
+          )
+          .orderBy(desc(faturalar.id))
+          .limit(limit + 1),
       );
+      const sayfa = satirlar.slice(0, limit);
+      const son = sayfa.at(-1);
       return {
-        faturalar: satirlar.map((f) => ({
+        faturalar: sayfa.map((f) => ({
           id: f.id,
           odeme_id: f.odeme_id,
           tur: f.tur as 'e_arsiv',
@@ -250,6 +258,57 @@ export const odemeYollari: ServicePlugin = (app) => {
           kesim_at: f.kesim_at?.toISOString() ?? null,
           pdf_dosya_id: f.pdf_dosya_id,
         })),
+        sonraki_imlec: satirlar.length > limit && son ? son.id : null,
+      };
+    },
+  );
+
+  app.get(
+    '/kurumlar/:kurum_id/faturalar/:fatura_id/pdf-adresi',
+    {
+      ...oku,
+      schema: {
+        tags,
+        summary:
+          "Fatura PDF'i icin kisa omurlu (10 dk) imzali okuma adresi (medya). Baska kurumun/olmayan fatura 404; PDF yoksa ya da medyada hazir degilse 409 `fatura_pdf_hazir_degil`; medya yanit vermezse 503.",
+        params: FaturaParamSema,
+        response: { 200: FaturaPdfAdresiYanitSema },
+      },
+    },
+    async (request) => {
+      const y = yetkiAl(request);
+      const [f] = await withTenant(veritabani(), kiraci(y), (tx) =>
+        tx
+          .select({ pdf_dosya_id: faturalar.pdf_dosya_id })
+          .from(faturalar)
+          .where(
+            and(eq(faturalar.kurum_id, y.kurumId), eq(faturalar.id, request.params.fatura_id)),
+          ),
+      );
+      if (!f) throw new AppError(404, errorCodes.notFound, 'Fatura bulunamadı.');
+      const hazirDegil = () =>
+        new AppError(
+          409,
+          abonelikHataKodlari.faturaPdfHazirDegil,
+          'Fatura PDF’i henüz hazır değil.',
+        );
+      if (!f.pdf_dosya_id) throw hazirDegil();
+      const { adresler, alinamadi } = await okumaAdresleriAl(app, y.kurumId, [f.pdf_dosya_id]);
+      const adres = adresler.get(f.pdf_dosya_id);
+      if (!adres) {
+        if (alinamadi) {
+          throw new AppError(
+            503,
+            errorCodes.unavailable,
+            'Fatura PDF’i şu an alınamıyor, biraz sonra tekrar dene.',
+          );
+        }
+        throw hazirDegil();
+      }
+      return {
+        url: adres.asil_url,
+        mime_tipi: adres.mime_tipi,
+        gecerlilik_bitis_at: adres.gecerlilik_bitis_at,
       };
     },
   );

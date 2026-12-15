@@ -229,6 +229,73 @@ test.describe('limit ve aski deneyimi', () => {
   });
 });
 
+test.describe('fatura listesi ve PDF indirme', () => {
+  const satir = (page: Page, sira: number) => page.getByTestId('fatura-satiri').nth(sira);
+
+  test('tablo, durum etiketleri, devre disi PDF aciklamasi ve sayfalama', async ({
+    page,
+    isMobile,
+  }) => {
+    await abonelikAc(page, 'faturalar', isMobile);
+    const tablo = page.getByRole('table', { name: 'Fatura listesi' });
+    await expect(tablo).toBeVisible();
+    await expect(tablo.getByRole('columnheader')).toHaveText([
+      'Fatura no',
+      'Tarih',
+      'Tutar',
+      'Durum',
+      'PDF',
+    ]);
+    await expect(page.getByTestId('fatura-satiri')).toHaveCount(10);
+    // En yeni ustte: hazirlaniyor (PDF yok), PDF'siz kesilmis, sonra PDF'li kesilmisler.
+    await expect(satir(page, 0)).toContainText('Hazırlanıyor');
+    await expect(satir(page, 0).getByRole('button', { name: /PDF/ })).toBeDisabled();
+    await expect(satir(page, 0)).toContainText('Fatura hazırlanıyor');
+    await expect(satir(page, 1)).toContainText('Kesildi');
+    await expect(satir(page, 1).getByRole('button', { name: /PDF/ })).toBeDisabled();
+    await expect(satir(page, 1)).toContainText('PDF henüz hazır değil');
+    await expect(satir(page, 3).getByRole('button', { name: /PDF/ })).toBeEnabled();
+    await expect(satir(page, 3)).toContainText('KOP202600000010');
+    await expect(satir(page, 3)).toContainText('718,80');
+    expect(await ihlaller(page)).toEqual([]);
+
+    await page.getByRole('button', { name: 'Daha fazla yükle' }).click();
+    await expect(page.getByTestId('fatura-satiri')).toHaveCount(13);
+    await expect(page.getByRole('button', { name: 'Daha fazla yükle' })).toHaveCount(0);
+  });
+
+  test('PDF indir: imzali adres alinir ve yeni sekmede acilir', async ({ page, isMobile }) => {
+    await abonelikAc(page, 'faturalar', isMobile);
+    const popup = page.waitForEvent('popup');
+    await satir(page, 3).getByRole('button', { name: /PDF/ }).click();
+    const sekme = await popup;
+    expect(sekme.url()).toContain('/api/abonelik-mock/fatura-pdf?fatura=KOP202600000010');
+    await expect(
+      page.getByRole('status').filter({ hasText: 'PDF’i yeni sekmede açıldı' }),
+    ).toBeVisible();
+    const yanit = await page.request.get(sekme.url());
+    expect(yanit.headers()['content-type']).toContain('application/pdf');
+    expect((await yanit.body()).subarray(0, 4).toString()).toBe('%PDF');
+    await sekme.close();
+  });
+
+  test('PDF medyada hazir degilse (409) hata mesaji verir, sekme acilmaz', async ({
+    page,
+    isMobile,
+  }) => {
+    await abonelikAc(page, 'faturalar', isMobile);
+    let acildi = false;
+    page.on('popup', () => {
+      acildi = true;
+    });
+    await satir(page, 2).getByRole('button', { name: /PDF/ }).click();
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'PDF’i henüz hazır değil' }),
+    ).toBeVisible();
+    expect(acildi).toBe(false);
+  });
+});
+
 test.describe('platform mesaji', () => {
   test('kapatilir ve mesaj kimligine gore hatirlanir', async ({ page }) => {
     await platformMesaji(page, 'kritik');
