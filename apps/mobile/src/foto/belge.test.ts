@@ -15,7 +15,13 @@ jest.mock('./belgeModulu', () => ({
 const mockFotoHazirla = jest.fn<Promise<unknown>, unknown[]>();
 jest.mock('./hazirla', () => ({ fotoHazirla: (...a: unknown[]) => mockFotoHazirla(...a) }));
 
-import { belgeAlgila, belgeAlgilamaVar, belgeHazirla, belgeKamerasiVar } from './belge';
+import {
+  belgeAlgila,
+  belgeAlgilamaVar,
+  belgeHazirla,
+  belgeKamerasindanTara,
+  belgeKamerasiVar,
+} from './belge';
 import type { Dortgen } from './dortgen';
 
 const sayfa: Dortgen = [
@@ -75,6 +81,46 @@ describe('belgeAlgila', () => {
     yerel.algilamaDestekli = false;
     expect(await belgeAlgila('file:///a.jpg')).toBeNull();
     expect(yerel.belgeAlgila).not.toHaveBeenCalled();
+  });
+});
+
+describe('Android profili (ML Kit: yalniz tarayici, kose onerisi yok)', () => {
+  beforeEach(() => {
+    yerel.algilamaDestekli = false;
+    yerel.kameraTarayiciDestekli = true;
+  });
+
+  it('yetenek bayraklari: algilama yok, tarayici var', () => {
+    expect(belgeAlgilamaVar()).toBe(false);
+    expect(belgeKamerasiVar()).toBe(true);
+  });
+
+  it('galeri fotografinda kose onerisi istemez (null, yerel modul cagrilmaz)', async () => {
+    expect(await belgeAlgila('file:///galeri.jpg')).toBeNull();
+    expect(yerel.belgeAlgila).not.toHaveBeenCalled();
+  });
+
+  it('perspektif duzeltmeyi atlayip dogrudan elle kirpmaya duser', async () => {
+    await belgeHazirla('file:///galeri.jpg', kaynak, sayfa, 0);
+    expect(yerel.perspektifDuzelt).not.toHaveBeenCalled();
+    expect(mockFotoHazirla).toHaveBeenCalledWith('file:///galeri.jpg', kaynak, {
+      dondur: 0,
+      kirp: expect.anything() as unknown,
+    });
+  });
+
+  it('tarayici sonucunu aynen dondurur; iptalde null', async () => {
+    const sonuc = { uri: 'file:///tarama.jpg', genislik: 1800, yukseklik: 2400 };
+    yerel.kameradanTara.mockResolvedValueOnce(sonuc);
+    expect(await belgeKamerasindanTara()).toEqual(sonuc);
+    yerel.kameradanTara.mockResolvedValueOnce(null);
+    expect(await belgeKamerasindanTara()).toBeNull();
+  });
+
+  it('tarayici desteklenmiyorsa (Play Hizmetleri yok) firlatir', async () => {
+    yerel.kameraTarayiciDestekli = false;
+    await expect(belgeKamerasindanTara()).rejects.toThrow('belge_kamerasi_yok');
+    expect(yerel.kameradanTara).not.toHaveBeenCalled();
   });
 });
 

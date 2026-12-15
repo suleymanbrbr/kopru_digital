@@ -57,7 +57,7 @@ export async function galeridenAl(sinir: number): Promise<AlmaSonucu> {
 }
 
 /**
- * Belge kamerasiyla (VisionKit; yalniz gercek iOS cihaz) sayfayi tarar: kenarlar ve perspektif
+ * Belge tarayicisiyla (iOS: VisionKit gercek cihaz; Android: ML Kit) sayfayi tarar: kenarlar ve perspektif
  * kamerada duzeltilir. Desteklenmiyorsa ya da acilamazsa `yok` (arayuz sistem kamerasina yonlendirir).
  */
 export async function belgeKamerasindanAl(): Promise<AlmaSonucu> {

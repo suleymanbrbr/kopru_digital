@@ -15,7 +15,7 @@ Bu belge nöbetçinin "alarm çaldı, şimdi ne yapacağım" sorusunun cevabıd�
 | Panolar                         | `infra/gozlem/panolar/*.json` (üreteç: `infra/gozlem/uret-panolar.mjs`) | Grafana provisioning (`infra/gozlem/grafana/panolar.yaml`) |
 
 - Servisler OTLP ile metrik yollar: `OTEL_EXPORTER_OTLP_ENDPOINT` tanımlıysa (varsayılan aralık 15 sn, `OTEL_METRIC_EXPORT_INTERVAL` ile değişir). `service_name` etiketi `api`, `bildirim`, `motivasyon`, `medya` ve worker süreçleri için `<ad>-worker`.
-- Panoları yerele yükle: `infra/gozlem/scripts/panolari-yukle.sh`. Alarm kurallarını doğrula: `infra/gozlem/scripts/alarmlari-dogrula.sh` (promtool). Sahte yükle deneme: `node infra/gozlem/scripts/metrik-denemesi.mjs`.
+- Panoları yerele yükle: `infra/gozlem/scripts/panolari-yukle.sh`. Alarm kurallarını doğrula: `infra/gozlem/scripts/alarmlari-dogrula.sh` (promtool: söz dizimi + `alarmlar.test.yaml` birim testleri). Sahte yükle deneme: `node infra/gozlem/scripts/metrik-denemesi.mjs`.
 - Ekran görüntüleri: `docs/isletim/ekranlar/pano-*.jpg`.
 - Günlük satırları JSON'dur; her istek satırında `korelasyon_id` vardır. Bir şikâyeti izlemek için istemcinin `x-correlation-id` başlığını (yanıtta da döner) günlükte ara. Telefon, e-posta, ad, OTP, belirteç ve parola günlüğe girmez (redaksiyon: `packages/service-kit/src/logger.ts`).
 
@@ -34,7 +34,7 @@ Bu belge nöbetçinin "alarm çaldı, şimdi ne yapacağım" sorusunun cevabıd�
 | `kopru_bildirim_gonderim_total`                                                            | `sonuc`                                                 | Push gönderim sonuçları                                         |
 | `kopru_abonelik_alarm_total`                                                               | `tur`                                                   | Ödeme/fatura alarm olayları                                     |
 
-Kurum, kişi, istek kimliği, ham URL etiket **olamaz** (kart sayısı + KVKK); test: `metrikler.test.ts`. Platform sistem sağlığı ekranındaki 5xx oranı hâlâ api süreç içi sayaçtır (`HataSayaci`); kalıcı ve çok kopyalı görünüm için Grafana kullanılır.
+Kurum, kişi, istek kimliği, ham URL etiket **olamaz** (kart sayısı + KVKK); test: `metrikler.test.ts`. Platform sistem sağlığı ekranındaki 5xx oranı hâlâ api süreç içi sayaçtır (`HataSayaci`): yalnız isteği karşılayan kopyanın verisini gösterir ve kopyalar arasında farklı çıkabilir; kalıcı ve tüm kopyaları kapsayan görünüm için Grafana kullanılır ([coklu-kopya.md](coklu-kopya.md)).
 
 ## Olay müdahale akışı
 
@@ -146,19 +146,28 @@ Her alarmın `runbook` bağlantısı buradaki başlıklara gider. Eşik gerekçe
 
 ### Alarm: KopruDiskDoluyor
 
-(`KopruDiskDoluyor` <%15, `KopruDiskKritik` <%8, `KopruDiskDolacak`, `KopruWalBirikiyor`, `KopruWalArsivHatasi`)
+(`KopruDiskDoluyor` doluluk >%80 uyarı, `KopruDiskKritik` >%90 kritik, `KopruDiskDolacak` 24 saatte dolacak, `KopruWalBirikiyor` pg_wal >5 GiB kritik, `KopruWalArsivHatasi`, `KopruReplikasyonYuvasiBirikiyor` etkin olmayan yuva >1 GiB uyarı, `KopruReplikasyonYuvasiKritik` >4 GiB)
 
 - **Ne demek.** Veritabanı diski doluyor. PostgreSQL disk dolunca yazmayı durdurur (hizmet kesintisi). WAL birikmesi genelde arşivleme (pgBackRest) hatası ya da geride kalmış replika yuvasıdır.
-- **İlk bak.** `df -h`; `du -sh /var/lib/postgresql/17/main/pg_wal`; `select * from pg_stat_archiver;` (`failed_count`, `last_failed_wal`); `select slot_name, active, pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)) from pg_replication_slots;`; `pgbackrest --stanza=kopru check`.
+- **İlk bak.** Veritabanı panosunun alt dört paneli (disk, pg_wal, arşiv hatası, yuva); `df -h`; `du -sh /var/lib/postgresql/17/main/pg_wal`; `select * from pg_stat_archiver;` (`failed_count`, `last_failed_wal`); `select slot_name, active, pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)) from pg_replication_slots;`; `pgbackrest --stanza=kopru check`.
 - **Olası nedenler.** Yedek deposuna ulaşılamıyor (ağ/anahtar/depo dolu), etkin olmayan replikasyon yuvası WAL tutuyor, büyük toplu yazma, tablo şişmesi (bloat), günlük dosyaları.
 - **Düzelt.** Arşivleme: depoya erişimi/anahtarı düzelt (WAL kendiliğinden gider). Ölü yuva: `select pg_drop_replication_slot('<ad>')` (replikayı yeniden kurmak gerekebilir). Acil yer: eski günlükleri/yedekleri temizle, **`pg_wal` dosyalarını elle silme**. Kalıcı: disk büyüt.
+
+### Alarm: KopruSunucuMetrigiYok
+
+(`kaynak="node"`: node_exporter, `kaynak="postgres"`: postgres_exporter)
+
+- **Ne demek.** Exporter metriği 10 dk'dır gelmiyor ya da `pg_up=0`. Bu durumda disk, WAL ve yuva alarmları **sessizce kör** kalır; asıl sorun gizlenir.
+- **İlk bak.** Sunucuda `docker ps --filter name=exporter`; `kamal accessory details node_exporter -d staging` (ve `postgres_exporter`); `curl http://<ozel-ip>:9100/metrics | head` ve `:9187/metrics`; toplayıcının hedef listesi (özel ağ/güvenlik duvarı).
+- **Olası nedenler.** Konteyner durmuş, toplayıcıdan özel IP'ye erişim yok, `pg_up=0` için `izleme` rolü parolası sırdakinden farklı ya da PostgreSQL kapalı (`docker logs kopru-postgres-exporter-...` içinde `password authentication failed`).
+- **Düzelt.** `KOPRU_SERVIS=api kamal accessory reboot node_exporter -d staging` (ya da `postgres_exporter`). Rol parolası değiştiyse: PostgreSQL'de `alter role izleme password '...'`, sır dosyasındaki `VERI_DB_PAROLA_IZLEME`'yi aynı yap, exporter'ı yeniden başlat.
 
 ### Alarm: KopruYedekYasli
 
 (`KopruYedekYasli` >26 sa, `KopruYedekMetrigiYok`)
 
 - **Ne demek.** Son başarılı günlük tam yedek 26 saatten eski ya da yedek metriği gelmiyor. Felaket durumunda kayıp artar (RPO).
-- **İlk bak.** `pgbackrest --stanza=kopru info`; `/var/log/pgbackrest/`; zamanlayıcı (cron/systemd timer) ve `infra/postgres/pgbackrest/yedek.sh` çıktısı; depo erişimi.
+- **İlk bak.** Metrik: `curl -s http://<ozel-ip>:9100/metrics | grep kopru_pgbackrest`; sunucuda `ls -l /var/lib/node_exporter/textfile_collector/` (`kopru_pgbackrest_tam.prom`, yedek bitince `yedek.sh` yazar: tür başına ayrı dosya); `pgbackrest --stanza=kopru info`; `/var/log/pgbackrest/`; zamanlayıcı (cron/systemd timer) ve `infra/postgres/pgbackrest/yedek.sh` çıktısı; depo erişimi.
 - **Düzelt.** Nedeni gider, `yedek.sh tam` ile elle yedek al. Şifre (`cipher_pass`) ya da S3 anahtarı döndürüldüyse yapılandırmayı güncelle.
 
 ## NATS (JetStream) onarım notları

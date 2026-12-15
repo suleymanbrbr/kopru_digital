@@ -997,6 +997,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             kozmetikler: {
+                                aciklama: string;
                                 /** Format: date-time */
                                 acildi_at: string | null;
                                 acilma_kosulu: {

@@ -180,13 +180,14 @@ export async function kozmetikleriListele(tx: Tx, k: Kimlik, an: Date) {
     kod: string;
     slot: string;
     ad: string;
+    aciklama: string;
     nadirlik: string;
     acilma_kosulu: { rozet?: string; seviye?: number; seri?: number };
     rozet_adi: string | null;
     acildi_at: string | null;
     kusanildi: boolean;
   }>(sql`
-    select t.kod, t.slot, t.ad, t.nadirlik, t.acilma_kosulu, r.ad as rozet_adi,
+    select t.kod, t.slot, t.ad, t.aciklama, t.nadirlik, t.acilma_kosulu, r.ad as rozet_adi,
            ${iso('o.acildi_at')} as acildi_at, (ku.kozmetik_kodu is not null) as kusanildi
       from motivasyon.kozmetik_tanimlari t
       left join motivasyon.ogrenci_kozmetikleri o
@@ -200,6 +201,7 @@ export async function kozmetikleriListele(tx: Tx, k: Kimlik, an: Date) {
     kod: s.kod,
     slot: s.slot as KarakterDetay['kusanilanlar'][number]['slot'],
     ad: s.ad,
+    aciklama: s.aciklama,
     nadirlik: s.nadirlik as 'yaygin' | 'nadir' | 'efsanevi',
     sahip: s.acildi_at !== null,
     acildi_at: s.acildi_at,

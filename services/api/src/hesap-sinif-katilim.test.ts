@@ -598,6 +598,45 @@ describe.skipIf(dbYok())('hesap: sinif katilim kodu ve ogretmen onayi', () => {
     });
   });
 
+  describe('birden cok api kopyasi', () => {
+    it('basarisiz deneme sayaci kopyalar arasi paylasilir: 3 + 2 deneme iki kopyada da 429 verir', async () => {
+      const k = await kurumluKullanici(t);
+      const g = await grupAc(k);
+      const kod = await kodAl(k, g.id);
+      const o = await ogrenciHazirla();
+      // Ikinci kopya: ayni veritabani, ayri surec ici durum (ayri havuz, ayri sinif ornegi).
+      const kopya2 = testServisi();
+      try {
+        for (let i = 0; i < 3; i++) {
+          expect((await katil(o.token, 'ABCDEFGH')).statusCode).toBe(410);
+        }
+        for (let i = 0; i < 2; i++) {
+          const r = await kopya2.service.app.inject({
+            method: 'POST',
+            url: '/v1/hesap/sinif-kodu/katil',
+            remoteAddress: yeniIp(),
+            headers: bearer(o.token),
+            payload: { kod: 'ABCDEFGH' },
+          });
+          expect(r.statusCode).toBe(410);
+        }
+        // 5 basarisiz deneme iki kopyaya bolundu; yine de her iki kopya gecerli kodu engeller.
+        expect((await katil(o.token, kod.kod)).statusCode).toBe(429);
+        const r2 = await kopya2.service.app.inject({
+          method: 'POST',
+          url: '/v1/hesap/sinif-kodu/katil',
+          remoteAddress: yeniIp(),
+          headers: bearer(o.token),
+          payload: { kod: kod.kod },
+        });
+        expect(r2.statusCode).toBe(429);
+        expect(r2.json<Hata>().error.code).toBe('rate_limited');
+      } finally {
+        await kopya2.service.stop();
+      }
+    });
+  });
+
   describe('kiraci izolasyonu', () => {
     it('B kurumu A kurumunun istegini goremez, onaylayamaz, reddedemez; kod yonetemez', async () => {
       const a = await kurumluKullanici(t, 'Kurum A');

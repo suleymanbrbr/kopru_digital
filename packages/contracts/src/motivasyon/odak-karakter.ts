@@ -222,6 +222,8 @@ export const KozmetikSema = z.object({
   kod: z.string(),
   slot: MotivasyonKozmetikSlotSema,
   ad: z.string(),
+  /** Kisa tanim (en cok 160 karakter; goc 0011); dolapta ikincil metin olarak gosterilir. */
+  aciklama: z.string(),
   nadirlik: z.enum(['yaygin', 'nadir', 'efsanevi']),
   sahip: z.boolean(),
   acildi_at: zaman.nullable(),

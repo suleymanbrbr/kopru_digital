@@ -8,8 +8,9 @@ export interface HataOrani {
 
 /**
  * Surec ici HTTP sayaci: son `pencereDk` dakikanin istek ve 5xx sayisi (dakikalik kovalar). Yalniz bu api
- * surecinin gordugu istekleri sayar (coklu kopya varsa her kopya kendi sayacini raporlar); kalici metrik
- * degildir, OpenTelemetry metrikleri gelene kadar platform ekraninin hizli gostergesidir.
+ * surecinin gordugu istekleri sayar (coklu kopya varsa her kopya kendi sayacini raporlar; ekran yenilenince
+ * deger kopyalar arasinda degisebilir). Kalici metrik degildir; tum kopyalar icin `kopru_http_5xx` Prometheus
+ * metrigi/Grafana kullanilir (docs/isletim/coklu-kopya.md). Bilincli olarak surec ici birakildi.
  */
 export class HataSayaci {
   private readonly kovalar = new Map<number, { istek: number; hata: number }>();

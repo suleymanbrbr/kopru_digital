@@ -112,6 +112,7 @@ sirlari_uret() {
           printf 'DB_PAROLA_%s%s=%s\n' "$ad" "$rol" "$(openssl rand -hex 12)"
         done
       done
+      printf 'DB_PAROLA_IZLEME=%s\n' "$(openssl rand -hex 12)"
       printf 'BETTER_AUTH_SECRET=%s\n' "$(openssl rand -hex 32)"
       printf 'KAYNAK_PAROLA_ANAHTARI=%s\n' "$(openssl rand -base64 32)"
       printf 'S3_ANAHTAR=%s\nS3_GIZLI=%s\n' "prova$(openssl rand -hex 6)" "$(openssl rand -hex 20)"
@@ -148,6 +149,7 @@ MEDYA_S3_SECRET_ACCESS_KEY=$S3_GIZLI
 VERI_POSTGRES_PAROLA=$POSTGRES_PAROLA
 VERI_S3_ANAHTAR=$S3_ANAHTAR
 VERI_S3_GIZLI=$S3_GIZLI
+VERI_DB_PAROLA_IZLEME=$DB_PAROLA_IZLEME
 SIR
     for ad in API MOTIVASYON BILDIRIM MEDYA; do
       for rol in "" _APP _SISTEM; do
@@ -178,7 +180,7 @@ kamal() { # kamal <servis> <kamal argumanlari...>  (-d yerel otomatik eklenir)
     -v "$DURUM/ssh:/root/.ssh:ro" \
     -e KOPRU_SERVIS="$servis" \
     -e STAGING_VM_IP=sunucu -e STAGING_ALAN_ADI=kopru.test -e STAGING_TLS=ozel -e STAGING_KAMAL_AG="$KAMAL_AG_ALT_AGI" \
-    -e STAGING_SMTP_ADRESI=smtp.kopru.test -e STAGING_PLATFORM_IP=10.0.0.0/8 -e STAGING_OTEL_URL= \
+    -e STAGING_SMTP_ADRESI=smtp.kopru.test -e STAGING_PLATFORM_IP=10.0.0.0/8 -e STAGING_OTEL_URL= -e STAGING_OZEL_IP=127.0.0.1 \
     -e KAYIT_DEFTERI_ADRESI="127.0.0.1:$KAYIT_PORT" -e KAYIT_DEFTERI_KULLANICI=prova \
     -e KOPRU_BUILD_ARCH="$(docker info --format '{{.Architecture}}' | sed 's/x86_64/amd64/;s/aarch64/arm64/')" \
     -e KOPRU_BUILD_DRIVER=docker \

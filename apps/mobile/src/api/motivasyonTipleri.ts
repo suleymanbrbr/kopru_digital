@@ -49,6 +49,8 @@ export interface Kozmetik {
   kod: string;
   slot: KozmetikSlotu;
   ad: string;
+  /** Kisa tanim (goc 0011), dolapta ikincil metin. */
+  aciklama: string;
   nadirlik: 'yaygin' | 'nadir' | 'efsanevi';
   sahip: boolean;
   acildi_at: string | null;

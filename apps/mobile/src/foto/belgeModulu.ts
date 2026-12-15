@@ -1,7 +1,8 @@
 import { requireOptionalNativeModule } from 'expo';
 
 /**
- * Yerel belge tarayici modulu (`modules/kopru-belge-tarayici`; iOS: Vision + Core Image + VisionKit).
+ * Yerel belge tarayici modulu (`modules/kopru-belge-tarayici`; iOS: Vision + Core Image + VisionKit;
+ * Android: ML Kit Document Scanner, yalniz `kameradanTara`, `algilamaDestekli` false).
  * Modul yoksa (jest, web, eski dev build) `null`: tum ust katmanlar elle kirpmaya duser.
  * Koordinatlar 0..1, sol ust orijinli; kose sirasi sol ust, sag ust, sag alt, sol alt.
  */

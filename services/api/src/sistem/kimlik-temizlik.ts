@@ -19,6 +19,10 @@ import { withSistem } from './with-sistem.js';
  *   suresi dolmus oturuma erisildiginde siler; hic donmeyen cihazlarin satiri kalirdi. Bu pay,
  *   "oturumlarim" ekraninda yakin gecmisin gorunmesi ve olay incelemesi icindir.
  *
+ * - `hesap.sinif_kodu_denemeleri` (sinif kodu basarisiz deneme sayaci, 15 dk pencere + 15 dk engel): son
+ *   guncellemesinden 1 gun sonra silinir (pencere ve engel cok daha once biter; aktif engel silinemez).
+ *   Satirlar yalniz HMAC ozeti tasir.
+ *
  * Her tablo icin parti parti silinir (`FOR UPDATE SKIP LOCKED`): iki worker ayni anda calissa bile ayni
  * satiri iki kez islemez, uzun kilit tutulmaz; is tekrar calistirildiginda yapilacak is kalmadiysa hicbir
  * sey silmez (idempotent). Silmeler `api_sistem` ile ve tek denetim kaydiyla yapilir.
@@ -26,12 +30,14 @@ import { withSistem } from './with-sistem.js';
 export const OTP_ISTEK_SAKLAMA_SAAT = 48;
 export const DOGRULAMA_SAKLAMA_GUN = 1;
 export const OTURUM_SAKLAMA_GUN = 7;
+export const SINIF_KODU_DENEME_SAKLAMA_GUN = 1;
 const PARTI = 5000;
 
 export interface KimlikTemizlikOzeti {
   otpIstekleri: number;
   dogrulamalar: number;
   oturumlar: number;
+  sinifKoduDenemeleri: number;
 }
 
 export interface KimlikTemizlikSecenegi {
@@ -49,12 +55,12 @@ export async function kimlikKayitlariniTemizle(
     {
       eylem: 'sistem.kimlik_temizle',
       neden:
-        'Günlük iş: süresi geçmiş OTP istek sayaçları, doğrulama kayıtları ve oturum satırlarını sil',
+        'Günlük iş: süresi geçmiş OTP istek ve sınıf kodu deneme sayaçları, doğrulama kayıtları ve oturum satırlarını sil',
     },
     async (tx) => {
       /** Bos parti donene kadar siler; toplam silinen satir sayisini dondurur. */
       const bosalt = async (
-        tablo: 'otp_istekleri' | 'dogrulamalar' | 'oturumlar',
+        tablo: 'otp_istekleri' | 'dogrulamalar' | 'oturumlar' | 'sinif_kodu_denemeleri',
         kosul: ReturnType<typeof sql>,
       ): Promise<number> => {
         let toplam = 0;
@@ -83,6 +89,11 @@ export async function kimlikKayitlariniTemizle(
         oturumlar: await bosalt(
           'oturumlar',
           sql`expires_at < ${ts} - make_interval(days => ${OTURUM_SAKLAMA_GUN})`,
+        ),
+        sinifKoduDenemeleri: await bosalt(
+          'sinif_kodu_denemeleri',
+          sql`updated_at < ${ts} - make_interval(days => ${SINIF_KODU_DENEME_SAKLAMA_GUN})
+            and (engel_bitis is null or engel_bitis < ${ts})`,
         ),
       };
     },

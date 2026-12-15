@@ -90,16 +90,16 @@ export function mockMotivasyon(sec: MockOperasyonSecenekleri): MockMotivasyon {
   const rozetler: MotivasyonDurumu['rozetler']['kazanilan'] = [
     {
       kod: 'odev_bronz',
-      ad: 'Ödev Arı',
-      aciklama: '5 ödev teslim et.',
+      ad: 'İlk Ödevler',
+      aciklama: '5 ödev teslim ettin. Güzel bir başlangıç.',
       kategori: 'emek',
       kademe: 'bronz',
       kazanildi_at: new Date(simdi() - 9 * GUN).toISOString(),
     },
     {
       kod: 'seri_bronz',
-      ad: 'Düzenli',
-      aciklama: '7 gün üst üste çalış.',
+      ad: 'Bir Hafta Üst Üste',
+      aciklama: '7 gün üst üste çalıştın. Düzenin oturmaya başladı.',
       kategori: 'devamlilik',
       kademe: 'bronz',
       kazanildi_at: new Date(simdi() - 3 * GUN).toISOString(),
@@ -108,8 +108,8 @@ export function mockMotivasyon(sec: MockOperasyonSecenekleri): MockMotivasyon {
   const kilitliler: MotivasyonDurumu['rozetler']['kilitli'] = [
     {
       kod: 'odak_bronz',
-      ad: 'Odak Ustası',
-      aciklama: 'Toplam 300 dakika odaklan.',
+      ad: 'Beş Saat Odak',
+      aciklama: 'Toplam 5 saat odaklandın. İlk adım atıldı.',
       kategori: 'emek',
       kademe: 'bronz',
       sayac_kodu: 'toplam_odak_dk',
@@ -119,7 +119,7 @@ export function mockMotivasyon(sec: MockOperasyonSecenekleri): MockMotivasyon {
     {
       kod: 'merak_soru_bronz',
       ad: 'Meraklı',
-      aciklama: '3 soru sor.',
+      aciklama: '3 soru sordun. Soru sormak öğrenmenin başlangıcıdır.',
       kategori: 'merak',
       kademe: 'bronz',
       sayac_kodu: 'toplam_soru',
@@ -128,8 +128,8 @@ export function mockMotivasyon(sec: MockOperasyonSecenekleri): MockMotivasyon {
     },
     {
       kod: 'odev_gumus',
-      ad: 'Ödev Kurdu',
-      aciklama: '25 ödev teslim et.',
+      ad: 'Ödev Düzeni',
+      aciklama: '25 ödev teslim ettin. Düzenli çalışıyorsun.',
       kategori: 'emek',
       kademe: 'gumus',
       sayac_kodu: 'toplam_odev_teslim',
@@ -139,49 +139,72 @@ export function mockMotivasyon(sec: MockOperasyonSecenekleri): MockMotivasyon {
   ];
   const hareketler: MotivasyonDurumu['son_hareketler'] = [];
   let hareketNo = 0;
-  const sahip = new Set(['sapka_bere', 'gozluk_yildiz', 'arka_plan_gokyuzu']);
+  const sahip = new Set(['arka_plan_orman', 'sapka_kasket', 'gozluk_yuvarlak']);
+  // Goc 0011'deki gercek ad, aciklama ve acilma kosullari (kod/slot degismedi).
   const kozmetikTanim: Omit<Kozmetik, 'sahip' | 'kusanildi' | 'acildi_at'>[] = [
     {
-      kod: 'sapka_bere',
-      slot: 'sapka',
-      ad: 'Kış beresi',
+      kod: 'arka_plan_orman',
+      slot: 'arka_plan',
+      ad: 'Orman',
+      aciklama: 'Sakin, yemyeşil bir orman manzarası.',
       nadirlik: 'yaygin',
-      acilma_kosulu: { seviye: 1 },
+      acilma_kosulu: { seviye: 3 },
     },
     {
-      kod: 'sapka_kasif',
+      kod: 'sapka_kasket',
       slot: 'sapka',
-      ad: 'Kaşif şapkası',
-      nadirlik: 'nadir',
-      acilma_kosulu: { seviye: 10 },
+      ad: 'Kasket',
+      aciklama: 'Her gün takabileceğin rahat bir kasket.',
+      nadirlik: 'yaygin',
+      acilma_kosulu: { seri: 3 },
     },
     {
-      kod: 'gozluk_yildiz',
+      kod: 'gozluk_yuvarlak',
       slot: 'gozluk',
-      ad: 'Yıldız gözlük',
+      ad: 'Yuvarlak Gözlük',
+      aciklama: 'Yuvarlak çerçeveli, sevimli bir gözlük.',
       nadirlik: 'yaygin',
-      acilma_kosulu: { seviye: 1 },
+      acilma_kosulu: { seri: 7 },
+    },
+    {
+      kod: 'aksesuar_kitap',
+      slot: 'aksesuar',
+      ad: 'Kitap',
+      aciklama: 'Koltuğunun altında taşıdığı kalın bir kitap.',
+      nadirlik: 'yaygin',
+      acilma_kosulu: { rozet: 'odev_bronz', rozet_adi: 'İlk Ödevler' },
     },
     {
       kod: 'aksesuar_atki',
       slot: 'aksesuar',
-      ad: 'Rengârenk atkı',
+      ad: 'Atkı',
+      aciklama: 'Soğuk günlerde sarınacak yumuşak bir atkı.',
       nadirlik: 'nadir',
-      acilma_kosulu: { rozet: 'merak_soru_bronz', rozet_adi: 'Meraklı' },
+      acilma_kosulu: { seri: 14 },
     },
     {
-      kod: 'arka_plan_gokyuzu',
+      kod: 'arka_plan_gece',
       slot: 'arka_plan',
-      ad: 'Gökyüzü',
-      nadirlik: 'yaygin',
-      acilma_kosulu: { seviye: 1 },
+      ad: 'Gece Gökyüzü',
+      aciklama: 'Yıldızlarla dolu sakin bir gece gökyüzü.',
+      nadirlik: 'nadir',
+      acilma_kosulu: { seri: 30 },
+    },
+    {
+      kod: 'sapka_mezuniyet',
+      slot: 'sapka',
+      ad: 'Mezuniyet Şapkası',
+      aciklama: 'Emeğin karşılığı bir mezuniyet şapkası.',
+      nadirlik: 'nadir',
+      acilma_kosulu: { seviye: 20 },
     },
     {
       kod: 'cerceve_altin',
       slot: 'cerceve',
-      ad: 'Altın çerçeve',
+      ad: 'Altın Çerçeve',
+      aciklama: 'Bir yıl boyunca vazgeçmeyenlerin altın çerçevesi.',
       nadirlik: 'efsanevi',
-      acilma_kosulu: { seri: 30 },
+      acilma_kosulu: { seri: 365 },
     },
   ];
 

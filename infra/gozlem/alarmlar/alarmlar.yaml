@@ -259,29 +259,31 @@ groups:
           ozet: '{{ $labels.service_name }} / {{ $labels.havuz }} DB havuzu dolu (%{{ $value | humanizePercentage }})'
           runbook: 'docs/isletim/el-kitabi.md#alarm-koprudbhavuzudoluyor'
 
-      # Asagidakiler node_exporter ve postgres_exporter (sunucu tarafi) gerektirir; ADR 0005 yigininda kurulur.
+      # Asagidakiler node_exporter ve postgres_exporter (sunucu tarafi) gerektirir: Kamal accessory olarak kurulur
+      # (config/deploy.staging.yml, docs/isletim/dagitim.md "Exporter'lar"). Disk esikleri DOLULUK cinsindendir:
+      # %80 uyari, %90 kritik (= bos alan < %20 / < %10). Veri diski ayri baglanmadiysa kok dosya sistemi ("/") veri diskidir.
       - alert: KopruDiskDoluyor
-        # Veri diski bos alani < %15 uyari; < %8 kritik (PostgreSQL disk dolunca yazma durur, WAL birikir).
+        # Doluluk > %80 uyari; > %90 kritik (PostgreSQL disk dolunca yazma durur, WAL birikir).
         expr: |
-          (node_filesystem_avail_bytes{mountpoint=~"/var/lib/postgresql.*|/"} / node_filesystem_size_bytes{mountpoint=~"/var/lib/postgresql.*|/"}) < 0.15
+          (1 - node_filesystem_avail_bytes{mountpoint=~"/var/lib/postgresql.*|/var/lib/docker|/"} / node_filesystem_size_bytes{mountpoint=~"/var/lib/postgresql.*|/var/lib/docker|/"}) > 0.80
         for: 10m
         labels: { severity: uyari }
         annotations:
-          ozet: '{{ $labels.instance }} {{ $labels.mountpoint }} bos alan %{{ $value | humanizePercentage }}'
+          ozet: '{{ $labels.instance }} {{ $labels.mountpoint }} doluluk {{ $value | humanizePercentage }} (esik %80)'
           runbook: 'docs/isletim/el-kitabi.md#alarm-koprudiskdoluyor'
 
       - alert: KopruDiskKritik
         expr: |
-          (node_filesystem_avail_bytes{mountpoint=~"/var/lib/postgresql.*|/"} / node_filesystem_size_bytes{mountpoint=~"/var/lib/postgresql.*|/"}) < 0.08
+          (1 - node_filesystem_avail_bytes{mountpoint=~"/var/lib/postgresql.*|/var/lib/docker|/"} / node_filesystem_size_bytes{mountpoint=~"/var/lib/postgresql.*|/var/lib/docker|/"}) > 0.90
         for: 5m
         labels: { severity: kritik }
         annotations:
-          ozet: '{{ $labels.instance }} {{ $labels.mountpoint }} bos alan %{{ $value | humanizePercentage }}'
+          ozet: '{{ $labels.instance }} {{ $labels.mountpoint }} doluluk {{ $value | humanizePercentage }} (esik %90)'
           runbook: 'docs/isletim/el-kitabi.md#alarm-koprudiskdoluyor'
 
       - alert: KopruDiskDolacak
         # 6 saatlik egilimle 24 saat icinde dolacaksa (hizli buyume: kopuk WAL arsivi, replika slotu).
-        expr: predict_linear(node_filesystem_avail_bytes{mountpoint=~"/var/lib/postgresql.*"}[6h], 24 * 3600) < 0
+        expr: predict_linear(node_filesystem_avail_bytes{mountpoint=~"/var/lib/postgresql.*|/var/lib/docker|/"}[6h], 24 * 3600) < 0
         for: 30m
         labels: { severity: uyari }
         annotations:
@@ -306,6 +308,43 @@ groups:
         annotations:
           ozet: '{{ $labels.instance }} WAL arsivleme basarisiz (pgBackRest archive-push)'
           runbook: 'docs/isletim/el-kitabi.md#alarm-koprudiskdoluyor'
+
+      - alert: KopruReplikasyonYuvasiBirikiyor
+        # Etkin olmayan replikasyon yuvasi WAL'i serbest birakmaz (pg_wal siser, disk dolar). postgres_exporter
+        # `pg_replication_slots_pg_wal_lsn_diff` = yuvanin geride tuttugu WAL (bayt). 1 GiB uyari; 4 GiB kritik.
+        expr: pg_replication_slots_pg_wal_lsn_diff > 1024 * 1024 * 1024 and on (slot_name) pg_replication_slots_active == 0
+        for: 15m
+        labels: { severity: uyari }
+        annotations:
+          ozet: '{{ $labels.slot_name }} yuvasi etkin degil ve {{ $value | humanize1024 }}B WAL tutuyor (esik 1 GiB)'
+          runbook: 'docs/isletim/el-kitabi.md#alarm-koprudiskdoluyor'
+
+      - alert: KopruReplikasyonYuvasiKritik
+        expr: pg_replication_slots_pg_wal_lsn_diff > 4 * 1024 * 1024 * 1024
+        for: 10m
+        labels: { severity: kritik }
+        annotations:
+          ozet: '{{ $labels.slot_name }} yuvasi {{ $value | humanize1024 }}B WAL tutuyor (esik 4 GiB)'
+          runbook: 'docs/isletim/el-kitabi.md#alarm-koprudiskdoluyor'
+
+      - alert: KopruSunucuMetrigiYok
+        # Exporter'lar durursa disk/WAL/yedek alarmlari SESSIZCE kor kalir; bu yuzden iki ayri kural (kaynak etiketi).
+        # node: node_exporter metrigi (disk) 10 dk gelmiyor.
+        expr: absent(node_filesystem_avail_bytes{mountpoint="/"})
+        for: 10m
+        labels: { severity: uyari, kaynak: node }
+        annotations:
+          ozet: 'node_exporter metrigi gelmiyor (disk alarmlari kor)'
+          runbook: 'docs/isletim/el-kitabi.md#alarm-koprusunucumetrigiyok'
+
+      - alert: KopruSunucuMetrigiYok
+        # postgres: exporter yok ya da pg_up=0 (izleme rolu/parola yanlis ya da PostgreSQL kapali).
+        expr: absent(pg_up) or (pg_up == 0)
+        for: 10m
+        labels: { severity: uyari, kaynak: postgres }
+        annotations:
+          ozet: 'postgres_exporter metrigi gelmiyor ya da PostgreSQL erisilemiyor (WAL/arsiv alarmlari kor)'
+          runbook: 'docs/isletim/el-kitabi.md#alarm-koprusunucumetrigiyok'
 
       - alert: KopruYedekYasli
         # Gunluk tam yedek 03:30'da; 26 saat = bir gunluk + 2 saat tolerans. Yedek yasi yedek.sh'nin metriginden

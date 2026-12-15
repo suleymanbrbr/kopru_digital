@@ -411,7 +411,7 @@ yaz(
     uid: 'kopru-veritabani',
     baslik: 'Köprü / Veritabanı bağlantı havuzu',
     aciklama:
-      'Uygulama tarafı havuz kullanımı (postgres.js). Sunucu tarafı (disk, WAL, yedek yaşı) için node_exporter/postgres_exporter panoları kullanılır.',
+      'Uygulama tarafı havuz kullanımı (postgres.js). Sunucu tarafı (disk, WAL, yedek yaşı) alttaki node_exporter/postgres_exporter panelleridir.',
     paneller: [
       panel({
         baslik: 'Havuz kullanımı (kullanımda / azami)',
@@ -456,6 +456,54 @@ yaz(
           },
         ],
         aciklama: 'yedek.sh textfile metriği; 26 saat eşiği (KopruYedekYasli).',
+      }),
+      // Sunucu tarafı (node_exporter / postgres_exporter); servis değişkeniyle süzülmez.
+      panel({
+        baslik: 'Disk doluluğu',
+        x: 0,
+        y: 16,
+        birim: 'percentunit',
+        esikler: [
+          { color: 'orange', value: 0.8 },
+          { color: 'red', value: 0.9 },
+        ],
+        ifadeler: [
+          {
+            ad: '{{instance}} {{mountpoint}}',
+            ifade:
+              '1 - node_filesystem_avail_bytes{mountpoint=~"/var/lib/postgresql.*|/var/lib/docker|/"} / node_filesystem_size_bytes{mountpoint=~"/var/lib/postgresql.*|/var/lib/docker|/"}',
+          },
+        ],
+        aciklama: 'Uyarı %80, kritik %90 (KopruDiskDoluyor, KopruDiskKritik). node_exporter.',
+      }),
+      panel({
+        baslik: 'pg_wal boyutu',
+        x: 12,
+        y: 16,
+        birim: 'bytes',
+        esikler: [{ color: 'red', value: 5 * 1024 ** 3 }],
+        ifadeler: [{ ad: '{{instance}}', ifade: 'pg_wal_size_bytes' }],
+        aciklama: 'Eşik 5 GiB (KopruWalBirikiyor). postgres_exporter.',
+      }),
+      panel({
+        baslik: 'WAL arşiv hatası (15 dk)',
+        x: 0,
+        y: 24,
+        esikler: [{ color: 'red', value: 1 }],
+        ifadeler: [{ ad: '{{instance}}', ifade: 'increase(pg_stat_archiver_failed_count[15m])' }],
+        aciklama: 'Sıfırdan farklı değer: archive_command başarısız (KopruWalArsivHatasi).',
+      }),
+      panel({
+        baslik: 'Replikasyon yuvasının tuttuğu WAL',
+        x: 12,
+        y: 24,
+        birim: 'bytes',
+        esikler: [
+          { color: 'orange', value: 1024 ** 3 },
+          { color: 'red', value: 4 * 1024 ** 3 },
+        ],
+        ifadeler: [{ ad: '{{slot_name}}', ifade: 'pg_replication_slots_pg_wal_lsn_diff' }],
+        aciklama: 'Etkin olmayan yuva 1 GiB üstü uyarı, 4 GiB kritik (KopruReplikasyonYuvasi*).',
       }),
     ],
   }),
