@@ -181,7 +181,11 @@ describe.skipIf(dbYok())('karakter ve kozmetik (kullanici JWT, motivasyon_app)',
     expect(liste).toHaveLength(12);
     // Goc 0011: her kozmetigin kisa aciklamasi (1-160 karakter) yanitta gelir.
     expect(liste.every((x) => x.aciklama.length >= 1 && x.aciklama.length <= 160)).toBe(true);
-    expect(liste.find((x) => x.kod === 'sapka_kasket')?.aciklama).toContain('3 gün üst üste');
+    // Aciklama yalniz tanitim cumlesidir; acilma kosulu `acilma_kosulu`'ndan (istemcideki kosul satiri) gelir.
+    expect(liste.every((x) => !/açıl/i.test(x.aciklama) && !/\d/.test(x.aciklama))).toBe(true);
+    expect(liste.find((x) => x.kod === 'sapka_tac')?.aciklama).toBe(
+      'Yüz günlük kararlılığın tacı.',
+    );
     expect(liste.every((x) => !x.sahip && !x.kusanildi && x.acildi_at === null)).toBe(true);
     expect(
       liste.every((x) =>

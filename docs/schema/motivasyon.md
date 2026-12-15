@@ -471,20 +471,20 @@ Gerçek parayla satılmaz; yalnız seviye, rozet ya da seri ile açılır. Düze
 
 | Kod | Slot | Ad | Nadirlik | Açılma koşulu | Açıklama |
 | --- | --- | --- | --- | --- | --- |
-| `arka_plan_orman` | arka_plan | Orman | yaygın | seviye 3 (önceden 5) | Sakin, yemyeşil bir orman manzarası. İlk seviyelerde seni karşılar. |
-| `sapka_kasket` | sapka | Kasket | yaygın | seri 3 | Her gün takabileceğin rahat bir kasket. 3 gün üst üste çalışınca açılır. |
-| `gozluk_yuvarlak` | gozluk | Yuvarlak Gözlük | yaygın | seri 7 | Yuvarlak çerçeveli, sevimli bir gözlük. 7 gün üst üste çalışınca açılır. |
-| `aksesuar_kitap` | aksesuar | Kitap | yaygın | rozet `odev_bronz` | Koltuğunun altında taşıdığı kalın bir kitap. İlk ödevlerini teslim edince açılır. |
-| `aksesuar_atki` | aksesuar | Atkı | nadir | seri 14 | Soğuk günlerde sarınacak yumuşak bir atkı. 14 gün üst üste çalışınca açılır. |
-| `arka_plan_gece` | arka_plan | Gece Gökyüzü | nadir | seri 30 | Yıldızlarla dolu sakin bir gece gökyüzü. 30 gün üst üste çalışınca açılır. |
-| `gozluk_bilgin` | gozluk | Bilgin Gözlüğü | nadir | rozet `merak_soru_gumus` | Her şeyi merak eden birinin gözlüğü. Sorular sordukça açılır. |
-| `cerceve_gumus` | cerceve | Gümüş Çerçeve | nadir | seri 60 | Karakterini çevreleyen parlak gümüş bir çerçeve. 60 gün üst üste çalışınca açılır. |
-| `sapka_mezuniyet` | sapka | Mezuniyet Şapkası | nadir | seviye 20 (önceden 10) | Emeğin karşılığı bir mezuniyet şapkası. Seviye 20'ye ulaşınca açılır. |
-| `sapka_tac` | sapka | Taç | efsanevi | seri 100 | Yüz günlük kararlılığın tacı. 100 gün üst üste çalışınca açılır. |
-| `arka_plan_yildiz` | arka_plan | Yıldızlı Arka Plan | efsanevi | rozet `yildiz_bronz` | Öğretmenin seni haftanın yıldızı seçince açılan, ışıl ışıl bir gökyüzü. |
-| `cerceve_altin` | cerceve | Altın Çerçeve | efsanevi | seri 365 | Bir yıl boyunca vazgeçmeyenlerin altın çerçevesi. 365 gün üst üste çalışınca açılır. |
+| `arka_plan_orman` | arka_plan | Orman | yaygın | seviye 3 (önceden 5) | Sakin, yemyeşil bir orman manzarası. |
+| `sapka_kasket` | sapka | Kasket | yaygın | seri 3 | Her gün takabileceğin rahat bir kasket. |
+| `gozluk_yuvarlak` | gozluk | Yuvarlak Gözlük | yaygın | seri 7 | Yuvarlak çerçeveli, sevimli bir gözlük. |
+| `aksesuar_kitap` | aksesuar | Kitap | yaygın | rozet `odev_bronz` | Koltuğunun altında taşıdığı kalın bir kitap. |
+| `aksesuar_atki` | aksesuar | Atkı | nadir | seri 14 | Soğuk günlerde sarınacak yumuşak bir atkı. |
+| `arka_plan_gece` | arka_plan | Gece Gökyüzü | nadir | seri 30 | Yıldızlarla dolu sakin bir gece gökyüzü. |
+| `gozluk_bilgin` | gozluk | Bilgin Gözlüğü | nadir | rozet `merak_soru_gumus` | Her şeyi merak eden birinin gözlüğü. |
+| `cerceve_gumus` | cerceve | Gümüş Çerçeve | nadir | seri 60 | Karakterini çevreleyen parlak gümüş bir çerçeve. |
+| `sapka_mezuniyet` | sapka | Mezuniyet Şapkası | nadir | seviye 20 (önceden 10) | Emeğin karşılığı bir mezuniyet şapkası. |
+| `sapka_tac` | sapka | Taç | efsanevi | seri 100 | Yüz günlük kararlılığın tacı. |
+| `arka_plan_yildiz` | arka_plan | Yıldızlı Arka Plan | efsanevi | rozet `yildiz_bronz` | Işıl ışıl, yıldızlarla dolu bir gökyüzü. |
+| `cerceve_altin` | cerceve | Altın Çerçeve | efsanevi | seri 365 | Bir yıl boyunca vazgeçmeyenlerin altın çerçevesi. |
 
-`aciklama` yeni sütun (göç 0011); `/karakter/kozmetikler` yanıtında `aciklama` döner (`KozmetikSema`) ve web/mobil kostüm dolabında kısa ikincil metin olarak gösterilir. **Mevcut öğrenciler:** sahip olunan ve kuşanılan kozmetikler korunur; koşulu gevşeyenler (`arka_plan_orman`: seviye 3) sonraki seviye ya da rozet olayında açılır; koşulu sıkılaşanlar (`sapka_mezuniyet`: seviye 10 → 20) zaten sahip olanlardan geri alınmaz.
+`aciklama` yeni sütun (göç 0011); göç 0012 ile açıklama yalnız tanıtım cümlesine indirildi (açılma koşulu cümlesi çıkarıldı, koşul yalnız `acilma_kosulu`ndan ve istemcinin koşul satırından gelir); `/karakter/kozmetikler` yanıtında `aciklama` döner (`KozmetikSema`) ve web/mobil kostüm dolabında kısa ikincil metin olarak gösterilir. **Mevcut öğrenciler:** sahip olunan ve kuşanılan kozmetikler korunur; koşulu gevşeyenler (`arka_plan_orman`: seviye 3) sonraki seviye ya da rozet olayında açılır; koşulu sıkılaşanlar (`sapka_mezuniyet`: seviye 10 → 20) zaten sahip olanlardan geri alınmaz.
 
 #### Karakter adı süzgeci
 

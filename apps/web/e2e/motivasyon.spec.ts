@@ -130,15 +130,13 @@ test.describe('ogrenci', () => {
     // Kostum dolabi: kusan / cikar; kilitli olanin kosulu yazili.
     await expect(page.getByText('100 günlük seriye ulaşınca açılır.')).toBeVisible();
     // Kisa aciklama ikincil metin; dugmeye aria-describedby ile baglidir.
-    await expect(
-      page.getByText('Her gün takabileceğin rahat bir kasket. 3 gün üst üste çalışınca açılır.'),
-    ).toBeVisible();
+    await expect(page.getByText('Her gün takabileceğin rahat bir kasket.')).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Kasket kostümünü giydir' }),
     ).toHaveAccessibleDescription(/rahat bir kasket/);
     if (process.env.E2E_EKRAN_DIZINI) {
       await page.getByTestId('kozmetik-dolabi').screenshot({
-        path: `${process.env.E2E_EKRAN_DIZINI}/web-kozmetik-aciklama.png`,
+        path: `${process.env.E2E_EKRAN_DIZINI}/web-kozmetik-aciklama-2.png`,
       });
     }
     await page.getByRole('button', { name: 'Kasket kostümünü giydir' }).click();
