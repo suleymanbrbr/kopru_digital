@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -11,7 +10,8 @@ import { describe, expect, it } from 'vitest';
  * acilmayi reddeder. Gercek surec olarak calistirilir (cikis kodu + hata metni); gecerli yapilandirmada
  * "sunucu" olarak zararsiz bir betik yuklenir.
  */
-const baslatici = new URL('../../../../infra/docker/next-baslat.mjs', import.meta.url).pathname;
+// vitest paket dizininde (apps/web) calisir
+const baslatici = join(process.cwd(), '../../infra/docker/next-baslat.mjs');
 const dizin = mkdtempSync(join(tmpdir(), 'next-baslat-'));
 const webSunucu = join(dizin, 'web-sunucu.mjs');
 const adminSunucu = join(dizin, 'admin-sunucu.mjs');
@@ -20,7 +20,7 @@ writeFileSync(adminSunucu, 'console.log("sunucu-yuklendi");\n');
 
 const calistir = (sunucu: string, env: Record<string, string>) => {
   const sonuc = spawnSync(process.execPath, [baslatici, sunucu], {
-    env: { PATH: process.env.PATH ?? '', ...env },
+    env: { PATH: process.env.PATH ?? '', NODE_ENV: 'production', ...env },
     encoding: 'utf8',
   });
   return { kod: sonuc.status, cikti: sonuc.stdout, hata: sonuc.stderr };

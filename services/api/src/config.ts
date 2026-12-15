@@ -170,7 +170,8 @@ export function uretimKurallari(env: z.output<typeof envSchema>): UretimKurali[]
       mesaj: 'yerel/Mailpit adresi üretimde kullanılamaz',
     },
     {
-      ihlal: env.SMS_SAGLAYICI === 'log',
+      // Şema şimdilik yalnız `log` kabul eder; gerçek sağlayıcı eklenince bu karşılaştırma anlam kazanır.
+      ihlal: (env.SMS_SAGLAYICI as string) === 'log',
       degisken: 'SMS_SAGLAYICI',
       mesaj: 'log sağlayıcısı OTP kodunu loga yazar ve SMS göndermez',
       yerTutucu: 'sms',
@@ -182,7 +183,7 @@ export function uretimKurallari(env: z.output<typeof envSchema>): UretimKurali[]
       yerTutucu: 'eposta',
     },
     {
-      ihlal: env.EARSIV_SAGLAYICI === 'log',
+      ihlal: (env.EARSIV_SAGLAYICI as string) === 'log',
       degisken: 'EARSIV_SAGLAYICI',
       mesaj: 'log sağlayıcısı e-Arşiv faturasını hiçbir yere göndermez',
       yerTutucu: 'earsiv',
