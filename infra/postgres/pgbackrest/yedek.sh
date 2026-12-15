@@ -11,10 +11,14 @@ STANZA="${PGBACKREST_STANZA:-kopru}"
 TUR="${1:-tam}"
 METRIK_DIZINI="${METRIK_DIZINI:-/var/lib/node_exporter/textfile_collector}"
 
+# Her yedek turu KENDI dosyasina yazilir (kopru_pgbackrest_<tur>.prom): artimli yedek, tam yedegin zaman damgasini
+# silmesin (alarm yalniz tur="tam" okur). Yazim atomiktir (gecici dosya + mv); node_exporter yalniz *.prom okur.
+# Dizin node_exporter konteynerine salt okunur baglanir (docs/isletim/dagitim.md "Exporter'lar"); yoksa atlanir.
 metrik_yaz() {
   [ -d "$METRIK_DIZINI" ] || return 0
-  local dosya="$METRIK_DIZINI/kopru_pgbackrest.prom"
+  local dosya="$METRIK_DIZINI/kopru_pgbackrest_$1.prom"
   {
+    echo "# HELP kopru_pgbackrest_son_basarili_yedek_zaman Son basarili pgBackRest yedeginin unix zamani (saniye)."
     echo "# TYPE kopru_pgbackrest_son_basarili_yedek_zaman gauge"
     echo "kopru_pgbackrest_son_basarili_yedek_zaman{tur=\"$1\"} $(date +%s)"
   } >"$dosya.tmp" && mv "$dosya.tmp" "$dosya"

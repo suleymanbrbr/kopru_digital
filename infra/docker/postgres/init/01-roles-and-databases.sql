@@ -51,3 +51,8 @@ create role bildirim_owner nologin;
 create role bildirim_app login nosuperuser nobypassrls password 'bildirim_app';
 create role bildirim_sistem login nosuperuser bypassrls password 'bildirim_sistem';
 grant bildirim_owner to bildirim;
+
+-- Izleme (postgres_exporter, docs/isletim/dagitim.md): yalniz okuma; pg_monitor pg_wal boyutu, arsivleyici ve
+-- replikasyon yuvalarini gormeye yeter, hicbir uygulama verisine erisim vermez.
+create role izleme login nosuperuser nobypassrls password 'izleme';
+grant pg_monitor to izleme;
