@@ -37,7 +37,8 @@ ortak=(
   -e BETTER_AUTH_SECRET=ci-icin-uretilmis-sir-0123456789abcdef
   -e AUTH_ENABLED=true
   -e JWKS_URL=http://127.0.0.1:9/.well-known/jwks.json
-  -e S3_ENDPOINT=http://127.0.0.1:9 -e S3_GENEL_ENDPOINT=https://s3.ci.kopru.test
+  # S3_ENDPOINT bilerek erisilemez; ama uretim denetimi yerel (localhost) adresi reddettigi icin .test alan adi.
+  -e S3_ENDPOINT=http://s3-ic.ci.kopru.test:9 -e S3_GENEL_ENDPOINT=https://s3.ci.kopru.test
   -e S3_ACCESS_KEY_ID=ci-erisim -e S3_SECRET_ACCESS_KEY=ci-gizli-anahtar
   # Uretim yapilandirma denetimi (fail-fast): imaj gercekten uretim ayariyla acilir. SMS/e-Arsiv/push/e-posta
   # yer tutucudur ve bilerek izinlidir; geri kalan zorunlu degerler ciddi (sahte) degerlerle verilir.
