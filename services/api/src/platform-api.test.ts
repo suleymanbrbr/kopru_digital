@@ -332,28 +332,14 @@ describe.skipIf(dbYok())('platform yönetimi çekirdeği (/platform/*)', () => {
       expect(satir?.sonra.durum).toBe(403);
     });
 
-    it('üretimde liste boşsa platform uçları kapalıdır (fail-closed)', async () => {
-      // Imzalama anahtarlari BETTER_AUTH_SECRET ile sifreli oldugundan uretim sirri icin ayri veritabani.
-      const iz2 = await izoleVeritabani();
-      const s = testServisi(
-        { NODE_ENV: 'production', BETTER_AUTH_SECRET: 'u'.repeat(48), PLATFORM_IP_IZINLI: '' },
-        iz2.urls,
-      );
-      try {
-        const giris = await otpIleGiris(s);
-        const sql2 = postgres(iz2.urls.sistemUrl, { max: 1, onnotice: () => undefined });
-        await sql2`update hesap.kullanicilar set platform_rolu = 'yonetici' where id = ${giris.kullaniciId}`;
-        await sql2.end();
-        const { accessToken } = await tokenAl(s, giris.oturum);
-        const res = await cagri(s, 'GET', '/platform/ben', accessToken);
-        expect(res.statusCode).toBe(403);
-        expect(res.json<Hata>().error.code).toBe('platform_ip_yasak');
-      } finally {
-        await s.service.stop();
-        await iz2.temizle();
-      }
-      // Ayri veritabani kurulumu (goc dahil) CI'da 15 sn varsayilanini asabiliyor.
-    }, 60_000);
+    it('üretimde liste boşsa api açılmaz (fail-fast; çalışma anı fail-closed savunması kapi.ts içinde kalır)', () => {
+      expect(() =>
+        testServisi(
+          { NODE_ENV: 'production', BETTER_AUTH_SECRET: 'u'.repeat(48), PLATFORM_IP_IZINLI: '' },
+          iz.urls,
+        ),
+      ).toThrow(/PLATFORM_IP_IZINLI/);
+    });
 
     it('geçersiz CIDR açılışta reddedilir', () => {
       expect(() => testServisi({ PLATFORM_IP_IZINLI: '0.0.0.0/0' }, iz.urls)).toThrow(

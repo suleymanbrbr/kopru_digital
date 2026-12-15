@@ -60,6 +60,13 @@ LOG_AD="dagit-api-$SURUM1" kamal api deploy --version "$SURUM1"
 grep -E "pre-deploy|migrat|goc" "$LOG/dagit-api-$SURUM1.log" | head -8 || true
 beklenen_kod 200 api.staging.kopru.test /ready
 beklenen_kod 200 api.staging.kopru.test /health
+# Uretim denetimi: staging NODE_ENV=production ile kosar; sms/e-Arsiv yer tutucusu URETIM_YER_TUTUCU_IZINLI ile
+# bilerek kabul edilir ve /health'te gorunur (deploy.staging.yml varsayilani: sms,earsiv,push).
+govde="$(curl_k api.staging.kopru.test /health)"
+case "$govde" in
+  *'"yer_tutucu_saglayicilar":["earsiv","sms"]'*) tamam "/health yer tutucu saglayicilari bildiriyor: $govde" ;;
+  *) hata "/health yer_tutucu_saglayicilar [earsiv, sms] icermiyor: $govde" ;;
+esac
 
 adim "5. S3 accessory (ozel sertifika api dagitimiyla sunucuya yazildigi icin simdi) ve kova"
 kamal api accessory boot s3

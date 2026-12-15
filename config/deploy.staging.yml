@@ -8,6 +8,9 @@
     STAGING_TLS              letsencrypt (varsayilan) | ozel (sertifika sirlari) | yok (TLS onundeki yuk dengeleyicide)
     STAGING_KAMAL_AG         Kamal docker agi alt agi (ADR 0009; once sabitlenir: docker network create --subnet ... kamal)
     STAGING_SMTP_ADRESI, STAGING_PLATFORM_IP, STAGING_OTEL_URL, STAGING_S3_BOLGE
+    STAGING_YER_TUTUCU_IZINLI  uretim denetiminde (NODE_ENV=production) bilerek yer tutucu (log) kalabilecek saglayicilar
+                               (varsayilan: sms,earsiv,push; Netgsm/e-Arsiv/push hesabi yok). Acilista her biri `warn` +
+                               /health `yer_tutucu_saglayicilar`; guvenlik sirlari bu listeyle atlanamaz. Bkz. dagitim.md.
     STAGING_OZEL_IP          exporter'larin (node_exporter 9100, postgres_exporter 9187) dinleyecegi OZEL ag adresi
                              (genel arayuze acilmaz; toplayici bu adresten okur). Yoksa yer tutucu kalir ve dagitim durur.
 
@@ -58,6 +61,8 @@
     'JWT_AUDIENCE' => 'kopru',
     'NATS_URL' => 'nats://nats:4222',
     'OTEL_EXPORTER_OTLP_ENDPOINT' => ortam.('STAGING_OTEL_URL'),
+    # Uretim yapilandirma denetimi (fail-fast): gercek hesabi olmayan saglayicilar staging'de log ile kabul edilir.
+    'URETIM_YER_TUTUCU_IZINLI' => ENV.fetch('STAGING_YER_TUTUCU_IZINLI', 'sms,earsiv,push'),
   }
   servise_ozel = {
     'api' => {

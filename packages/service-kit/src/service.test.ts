@@ -69,6 +69,12 @@ describe('createService', () => {
     expect(res.headers['x-correlation-id']).toBe('corr-1');
   });
 
+  it('/health yer tutucu saglayicilari (varsa) gosterir, yoksa alan eklemez', async () => {
+    const app = await build({}, { env: { ...testEnv(), yerTutucular: ['earsiv', 'sms'] } });
+    const res = await app.inject({ url: '/health' });
+    expect(res.json()).toEqual({ status: 'ok', yer_tutucu_saglayicilar: ['earsiv', 'sms'] });
+  });
+
   it('kimlik verilmezse uuidv7 uretir ve correlationId = requestId olur', async () => {
     const app = await build();
     const res = await app.inject({ url: '/health' });

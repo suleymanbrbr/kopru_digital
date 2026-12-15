@@ -25,6 +25,13 @@ export function gecerliProxyAdresi(giris: string): boolean {
   return sayi >= 1 && sayi <= (surum === 4 ? 32 : 128);
 }
 
+/**
+ * Uretimde (`NODE_ENV=production`) gercek yerine yer tutucu (`log`) ile calismasina bilincli izin verilebilen
+ * saglayicilar. `URETIM_YER_TUTUCU_IZINLI` yalniz bu adlari kabul eder; guvenlik sirlari bu listeyle atlanamaz.
+ */
+export const YER_TUTUCU_ADLARI = ['sms', 'eposta', 'earsiv', 'push'] as const;
+export type YerTutucuAdi = (typeof YER_TUTUCU_ADLARI)[number];
+
 /** Tum servislerin ortak ortam degiskenleri. Servise ozel alanlar `extend` ile eklenir. */
 export function createEnvSchema(options: { defaultPort: number }) {
   return z
@@ -46,6 +53,12 @@ export function createEnvSchema(options: { defaultPort: number }) {
       RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300),
       OPENAPI_ENABLED: z.stringbool().optional(),
       OTEL_EXPORTER_OTLP_ENDPOINT: z.url().optional(),
+      /**
+       * Uretimde yer tutucu (`log`) olarak kalmasina bilincli izin verilen saglayicilar (virgullu: `sms,earsiv,push,
+       * eposta`). Listede olmayan yer tutucu uretimde acilisi durdurur; listedekiler acilista `warn` ile duyurulur.
+       * Guvenlik sirlari (dev secret, sahte odeme, AUTH_ENABLED) bu listeyle ATLANAMAZ. Bkz. `uretim.ts`.
+       */
+      URETIM_YER_TUTUCU_IZINLI: z.string().default('').transform(csv),
       /** Worker canlilik dosyasi (Docker HEALTHCHECK, `infra/docker/saglik.mjs`); tanimsizsa yazilmaz. */
       WORKER_SAGLIK_DOSYASI: z.string().min(1).optional(),
     })
@@ -57,6 +70,17 @@ export function createEnvSchema(options: { defaultPort: number }) {
           message: `TRUST_PROXY yalnız IP veya CIDR listesi olabilir ("*" ve "true" kabul edilmez); geçersiz: ${gecersiz.join(', ')}`,
           path: ['TRUST_PROXY'],
           input: ctx.value.TRUST_PROXY,
+        });
+      }
+      const bilinmeyen = ctx.value.URETIM_YER_TUTUCU_IZINLI.filter(
+        (ad) => !(YER_TUTUCU_ADLARI as readonly string[]).includes(ad),
+      );
+      if (bilinmeyen.length > 0) {
+        ctx.issues.push({
+          code: 'custom',
+          message: `URETIM_YER_TUTUCU_IZINLI yalnız ${YER_TUTUCU_ADLARI.join(', ')} değerlerini alır; geçersiz: ${bilinmeyen.join(', ')}`,
+          path: ['URETIM_YER_TUTUCU_IZINLI'],
+          input: ctx.value.URETIM_YER_TUTUCU_IZINLI,
         });
       }
       // Guvenlik denetimi S1: unutulan bayrak uretimde kimlik dogrulamasini sessizce kapatmasin.
@@ -79,7 +103,15 @@ export function createEnvSchema(options: { defaultPort: number }) {
     });
 }
 
-export type BaseEnv = z.output<ReturnType<typeof createEnvSchema>>;
+/**
+ * Uretim denetiminden (`uretimYapilandirmasiniDenetle`) cikan durum: izinle kabul edilen yer tutucu
+ * saglayicilar. `createService` ve `runWorker` bunu acilista `warn` ile yazar; `/health` alani gosterir.
+ */
+export interface UretimDurumu {
+  yerTutucular?: readonly string[];
+}
+
+export type BaseEnv = z.output<ReturnType<typeof createEnvSchema>> & UretimDurumu;
 
 export class EnvError extends Error {
   constructor(public readonly issues: string[]) {

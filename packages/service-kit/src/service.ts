@@ -29,6 +29,7 @@ import { createLogger } from './logger.js';
 import { metrikler } from './metrikler.js';
 import { createServisJwtVerifier, installServisAuth, type VerifyServisJwt } from './servis-auth.js';
 import { installShutdownHandlers } from './shutdown.js';
+import { yerTutucuUyarilariniYaz } from './uretim.js';
 
 export type ServiceApp = FastifyInstance<
   RawServerDefault,
@@ -226,7 +227,14 @@ export function createService(options: CreateServiceOptions): Service {
   // --- Standart rotalar ------------------------------------------------------
   const publicRoute = { public: true, rateLimit: false } as const;
 
-  app.get('/health', { config: publicRoute, schema: { hide: true } }, () => ({ status: 'ok' }));
+  // Uretimde izinle kabul edilen yer tutucu saglayicilar (kisisel veri yok) saglik ucunda gorunur;
+  // yoksa govde eskisi gibi `{ status: 'ok' }` kalir.
+  const yerTutucular = env.yerTutucular ?? [];
+  app.get('/health', { config: publicRoute, schema: { hide: true } }, () =>
+    yerTutucular.length > 0
+      ? { status: 'ok', yer_tutucu_saglayicilar: [...yerTutucular] }
+      : { status: 'ok' },
+  );
 
   app.get(
     '/ready',
@@ -293,6 +301,8 @@ export function createService(options: CreateServiceOptions): Service {
     app,
     stop,
     async start() {
+      metrikler.yerTutucuKaydet(yerTutucular);
+      yerTutucuUyarilariniYaz(logger, yerTutucular);
       if (env.NATS_URL) {
         natsConnection = await connect({ servers: env.NATS_URL, name });
       }

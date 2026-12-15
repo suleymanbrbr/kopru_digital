@@ -1,4 +1,11 @@
-import { createEnvSchema, loadEnv } from '@kopru/service-kit';
+import {
+  createEnvSchema,
+  loadEnv,
+  ortakUretimKurallari,
+  uretimYapilandirmasiniDenetle,
+  type UretimDurumu,
+  type UretimKurali,
+} from '@kopru/service-kit';
 import { z } from 'zod';
 
 export const serviceName = 'bildirim';
@@ -27,9 +34,27 @@ export const envSchema = base.safeExtend({
   ZAMANLANMIS_ARALIK_MS: z.coerce.number().int().min(100).default(30_000),
 });
 
-export type Env = z.output<typeof envSchema>;
+export type Env = z.output<typeof envSchema> & UretimDurumu;
+
+/**
+ * Uretim kurallari (`NODE_ENV=production`). `push` yer tutucusu `URETIM_YER_TUTUCU_IZINLI=push` ile bilerek
+ * kabul edilebilir; AUTH_ENABLED ortak semada denetlenir.
+ */
+export function uretimKurallari(env: z.output<typeof envSchema>): UretimKurali[] {
+  return [
+    ...ortakUretimKurallari(env),
+    {
+      ihlal: env.PUSH_SAGLAYICI === 'log',
+      degisken: 'PUSH_SAGLAYICI',
+      mesaj: 'log sağlayıcısı push göndermez ama başarılı sayar (expo kullanılmalı)',
+      yerTutucu: 'push',
+    },
+  ];
+}
 
 /** Ortam degiskenlerini dogrular; gecersizse surec acik bir hata ile durur. */
 export function loadServiceEnv(source?: Record<string, string | undefined>): Env {
-  return loadEnv(envSchema, { service: serviceName, ...(source ? { source } : {}) });
+  const env = loadEnv(envSchema, { service: serviceName, ...(source ? { source } : {}) });
+  const yerTutucular = uretimYapilandirmasiniDenetle(env, uretimKurallari(env));
+  return { ...env, yerTutucular };
 }
