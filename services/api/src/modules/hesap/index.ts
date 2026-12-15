@@ -55,6 +55,7 @@ export { JWT_AUDIENCE } from './erisim-belirteci.js';
 export {
   kimliklerDisindaKosulu,
   kapaliGruplariBul,
+  kapaliKademeleriBul,
   modulAcikMi,
   type ModulBaglami,
 } from './modul-ayarlari.js';

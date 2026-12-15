@@ -29,7 +29,8 @@ import {
   atananGruplar,
   gorunenAdlar,
   kapsamdakiGruplar,
-  modulAcikMi,
+  kapaliGruplariBul,
+  kapaliKademeleriBul,
   type YetkiBaglami,
 } from '../hesap/index.js';
 import { OUTBOX_TABLOSU, olayBaglami, type OdevOlayBaglami } from './odev-deposu.js';
@@ -261,23 +262,32 @@ export async function ogrencilerIcinModulKapali(
     .select({ ogrenci_id: grupUyeleri.ogrenci_id, grup_id: grupUyeleri.grup_id })
     .from(grupUyeleri)
     .where(and(isNull(grupUyeleri.bitis_tarihi), inArray(grupUyeleri.ogrenci_id, idler)));
-  const kademeOnbellek = new Map<string, boolean>();
-  const grupOnbellek = new Map<string, boolean>();
-  for (const k of new Set(ogrenciler.flatMap((o) => (o.kademe_id ? [o.kademe_id] : [])))) {
-    kademeOnbellek.set(k, await modulAcikMi(tx, kurumId, modul, { kademeId: k }));
-  }
-  for (const g of new Set(uyeler.map((u) => u.grup_id))) {
-    grupOnbellek.set(g, await modulAcikMi(tx, kurumId, modul, { grupId: g }));
+  // Kademe ve grup basina cozum tek sorguda (ogrenci/grup basina sorgu raporlari yavaslatiyordu).
+  const kapaliKademeler = await kapaliKademeleriBul(
+    tx,
+    kurumId,
+    modul,
+    ogrenciler.flatMap((o) => (o.kademe_id ? [o.kademe_id] : [])),
+  );
+  const kapaliGruplar = await kapaliGruplariBul(
+    tx,
+    kurumId,
+    modul,
+    uyeler.map((u) => u.grup_id),
+  );
+  const gruplari = new Map<string, string[]>();
+  for (const u of uyeler) {
+    const liste = gruplari.get(u.ogrenci_id);
+    if (liste) liste.push(u.grup_id);
+    else gruplari.set(u.ogrenci_id, [u.grup_id]);
   }
   for (const o of ogrenciler) {
-    if (o.kademe_id && kademeOnbellek.get(o.kademe_id) === false) {
+    if (o.kademe_id && kapaliKademeler.has(o.kademe_id)) {
       kapali.add(o.id);
       continue;
     }
-    const gruplari = uyeler.filter((u) => u.ogrenci_id === o.id).map((u) => u.grup_id);
-    if (gruplari.length > 0 && gruplari.every((g) => grupOnbellek.get(g) === false)) {
-      kapali.add(o.id);
-    }
+    const g = gruplari.get(o.id) ?? [];
+    if (g.length > 0 && g.every((id) => kapaliGruplar.has(id))) kapali.add(o.id);
   }
   return kapali;
 }
