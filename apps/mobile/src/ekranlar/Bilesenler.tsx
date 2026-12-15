@@ -32,7 +32,7 @@ export function Bilesenler() {
         evrim: tur === 'evrim',
         eskiAsama: Math.max(asama - 1, 1),
         yeniAsama: asama,
-        yeniRozetler: tur === 'seviye' ? ['Ödev Arı'] : [],
+        yeniRozetler: tur === 'seviye' ? ['İlk Ödevler'] : [],
       },
     });
   };

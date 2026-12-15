@@ -187,9 +187,9 @@ describe('gercek motivasyon adaptoru', () => {
     const { m, cagrilar } = await kur((c) =>
       json(c.yontem === 'PUT' ? { ok: true } : { ok: true }),
     );
-    await m.kusan('sapka', 'sapka_bere');
+    await m.kusan('sapka', 'sapka_kasket');
     await m.cikar('sapka');
-    expect(cagrilar[0]).toMatchObject({ yontem: 'PUT', govde: { kozmetik_kodu: 'sapka_bere' } });
+    expect(cagrilar[0]).toMatchObject({ yontem: 'PUT', govde: { kozmetik_kodu: 'sapka_kasket' } });
     expect(cagrilar[0]?.yol).toBe(`/v1/motivasyon/kurumlar/${KURUM}/karakter/kusanimlar/sapka`);
     expect(cagrilar[1]?.yontem).toBe('DELETE');
     expect(cagrilar[1]?.baslik('content-type')).toBeNull();
