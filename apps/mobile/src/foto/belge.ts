@@ -14,7 +14,11 @@ export function belgeAlgilamaVar(): boolean {
   return belgeYerelModulu?.algilamaDestekli === true;
 }
 
-/** VisionKit belge kamerasi var mi (yalniz gercek iOS cihaz; simulatorde ve Android'de yok). */
+/**
+ * "Sayfayi tara" belge tarayicisi var mi: iOS'ta VisionKit (yalniz gercek cihaz), Android'de ML Kit
+ * Document Scanner (Google Play Hizmetleri varsa). Android'de `belgeAlgilamaVar()` yine false'tur:
+ * galeri fotografinda kose onerisi yoktur, dogrudan elle kirpma acilir.
+ */
 export function belgeKamerasiVar(): boolean {
   return belgeYerelModulu?.kameraTarayiciDestekli === true;
 }
@@ -38,7 +42,7 @@ export interface TaranmisFoto {
   yukseklik: number;
 }
 
-/** VisionKit belge kamerasi: duzeltilmis ilk sayfa; iptalde `null`. Hata firlatir (cagiran yakalar). */
+/** Belge tarayicisi (VisionKit / ML Kit): duzeltilmis ilk sayfa; iptalde `null`. Hata firlatir (cagiran yakalar). */
 export async function belgeKamerasindanTara(): Promise<TaranmisFoto | null> {
   if (!belgeKamerasiVar() || !belgeYerelModulu) throw new Error('belge_kamerasi_yok');
   return belgeYerelModulu.kameradanTara();
