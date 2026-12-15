@@ -1162,6 +1162,18 @@ export const tr = {
       faturaTur: { e_arsiv: 'e-Arşiv fatura', iade: 'İade faturası' },
       faturaNo: 'Fatura no',
       kdv: 'KDV dahil',
+      kdvAyrinti: 'KDV dahil ({kdv} KDV)',
+      faturaTablo: 'Fatura listesi',
+      pdf: 'PDF',
+      pdfIndir: 'PDF indir',
+      pdfIndirAdli: '{no} faturasının PDF’ini indir',
+      pdfHazirlaniyorDugme: 'Hazırlanıyor…',
+      pdfHazirlaniyor: 'Fatura hazırlanıyor; kesilince PDF burada olur.',
+      pdfHazirDegil: 'PDF henüz hazır değil; hazır olunca buradan indirebilirsin.',
+      pdfYok: 'Bu fatura için PDF yok.',
+      pdfHazirDegilHata: 'Bu faturanın PDF’i henüz hazır değil. Biraz sonra tekrar dene.',
+      pdfAcildi: '{no} faturasının PDF’i yeni sekmede açıldı. Açılmadıysa',
+      pdfBuradanAc: 'buradan aç.',
     },
     afis: {
       denemeBitiyor:

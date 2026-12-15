@@ -9198,6 +9198,17 @@
             }
           },
           {
+            "description": "Onceki sayfanin `sonraki_imlec` degeri.",
+            "in": "query",
+            "name": "imlec",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
             "in": "path",
             "name": "kurum_id",
             "required": true,
@@ -9298,10 +9309,15 @@
                         "type": "object"
                       },
                       "type": "array"
+                    },
+                    "sonraki_imlec": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
-                    "faturalar"
+                    "faturalar",
+                    "sonraki_imlec"
                   ],
                   "type": "object"
                 }
@@ -9310,7 +9326,69 @@
             "description": "Default Response"
           }
         },
-        "summary": "e-Arsiv fatura gecmisi (meta). PDF dosyasi hazir degilse `pdf_dosya_id` null doner; en yeni ustte.",
+        "summary": "e-Arsiv fatura gecmisi (meta; yeniden eskiye, `imlec` ile sayfali). PDF dosyasi hazir degilse `pdf_dosya_id` null doner; indirme adresi `GET .../faturalar/:fatura_id/pdf-adresi`.",
+        "tags": [
+          "abonelik"
+        ]
+      }
+    },
+    "/v1/abonelik/kurumlar/{kurum_id}/faturalar/{fatura_id}/pdf-adresi": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kurum_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "fatura_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "gecerlilik_bitis_at": {
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                      "type": "string"
+                    },
+                    "mime_tipi": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "mime_tipi",
+                    "gecerlilik_bitis_at"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Fatura PDF'i icin kisa omurlu (10 dk) imzali okuma adresi (medya). Baska kurumun/olmayan fatura 404; PDF yoksa ya da medyada hazir degilse 409 `fatura_pdf_hazir_degil`; medya yanit vermezse 503.",
         "tags": [
           "abonelik"
         ]

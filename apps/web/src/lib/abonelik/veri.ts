@@ -8,7 +8,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 
 import { abonelikIstek } from '@/lib/hesap-istek';
-import { yenidenDene } from '@/lib/sayfali-sorgu';
+import { useSayfaliSorgu, yenidenDene } from '@/lib/sayfali-sorgu';
 
 export const abonelikAnahtari = (kurumId: string) => ['abonelik', kurumId, 'durum'] as const;
 export const planlarAnahtari = (kurumId: string) => ['abonelik', kurumId, 'planlar'] as const;
@@ -57,10 +57,15 @@ export function useOdemeler(kurumId: string) {
   });
 }
 
+/** Fatura gecmisi: `imlec` ile sayfali (en yeni ustte); "Daha fazla yukle" siradaki sayfayi ister. */
 export function useFaturalar(kurumId: string) {
-  return useQuery({
-    queryKey: faturalarAnahtari(kurumId),
-    retry: yenidenDene,
-    queryFn: () => abonelikIstek(`kurumlar/${kurumId}/faturalar`, { sema: FaturaGecmisiYanitSema }),
+  return useSayfaliSorgu({
+    anahtar: faturalarAnahtari(kurumId),
+    yol: `kurumlar/${kurumId}/faturalar`,
+    sema: FaturaGecmisiYanitSema,
+    servis: 'abonelik',
+    sayfaBoyutu: FATURA_SAYFA_BOYUTU,
   });
 }
+
+export const FATURA_SAYFA_BOYUTU = 10;

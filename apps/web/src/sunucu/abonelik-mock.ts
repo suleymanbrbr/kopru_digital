@@ -7,11 +7,14 @@ import type { MockIstek, MockYanit } from './vekil';
  * `NEXT_PUBLIC_API_MOCK=1` iken `/api/abonelik/*` ucunun bellek ici karsiligi (yalniz sahip).
  * Durum `mock_senaryo` cerezindeki anahtara baglidir (`<anahtar>:<senaryo>`): paralel e2e testleri
  * birbirinin durumunu bozmaz; cerez yoksa `varsayilan:aktif`. Senaryolar: aktif, deneme, deneme-bitiyor,
- * askida, iptal-istendi, magaza, kurumsal, limit-dolu, odeme-bekliyor, ucretsiz, platform-askida.
+ * askida, iptal-istendi, magaza, kurumsal, limit-dolu, odeme-bekliyor, ucretsiz, platform-askida,
+ * faturalar (aktif + 13 fatura: hazirlaniyor, PDF'siz, PDF'li, PDF'i medyada hazir olmayan; sayfalama).
  * Odeme "sahte donus" ile tamamlanir (`/api/abonelik-mock/donus`); aktivasyon birkac sn gecikir.
  */
 
 export const MOCK_SAHIP_KURUM = 'kurum-kuzey';
+/** Listede PDF'i var ama medyada hazir degil gorunen fatura dosyasi (PDF adresi 409 `fatura_pdf_hazir_degil`). */
+export const MOCK_PDF_MEDYADA_YOK = '00000000-0000-4000-8000-00000000dead';
 /** Sahte donusten sonra aboneligin aktiflesmesi icin gecikme (ms): web'in kisa yoklamasini sinar. */
 export const MOCK_AKTIVASYON_GECIKMESI_MS = 2500;
 
@@ -27,6 +30,7 @@ export const SENARYOLAR = [
   'odeme-bekliyor',
   'ucretsiz',
   'platform-askida',
+  'faturalar',
 ] as const;
 export type Senaryo = (typeof SENARYOLAR)[number];
 
@@ -277,6 +281,52 @@ function senaryoKur(senaryo: Senaryo): Durum {
       faturaVar();
       odemeEkle({ odeme_at: iso(simdi - 30 * GUN) });
       break;
+    case 'faturalar': {
+      ab({});
+      faturaVar();
+      // Eskiden yeniye: 10 PDF'li kesilmis, 1 PDF'i medyada hazir olmayan, 1 PDF'siz kesilmis, 1 hazirlaniyor.
+      // Liste en yeni ustte doner; sayfa boyutu 10 oldugu icin "Daha fazla yukle" cikar.
+      const FATURA_ODEME_GUN = 30;
+      for (let i = 0; i < 13; i++) {
+        const odemeId = uid();
+        const at = simdi - (13 - i + FATURA_ODEME_GUN) * GUN;
+        d.odemeler.push({
+          id: odemeId,
+          abonelik_id: ABONELIK_ID,
+          kaynak: 'iyzico',
+          durum: 'basarili',
+          tutar_kurus: 71_880,
+          kdv_kurus: 11_980,
+          donem_baslangic_at: iso(at),
+          donem_bitis_at: iso(at + 30 * GUN),
+          odeme_at: iso(at),
+          hata_kodu: null,
+          ters_cevrilen_id: null,
+        });
+        const bekliyor = i === 12;
+        const pdfsiz = i === 11;
+        const medyadaYok = i === 10;
+        d.faturalar.push({
+          id: `00000000-0000-4000-8000-${String(0xfa0000 + i).padStart(12, '0')}`,
+          odeme_id: odemeId,
+          tur: 'e_arsiv',
+          durum: bekliyor ? 'bekliyor' : 'kesildi',
+          fatura_no: bekliyor ? null : `KOP2026${String(1 + i).padStart(8, '0')}`,
+          matrah_kurus: 59_900,
+          kdv_kurus: 11_980,
+          toplam_kurus: 71_880,
+          kdv_orani: 20,
+          kesim_at: bekliyor ? null : iso(at),
+          pdf_dosya_id:
+            bekliyor || pdfsiz
+              ? null
+              : medyadaYok
+                ? MOCK_PDF_MEDYADA_YOK
+                : `00000000-0000-4000-8000-${String(0xfb0000 + i).padStart(12, '0')}`,
+        });
+      }
+      break;
+    }
     case 'ucretsiz':
     case 'platform-askida':
       break;
@@ -576,7 +626,35 @@ export function abonelikMock(istek: MockIstek): MockYanit {
     return { durum: 200, govde: { odemeler: [...d.odemeler].reverse() } };
   }
   if (alt === 'faturalar' && yontem === 'GET') {
-    return { durum: 200, govde: { faturalar: [...d.faturalar].reverse() } };
+    const limit = Math.min(Math.max(Number(istek.sorgu.get('limit')) || 50, 1), 200);
+    const imlec = istek.sorgu.get('imlec');
+    const hepsi = [...d.faturalar].reverse();
+    const bas = imlec ? hepsi.findIndex((f) => f.id === imlec) + 1 : 0;
+    const sayfa = hepsi.slice(bas, bas + limit);
+    const son = sayfa.at(-1);
+    return {
+      durum: 200,
+      govde: {
+        faturalar: sayfa,
+        sonraki_imlec: bas + limit < hepsi.length && son ? son.id : null,
+      },
+    };
+  }
+  const pdf = /^faturalar\/([^/]+)\/pdf-adresi$/.exec(alt);
+  if (pdf && yontem === 'GET') {
+    const f = d.faturalar.find((x) => x.id === pdf[1]);
+    if (!f) return hata(404, 'bulunamadi', 'Fatura bulunamadı.');
+    if (!f.pdf_dosya_id || f.pdf_dosya_id === MOCK_PDF_MEDYADA_YOK) {
+      return hata(409, 'fatura_pdf_hazir_degil', 'Fatura PDF’i henüz hazır değil.');
+    }
+    return {
+      durum: 200,
+      govde: {
+        url: `${istek.kaynak ?? ''}/api/abonelik-mock/fatura-pdf?fatura=${encodeURIComponent(typeof f.fatura_no === 'string' ? f.fatura_no : '')}`,
+        mime_tipi: 'application/pdf',
+        gecerlilik_bitis_at: iso(mockSimdi() + 10 * 60_000),
+      },
+    };
   }
   return bulunamadi();
 }

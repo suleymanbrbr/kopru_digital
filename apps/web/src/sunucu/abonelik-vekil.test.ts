@@ -13,6 +13,7 @@ describe('abonelik vekili allowlist', () => {
       'kurumlar/k1/odeme/baslat',
       'kurumlar/k1/odemeler',
       'kurumlar/k1/faturalar',
+      'kurumlar/k1/faturalar/f1/pdf-adresi',
     ]) {
       expect(abonelikYoluIzinliMi(yol.split('/'), 'POST')).toBe(true);
     }
@@ -24,6 +25,9 @@ describe('abonelik vekili allowlist', () => {
       'odeme/iyzico/donus',
       'kurumlar/k1/odeme/baslat/x',
       'kurumlar/k1/abonelik/bilinmeyen',
+      'kurumlar/k1/faturalar/f1',
+      'kurumlar/k1/faturalar/f1/pdf-adresi/x',
+      'kurumlar/k1/faturalar/../pdf-adresi',
       'kurumlar/../planlar',
     ]) {
       expect(abonelikYoluIzinliMi(yol.split('/'), 'POST')).toBe(false);
