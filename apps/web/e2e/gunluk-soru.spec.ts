@@ -171,6 +171,93 @@ test.describe('ogrenci: soru cozdum (15 sn akisi), duzelt, sil, kendi analizi', 
     ).toHaveCount(0);
   });
 
+  test('ayni gun duzeltmede fotograf kaldir, geri al, ekle; yalniz kume degisince dosya_idleri gider', async ({
+    page,
+  }) => {
+    await girisYap(page, 'Atlas Etüt Merkezi');
+    await page.goto(`/${kok(page)}/gunluk-soru`);
+    const satir = () =>
+      page.getByTestId('kayit-satiri').filter({ hasText: 'Rasyonel sayılar' }).first();
+    const duzeltAc = async () => {
+      await satir()
+        .getByRole('button', { name: /kaydını düzelt/ })
+        .click();
+      return page.getByRole('dialog', { name: 'Kaydı düzelt' });
+    };
+    const patchIstegi = () =>
+      page.waitForRequest(
+        (r) => r.method() === 'PATCH' && r.url().includes('gunluk-soru/kayitlar/'),
+      );
+
+    // 1) Fotograflara dokunmadan duzeltme: istek govdesinde dosya_idleri yok.
+    await expect(satir()).toContainText('1 fotoğraf');
+    let pencere = await duzeltAc();
+    await expect(pencere.getByTestId('mevcut-foto')).toHaveCount(1);
+    await expect(pencere.getByRole('img', { name: '1. kayıtlı fotoğraf' })).toBeVisible();
+    await expect(pencere.getByTestId('foto-sayac')).toHaveText('Fotoğraf: 1/5');
+    await pencere.getByRole('textbox', { name: 'Boş', exact: true }).fill('2');
+    let istek = patchIstegi();
+    await pencere.getByRole('button', { name: 'Değişiklikleri kaydet' }).click();
+    expect(JSON.parse((await istek).postData() ?? '{}')).not.toHaveProperty('dosya_idleri');
+    await expect(page.getByText('Kayıt güncellendi.')).toBeVisible();
+    await expect(satir()).toContainText('1 fotoğraf');
+
+    // 2) Kaldir -> geri al -> kaldir; 5 yeni fotograf: sinir dolunca ekleme ve geri alma kapanir.
+    pencere = await duzeltAc();
+    const kaldir = pencere.getByRole('button', { name: '1. kayıtlı fotoğrafı kaldır' });
+    await kaldir.click();
+    await expect(pencere.getByText('Kaydedince kaldırılacak')).toBeVisible();
+    await expect(pencere.getByTestId('foto-sayac')).toHaveText('Fotoğraf: 0/5');
+    await pencere.getByRole('button', { name: '1. fotoğrafı kaldırmaktan vazgeç' }).click();
+    await expect(pencere.getByTestId('foto-sayac')).toHaveText('Fotoğraf: 1/5');
+    await kaldir.click();
+    const dosyalar = Array.from({ length: 5 }, (_, i) => ({
+      name: `yeni-${String(i)}.png`,
+      mimeType: 'image/png',
+      buffer: PNG,
+    }));
+    await pencere.getByTestId('foto-girdisi').setInputFiles(dosyalar);
+    await expect(pencere.getByTestId('foto-ogesi')).toHaveCount(5);
+    await expect(pencere.getByTestId('foto-sayac')).toHaveText('Fotoğraf: 5/5');
+    await expect(pencere.getByRole('button', { name: 'Fotoğraf ekle' })).toBeDisabled();
+    await expect(
+      pencere.getByRole('button', { name: '1. fotoğrafı kaldırmaktan vazgeç' }),
+    ).toBeDisabled();
+    // Bir yeni fotografi kaldirinca yer acilir ve eskisi geri alinabilir (toplam 5).
+    await pencere.getByTestId('foto-ogesi').first().getByRole('button').last().click();
+    await expect(pencere.getByTestId('foto-sayac')).toHaveText('Fotoğraf: 4/5');
+    await pencere.getByRole('button', { name: '1. fotoğrafı kaldırmaktan vazgeç' }).click();
+    await expect(pencere.getByTestId('foto-sayac')).toHaveText('Fotoğraf: 5/5');
+    await expect(pencere.getByRole('button', { name: 'Değişiklikleri kaydet' })).toBeEnabled();
+    istek = patchIstegi();
+    await pencere.getByRole('button', { name: 'Değişiklikleri kaydet' }).click();
+    const govde = JSON.parse((await istek).postData() ?? '{}') as { dosya_idleri?: string[] };
+    expect(govde.dosya_idleri).toHaveLength(5);
+    await expect(page.getByText('Kayıt güncellendi.')).toBeVisible();
+    await expect(satir()).toContainText('5 fotoğraf');
+
+    // 3) Yeniden ac: 5 kayitli fotograf gorunur; hepsini kaldirip kaydet -> fotografsiz.
+    pencere = await duzeltAc();
+    await expect(pencere.getByTestId('mevcut-foto')).toHaveCount(5);
+    await expect(pencere.getByRole('img', { name: '5. kayıtlı fotoğraf' })).toBeVisible();
+    await pencere.getByTestId('duzelt-fotolari').scrollIntoViewIfNeeded();
+    expect(await ihlaller(page)).toEqual([]);
+    if (process.env.E2E_EKRAN_DIZINI) {
+      await page.screenshot({ path: `${process.env.E2E_EKRAN_DIZINI}/web-duzelt-foto-5.png` });
+    }
+    for (let i = 1; i <= 5; i += 1) {
+      await pencere.getByRole('button', { name: `${String(i)}. kayıtlı fotoğrafı kaldır` }).click();
+    }
+    await expect(pencere.getByTestId('foto-sayac')).toHaveText('Fotoğraf: 0/5');
+    istek = patchIstegi();
+    await pencere.getByRole('button', { name: 'Değişiklikleri kaydet' }).click();
+    expect(
+      (JSON.parse((await istek).postData() ?? '{}') as { dosya_idleri?: string[] }).dosya_idleri,
+    ).toEqual([]);
+    await expect(page.getByText('Kayıt güncellendi.')).toBeVisible();
+    await expect(satir()).not.toContainText('fotoğraf');
+  });
+
   test('kendi konu analizim: bant tespiti var, oneri ve gorev ver yok', async ({ page }) => {
     await girisYap(page, 'Atlas Etüt Merkezi');
     await page.goto(`/${kok(page)}/gunluk-soru?sekme=analiz`);

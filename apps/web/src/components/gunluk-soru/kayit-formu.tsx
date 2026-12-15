@@ -1,11 +1,17 @@
 'use client';
 
-import { GUNLUK_SORU_EN_FAZLA_TOPLAM, GUNLUK_SORU_GERI_GUN, type Zorluk } from '@kopru/contracts';
+import {
+  GUNLUK_SORU_EN_FAZLA_FOTOGRAF,
+  GUNLUK_SORU_EN_FAZLA_TOPLAM,
+  GUNLUK_SORU_GERI_GUN,
+  type Zorluk,
+} from '@kopru/contracts';
 import { t } from '@kopru/i18n';
 import { CircleCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 
+import { DuzeltFotolari } from './duzelt-fotolari';
 import { FotoAlani, useGunlukFotograflar } from './foto-alani';
 
 import { KonuSecici } from '@/components/ogrenme/konu-secici';
@@ -62,7 +68,7 @@ const sayiDegeri = (v: string) => (v === '' ? 0 : Number(v));
 /**
  * Ogrenci "Soru cozdum" hizli girisi (15 sn calisma citi): ders -> konu -> zorluk -> kaynak -> D/Y/B -> kaydet.
  * Son ders/konu/zorluk/kaynak hatirlanir (yerel + `son-kullanilanlar`), odak dogrudan "Dogru"ya gelir, Enter
- * kaydeder. `duzelt` verilirse ayni gun duzeltme (fotograf ve gun degismez).
+ * kaydeder. `duzelt` verilirse ayni gun duzeltme (gun degismez; fotograflar kaldirilir/eklenir).
  */
 export function KayitFormu({
   baslangic = {},
@@ -84,7 +90,10 @@ export function KayitFormu({
   const duzenleme = duzelt !== undefined;
   const son = useSonKullanilanlar(kurumId);
   const konular = useKonular(kurumId);
-  const foto = useGunlukFotograflar();
+  const [kaldirilanFoto, setKaldirilanFoto] = useState<ReadonlySet<string>>(new Set());
+  const korunanFoto =
+    duzelt?.dosyalar.filter((d) => !kaldirilanFoto.has(d.medya_dosya_id)).length ?? 0;
+  const foto = useGunlukFotograflar(GUNLUK_SORU_EN_FAZLA_FOTOGRAF - korunanFoto);
   const olustur = useKayitOlustur(kurumId);
   const guncelle = useKayitGuncelle(kurumId, duzelt?.id ?? '');
 
@@ -229,6 +238,8 @@ export function KayitFormu({
     };
     try {
       if (duzenleme) {
+        // Fotograf kumesi yalniz degistiyse yollanir (korunan, sirali + yeni hazir dosyalar).
+        const fotoDegisti = kaldirilanFoto.size > 0 || foto.fotograflar.length > 0;
         await guncelle.mutateAsync({
           brans_kodu: brans,
           konu_id: konuId,
@@ -236,6 +247,17 @@ export function KayitFormu({
           ...kaynakGovdesi(),
           ...sayilar,
           plan_gorev_id: gorevId,
+          ...(fotoDegisti
+            ? {
+                dosya_idleri: [
+                  ...[...duzelt.dosyalar]
+                    .sort((a, b) => a.sira - b.sira)
+                    .map((d) => d.medya_dosya_id)
+                    .filter((id) => !kaldirilanFoto.has(id)),
+                  ...foto.fotograflar.flatMap((f) => (f.dosyaId ? [f.dosyaId] : [])),
+                ],
+              }
+            : {}),
           surum: duzelt.surum,
         });
         tercihiYaz();
@@ -597,14 +619,28 @@ export function KayitFormu({
         </p>
       </fieldset>
 
-      {!duzenleme ? (
-        <section aria-labelledby="gs-foto-baslik" className="flex flex-col gap-2">
-          <h3 id="gs-foto-baslik" className="text-sm font-medium">
-            {t('gunlukSoru.form.foto')}
-          </h3>
+      <section aria-labelledby="gs-foto-baslik" className="flex flex-col gap-2">
+        <h3 id="gs-foto-baslik" className="text-sm font-medium">
+          {t('gunlukSoru.form.foto')}
+        </h3>
+        {duzelt ? (
+          <DuzeltFotolari
+            kurumId={kurumId}
+            kayit={duzelt}
+            kaldirilan={kaldirilanFoto}
+            degistir={(id) => {
+              setKaldirilanFoto((onceki) => {
+                const yeni = new Set(onceki);
+                if (!yeni.delete(id)) yeni.add(id);
+                return yeni;
+              });
+            }}
+            depo={foto}
+          />
+        ) : (
           <FotoAlani depo={foto} />
-        </section>
-      ) : null}
+        )}
+      </section>
 
       {hata ? <Uyari>{hataMesaji(hata)}</Uyari> : null}
 
