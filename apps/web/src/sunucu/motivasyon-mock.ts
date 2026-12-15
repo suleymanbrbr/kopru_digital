@@ -226,17 +226,61 @@ const ROZETLER: RozetTanimi[] = [
   gizli: gizli === true,
 })) as RozetTanimi[];
 
+/** [kod, slot, ad, aciklama, nadirlik, acilma kosulu]; ad ve aciklama goc 0011'dekiyle ayni. */
 const KOZMETIKLER = [
-  ['sapka_kasket', 'sapka', 'Kasket', 'yaygin', { seri: 3 }],
-  ['gozluk_yuvarlak', 'gozluk', 'Yuvarlak Gözlük', 'yaygin', { seri: 7 }],
-  ['aksesuar_atki', 'aksesuar', 'Atkı', 'nadir', { seri: 14 }],
-  ['arka_plan_gece', 'arka_plan', 'Gece Gökyüzü', 'nadir', { seri: 30 }],
-  ['cerceve_gumus', 'cerceve', 'Gümüş Çerçeve', 'nadir', { seri: 60 }],
-  ['sapka_tac', 'sapka', 'Taç', 'efsanevi', { seri: 100 }],
+  [
+    'sapka_kasket',
+    'sapka',
+    'Kasket',
+    'Her gün takabileceğin rahat bir kasket. 3 gün üst üste çalışınca açılır.',
+    'yaygin',
+    { seri: 3 },
+  ],
+  [
+    'gozluk_yuvarlak',
+    'gozluk',
+    'Yuvarlak Gözlük',
+    'Yuvarlak çerçeveli, sevimli bir gözlük. 7 gün üst üste çalışınca açılır.',
+    'yaygin',
+    { seri: 7 },
+  ],
+  [
+    'aksesuar_atki',
+    'aksesuar',
+    'Atkı',
+    'Soğuk günlerde sarınacak yumuşak bir atkı. 14 gün üst üste çalışınca açılır.',
+    'nadir',
+    { seri: 14 },
+  ],
+  [
+    'arka_plan_gece',
+    'arka_plan',
+    'Gece Gökyüzü',
+    'Yıldızlarla dolu sakin bir gece gökyüzü. 30 gün üst üste çalışınca açılır.',
+    'nadir',
+    { seri: 30 },
+  ],
+  [
+    'cerceve_gumus',
+    'cerceve',
+    'Gümüş Çerçeve',
+    'Karakterini çevreleyen parlak gümüş bir çerçeve. 60 gün üst üste çalışınca açılır.',
+    'nadir',
+    { seri: 60 },
+  ],
+  [
+    'sapka_tac',
+    'sapka',
+    'Taç',
+    'Yüz günlük kararlılığın tacı. 100 gün üst üste çalışınca açılır.',
+    'efsanevi',
+    { seri: 100 },
+  ],
   [
     'aksesuar_kitap',
     'aksesuar',
     'Kitap',
+    'Koltuğunun altında taşıdığı kalın bir kitap. İlk ödevlerini teslim edince açılır.',
     'yaygin',
     { rozet: 'odev_bronz', rozet_adi: 'İlk Ödevler' },
   ],
@@ -244,11 +288,26 @@ const KOZMETIKLER = [
     'gozluk_bilgin',
     'gozluk',
     'Bilgin Gözlüğü',
+    'Her şeyi merak eden birinin gözlüğü. Sorular sordukça açılır.',
     'nadir',
     { rozet: 'merak_soru_gumus', rozet_adi: 'Soru Avcısı' },
   ],
-  ['arka_plan_orman', 'arka_plan', 'Orman', 'yaygin', { seviye: 3 }],
-  ['sapka_mezuniyet', 'sapka', 'Mezuniyet Şapkası', 'nadir', { seviye: 20 }],
+  [
+    'arka_plan_orman',
+    'arka_plan',
+    'Orman',
+    'Sakin, yemyeşil bir orman manzarası. İlk seviyelerde seni karşılar.',
+    'yaygin',
+    { seviye: 3 },
+  ],
+  [
+    'sapka_mezuniyet',
+    'sapka',
+    'Mezuniyet Şapkası',
+    "Emeğin karşılığı bir mezuniyet şapkası. Seviye 20'ye ulaşınca açılır.",
+    'nadir',
+    { seviye: 20 },
+  ],
 ] as const;
 
 // --- Durum ------------------------------------------------------------------------------------
@@ -723,12 +782,13 @@ function karakterIstegi(d: KurumDurumu, yontem: string, alt: string, govde: unkn
   }
   if (alt === 'kozmetikler' && yontem === 'GET') {
     return ok({
-      kozmetikler: KOZMETIKLER.map(([kod, slot, ad, nadirlik, kosul]) => {
+      kozmetikler: KOZMETIKLER.map(([kod, slot, ad, aciklama, nadirlik, kosul]) => {
         const sahip = kozmetikSahibiMi(d, kosul);
         return {
           kod,
           slot,
           ad,
+          aciklama,
           nadirlik,
           sahip,
           acildi_at: sahip ? new Date(mockSimdi() - 5 * GUN_MS).toISOString() : null,
@@ -789,7 +849,7 @@ function karakterIstegi(d: KurumDurumu, yontem: string, alt: string, govde: unkn
   if (slot && yontem === 'PUT') {
     const kod = typeof g.kozmetik_kodu === 'string' ? g.kozmetik_kodu : '';
     const k = KOZMETIKLER.find((x) => x[0] === kod);
-    if (!k || !kozmetikSahibiMi(d, k[4])) {
+    if (!k || !kozmetikSahibiMi(d, k[5])) {
       return hata(422, 'kozmetik_sahip_degil', 'Bu kozmetik henüz senin değil.');
     }
     if (k[1] !== slot)

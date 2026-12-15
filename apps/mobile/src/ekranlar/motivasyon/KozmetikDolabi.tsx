@@ -45,11 +45,14 @@ function KozmetikSatiri({
       <View
         className="flex-1 gap-0.5"
         accessible
-        accessibilityLabel={`${k.ad}, ${t(NADIRLIK[k.nadirlik])}, ${durum}${k.sahip ? '' : `. ${acilmaKosuluMetni(k)}`}`}
+        accessibilityLabel={`${k.ad}, ${t(NADIRLIK[k.nadirlik])}, ${durum}. ${k.aciklama}${k.sahip ? '' : ` ${acilmaKosuluMetni(k)}`}`}
       >
         <Metin varyant="etiket">{k.ad}</Metin>
         <Metin varyant="kucuk">
           {t(NADIRLIK[k.nadirlik])} · {durum}
+        </Metin>
+        <Metin varyant="kucuk" testID={`kozmetik-aciklama-${k.kod}`}>
+          {k.aciklama}
         </Metin>
         {!k.sahip ? <Metin varyant="kucuk">{acilmaKosuluMetni(k)}</Metin> : null}
       </View>

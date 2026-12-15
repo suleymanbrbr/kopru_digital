@@ -484,7 +484,7 @@ Gerçek parayla satılmaz; yalnız seviye, rozet ya da seri ile açılır. Düze
 | `arka_plan_yildiz` | arka_plan | Yıldızlı Arka Plan | efsanevi | rozet `yildiz_bronz` | Öğretmenin seni haftanın yıldızı seçince açılan, ışıl ışıl bir gökyüzü. |
 | `cerceve_altin` | cerceve | Altın Çerçeve | efsanevi | seri 365 | Bir yıl boyunca vazgeçmeyenlerin altın çerçevesi. 365 gün üst üste çalışınca açılır. |
 
-`aciklama` yeni sütun (göç 0011); API yanıtına henüz konmadı (`/karakter/kozmetikler` `ad`, `nadirlik`, `acilma_kosulu` döner; istemcide gösterim `packages/contracts` + `api-client` ile ayrı bir iş). **Mevcut öğrenciler:** sahip olunan ve kuşanılan kozmetikler korunur; koşulu gevşeyenler (`arka_plan_orman`: seviye 3) sonraki seviye ya da rozet olayında açılır; koşulu sıkılaşanlar (`sapka_mezuniyet`: seviye 10 → 20) zaten sahip olanlardan geri alınmaz.
+`aciklama` yeni sütun (göç 0011); `/karakter/kozmetikler` yanıtında `aciklama` döner (`KozmetikSema`) ve web/mobil kostüm dolabında kısa ikincil metin olarak gösterilir. **Mevcut öğrenciler:** sahip olunan ve kuşanılan kozmetikler korunur; koşulu gevşeyenler (`arka_plan_orman`: seviye 3) sonraki seviye ya da rozet olayında açılır; koşulu sıkılaşanlar (`sapka_mezuniyet`: seviye 10 → 20) zaten sahip olanlardan geri alınmaz.
 
 #### Karakter adı süzgeci
 
@@ -570,7 +570,7 @@ Kod: `services/motivasyon/src/{seri,seri-isleri,seri-yollari,seri-komut}.ts`; AP
 | GET | `/karakter/turler` | öğrenci | Tür ve aşama tanımları |
 | GET / POST | `/karakter` | öğrenci | Benim karakterim / ilk seçim (`tur_kodu`, `ad`) |
 | PATCH | `/karakter/tur`, `/karakter/ad` | öğrenci | Tür tek sefer (409 `tur_degistirme_hakki_yok`), ad sınırsız |
-| GET | `/karakter/kozmetikler` | öğrenci | Tüm kozmetikler, sahiplik, kuşanım, açılma koşulu (rozet adıyla) |
+| GET | `/karakter/kozmetikler` | öğrenci | Tüm kozmetikler (`ad`, `aciklama`, `nadirlik`), sahiplik, kuşanım, açılma koşulu (rozet adıyla) |
 | PUT / DELETE | `/karakter/kusanimlar/{slot}` | öğrenci | Kuşan / çıkar |
 | PUT | `/benim/rozet-vitrini` | öğrenci (`oyunlastirma.yaz`) | Vitrinin tamamı `{ rozet_kodlari: [...] }` (sıra önemli, en çok 3, boş dizi vitrini boşaltır). Kazanılmamış rozet 422 `rozet_kazanilmamis`; tekrar eden kod ya da 3'ten fazlası 400; idempotent. Yanıt `{ vitrin }` |
 

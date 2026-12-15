@@ -2408,6 +2408,9 @@
                       "items": {
                         "additionalProperties": false,
                         "properties": {
+                          "aciklama": {
+                            "type": "string"
+                          },
                           "acildi_at": {
                             "format": "date-time",
                             "nullable": true,
@@ -2471,6 +2474,7 @@
                           "kod",
                           "slot",
                           "ad",
+                          "aciklama",
                           "nadirlik",
                           "sahip",
                           "acildi_at",
