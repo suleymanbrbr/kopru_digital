@@ -650,7 +650,7 @@ export function abonelikMock(istek: MockIstek): MockYanit {
     return {
       durum: 200,
       govde: {
-        url: `${istek.kaynak ?? ''}/api/abonelik-mock/fatura-pdf?fatura=${String(f.fatura_no ?? '')}`,
+        url: `${istek.kaynak ?? ''}/api/abonelik-mock/fatura-pdf?fatura=${encodeURIComponent(typeof f.fatura_no === 'string' ? f.fatura_no : '')}`,
         mime_tipi: 'application/pdf',
         gecerlilik_bitis_at: iso(mockSimdi() + 10 * 60_000),
       },
