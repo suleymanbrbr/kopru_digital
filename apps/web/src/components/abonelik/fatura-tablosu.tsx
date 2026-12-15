@@ -112,7 +112,12 @@ export function FaturaTablosu({
       {faturalar.length === 0 ? (
         <p className="px-5 py-6 text-sm text-metin-ikincil">{t('abonelik.gecmis.faturaYok')}</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div
+          className="overflow-x-auto"
+          role="region"
+          aria-label={t('abonelik.gecmis.faturaTablo')}
+          tabIndex={0}
+        >
           <table className="w-full text-left text-sm" data-testid="fatura-gecmisi">
             <caption className="sr-only">{t('abonelik.gecmis.faturaTablo')}</caption>
             <thead className="border-b border-kenar text-metin-ikincil">
