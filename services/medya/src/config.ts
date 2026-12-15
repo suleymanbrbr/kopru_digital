@@ -1,4 +1,12 @@
-import { createEnvSchema, loadEnv } from '@kopru/service-kit';
+import {
+  createEnvSchema,
+  loadEnv,
+  ortakUretimKurallari,
+  uretimYapilandirmasiniDenetle,
+  yerelAdresMi,
+  type UretimDurumu,
+  type UretimKurali,
+} from '@kopru/service-kit';
 import { z } from 'zod';
 
 export const serviceName = 'medya';
@@ -6,6 +14,10 @@ export const serviceName = 'medya';
 const base = createEnvSchema({ defaultPort: 4003 });
 
 const GIB = 1024 * 1024 * 1024;
+
+/** Gelistirme altyapisinin (MinIO/RustFS, `.env.example`) bilinen varsayilan S3 kimlikleri. */
+const DEV_S3_ERISIM_ANAHTARLARI = new Set(['kopru', 'minioadmin', 'rustfsadmin']);
+const DEV_S3_GIZLI_ANAHTARLAR = new Set(['kopru-dev-secret', 'minioadmin', 'rustfsadmin']);
 
 /**
  * medya'ya ozel ortam degiskenleri (taban: service-kit ortak semasi). `MEDYA_<ANAHTAR>` oneki ile de
@@ -49,16 +61,45 @@ export const envSchema = base.safeExtend({
     .default(5 * 60_000),
 });
 
-export type Env = z.output<typeof envSchema>;
+export type Env = z.output<typeof envSchema> & UretimDurumu;
+
+/** Uretim kurallari (`NODE_ENV=production`); yer tutucu saglayici yok, hicbir kural izin listesiyle atlanamaz. */
+export function uretimKurallari(env: z.output<typeof envSchema>): UretimKurali[] {
+  return [
+    ...ortakUretimKurallari(env),
+    {
+      ihlal: !env.S3_ENDPOINT,
+      degisken: 'S3_ENDPOINT',
+      mesaj: 'üretimde servis içi S3 adresi tanımlanmalı (yoksa yükleme uçları 503 döner)',
+    },
+    {
+      ihlal: yerelAdresMi(env.S3_ENDPOINT),
+      degisken: 'S3_ENDPOINT',
+      mesaj: 'yerel (localhost) S3 adresi üretimde kullanılamaz',
+    },
+    {
+      ihlal: !env.S3_GENEL_ENDPOINT,
+      degisken: 'S3_GENEL_ENDPOINT',
+      mesaj: 'istemciye verilen presigned adreslerin genel S3 adresi tanımlanmalı',
+    },
+    {
+      ihlal:
+        (env.S3_ACCESS_KEY_ID !== undefined &&
+          DEV_S3_ERISIM_ANAHTARLARI.has(env.S3_ACCESS_KEY_ID)) ||
+        (env.S3_SECRET_ACCESS_KEY !== undefined &&
+          DEV_S3_GIZLI_ANAHTARLAR.has(env.S3_SECRET_ACCESS_KEY)),
+      degisken: 'S3_ACCESS_KEY_ID / S3_SECRET_ACCESS_KEY',
+      mesaj: 'MinIO/RustFS geliştirme varsayılan kimlikleri üretimde kullanılamaz',
+    },
+  ];
+}
 
 /** Ortam degiskenlerini dogrular; gecersizse surec acik bir hata ile durur. */
 export function loadServiceEnv(source?: Record<string, string | undefined>): Env {
   const env = loadEnv(envSchema, { service: serviceName, ...(source ? { source } : {}) });
-  if (env.NODE_ENV === 'production' && !env.S3_ENDPOINT) {
-    throw new Error('Üretimde S3_ENDPOINT tanımlanmalı.');
-  }
   if (env.S3_ENDPOINT && (!env.S3_ACCESS_KEY_ID || !env.S3_SECRET_ACCESS_KEY)) {
     throw new Error('S3_ENDPOINT iken S3_ACCESS_KEY_ID ve S3_SECRET_ACCESS_KEY tanımlanmalı.');
   }
-  return env;
+  const yerTutucular = uretimYapilandirmasiniDenetle(env, uretimKurallari(env));
+  return { ...env, yerTutucular };
 }

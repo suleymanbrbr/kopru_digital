@@ -1,4 +1,13 @@
-import { createEnvSchema, gecerliProxyAdresi, loadEnv } from '@kopru/service-kit';
+import {
+  createEnvSchema,
+  gecerliProxyAdresi,
+  loadEnv,
+  ortakUretimKurallari,
+  uretimYapilandirmasiniDenetle,
+  yerelAdresMi,
+  type UretimDurumu,
+  type UretimKurali,
+} from '@kopru/service-kit';
 import { z } from 'zod';
 
 export const serviceName = 'api';
@@ -6,6 +15,8 @@ export const serviceName = 'api';
 const base = createEnvSchema({ defaultPort: 4000 });
 
 const devSecret = 'dev-only-secret-change-me-0123456789abcdef';
+/** `.env.example`deki gelistirme anahtari: uretimde kullanilirsa sifreli parolalar herkesce cozulur. */
+const devKaynakParolaAnahtari = '3p+O6VwOWiCQLYoyrCe9w/HPIFGaYewkci2CI4WCK2c=';
 
 /** api'ye ozel ortam degiskenleri (taban: service-kit ortak semasi). */
 export const envSchema = base.safeExtend({
@@ -103,7 +114,83 @@ export const envSchema = base.safeExtend({
   PLATFORM_IKINCI_ADIM_OMRU_SN: z.coerce.number().int().min(60).max(86_400).default(28_800),
 });
 
-export type Env = z.output<typeof envSchema>;
+export type Env = z.output<typeof envSchema> & UretimDurumu;
+
+/**
+ * Uretim kurallari (`NODE_ENV=production`). Guvenlik kurallari izin listesiyle atlanamaz; `yerTutucu` dolu olanlar
+ * `URETIM_YER_TUTUCU_IZINLI` ile bilerek kabul edilebilir (acilista `warn` + `/health` alani).
+ */
+export function uretimKurallari(env: z.output<typeof envSchema>): UretimKurali[] {
+  const iyzicoSandbox = env.ODEME_IYZICO === 'gercek' && /sandbox/i.test(env.IYZICO_BASE_URL);
+  return [
+    ...ortakUretimKurallari(env),
+    {
+      ihlal: env.BETTER_AUTH_SECRET === devSecret,
+      degisken: 'BETTER_AUTH_SECRET',
+      mesaj:
+        'geliştirme sırrıyla açılamaz; gizli yöneticiden en az 32 karakterlik bir sır verilmeli',
+    },
+    {
+      ihlal: env.KAYNAK_PAROLA_ANAHTARI === devKaynakParolaAnahtari,
+      degisken: 'KAYNAK_PAROLA_ANAHTARI',
+      mesaj:
+        '.env.example geliştirme anahtarı kullanılamaz; `openssl rand -base64 32` ile yenisi üretilmeli',
+    },
+    {
+      ihlal: env.ODEME_IYZICO === 'sahte',
+      degisken: 'ODEME_IYZICO',
+      mesaj: 'sahte ödeme kanalı üretimde kullanılamaz (kapali | gercek)',
+    },
+    {
+      ihlal: iyzicoSandbox,
+      degisken: 'IYZICO_BASE_URL',
+      mesaj: 'ODEME_IYZICO=gercek iken sandbox adresi kullanılamaz (https://api.iyzipay.com)',
+    },
+    {
+      ihlal: env.PLATFORM_IP_IZINLI.length === 0,
+      degisken: 'PLATFORM_IP_IZINLI',
+      mesaj:
+        'üretimde /platform/* için izinli yönetim IP/CIDR listesi verilmeli (boşsa uçlar kapalı kalır, ADR 0009)',
+    },
+    {
+      ihlal: env.PUBLIC_URL === 'http://localhost:4000',
+      degisken: 'PUBLIC_URL',
+      mesaj:
+        'geliştirme varsayılanı (http://localhost:4000); herkese açık api adresi verilmeli (JWT iss, Better Auth)',
+    },
+    {
+      ihlal: env.WEB_URL === 'http://localhost:3000',
+      degisken: 'WEB_URL',
+      mesaj:
+        'geliştirme varsayılanı (http://localhost:3000); davet ve doğrulama bağlantıları için web adresi verilmeli',
+    },
+    {
+      ihlal: env.EPOSTA_SAGLAYICI === 'smtp' && yerelAdres(env.SMTP_HOST),
+      degisken: 'SMTP_HOST',
+      mesaj: 'yerel/Mailpit adresi üretimde kullanılamaz',
+    },
+    {
+      ihlal: env.SMS_SAGLAYICI === 'log',
+      degisken: 'SMS_SAGLAYICI',
+      mesaj: 'log sağlayıcısı OTP kodunu loga yazar ve SMS göndermez',
+      yerTutucu: 'sms',
+    },
+    {
+      ihlal: env.EPOSTA_SAGLAYICI === 'log',
+      degisken: 'EPOSTA_SAGLAYICI',
+      mesaj: 'log sağlayıcısı e-posta göndermez; gerçek gönderim için smtp kullanılmalı',
+      yerTutucu: 'eposta',
+    },
+    {
+      ihlal: env.EARSIV_SAGLAYICI === 'log',
+      degisken: 'EARSIV_SAGLAYICI',
+      mesaj: 'log sağlayıcısı e-Arşiv faturasını hiçbir yere göndermez',
+      yerTutucu: 'earsiv',
+    },
+  ];
+}
+
+const yerelAdres = (ana: string | undefined) => yerelAdresMi(ana ? `http://${ana}` : undefined);
 
 /** Ortam degiskenlerini dogrular; gecersizse surec acik bir hata ile durur. */
 export function loadServiceEnv(source?: Record<string, string | undefined>): Env {
@@ -112,9 +199,6 @@ export function loadServiceEnv(source?: Record<string, string | undefined>): Env
     // api kendi anahtarlarini yerinde dogruladigi icin JWKS_URL zorunlu degil; tabandaki kontrolu karsilar.
     source: { JWKS_URL: 'http://localhost/.well-known/jwks.json', ...(source ?? process.env) },
   });
-  if (env.NODE_ENV === 'production' && env.BETTER_AUTH_SECRET === devSecret) {
-    throw new Error('Üretimde BETTER_AUTH_SECRET tanımlanmalı.');
-  }
   if (
     env.KAYNAK_PAROLA_ANAHTARI &&
     Buffer.from(env.KAYNAK_PAROLA_ANAHTARI, 'base64').length !== 32
@@ -127,11 +211,9 @@ export function loadServiceEnv(source?: Record<string, string | undefined>): Env
       `PLATFORM_IP_IZINLI yalnız IP veya CIDR listesi olabilir (/0 kabul edilmez); geçersiz: ${gecersizIp.join(', ')}`,
     );
   }
-  if (env.NODE_ENV === 'production' && env.ODEME_IYZICO === 'sahte') {
-    throw new Error('ODEME_IYZICO=sahte üretimde kullanılamaz.');
-  }
   if (env.EPOSTA_SAGLAYICI === 'smtp' && !env.SMTP_HOST) {
     throw new Error('EPOSTA_SAGLAYICI=smtp iken SMTP_HOST tanımlanmalı.');
   }
-  return env;
+  const yerTutucular = uretimYapilandirmasiniDenetle(env, uretimKurallari(env));
+  return { ...env, yerTutucular };
 }
