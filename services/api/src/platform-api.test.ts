@@ -93,6 +93,8 @@ describe.skipIf(dbYok())('platform yönetimi çekirdeği (/platform/*)', () => {
   interface IkinciAdim {
     sir: string;
     yedekKodlar: string[];
+    /** Onayda tuketilen TOTP kodu (tekrar oynatma testleri icin). */
+    onayKodu: string;
   }
 
   /** Kur + ilk kodla onayla (oturum dogrulanmis olur). */
@@ -108,7 +110,7 @@ describe.skipIf(dbYok())('platform yönetimi çekirdeği (/platform/*)', () => {
     const kod = totpKodu(base32Coz(g.sir), sayacHesapla(new Date()));
     const onay = await cagri(servis, 'POST', '/platform/ikinci-adim/onayla', k.token, { kod });
     expect(onay.statusCode, onay.body).toBe(200);
-    return { sir: g.sir, yedekKodlar: g.yedek_kodlar };
+    return { sir: g.sir, yedekKodlar: g.yedek_kodlar, onayKodu: kod };
   }
 
   /** Hazir (2FA'li) platform kullanicisi. */
@@ -246,7 +248,7 @@ describe.skipIf(dbYok())('platform yönetimi çekirdeği (/platform/*)', () => {
 
     it('yeni oturum yeniden doğrulama ister; yedek kod tek kullanımlık; yanlış denemeler kilitler', async () => {
       const k = await platformKullanicisi('yonetici');
-      const { sir, yedekKodlar } = await ikinciAdimTamamla(k);
+      const { yedekKodlar, onayKodu } = await ikinciAdimTamamla(k);
       // Yeni oturum (yeni OTP girisi) ikinci adimi miras almaz.
       const giris2 = await otpIleGiris(t, k.telefon);
       const token2 = (await tokenAl(t, giris2.oturum)).accessToken;
@@ -254,8 +256,8 @@ describe.skipIf(dbYok())('platform yönetimi çekirdeği (/platform/*)', () => {
       expect(kapali.statusCode).toBe(403);
       expect(kapali.json<Hata>().error.code).toBe('ikinci_adim_gerekli');
       // Onay, o TOTP adimini tuketti: ayni kodla yeni oturum dogrulanamaz (tekrar oynatma korumasi).
-      const tekrarKod = totpKodu(base32Coz(sir), sayacHesapla(new Date()));
-      const replay = await p('POST', '/platform/ikinci-adim/dogrula', token2, { kod: tekrarKod });
+      // Kod yeniden hesaplanmaz: arada 30 sn'lik adim sinirina gelinirse yeni (gecerli) bir kod uretilir.
+      const replay = await p('POST', '/platform/ikinci-adim/dogrula', token2, { kod: onayKodu });
       expect(replay.statusCode).toBe(400);
       const yedek = yedekKodlar[0] ?? '';
       const ok = await p('POST', '/platform/ikinci-adim/dogrula', token2, { yedek_kod: yedek });
