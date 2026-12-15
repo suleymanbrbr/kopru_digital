@@ -8,6 +8,8 @@
     STAGING_TLS              letsencrypt (varsayilan) | ozel (sertifika sirlari) | yok (TLS onundeki yuk dengeleyicide)
     STAGING_KAMAL_AG         Kamal docker agi alt agi (ADR 0009; once sabitlenir: docker network create --subnet ... kamal)
     STAGING_SMTP_ADRESI, STAGING_PLATFORM_IP, STAGING_OTEL_URL, STAGING_S3_BOLGE
+    STAGING_OZEL_IP          exporter'larin (node_exporter 9100, postgres_exporter 9187) dinleyecegi OZEL ag adresi
+                             (genel arayuze acilmaz; toplayici bu adresten okur). Yoksa yer tutucu kalir ve dagitim durur.
 
   Veri katmani (PostgreSQL, NATS, S3) staging'de AYNI makinede Kamal "accessory" olarak calisir (yalniz `api`
   service'inde tanimli: KOPRU_SERVIS=api kamal accessory boot all -d staging). Uretimde veri katmani ayri
@@ -19,6 +21,7 @@
   ortam = ->(ad) { ENV.fetch(ad, "<#{ad}>") }
 
   vm_ip = ortam.('STAGING_VM_IP')
+  ozel_ip = ortam.('STAGING_OZEL_IP')
   makineler = [vm_ip]
   alan_adi = ortam.('STAGING_ALAN_ADI')
   tls = ENV.fetch('STAGING_TLS', 'letsencrypt')
@@ -106,7 +109,7 @@
 
   # Veri katmani sirlari (accessory ortami): ad:SIR_ADI
   db_parola_sirlari = %w[API API_APP API_SISTEM MOTIVASYON MOTIVASYON_APP MOTIVASYON_SISTEM BILDIRIM BILDIRIM_APP
-                         BILDIRIM_SISTEM MEDYA MEDYA_APP MEDYA_SISTEM].map { |a| "DB_PAROLA_#{a}:VERI_DB_PAROLA_#{a}" }
+                         BILDIRIM_SISTEM MEDYA MEDYA_APP MEDYA_SISTEM IZLEME].map { |a| "DB_PAROLA_#{a}:VERI_DB_PAROLA_#{a}" }
 %>
 servers:
   web:
@@ -176,6 +179,33 @@ accessories:
       network-alias: nats
     volumes:
       - kopru_natsdata:/data
+  # --- Gozlem exporter'lari (docs/isletim/dagitim.md "Exporter'lar"). Surumler sabit; yalniz OZEL IP'de yayinlanir. ---
+  node_exporter:
+    service: kopru-node-exporter
+    image: quay.io/prometheus/node-exporter:v1.8.2
+    host: "<%= vm_ip %>"
+    port: "<%= ozel_ip %>:9100:9100"
+    cmd: "--path.rootfs=/host --collector.textfile.directory=/textfile --web.listen-address=:9100"
+    options:
+      network-alias: node-exporter
+    volumes:
+      - /:/host:ro,rslave
+      # yedek.sh'in yazdigi textfile metrikleri (kopru_pgbackrest_*.prom); host dizini once olusturulur (docs)
+      - /var/lib/node_exporter/textfile_collector:/textfile:ro
+  postgres_exporter:
+    service: kopru-postgres-exporter
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.16.0
+    host: "<%= vm_ip %>"
+    port: "<%= ozel_ip %>:9187:9187"
+    cmd: "--collector.wal --collector.replication_slot"
+    options:
+      network-alias: postgres-exporter
+    env:
+      clear:
+        DATA_SOURCE_USER: izleme
+        DATA_SOURCE_URI: "postgres:5432/postgres?sslmode=disable"
+      secret:
+        - DATA_SOURCE_PASS:VERI_DB_PAROLA_IZLEME
   s3:
     service: kopru-s3
     image: rustfs/rustfs:latest

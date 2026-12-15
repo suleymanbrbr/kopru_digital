@@ -1,0 +1,188 @@
+# promtool birim testleri: sunucu tarafi (disk, WAL, yuva, yedek yasi) ve iptal kontrolu alarmlarinin tetiklenme/susma
+# davranisi sentetik serilerle denenir. Calistirma: infra/gozlem/scripts/alarmlari-dogrula.sh
+# (promtool test rules; kurallar dosyasi `alarmlar.yaml` ayni dizinde).
+rule_files:
+  - alarmlar.yaml
+
+evaluation_interval: 1m
+
+tests:
+  # --- Disk: doluluk %85 -> yalniz uyari; %95 -> uyari + kritik -------------------------------------------------------
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{instance="s1", mountpoint="/"}'
+        values: '15x15'
+      - series: 'node_filesystem_size_bytes{instance="s1", mountpoint="/"}'
+        values: '100x15'
+      - series: 'node_filesystem_avail_bytes{instance="s2", mountpoint="/"}'
+        values: '5x15'
+      - series: 'node_filesystem_size_bytes{instance="s2", mountpoint="/"}'
+        values: '100x15'
+      # %50 dolu: alarm yok
+      - series: 'node_filesystem_avail_bytes{instance="s3", mountpoint="/"}'
+        values: '50x15'
+      - series: 'node_filesystem_size_bytes{instance="s3", mountpoint="/"}'
+        values: '100x15'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: KopruDiskDoluyor
+        exp_alerts:
+          - exp_labels: { severity: uyari, instance: s1, mountpoint: / }
+            exp_annotations:
+              ozet: 's1 / doluluk 85% (esik %80)'
+              runbook: 'docs/isletim/el-kitabi.md#alarm-koprudiskdoluyor'
+          - exp_labels: { severity: uyari, instance: s2, mountpoint: / }
+            exp_annotations:
+              ozet: 's2 / doluluk 95% (esik %80)'
+              runbook: 'docs/isletim/el-kitabi.md#alarm-koprudiskdoluyor'
+      - eval_time: 12m
+        alertname: KopruDiskKritik
+        exp_alerts:
+          - exp_labels: { severity: kritik, instance: s2, mountpoint: / }
+            exp_annotations:
+              ozet: 's2 / doluluk 95% (esik %90)'
+              runbook: 'docs/isletim/el-kitabi.md#alarm-koprudiskdoluyor'
+
+  # --- WAL boyutu ve arsiv hatasi -------------------------------------------------------------------------------------
+  - interval: 1m
+    input_series:
+      - series: 'pg_wal_size_bytes{instance="db1"}'
+        values: '6442450944x30' # 6 GiB
+      - series: 'pg_stat_archiver_failed_count{instance="db1"}'
+        values: '0+1x30' # her dakika bir hata
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: KopruWalBirikiyor
+        exp_alerts:
+          - exp_labels: { severity: kritik, instance: db1 }
+            exp_annotations:
+              ozet: 'db1 pg_wal 6GiB (esik 5 GiB)'
+              runbook: 'docs/isletim/el-kitabi.md#alarm-koprudiskdoluyor'
+      - eval_time: 20m
+        alertname: KopruWalArsivHatasi
+        exp_alerts:
+          - exp_labels: { severity: kritik, instance: db1 }
+            exp_annotations:
+              ozet: 'db1 WAL arsivleme basarisiz (pgBackRest archive-push)'
+              runbook: 'docs/isletim/el-kitabi.md#alarm-koprudiskdoluyor'
+
+  # --- Replikasyon yuvasi: etkin olmayan yuva 2 GiB tutuyor (uyari), etkin olan 2 GiB tutuyor (alarm yok), 5 GiB (kritik) --
+  - interval: 1m
+    input_series:
+      - series: 'pg_replication_slots_pg_wal_lsn_diff{slot_name="olu", server="x"}'
+        values: '2147483648x30'
+      - series: 'pg_replication_slots_active{slot_name="olu", server="x"}'
+        values: '0x30'
+      - series: 'pg_replication_slots_pg_wal_lsn_diff{slot_name="canli", server="x"}'
+        values: '2147483648x30'
+      - series: 'pg_replication_slots_active{slot_name="canli", server="x"}'
+        values: '1x30'
+      - series: 'pg_replication_slots_pg_wal_lsn_diff{slot_name="devasa", server="x"}'
+        values: '5368709120x30'
+      - series: 'pg_replication_slots_active{slot_name="devasa", server="x"}'
+        values: '1x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: KopruReplikasyonYuvasiBirikiyor
+        exp_alerts:
+          - exp_labels: { severity: uyari, slot_name: olu, server: x }
+            exp_annotations:
+              ozet: 'olu yuvasi etkin degil ve 2GiB WAL tutuyor (esik 1 GiB)'
+              runbook: 'docs/isletim/el-kitabi.md#alarm-koprudiskdoluyor'
+      - eval_time: 20m
+        alertname: KopruReplikasyonYuvasiKritik
+        exp_alerts:
+          - exp_labels: { severity: kritik, slot_name: devasa, server: x }
+            exp_annotations:
+              ozet: 'devasa yuvasi 5GiB WAL tutuyor (esik 4 GiB)'
+              runbook: 'docs/isletim/el-kitabi.md#alarm-koprudiskdoluyor'
+
+  # --- Yedek yasi: son tam yedek 30 saat once -> kritik; 10 saat once -> alarm yok --------------------------------------
+  - interval: 1h
+    input_series:
+      - series: 'kopru_pgbackrest_son_basarili_yedek_zaman{instance="eski", tur="tam"}'
+        values: '0x40'
+      - series: 'kopru_pgbackrest_son_basarili_yedek_zaman{instance="taze", tur="tam"}'
+        values: '0+3600x40' # her saat guncellenir (yedek yasi ~ 0)
+    alert_rule_test:
+      - eval_time: 30h
+        alertname: KopruYedekYasli
+        exp_alerts:
+          - exp_labels: { severity: kritik, instance: eski }
+            exp_annotations:
+              ozet: 'Son basarili tam yedek 1d 6h 0m 0s once (esik 26 sa)'
+              runbook: 'docs/isletim/el-kitabi.md#alarm-kopruyedekyasli'
+      # artimli yedek taze olsa bile tam yedek yasli ise alarm susmaz
+  - interval: 1h
+    input_series:
+      - series: 'kopru_pgbackrest_son_basarili_yedek_zaman{instance="a", tur="tam"}'
+        values: '0x40'
+      - series: 'kopru_pgbackrest_son_basarili_yedek_zaman{instance="a", tur="artimli"}'
+        values: '0+3600x40'
+    alert_rule_test:
+      - eval_time: 30h
+        alertname: KopruYedekYasli
+        exp_alerts:
+          - exp_labels: { severity: kritik, instance: a }
+            exp_annotations:
+              ozet: 'Son basarili tam yedek 1d 6h 0m 0s once (esik 26 sa)'
+              runbook: 'docs/isletim/el-kitabi.md#alarm-kopruyedekyasli'
+
+  # --- Exporter durdu: metrik hic gelmiyor -> KopruSunucuMetrigiYok -----------------------------------------------------
+  - interval: 1m
+    input_series:
+      - series: 'up{job="x"}'
+        values: '1x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: KopruSunucuMetrigiYok
+        exp_alerts:
+          - exp_labels: { severity: uyari, kaynak: node, mountpoint: / }
+            exp_annotations:
+              ozet: 'node_exporter metrigi gelmiyor (disk alarmlari kor)'
+              runbook: 'docs/isletim/el-kitabi.md#alarm-koprusunucumetrigiyok'
+          - exp_labels: { severity: uyari, kaynak: postgres }
+            exp_annotations:
+              ozet: 'postgres_exporter metrigi gelmiyor ya da PostgreSQL erisilemiyor (WAL/arsiv alarmlari kor)'
+              runbook: 'docs/isletim/el-kitabi.md#alarm-koprusunucumetrigiyok'
+      # pg_up=0 (exporter ayakta, PostgreSQL'e baglanamiyor): yalniz postgres kaynagi
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{instance="s1", mountpoint="/"}'
+        values: '50x30'
+      - series: 'pg_up{instance="s1"}'
+        values: '0x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: KopruSunucuMetrigiYok
+        exp_alerts:
+          - exp_labels: { severity: uyari, kaynak: postgres, instance: s1 }
+            exp_annotations:
+              ozet: 'postgres_exporter metrigi gelmiyor ya da PostgreSQL erisilemiyor (WAL/arsiv alarmlari kor)'
+              runbook: 'docs/isletim/el-kitabi.md#alarm-koprusunucumetrigiyok'
+
+  # --- Iptal kontrolu atlandi (fail-open): sayac artinca uyari; 15 dk surerse kritik ---------------------------------------
+  - interval: 1m
+    input_series:
+      - series: 'kopru_iptal_kontrol_atlandi_total{service_name="api"}'
+        values: '0+1x30' # her dakika bir atlama
+      - series: 'kopru_iptal_kontrol_atlandi_total{service_name="medya"}'
+        values: '0x30' # hic atlanmadi
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: KopruIptalKontrolAtlandi
+        exp_alerts:
+          - exp_labels: { severity: uyari, service_name: api }
+            exp_annotations:
+              ozet: 'api iptal listesi kontrolu atlandi (fail-open) - NATS KV erisimi kontrol edin'
+              runbook: 'docs/isletim/el-kitabi.md#alarm-kopruiptalkontrolatlandi'
+      - eval_time: 5m
+        alertname: KopruIptalKontrolAtlandiSuruyor
+        exp_alerts: [] # 15 dk dolmadi
+      - eval_time: 25m
+        alertname: KopruIptalKontrolAtlandiSuruyor
+        exp_alerts:
+          - exp_labels: { severity: kritik, service_name: api }
+            exp_annotations:
+              ozet: "api iptal listesi 15 dk'dir erisilemiyor; iptaller uygulanmiyor"
+              runbook: 'docs/isletim/el-kitabi.md#alarm-kopruiptalkontrolatlandi'
