@@ -12,4 +12,5 @@ export * from './servis-auth.js';
 export * from './shutdown.js';
 export * from './telemetry.js';
 export * from './tuketici.js';
+export * from './uretim.js';
 export * from './worker.js';

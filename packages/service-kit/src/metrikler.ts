@@ -20,6 +20,7 @@ export const IZINLI_ETIKETLER: ReadonlySet<string> = new Set([
   'is',
   'havuz',
   'tur',
+  'saglayici',
 ]);
 
 export type TuketiciSonucu = 'basarili' | 'tekrar' | 'yeniden_dene' | 'hata';
@@ -54,6 +55,7 @@ export class Metrikler {
   private abonelikAlarmi!: Counter;
 
   private outbox: OutboxDurumu | null = null;
+  private yerTutucular: readonly string[] = [];
   private readonly sonBasarili = new Map<string, number>();
   private readonly havuzlar = new Map<string, () => PoolDurumu>();
 
@@ -126,6 +128,14 @@ export class Metrikler {
       .addCallback((sonuc) => {
         for (const [is, zaman] of this.sonBasarili) sonuc.observe(zaman, { is });
       });
+    meter
+      .createObservableGauge('kopru_yer_tutucu_saglayici', {
+        description:
+          'Uretimde URETIM_YER_TUTUCU_IZINLI ile kabul edilen yer tutucu saglayici (1 = aktif).',
+      })
+      .addCallback((sonuc) => {
+        for (const saglayici of this.yerTutucular) sonuc.observe(1, { saglayici });
+      });
     const havuzAlani = (ad: string, aciklama: string, sec: (d: PoolDurumu) => number) => {
       meter.createObservableGauge(ad, { description: aciklama }).addCallback((sonuc) => {
         for (const [havuz, oku] of this.havuzlar) sonuc.observe(sec(oku()), { havuz });
@@ -189,6 +199,11 @@ export class Metrikler {
 
   abonelikAlarm(tur: AbonelikAlarmTuru): void {
     this.abonelikAlarmi.add(1, { tur });
+  }
+
+  /** Uretimde izinle kabul edilen yer tutucu saglayicilari (`sms`, `push`...) kaydeder. */
+  yerTutucuKaydet(adlar: readonly string[]): void {
+    this.yerTutucular = adlar;
   }
 
   outboxDurumuGuncelle(durum: OutboxDurumu): void {

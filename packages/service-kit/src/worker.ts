@@ -8,6 +8,7 @@ import { createLogger } from './logger.js';
 import { metrikler } from './metrikler.js';
 import { ensureEventStream, startOutboxRelay } from './outbox.js';
 import { installShutdownHandlers } from './shutdown.js';
+import { yerTutucuUyarilariniYaz } from './uretim.js';
 
 export interface WorkerContext {
   name: string;
@@ -36,6 +37,8 @@ export interface WorkerOptions {
 export async function runWorker(options: WorkerOptions): Promise<{ stop(): Promise<void> }> {
   const { name, env } = options;
   const log = createLogger(`${name}-worker`, env);
+  metrikler.yerTutucuKaydet(env.yerTutucular ?? []);
+  yerTutucuUyarilariniYaz(log, env.yerTutucular);
   const db = env.DATABASE_URL
     ? createDb({ url: env.DATABASE_URL, max: env.DATABASE_POOL_MAX })
     : null;
