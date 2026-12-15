@@ -1,11 +1,13 @@
-import { randomInt } from 'node:crypto';
+import { createHmac, randomInt } from 'node:crypto';
 
 import {
   KATILIM_KODU_ALFABESI,
   KATILIM_KODU_UZUNLUK,
   type KatilimKoduSema,
 } from '@kopru/contracts';
-import { AppError } from '@kopru/service-kit';
+import { AppError, type Database } from '@kopru/service-kit';
+import { sql } from 'drizzle-orm';
+import { uuidv7 } from 'uuidv7';
 import type { z } from 'zod';
 
 import type { sinifKatilimKodlari } from '../../db/schema.js';
@@ -41,61 +43,79 @@ export const katilimKoduYaniti = (k: KodSatiri): z.infer<typeof KatilimKoduSema>
   iptal_at: k.iptal_at?.toISOString() ?? null,
   created_at: k.created_at.toISOString(),
 });
-
 const DAKIKA_MS = 60_000;
 
 /**
  * Basarisiz kod cozme denemesi sayaci (docs/schema/api.md): 15 dakika icinde 5 basarisiz
- * deneme -> anahtar 15 dakika bloklanir (`429`). Anahtarlar IP ve kullanicidir. Bellek ici ve
- * surec basinadir; cok kopyali calistirmada her kopya kendi sayacini tutar (bilinen sinir).
+ * deneme -> anahtar 15 dakika bloklanir (`429`). Anahtarlar IP ve kullanicidir.
+ *
+ * Sayac `hesap.sinif_kodu_denemeleri` tablosundadir; boylece kac api kopyasi calisirsa calissin sinir
+ * toplamda 5'tir (kopya basina degil). Artirma tek atomik `insert ... on conflict do update` ifadesidir;
+ * iki kopya ayni anda basarisiz sayarsa kayip artirim olmaz. Anahtarlar duz saklanmaz: `HMAC-SHA256(sir,
+ * anahtar)` ozeti yazilir (sir tum kopyalarda ayni olan `BETTER_AUTH_SECRET`). Zamanlar veritabani saatindendir
+ * (kopyalar arasi saat kaymasi etkisiz); testler `simdi` ile saati enjekte eder. Suresi dolan satirlari
+ * gunluk bakim siler (`sistem/kimlik-temizlik.ts`); okurken suresi dolmus kayit yok sayilir.
  */
 export class BasarisizDenemeSiniri {
-  private readonly kayitlar = new Map<
-    string,
-    { sayi: number; ilkAt: number; engelBitis: number }
-  >();
-
   constructor(
+    private readonly db: Database,
+    private readonly sir: string,
     private readonly azami = 5,
     private readonly pencereMs = 15 * DAKIKA_MS,
-    private readonly simdi: () => number = Date.now,
+    private readonly simdi?: () => Date,
   ) {}
 
+  private ozet(anahtar: string): string {
+    return createHmac('sha256', this.sir)
+      .update(`kopru-sinif-kodu-deneme-v1|${anahtar}`)
+      .digest('base64url');
+  }
+
+  private an() {
+    return this.simdi ? sql`${this.simdi().toISOString()}::timestamptz` : sql`now()`;
+  }
+
   /** Anahtarlardan biri engelliyse `429` firlatir. */
-  denetle(...anahtarlar: string[]): void {
-    const an = this.simdi();
-    for (const anahtar of anahtarlar) {
-      const k = this.kayitlar.get(anahtar);
-      if (!k) continue;
-      if (k.engelBitis > an) {
-        throw new AppError(
-          429,
-          'rate_limited',
-          'Çok fazla geçersiz kod denediniz. Lütfen daha sonra tekrar deneyin.',
-          { tekrar_dene_sn: Math.ceil((k.engelBitis - an) / 1000) },
-        );
-      }
-      if (k.engelBitis > 0 || an - k.ilkAt > this.pencereMs) this.kayitlar.delete(anahtar);
+  async denetle(...anahtarlar: string[]): Promise<void> {
+    if (anahtarlar.length === 0) return;
+    const ozetler = sql.join(
+      anahtarlar.map((a) => sql`${this.ozet(a)}`),
+      sql`, `,
+    );
+    const [engel] = await this.db.orm.execute<{ bekle_sn: string | null }>(sql`
+      select ceil(extract(epoch from (max(engel_bitis) - ${this.an()})))::text as bekle_sn
+      from hesap.sinif_kodu_denemeleri
+      where anahtar_ozeti in (${ozetler}) and engel_bitis > ${this.an()}`);
+    if (engel?.bekle_sn != null) {
+      throw new AppError(
+        429,
+        'rate_limited',
+        'Çok fazla geçersiz kod denediniz. Lütfen daha sonra tekrar deneyin.',
+        { tekrar_dene_sn: Number(engel.bekle_sn) },
+      );
     }
   }
 
-  basarisiz(...anahtarlar: string[]): void {
-    const an = this.simdi();
-    for (const anahtar of anahtarlar) {
-      const mevcut = this.kayitlar.get(anahtar);
-      const k =
-        mevcut && an - mevcut.ilkAt <= this.pencereMs
-          ? mevcut
-          : { sayi: 0, ilkAt: an, engelBitis: 0 };
-      k.sayi += 1;
-      if (k.sayi >= this.azami) k.engelBitis = an + this.pencereMs;
-      this.kayitlar.set(anahtar, k);
-    }
-    // Bellek sinirsiz buyumesin: suresi dolan kayitlari ara sira temizle.
-    if (this.kayitlar.size > 10_000) {
-      for (const [anahtar, k] of this.kayitlar) {
-        if (k.engelBitis <= an && an - k.ilkAt > this.pencereMs) this.kayitlar.delete(anahtar);
-      }
-    }
+  async basarisiz(...anahtarlar: string[]): Promise<void> {
+    if (anahtarlar.length === 0) return;
+    const an = this.an();
+    const pencere = sql`make_interval(secs => ${this.pencereMs / 1000})`;
+    const satirlar = sql.join(
+      anahtarlar.map((a) => sql`(${uuidv7()}::uuid, ${this.ozet(a)}, ${an}, 1, null::timestamptz)`),
+      sql`, `,
+    );
+    // Pencere (ilk basarisiz denemeden itibaren) dolduysa sayac 1'den baslar; sayi esige varinca engel kurulur.
+    // `set` ifadeleri satirin ESKI degerlerini okur, bu yuzden "yeni sayi" iki kez hesaplanir.
+    await this.db.orm.execute(sql`
+      insert into hesap.sinif_kodu_denemeleri as t (id, anahtar_ozeti, pencere_basi, sayi, engel_bitis)
+      values ${satirlar}
+      on conflict (anahtar_ozeti) do update set
+        sayi = case when t.pencere_basi + ${pencere} > ${an} then t.sayi + 1 else 1 end,
+        pencere_basi = case when t.pencere_basi + ${pencere} > ${an} then t.pencere_basi else ${an} end,
+        engel_bitis = case
+          when (case when t.pencere_basi + ${pencere} > ${an} then t.sayi + 1 else 1 end) >= ${this.azami}
+            then ${an} + ${pencere}
+          when t.pencere_basi + ${pencere} > ${an} then t.engel_bitis
+          else null end`);
   }
 }

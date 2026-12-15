@@ -118,7 +118,7 @@ export const platformDenetimSaglikMesajYollari: ServicePlugin = (app) => {
         tags: tag,
         summary: 'Sistem sağlığı: outbox birikimi, kuyruk derinlikleri, son 1 saat 5xx oranı',
         description:
-          'Yalnız api servisinin kendi verisi. HTTP sayacı süreç içidir (bu api kopyasının gördüğü istekler). pg-boss henüz kurulu değilse `pgboss_kurulu: false` döner.',
+          'Yalnız api servisinin kendi verisi. HTTP sayacı süreç içidir: yalnız isteği karşılayan api kopyasının gördüğü istekler (kopyalar arasında değişebilir; tüm kopyalar için Prometheus/Grafana `kopru_http_5xx`). pg-boss henüz kurulu değilse `pgboss_kurulu: false` döner.',
         response: { 200: PlatformSistemSagligiYanitSema },
       },
     },

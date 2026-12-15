@@ -48,7 +48,11 @@ export function KozmetikDolabi({ kurumId }: { kurumId: string }) {
   });
 
   return (
-    <Kart aria-labelledby="dolap-baslik" className="flex flex-col gap-4 p-5">
+    <Kart
+      aria-labelledby="dolap-baslik"
+      data-testid="kozmetik-dolabi"
+      className="flex flex-col gap-4 p-5"
+    >
       <div>
         <h2 id="dolap-baslik" className="text-base font-semibold">
           {t('motivasyon.kozmetik.baslik')}
@@ -93,6 +97,9 @@ export function KozmetikDolabi({ kurumId }: { kurumId: string }) {
                       {k.ad}
                       <Rozet>{t(`motivasyon.kozmetik.nadirlik.${k.nadirlik}` as MessageKey)}</Rozet>
                     </p>
+                    <p id={`kozmetik-aciklama-${k.kod}`} className="text-xs text-metin-ikincil">
+                      {k.aciklama}
+                    </p>
                     <p className="text-sm text-metin-ikincil">
                       {k.sahip ? t('motivasyon.kozmetik.acildi') : kilitMetni(k.acilma_kosulu)}
                     </p>
@@ -102,6 +109,7 @@ export function KozmetikDolabi({ kurumId }: { kurumId: string }) {
                       gorunum={k.kusanildi ? 'ikincil' : 'birincil'}
                       boyut="sm"
                       disabled={degistir.isPending && bekleyen !== null}
+                      aria-describedby={`kozmetik-aciklama-${k.kod}`}
                       aria-label={t(
                         k.kusanildi ? 'motivasyon.kozmetik.cikarAd' : 'motivasyon.kozmetik.kusanAd',
                         { ad: k.ad },

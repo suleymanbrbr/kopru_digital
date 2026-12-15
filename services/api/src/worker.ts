@@ -99,7 +99,13 @@ await runWorker({
           if (sayac > 0 || olay > 0) log.info({ sayac, olay }, 'eski kayıtlar temizlendi');
           // OTP/e-posta giriş sayaçları, süresi geçmiş doğrulama kayıtları ve oturum satırları (S1-14).
           const kimlik = await kimlikKayitlariniTemizle(db);
-          if (kimlik.otpIstekleri + kimlik.dogrulamalar + kimlik.oturumlar > 0) {
+          if (
+            kimlik.otpIstekleri +
+              kimlik.dogrulamalar +
+              kimlik.oturumlar +
+              kimlik.sinifKoduDenemeleri >
+            0
+          ) {
             log.info(kimlik, 'eski kimlik kayıtları temizlendi');
           }
         });

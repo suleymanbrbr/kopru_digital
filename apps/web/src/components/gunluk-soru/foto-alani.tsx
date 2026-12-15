@@ -10,14 +10,23 @@ import { YuklemeSatiri } from '@/components/soru/yukleme-satiri';
 import { Dugme } from '@/components/ui/button';
 import { Uyari } from '@/components/ui/uyari';
 
-export const useGunlukFotograflar = () => useFotograflar(GUNLUK_SORU_EN_FAZLA_FOTOGRAF);
+/** `enFazla`: duzeltmede kayitta korunan fotograflar dusulmus kalan yer. */
+export const useGunlukFotograflar = (enFazla = GUNLUK_SORU_EN_FAZLA_FOTOGRAF) =>
+  useFotograflar(enFazla);
 export type GunlukFotoDeposu = ReturnType<typeof useGunlukFotograflar>;
 
 /**
  * Yanlis sorularin fotografi (isteğe bagli, en cok 5): dosya sec ya da kamera. Secilen her fotograf JPEG'e
  * cevrilir ve mevcut medya yukleme hattiyla (`gunluk_soru_fotografi`) hemen yuklenir; kirp/isaretleme yoktur.
  */
-export function FotoAlani({ depo }: { depo: GunlukFotoDeposu }) {
+export function FotoAlani({
+  depo,
+  yokMetni = true,
+}: {
+  depo: GunlukFotoDeposu;
+  /** Duzeltmede kayitta fotograf varken "eklenmedi" metni yaniltici olur. */
+  yokMetni?: boolean;
+}) {
   const dosyaGirdisi = useRef<HTMLInputElement>(null);
   const kameraGirdisi = useRef<HTMLInputElement>(null);
   const dolu = depo.fotograflar.length >= depo.enFazla;
@@ -45,7 +54,7 @@ export function FotoAlani({ depo }: { depo: GunlukFotoDeposu }) {
           <Camera aria-hidden />
           {t('gunlukSoru.form.fotoKamera')}
         </Dugme>
-        {depo.fotograflar.length === 0 ? (
+        {yokMetni && depo.fotograflar.length === 0 ? (
           <span className="text-sm text-metin-ikincil">{t('gunlukSoru.form.fotoYok')}</span>
         ) : null}
         <input

@@ -161,7 +161,7 @@ describe('Karakterim (yuva)', () => {
     const r = await ac(o, <Karakterim />);
     expect(metinler(r)).toContain('Vitrinde göstermek için en çok 3 rozet seç.');
     await testIDDokun(r, 'vitrin-odev_bronz');
-    expect(metinler(r)).toContain('Ödev Arı · Bronz');
+    expect(metinler(r)).toContain('İlk Ödevler · Bronz');
     await testIDDokun(r, 'vitrin-odev_bronz');
     expect(metinler(r)).toContain('Vitrinde göstermek için');
   });
@@ -180,16 +180,19 @@ describe('Karakterim (yuva)', () => {
     const kusan = jest.spyOn(o.adaptorler.motivasyon, 'kusan');
     const r = await ac(o, <Karakterim />);
     const m = metinler(r);
-    expect(m).toContain('Seviye 10 olunca açılır');
+    expect(m).toContain('Seviye 20 olunca açılır');
+    // Kisa aciklama ikincil metin olarak gelir (sahip olunan ve kilitli icin).
+    expect(m).toContain('Her gün takabileceğin rahat bir kasket.');
+    expect(m).toContain('Emeğin karşılığı bir mezuniyet şapkası.');
     expect(m).toContain('30 günlük seriye ulaşınca açılır');
-    await testIDDokun(r, 'kusan-gozluk_yildiz');
+    await testIDDokun(r, 'kusan-gozluk_yuvarlak');
     await bekle(60);
-    expect(kusan).toHaveBeenCalledWith('gozluk', 'gozluk_yildiz');
-    expect(metinler(r)).toContain('Yıldız gözlük');
-    await testIDDokun(r, 'kusan-gozluk_yildiz'); // artik "Cikar"
+    expect(kusan).toHaveBeenCalledWith('gozluk', 'gozluk_yuvarlak');
+    expect(metinler(r)).toContain('Yuvarlak Gözlük');
+    await testIDDokun(r, 'kusan-gozluk_yuvarlak'); // artik "Cikar"
     await bekle(60);
     const kozm = await o.adaptorler.motivasyon.kozmetikler();
-    expect(kozm.find((k) => k.kod === 'gozluk_yildiz')?.kusanildi).toBe(false);
+    expect(kozm.find((k) => k.kod === 'gozluk_yuvarlak')?.kusanildi).toBe(false);
   });
 
   it('ad degistirme: uygunsuz ad anlasilir hata verir, uygun ad kaydedilir', async () => {
