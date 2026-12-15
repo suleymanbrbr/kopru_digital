@@ -34,7 +34,7 @@ Bu belge nöbetçinin "alarm çaldı, şimdi ne yapacağım" sorusunun cevabıd�
 | `kopru_bildirim_gonderim_total`                                                            | `sonuc`                                                 | Push gönderim sonuçları                                         |
 | `kopru_abonelik_alarm_total`                                                               | `tur`                                                   | Ödeme/fatura alarm olayları                                     |
 
-Kurum, kişi, istek kimliği, ham URL etiket **olamaz** (kart sayısı + KVKK); test: `metrikler.test.ts`. Platform sistem sağlığı ekranındaki 5xx oranı hâlâ api süreç içi sayaçtır (`HataSayaci`); kalıcı ve çok kopyalı görünüm için Grafana kullanılır.
+Kurum, kişi, istek kimliği, ham URL etiket **olamaz** (kart sayısı + KVKK); test: `metrikler.test.ts`. Platform sistem sağlığı ekranındaki 5xx oranı hâlâ api süreç içi sayaçtır (`HataSayaci`): yalnız isteği karşılayan kopyanın verisini gösterir ve kopyalar arasında farklı çıkabilir; kalıcı ve tüm kopyaları kapsayan görünüm için Grafana kullanılır ([coklu-kopya.md](coklu-kopya.md)).
 
 ## Olay müdahale akışı
 

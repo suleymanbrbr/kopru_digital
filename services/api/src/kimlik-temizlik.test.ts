@@ -9,6 +9,7 @@ import {
   DOGRULAMA_SAKLAMA_GUN,
   OTP_ISTEK_SAKLAMA_SAAT,
   OTURUM_SAKLAMA_GUN,
+  SINIF_KODU_DENEME_SAKLAMA_GUN,
   kimlikKayitlariniTemizle,
 } from './sistem/kimlik-temizlik.js';
 import {
@@ -66,6 +67,13 @@ describe.skipIf(dbYok())('kimlik kayitlari temizligi', () => {
     await sistem`insert into hesap.oturumlar (id, kullanici_id, belirtec, expires_at) values
       (${eskiOturum}, ${g.kullaniciId}, ${`b-${sonek}`}, now() - ${`${String(OTURUM_SAKLAMA_GUN + 1)} days`}::interval)`;
 
+    // Sinif kodu deneme sayaci: eski (engeli de bitmis) silinir; yeni ve aktif engelli satir kalir.
+    const gun = `${String(SINIF_KODU_DENEME_SAKLAMA_GUN + 1)} days`;
+    await sistem`insert into hesap.sinif_kodu_denemeleri (id, anahtar_ozeti, pencere_basi, sayi, engel_bitis, updated_at) values
+      (${uuidv7()}, ${`eski-${sonek}`}, now() - ${gun}::interval, 2, null, now() - ${gun}::interval),
+      (${uuidv7()}, ${`yeni-${sonek}`}, now() - interval '1 minute', 2, null, now()),
+      (${uuidv7()}, ${`engelli-${sonek}`}, now() - interval '1 minute', 5, now() + interval '10 minutes', now() - ${gun}::interval)`;
+
     const ozet = await kimlikKayitlariniTemizle(sistemDb);
     expect(ozet.otpIstekleri).toBeGreaterThanOrEqual(2);
     expect(ozet.dogrulamalar).toBeGreaterThanOrEqual(1);
@@ -86,6 +94,10 @@ describe.skipIf(dbYok())('kimlik kayitlari temizligi', () => {
       from hesap.oturumlar where kullanici_id = ${g.kullaniciId}`;
     expect(oturumlar?.eski).toBe(0);
     expect(oturumlar?.aktif).toBe(1);
+    const sayac = await sistem<{ anahtar_ozeti: string }[]>`
+      select anahtar_ozeti from hesap.sinif_kodu_denemeleri where anahtar_ozeti like ${`%-${sonek}`}`;
+    expect(sayac.map((r) => r.anahtar_ozeti).sort()).toEqual([`engelli-${sonek}`, `yeni-${sonek}`]);
+    expect(ozet.sinifKoduDenemeleri).toBeGreaterThanOrEqual(1);
 
     // Idempotent: yapilacak is kalmadiysa (bu testin satirlari icin) tekrar silinecek bir sey yok.
     const ikinci = await kimlikKayitlariniTemizle(sistemDb);

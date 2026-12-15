@@ -35,7 +35,7 @@ const kodGecersiz = () =>
  */
 export const sinifKatilimKullaniciYollari: ServicePlugin = (app) => {
   const { db } = app.kimlik;
-  const sinir = new BasarisizDenemeSiniri();
+  const sinir = new BasarisizDenemeSiniri(db, app.kimlik.env.BETTER_AUTH_SECRET);
 
   function girisli(request: FastifyRequest): string {
     const auth = request.auth;
@@ -112,7 +112,7 @@ export const sinifKatilimKullaniciYollari: ServicePlugin = (app) => {
       const kullaniciId = girisli(request);
       yazabilir(request);
       const anahtarlar = [`ip:${request.ip}`, `kullanici:${kullaniciId}`];
-      sinir.denetle(...anahtarlar);
+      await sinir.denetle(...anahtarlar);
 
       const kod = katilimKoduNormallestir(request.body.kod);
       const cozum = kod
@@ -122,7 +122,7 @@ export const sinifKatilimKullaniciYollari: ServicePlugin = (app) => {
         : [];
       const c = cozum[0];
       if (!c) {
-        sinir.basarisiz(...anahtarlar);
+        await sinir.basarisiz(...anahtarlar);
         throw kodGecersiz();
       }
 
@@ -205,7 +205,7 @@ export const sinifKatilimKullaniciYollari: ServicePlugin = (app) => {
         },
       );
       if (!sonuc) {
-        sinir.basarisiz(...anahtarlar);
+        await sinir.basarisiz(...anahtarlar);
         throw kodGecersiz();
       }
       const [yanit] = await zenginlestir(kullaniciId, [sonuc.istek]);
