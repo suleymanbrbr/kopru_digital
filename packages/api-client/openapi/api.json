@@ -1254,6 +1254,163 @@
         "tags": [
           "platform"
         ]
+      },
+      "post": {
+        "description": "Telefon E.164’e normalleştirilir; kullanıcı yoksa oluşturulur (giriş yine OTP ile). Kurum, deneme aboneliği, kademeler ve sahip üyelikleri (bireyselde sahip + öğretmen) tek işlemde açılır. Telefon denetime yazılmaz.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "ad": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "rol": {
+                    "default": "sahip",
+                    "description": "`sahip` (varsayılan): abonelik dahil her şey. `yonetici`: kurum sahipsiz açılır (abonelik işlerini platform yürütür); bireysel kurumda verilemez.",
+                    "enum": [
+                      "sahip",
+                      "yonetici"
+                    ],
+                    "type": "string"
+                  },
+                  "saat_dilimi": {
+                    "default": "Europe/Istanbul",
+                    "maxLength": 64,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "sahip_gorunen_ad": {
+                    "description": "Atanan kişinin üyelikte görünen adı (yeni kullanıcıda profil adı da olur).",
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "telefon": {
+                    "description": "Atanacak kişinin telefonu (+90...).",
+                    "maxLength": 20,
+                    "minLength": 7,
+                    "type": "string"
+                  },
+                  "tur": {
+                    "enum": [
+                      "bireysel",
+                      "ekip",
+                      "kurum"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ad",
+                  "tur",
+                  "telefon"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "kurum": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "ad": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                          "type": "string"
+                        },
+                        "durum": {
+                          "enum": [
+                            "aktif",
+                            "askida",
+                            "kapali"
+                          ],
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        "sahipler": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "eposta_maskeli": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "kullanici_id": {
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                "type": "string"
+                              },
+                              "telefon_maskeli": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "kullanici_id",
+                              "telefon_maskeli",
+                              "eposta_maskeli"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "tur": {
+                          "enum": [
+                            "bireysel",
+                            "ekip",
+                            "kurum"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "ad",
+                        "tur",
+                        "durum",
+                        "created_at",
+                        "sahipler"
+                      ],
+                      "type": "object"
+                    },
+                    "sahip_yeni_kullanici": {
+                      "description": "true: telefon için kullanıcı bu işlemle oluşturuldu (ilk girişte OTP ile açılır).",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kurum",
+                    "sahip_yeni_kullanici"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Kurum oluştur (kapalı kayıt, ADR 0012): sahip telefonu sahip olur",
+        "tags": [
+          "platform"
+        ]
       }
     },
     "/platform/kurumlar/{kurum_id}": {
@@ -1729,6 +1886,86 @@
           }
         },
         "summary": "Kurum detayı: üye sayıları, durum, platform askısı, abonelik özeti, modül ayarları, beta özellikleri",
+        "tags": [
+          "platform"
+        ]
+      },
+      "put": {
+        "description": "Durum değişikliği `askiya-al` / `ac` uçlarıyla yapılır. `hesap.kurum.degisti.v1` yayımlanır.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kurum_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "ad": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "neden": {
+                    "maxLength": 500,
+                    "minLength": 10,
+                    "type": "string"
+                  },
+                  "saat_dilimi": {
+                    "maxLength": 64,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "neden"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "ad": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "saat_dilimi": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "ad",
+                    "saat_dilimi"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Kurum adı ve saat dilimini düzenle",
         "tags": [
           "platform"
         ]
@@ -4742,6 +4979,406 @@
           }
         },
         "summary": "Kurum üyeleri (sayfalı): rol, görünen ad, durum; telefon yalnız maskeli",
+        "tags": [
+          "platform"
+        ]
+      },
+      "post": {
+        "description": "Telefon E.164’e normalleştirilir; kullanıcı yoksa oluşturulur. Aynı rolde askıda/ayrılmış üyelik varsa yeniden etkinleştirilir; etkin ise `409 zaten_uye`. Plan limiti platformdan eklemede uygulanmaz. Telefon denetime yazılmaz.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kurum_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "gorunen_ad": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "neden": {
+                    "maxLength": 500,
+                    "minLength": 10,
+                    "type": "string"
+                  },
+                  "rol": {
+                    "enum": [
+                      "sahip",
+                      "yonetici",
+                      "ogretmen",
+                      "ogrenci"
+                    ],
+                    "type": "string"
+                  },
+                  "telefon": {
+                    "maxLength": 20,
+                    "minLength": 7,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "telefon",
+                  "rol",
+                  "neden"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "uyelik": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "created_at": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                          "type": "string"
+                        },
+                        "durum": {
+                          "enum": [
+                            "davetli",
+                            "aktif",
+                            "askida",
+                            "ayrildi"
+                          ],
+                          "type": "string"
+                        },
+                        "gorunen_ad": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "kullanici_id": {
+                          "description": "Taklit hedefi olarak kullanılır.",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        "rol": {
+                          "enum": [
+                            "sahip",
+                            "yonetici",
+                            "ogretmen",
+                            "ogrenci",
+                            "veli"
+                          ],
+                          "type": "string"
+                        },
+                        "telefon_maskeli": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "uyelik_id": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "uyelik_id",
+                        "kullanici_id",
+                        "rol",
+                        "durum",
+                        "gorunen_ad",
+                        "telefon_maskeli",
+                        "created_at"
+                      ],
+                      "type": "object"
+                    },
+                    "yeni_kullanici": {
+                      "type": "boolean"
+                    },
+                    "yeniden_etkinlestirildi": {
+                      "description": "true: aynı rolde askıda/ayrılmış üyelik vardı, yeniden etkinleştirildi.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "uyelik",
+                    "yeni_kullanici",
+                    "yeniden_etkinlestirildi"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Kuruma telefonla üye ekle (sahip, yönetici, öğretmen, öğrenci)",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/platform/kurumlar/{kurum_id}/uyelikler/{uyelik_id}/durum": {
+      "put": {
+        "description": "Silme yoktur: kayıt arşivde kalır. Kurumun son etkin sahibi/yöneticisi `askida`/`ayrildi` yapılamaz (`409 son_yonetici_engeli`). Aynı durum tekrarı etkisizdir.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kurum_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "uyelik_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "durum": {
+                    "description": "`askida`: pasifleştir (geri açılır). `ayrildi`: kurumdan çıkar (kayıt arşivde kalır).",
+                    "enum": [
+                      "aktif",
+                      "askida",
+                      "ayrildi"
+                    ],
+                    "type": "string"
+                  },
+                  "neden": {
+                    "maxLength": 500,
+                    "minLength": 10,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "durum",
+                  "neden"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "created_at": {
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                      "type": "string"
+                    },
+                    "durum": {
+                      "enum": [
+                        "davetli",
+                        "aktif",
+                        "askida",
+                        "ayrildi"
+                      ],
+                      "type": "string"
+                    },
+                    "gorunen_ad": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "kullanici_id": {
+                      "description": "Taklit hedefi olarak kullanılır.",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "rol": {
+                      "enum": [
+                        "sahip",
+                        "yonetici",
+                        "ogretmen",
+                        "ogrenci",
+                        "veli"
+                      ],
+                      "type": "string"
+                    },
+                    "telefon_maskeli": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "uyelik_id": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "uyelik_id",
+                    "kullanici_id",
+                    "rol",
+                    "durum",
+                    "gorunen_ad",
+                    "telefon_maskeli",
+                    "created_at"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Üyeliği pasifleştir (askida), çıkar (ayrildi) ya da yeniden etkinleştir (aktif)",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/platform/kurumlar/{kurum_id}/uyelikler/{uyelik_id}/rol": {
+      "put": {
+        "description": "Öğrenci/veli üyeliği ve etkin ataması olan öğretmen `409 rol_degistirilemez`. Kullanıcının hedef rolde üyeliği varsa `409`. Kurumun son etkin sahibi/yöneticisinin rolü düşürülemez (`409 son_yonetici_engeli`).",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kurum_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "uyelik_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "neden": {
+                    "maxLength": 500,
+                    "minLength": 10,
+                    "type": "string"
+                  },
+                  "rol": {
+                    "enum": [
+                      "sahip",
+                      "yonetici",
+                      "ogretmen"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "rol",
+                  "neden"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "created_at": {
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                      "type": "string"
+                    },
+                    "durum": {
+                      "enum": [
+                        "davetli",
+                        "aktif",
+                        "askida",
+                        "ayrildi"
+                      ],
+                      "type": "string"
+                    },
+                    "gorunen_ad": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "kullanici_id": {
+                      "description": "Taklit hedefi olarak kullanılır.",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "rol": {
+                      "enum": [
+                        "sahip",
+                        "yonetici",
+                        "ogretmen",
+                        "ogrenci",
+                        "veli"
+                      ],
+                      "type": "string"
+                    },
+                    "telefon_maskeli": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "uyelik_id": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "uyelik_id",
+                    "kullanici_id",
+                    "rol",
+                    "durum",
+                    "gorunen_ad",
+                    "telefon_maskeli",
+                    "created_at"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Üyelik rolünü değiştir (sahip, yönetici, öğretmen arası)",
         "tags": [
           "platform"
         ]
@@ -21890,6 +22527,10 @@
                       ],
                       "type": "object"
                     },
+                    "kurum_acma_acik": {
+                      "description": "Kullanici kendi kurumunu acabilir mi? `false` (KURUM_ACMA=platform): kurumu platform yoneticisi acar; istemci \"Kurumunu kur\" akisini gostermez.",
+                      "type": "boolean"
+                    },
                     "onay_gerekli": {
                       "type": "boolean"
                     },
@@ -21963,7 +22604,8 @@
                   "required": [
                     "kullanici",
                     "onay_gerekli",
-                    "uyelikler"
+                    "uyelikler",
+                    "kurum_acma_acik"
                   ],
                   "type": "object"
                 }
@@ -22622,6 +23264,7 @@
     },
     "/v1/hesap/kurumlar": {
       "post": {
+        "description": "`KURUM_ACMA=platform` iken kapalidir: 403 `kurum_acma_kapali` (kurumu platform yoneticisi acar, ADR 0012).",
         "requestBody": {
           "content": {
             "application/json": {
@@ -23660,7 +24303,7 @@
                   },
                   "max_kullanim": {
                     "default": 1,
-                    "description": "Çok kullanımlı olabilmesi için kanal `baglanti` olmalı.",
+                    "description": "Davet telefona bağlı olduğundan her zaman 1 olmalıdır.",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer"
@@ -23679,7 +24322,7 @@
                     "type": "string"
                   },
                   "telefon": {
-                    "description": "`sms` kanalında zorunlu.",
+                    "description": "Zorunlu (her kanalda): davet bu numaraya bağlıdır; yalnız bu numarayla giriş yapan kullanıcı kabul edebilir.",
                     "maxLength": 20,
                     "minLength": 7,
                     "type": "string"
@@ -23917,7 +24560,7 @@
                         },
                         "max_kullanim": {
                           "default": 1,
-                          "description": "Çok kullanımlı olabilmesi için kanal `baglanti` olmalı.",
+                          "description": "Davet telefona bağlı olduğundan her zaman 1 olmalıdır.",
                           "maximum": 100,
                           "minimum": 1,
                           "type": "integer"
@@ -23936,7 +24579,7 @@
                           "type": "string"
                         },
                         "telefon": {
-                          "description": "`sms` kanalında zorunlu.",
+                          "description": "Zorunlu (her kanalda).",
                           "maxLength": 40,
                           "type": "string"
                         }

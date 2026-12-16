@@ -806,7 +806,70 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /**
+         * Kurum oluştur (kapalı kayıt, ADR 0012): sahip telefonu sahip olur
+         * @description Telefon E.164’e normalleştirilir; kullanıcı yoksa oluşturulur (giriş yine OTP ile). Kurum, deneme aboneliği, kademeler ve sahip üyelikleri (bireyselde sahip + öğretmen) tek işlemde açılır. Telefon denetime yazılmaz.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        ad: string;
+                        /**
+                         * @description `sahip` (varsayılan): abonelik dahil her şey. `yonetici`: kurum sahipsiz açılır (abonelik işlerini platform yürütür); bireysel kurumda verilemez.
+                         * @default sahip
+                         * @enum {string}
+                         */
+                        rol?: "sahip" | "yonetici";
+                        /** @default Europe/Istanbul */
+                        saat_dilimi?: string;
+                        /** @description Atanan kişinin üyelikte görünen adı (yeni kullanıcıda profil adı da olur). */
+                        sahip_gorunen_ad?: string;
+                        /** @description Atanacak kişinin telefonu (+90...). */
+                        telefon: string;
+                        /** @enum {string} */
+                        tur: "bireysel" | "ekip" | "kurum";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            kurum: {
+                                ad: string;
+                                /** Format: date-time */
+                                created_at: string;
+                                /** @enum {string} */
+                                durum: "aktif" | "askida" | "kapali";
+                                /** Format: uuid */
+                                id: string;
+                                sahipler: {
+                                    eposta_maskeli: string | null;
+                                    /** Format: uuid */
+                                    kullanici_id: string;
+                                    telefon_maskeli: string | null;
+                                }[];
+                                /** @enum {string} */
+                                tur: "bireysel" | "ekip" | "kurum";
+                            };
+                            /** @description true: telefon için kullanıcı bu işlemle oluşturuldu (ilk girişte OTP ile açılır). */
+                            sahip_yeni_kullanici: boolean;
+                        };
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -942,7 +1005,45 @@ export interface paths {
                 };
             };
         };
-        put?: never;
+        /**
+         * Kurum adı ve saat dilimini düzenle
+         * @description Durum değişikliği `askiya-al` / `ac` uçlarıyla yapılır. `hesap.kurum.degisti.v1` yayımlanır.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kurum_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        ad?: string;
+                        neden: string;
+                        saat_dilimi?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ad: string;
+                            /** Format: uuid */
+                            id: string;
+                            saat_dilimi: string;
+                        };
+                    };
+                };
+            };
+        };
         post?: never;
         delete?: never;
         options?: never;
@@ -2039,6 +2140,197 @@ export interface paths {
             };
         };
         put?: never;
+        /**
+         * Kuruma telefonla üye ekle (sahip, yönetici, öğretmen, öğrenci)
+         * @description Telefon E.164’e normalleştirilir; kullanıcı yoksa oluşturulur. Aynı rolde askıda/ayrılmış üyelik varsa yeniden etkinleştirilir; etkin ise `409 zaten_uye`. Plan limiti platformdan eklemede uygulanmaz. Telefon denetime yazılmaz.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kurum_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        gorunen_ad?: string;
+                        neden: string;
+                        /** @enum {string} */
+                        rol: "sahip" | "yonetici" | "ogretmen" | "ogrenci";
+                        telefon: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            uyelik: {
+                                /** Format: date-time */
+                                created_at: string;
+                                /** @enum {string} */
+                                durum: "davetli" | "aktif" | "askida" | "ayrildi";
+                                gorunen_ad: string | null;
+                                /**
+                                 * Format: uuid
+                                 * @description Taklit hedefi olarak kullanılır.
+                                 */
+                                kullanici_id: string;
+                                /** @enum {string} */
+                                rol: "sahip" | "yonetici" | "ogretmen" | "ogrenci" | "veli";
+                                telefon_maskeli: string | null;
+                                /** Format: uuid */
+                                uyelik_id: string;
+                            };
+                            yeni_kullanici: boolean;
+                            /** @description true: aynı rolde askıda/ayrılmış üyelik vardı, yeniden etkinleştirildi. */
+                            yeniden_etkinlestirildi: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/kurumlar/{kurum_id}/uyelikler/{uyelik_id}/durum": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Üyeliği pasifleştir (askida), çıkar (ayrildi) ya da yeniden etkinleştir (aktif)
+         * @description Silme yoktur: kayıt arşivde kalır. Kurumun son etkin sahibi/yöneticisi `askida`/`ayrildi` yapılamaz (`409 son_yonetici_engeli`). Aynı durum tekrarı etkisizdir.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kurum_id: string;
+                    uyelik_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description `askida`: pasifleştir (geri açılır). `ayrildi`: kurumdan çıkar (kayıt arşivde kalır).
+                         * @enum {string}
+                         */
+                        durum: "aktif" | "askida" | "ayrildi";
+                        neden: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            created_at: string;
+                            /** @enum {string} */
+                            durum: "davetli" | "aktif" | "askida" | "ayrildi";
+                            gorunen_ad: string | null;
+                            /**
+                             * Format: uuid
+                             * @description Taklit hedefi olarak kullanılır.
+                             */
+                            kullanici_id: string;
+                            /** @enum {string} */
+                            rol: "sahip" | "yonetici" | "ogretmen" | "ogrenci" | "veli";
+                            telefon_maskeli: string | null;
+                            /** Format: uuid */
+                            uyelik_id: string;
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/kurumlar/{kurum_id}/uyelikler/{uyelik_id}/rol": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Üyelik rolünü değiştir (sahip, yönetici, öğretmen arası)
+         * @description Öğrenci/veli üyeliği ve etkin ataması olan öğretmen `409 rol_degistirilemez`. Kullanıcının hedef rolde üyeliği varsa `409`. Kurumun son etkin sahibi/yöneticisinin rolü düşürülemez (`409 son_yonetici_engeli`).
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kurum_id: string;
+                    uyelik_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        neden: string;
+                        /** @enum {string} */
+                        rol: "sahip" | "yonetici" | "ogretmen";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            created_at: string;
+                            /** @enum {string} */
+                            durum: "davetli" | "aktif" | "askida" | "ayrildi";
+                            gorunen_ad: string | null;
+                            /**
+                             * Format: uuid
+                             * @description Taklit hedefi olarak kullanılır.
+                             */
+                            kullanici_id: string;
+                            /** @enum {string} */
+                            rol: "sahip" | "yonetici" | "ogretmen" | "ogrenci" | "veli";
+                            telefon_maskeli: string | null;
+                            /** Format: uuid */
+                            uyelik_id: string;
+                        };
+                    };
+                };
+            };
+        };
         post?: never;
         delete?: never;
         options?: never;
@@ -8891,6 +9183,8 @@ export interface paths {
                                 id: string;
                                 telefon_e164: string | null;
                             };
+                            /** @description Kullanici kendi kurumunu acabilir mi? `false` (KURUM_ACMA=platform): kurumu platform yoneticisi acar; istemci "Kurumunu kur" akisini gostermez. */
+                            kurum_acma_acik: boolean;
                             onay_gerekli: boolean;
                             uyelikler: {
                                 /** @enum {string} */
@@ -9302,7 +9596,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Kurum olustur (onboarding): olusturan sahip olur; bireysel ise ogretmen de olur */
+        /**
+         * Kurum olustur (onboarding): olusturan sahip olur; bireysel ise ogretmen de olur
+         * @description `KURUM_ACMA=platform` iken kapalidir: 403 `kurum_acma_kapali` (kurumu platform yoneticisi acar, ADR 0012).
+         */
         post: {
             parameters: {
                 query?: never;
@@ -9727,7 +10024,7 @@ export interface paths {
                         /** @enum {string} */
                         kanal: "baglanti" | "sms" | "eposta";
                         /**
-                         * @description Çok kullanımlı olabilmesi için kanal `baglanti` olmalı.
+                         * @description Davet telefona bağlı olduğundan her zaman 1 olmalıdır.
                          * @default 1
                          */
                         max_kullanim?: number;
@@ -9735,7 +10032,7 @@ export interface paths {
                         rol: "yonetici" | "ogretmen" | "ogrenci";
                         /** Format: uuid */
                         sube_id?: string;
-                        /** @description `sms` kanalında zorunlu. */
+                        /** @description Zorunlu (her kanalda): davet bu numaraya bağlıdır; yalnız bu numarayla giriş yapan kullanıcı kabul edebilir. */
                         telefon?: string;
                     };
                 };
@@ -9980,7 +10277,7 @@ export interface paths {
                             /** @enum {string} */
                             kanal: "baglanti" | "sms" | "eposta";
                             /**
-                             * @description Çok kullanımlı olabilmesi için kanal `baglanti` olmalı.
+                             * @description Davet telefona bağlı olduğundan her zaman 1 olmalıdır.
                              * @default 1
                              */
                             max_kullanim?: number;
@@ -9988,7 +10285,7 @@ export interface paths {
                             rol: "yonetici" | "ogretmen" | "ogrenci";
                             /** Format: uuid */
                             sube_id?: string;
-                            /** @description `sms` kanalında zorunlu. */
+                            /** @description Zorunlu (her kanalda). */
                             telefon?: string;
                         }[];
                     };

@@ -43,6 +43,12 @@ export const errorCodes = {
   gecersizTelefon: 'gecersiz_telefon',
   /** 403: `GIRIS_IZIN_LISTESI=zorunlu` iken numara izin listesinde degil (OTP istegi/dogrulamasi). */
   girisIzinliDegil: 'giris_izinli_degil',
+  /** 403: `KURUM_ACMA=platform` iken kullanici kendi kurumunu acamaz (kurumu platform yoneticisi acar). */
+  kurumAcmaKapali: 'kurum_acma_kapali',
+  /** 409: kurumun son etkin sahibi/yoneticisi cikarilamaz ya da rolu dusurulemez (platform uye yonetimi). */
+  sonYoneticiEngeli: 'son_yonetici_engeli',
+  /** 409: uyelik rolu bu yolla degistirilemez (ogrenci/veli ya da etkin atamasi olan ogretmen). */
+  rolDegistirilemez: 'rol_degistirilemez',
   kodGecersiz: 'kod_gecersiz',
   /** 409: kurumun tek sahibi; hesap silinemez (`details.kurumlar`). */
   kurumSahibiEngeli: 'kurum_sahibi_engeli',

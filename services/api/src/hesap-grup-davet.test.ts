@@ -9,6 +9,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   bearer,
   dbYok,
+  davetOlusturTest,
+  davetliGirisi,
   otpIleGiris,
   rastgeleTelefon,
   yeniIp,
@@ -101,18 +103,14 @@ describe.skipIf(dbYok())('hesap: gruplar, atamalar, davetler', () => {
     return res.json<Grup>();
   }
 
+  /** Davet telefona baglidir (ADR 0012): verilmezse rastgele numara eklenir, kabul eden o numarayla girer. */
   async function davetEt(k: KurumluKullanici, payload: Record<string, unknown>, token = k.token) {
-    return app.inject({
-      method: 'POST',
-      url: api(k, '/davetler'),
-      headers: bearer(token),
-      payload,
-    });
+    return davetOlusturTest(t, api(k, '/davetler'), token, payload);
   }
 
   /** Yeni kullanici: giris + KVKK; daveti kabul eder ve kurum bagli token alir. */
   async function kabulEt(belirtec: string, kurumId?: string) {
-    const g = await otpIleGiris(t);
+    const g = await davetliGirisi(t, belirtec);
     const ilk = await tokenAl(t, g.oturum);
     await rizaKabulEt(t, ilk.accessToken);
     const res = await app.inject({
@@ -418,58 +416,41 @@ describe.skipIf(dbYok())('hesap: gruplar, atamalar, davetler', () => {
       ]);
     });
 
-    it('cok kullanimli baglanti: limitte durur; ayni kullanici ikinci kez 409; yaris tek kazanan', async () => {
+    it('telefona bagli davet tek kullanimliktir (max_kullanim > 1 reddedilir); es zamanli kabulde tek kazanan', async () => {
       const k = await kurumluKullanici(t);
-      const d = (
-        await davetEt(k, { kanal: 'baglanti', rol: 'ogrenci', max_kullanim: 2 })
-      ).json<Davet>();
-      expect((await kabulEt(d.belirtec)).res.statusCode).toBe(200);
-      expect((await kabulEt(d.belirtec)).res.statusCode).toBe(200);
-      expect((await kabulEt(d.belirtec)).res.statusCode).toBe(410);
+      const cok = await davetEt(k, { kanal: 'baglanti', rol: 'ogrenci', max_kullanim: 2 });
+      expect(cok.statusCode).toBe(400);
 
       const tek = (await davetEt(k, { kanal: 'baglanti', rol: 'ogrenci' })).json<Davet>();
-      const hazir = await Promise.all([otpIleGiris(t), otpIleGiris(t), otpIleGiris(t)]);
-      const tokenlar = await Promise.all(
-        hazir.map(async (g) => {
-          const ilk = await tokenAl(t, g.oturum);
-          await rizaKabulEt(t, ilk.accessToken);
-          return ilk.accessToken;
-        }),
-      );
+      const g = await davetliGirisi(t, tek.belirtec);
+      const ilk = await tokenAl(t, g.oturum);
+      await rizaKabulEt(t, ilk.accessToken);
       const sonuc = await Promise.all(
-        tokenlar.map((token) =>
+        [1, 2, 3].map(() =>
           app.inject({
             method: 'POST',
             url: '/v1/hesap/davetler/kabul',
-            headers: bearer(token),
+            headers: bearer(ilk.accessToken),
             payload: { belirtec: tek.belirtec },
           }),
         ),
       );
       expect(sonuc.map((r) => r.statusCode).sort()).toEqual([200, 410, 410]);
+    });
 
-      // ayni kullanici ayni role iki kez: 409 ve davet tuketilmez
-      const d3 = (
-        await davetEt(k, { kanal: 'baglanti', rol: 'ogrenci', max_kullanim: 3 })
-      ).json<Davet>();
-      const g = await otpIleGiris(t);
-      const ilk = await tokenAl(t, g.oturum);
-      await rizaKabulEt(t, ilk.accessToken);
-      const kabul = () =>
-        app.inject({
-          method: 'POST',
-          url: '/v1/hesap/davetler/kabul',
-          headers: bearer(ilk.accessToken),
-          payload: { belirtec: d3.belirtec },
-        });
-      expect((await kabul()).statusCode).toBe(200);
-      const ikinci = await kabul();
-      expect(ikinci.statusCode).toBe(409);
-      expect(ikinci.json<Hata>().error.code).toBe('zaten_uye');
+    it('ayni kullanici ayni role ikinci davetle 409 zaten_uye; davet tuketilmez', async () => {
+      const k = await kurumluKullanici(t);
+      const telefon = rastgeleTelefon();
+      const d1 = (await davetEt(k, { kanal: 'baglanti', rol: 'ogrenci', telefon })).json<Davet>();
+      expect((await kabulEt(d1.belirtec)).res.statusCode).toBe(200);
+      const d3 = (await davetEt(k, { kanal: 'baglanti', rol: 'ogrenci', telefon })).json<Davet>();
+      const ikinci = await kabulEt(d3.belirtec);
+      expect(ikinci.res.statusCode).toBe(409);
+      expect(ikinci.res.json<Hata>().error.code).toBe('zaten_uye');
       const [sayi] = await sistem<
         { kullanim_sayisi: number }[]
       >`select kullanim_sayisi from hesap.davetler where id = ${d3.davet.id}`;
-      expect(sayi?.kullanim_sayisi).toBe(1);
+      expect(sayi?.kullanim_sayisi).toBe(0);
     });
 
     it('KVKK onayi olmadan kabul edilemez; belirtecsiz istek 401', async () => {

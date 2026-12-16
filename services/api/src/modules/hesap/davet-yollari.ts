@@ -174,12 +174,15 @@ export const davetYollari = (eposta?: EpostaGonderici): ServicePlugin =>
           'Yalnızca atandığınız gruba öğrenci davet edebilirsiniz.',
         );
       }
-      let telefon: string | null = null;
-      if (g.kanal === 'sms') {
-        telefon = telefonuNormallestir(g.telefon ?? '');
-        if (!telefon) {
-          throw new AppError(400, errorCodes.gecersizTelefon, 'Telefon numarası geçersiz.');
-        }
+      // Kapali kayit (ADR 0012): her davet (baglanti, sms, eposta) bir telefona baglidir; yalniz o numarayla
+      // giris yapan kullanici kabul edebilir.
+      const telefon = telefonuNormallestir(g.telefon ?? '');
+      if (!telefon) {
+        throw new AppError(
+          400,
+          errorCodes.gecersizTelefon,
+          'Davet için geçerli bir telefon numarası girin.',
+        );
       }
       let subeId = g.sube_id ?? null;
       if (y.kapsam === 'sube') {
@@ -292,11 +295,7 @@ export const davetYollari = (eposta?: EpostaGonderici): ServicePlugin =>
         hata_kodu: kod,
         hata_mesaji: mesaj,
       });
-      if (
-        girdi.kanal === 'sms' &&
-        girdi.telefon !== undefined &&
-        !telefonuNormallestir(girdi.telefon)
-      ) {
+      if (!telefonuNormallestir(girdi.telefon ?? '')) {
         return hata(errorCodes.gecersizTelefon, 'Telefon numarası geçersiz.');
       }
       const ayrisim = DavetOlusturGirdiSema.safeParse(girdi);
@@ -549,6 +548,23 @@ export const davetYollari = (eposta?: EpostaGonderici): ServicePlugin =>
         return withTenant(db, { kurumId: c.kurum_id, kullaniciId, roller: [] }, async (tx) => {
           // Kontrol sirasi adim 4: askida/sona_erdi kurumda davet kabul edilemez (402 abonelik_gerekli).
           await yazmaKapisi(tx, c.kurum_id);
+          // Telefon baglama (ADR 0012): baglanti baskasina iletilse de yalniz davetin telefonuyla giris
+          // yapmis kullanici kabul eder. Tuketimden ONCE denetlenir; telefon numarasi hata iletisine konmaz.
+          const [hedef] = await tx
+            .select({ telefon: davetler.hedef_telefon_e164 })
+            .from(davetler)
+            .where(eq(davetler.id, c.davet_id));
+          const [kabulEden] = await tx
+            .select({ telefon: kullanicilar.telefon_e164 })
+            .from(kullanicilar)
+            .where(eq(kullanicilar.id, kullaniciId));
+          if (!hedef?.telefon || !kabulEden?.telefon || hedef.telefon !== kabulEden.telefon) {
+            throw new AppError(
+              403,
+              hesapHataKodlari.davetTelefonUyusmuyor,
+              'Bu davet başka bir telefon numarası için gönderilmiş. Davetin gönderildiği numarayla giriş yapın.',
+            );
+          }
           // Atomik tuketim: yaris durumunda ikinci kabul 0 satir alir.
           const [d] = await tx
             .update(davetler)

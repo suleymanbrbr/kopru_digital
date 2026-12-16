@@ -98,6 +98,52 @@ export const PlatformKurumOzetiSema = z.object({
   created_at: zaman,
   sahipler: z.array(PlatformSahipOzetiSema),
 });
+
+export const PlatformKurumOlusturGirdiSema = z
+  .object({
+    ad: z.string().trim().min(1).max(200),
+    tur: kurumTurSema,
+    telefon: z.string().trim().min(7).max(20).describe('Atanacak kişinin telefonu (+90...).'),
+    rol: z
+      .enum(['sahip', 'yonetici'])
+      .default('sahip')
+      .describe(
+        '`sahip` (varsayılan): abonelik dahil her şey. `yonetici`: kurum sahipsiz açılır (abonelik işlerini platform yürütür); bireysel kurumda verilemez.',
+      ),
+    sahip_gorunen_ad: z
+      .string()
+      .trim()
+      .min(1)
+      .max(200)
+      .optional()
+      .describe('Atanan kişinin üyelikte görünen adı (yeni kullanıcıda profil adı da olur).'),
+    saat_dilimi: z.string().min(1).max(64).default('Europe/Istanbul'),
+  })
+  .refine((g) => !(g.tur === 'bireysel' && g.rol === 'yonetici'), {
+    path: ['rol'],
+    message: 'Bireysel kurumda atanan kişi sahip olur.',
+  });
+export const PlatformKurumOlusturYanitSema = z.object({
+  kurum: PlatformKurumOzetiSema,
+  sahip_yeni_kullanici: z
+    .boolean()
+    .describe('true: telefon için kullanıcı bu işlemle oluşturuldu (ilk girişte OTP ile açılır).'),
+});
+
+export const PlatformKurumGuncelleGirdiSema = z
+  .object({
+    ad: z.string().trim().min(1).max(200).optional(),
+    saat_dilimi: z.string().min(1).max(64).optional(),
+    neden: PlatformNedenSema,
+  })
+  .refine((g) => g.ad !== undefined || g.saat_dilimi !== undefined, {
+    message: 'ad ya da saat_dilimi verin.',
+  });
+export const PlatformKurumGuncelleYanitSema = z.object({
+  id: z.uuid(),
+  ad: z.string(),
+  saat_dilimi: z.string(),
+});
 export const PlatformKurumListeYanitSema = z.object({
   kurumlar: z.array(PlatformKurumOzetiSema),
   sonraki_imlec: imlec.nullable(),
@@ -164,6 +210,35 @@ export const PlatformUyelikListeYanitSema = z.object({
   uyelikler: z.array(PlatformUyelikSema),
   sonraki_imlec: imlec.nullable(),
 });
+
+/** Platformdan eklenebilen roller (veli Faz 1'de yok). */
+export const PlatformUyelikRolSema = z.enum(['sahip', 'yonetici', 'ogretmen', 'ogrenci']);
+export const PlatformUyelikEkleGirdiSema = z.object({
+  telefon: z.string().trim().min(7).max(20),
+  rol: PlatformUyelikRolSema,
+  gorunen_ad: z.string().trim().min(1).max(200).optional(),
+  neden: PlatformNedenSema,
+});
+export const PlatformUyelikEkleYanitSema = z.object({
+  uyelik: PlatformUyelikSema,
+  yeni_kullanici: z.boolean(),
+  yeniden_etkinlestirildi: z
+    .boolean()
+    .describe('true: aynı rolde askıda/ayrılmış üyelik vardı, yeniden etkinleştirildi.'),
+});
+export const PlatformUyelikRolGirdiSema = z.object({
+  rol: z.enum(['sahip', 'yonetici', 'ogretmen']),
+  neden: PlatformNedenSema,
+});
+export const PlatformUyelikDurumGirdiSema = z.object({
+  durum: z
+    .enum(['aktif', 'askida', 'ayrildi'])
+    .describe(
+      '`askida`: pasifleştir (geri açılır). `ayrildi`: kurumdan çıkar (kayıt arşivde kalır).',
+    ),
+  neden: PlatformNedenSema,
+});
+export const PlatformUyelikParamSema = z.object({ kurum_id: z.uuid(), uyelik_id: z.uuid() });
 
 // --- Planlar (yalniz magaza urun kodlari duzenlenir) -------------------------------------------
 

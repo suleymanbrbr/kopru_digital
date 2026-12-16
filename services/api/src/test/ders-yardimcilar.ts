@@ -7,6 +7,8 @@ import { expect } from 'vitest';
 import { tarihEkle } from '../modules/ders/index.js';
 import {
   bearer,
+  davetOlusturTest,
+  davetliGirisi,
   otpIleGiris,
   rizaKabulEt,
   yeniIp,
@@ -143,14 +145,12 @@ export function dersYardimcilari({ t, sistem }: Yardimcilar) {
   }
 
   async function davetliUye(k: KurumluKullanici, rol: 'ogrenci' | 'ogretmen'): Promise<Uye> {
-    const d = await app.inject({
-      method: 'POST',
-      url: hesapApi(k, '/davetler'),
-      headers: bearer(k.token),
-      payload: { kanal: 'baglanti', rol },
+    const d = await davetOlusturTest(t, hesapApi(k, '/davetler'), k.token, {
+      kanal: 'baglanti',
+      rol,
     });
     expect(d.statusCode).toBe(201);
-    const g = await otpIleGiris(t);
+    const g = await davetliGirisi(t, d.json<{ belirtec: string }>().belirtec);
     const ilk = await tokenAl(g.oturum);
     await rizaKabulEt(t, ilk.accessToken);
     const kabul = await app.inject({

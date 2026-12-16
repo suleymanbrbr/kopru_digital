@@ -6,6 +6,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
   bearer,
+  davetOlusturTest,
+  davetliGirisi,
   dbYok,
   hataMetni,
   otpIleGiris,
@@ -154,14 +156,12 @@ describe.skipIf(dbYok())('hesap: sinif katilim kodu ve ogretmen onayi', () => {
 
   async function ogretmenEkle(k: KurumluKullanici, grupId?: string) {
     const d = (
-      await app.inject({
-        method: 'POST',
-        url: api(k, '/davetler'),
-        headers: bearer(k.token),
-        payload: { kanal: 'baglanti', rol: 'ogretmen' },
+      await davetOlusturTest(t, api(k, '/davetler'), k.token, {
+        kanal: 'baglanti',
+        rol: 'ogretmen',
       })
     ).json<{ belirtec: string }>();
-    const g = await otpIleGiris(t);
+    const g = await davetliGirisi(t, d.belirtec);
     const ilk = await tokenAl(t, g.oturum);
     await rizaKabulEt(t, ilk.accessToken);
     const kabul = await app.inject({
@@ -266,15 +266,15 @@ describe.skipIf(dbYok())('hesap: sinif katilim kodu ve ogretmen onayi', () => {
       const istek = (await katil(o.token, kod.kod)).json<Istek>();
 
       // Ogrenci uye olmadan kurum tokeni alamaz; uye ogrenci ile 403 dogrulanir.
+      const uye = await ogrenciHazirla();
       const d = (
-        await app.inject({
-          method: 'POST',
-          url: api(k, '/davetler'),
-          headers: bearer(k.token),
-          payload: { kanal: 'baglanti', rol: 'ogrenci', grup_id: g.id },
+        await davetOlusturTest(t, api(k, '/davetler'), k.token, {
+          kanal: 'baglanti',
+          rol: 'ogrenci',
+          grup_id: g.id,
+          telefon: uye.telefon,
         })
       ).json<{ belirtec: string }>();
-      const uye = await ogrenciHazirla();
       const kabul = await app.inject({
         method: 'POST',
         url: '/v1/hesap/davetler/kabul',

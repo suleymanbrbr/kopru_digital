@@ -10,6 +10,7 @@ import { ikinciAdimYollari } from './ikinci-adim-yollari.js';
 import { platformKapisiKur } from './kapi.js';
 import { platformKurumYollari } from './kurum-yollari.js';
 import { taklitYollari } from './taklit-yollari.js';
+import { platformUyelikYollari } from './uyelik-yollari.js';
 
 /**
  * `/platform/*` (ADR 0004): `plat` claim'i + veritabaninda aktif platform rolu + ikinci adim + IP izin listesi.
@@ -21,6 +22,7 @@ export const platformYollari: ServicePlugin = async (app) => {
       platformKapisiKur(platform, platform.kimlik);
       await platform.register(ikinciAdimYollari);
       await platform.register(platformKurumYollari);
+      await platform.register(platformUyelikYollari);
       await platform.register(platformAbonelikYollari);
       await platform.register(platformGirisIzniYollari);
       await platform.register(taklitYollari);

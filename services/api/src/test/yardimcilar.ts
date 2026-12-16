@@ -58,6 +58,49 @@ export const yeniIp = () =>
 
 export const rastgeleTelefon = () => `+9055${String(randomInt(10_000_000, 99_999_999))}`;
 
+/**
+ * Telefonlu davet (ADR 0012): davet telefona baglidir, yalniz o numarayla giris yapan kabul eder. Testler davet
+ * govdesine rastgele telefon ekler ve `belirtec -> telefon` eslesmesini tutar; kabul eden `davetliGirisi` ile
+ * ayni numarayla girer.
+ */
+const davetTelefonlari = new Map<string, string>();
+export const davetGovdesi = (
+  g: Record<string, unknown>,
+): Record<string, unknown> & { telefon: string } => ({
+  ...g,
+  telefon: typeof g.telefon === 'string' ? g.telefon : rastgeleTelefon(),
+});
+/** Davet olusturma yanitindan (tekil) belirtec -> telefon eslesmesini kaydeder. */
+export function davetKaydet(
+  yanit: { statusCode: number; json: () => unknown },
+  govde: { telefon: string },
+): void {
+  if (yanit.statusCode !== 201) return;
+  const { belirtec } = yanit.json() as { belirtec: string };
+  davetTelefonlari.set(belirtec, govde.telefon);
+}
+export const davetTelefonu = (belirtec: string): string | undefined =>
+  davetTelefonlari.get(belirtec);
+/** Davetin telefonuyla OTP girisi (belirtec bilinmiyorsa rastgele numara). */
+export const davetliGirisi = (servis: TestServisi, belirtec: string) =>
+  otpIleGiris(servis, davetTelefonlari.get(belirtec));
+export async function davetOlusturTest(
+  servis: TestServisi,
+  url: string,
+  token: string,
+  govde: Record<string, unknown>,
+) {
+  const g = davetGovdesi(govde);
+  const res = await servis.service.app.inject({
+    method: 'POST',
+    url,
+    headers: bearer(token),
+    payload: g,
+  });
+  davetKaydet(res, g);
+  return res;
+}
+
 export interface GirisSonucu {
   telefon: string;
   oturum: string;

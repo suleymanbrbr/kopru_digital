@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { kurumsalAboneligiAktiflestir, planLimitiniDenetle } from './modules/abonelik/index.js';
 import {
   bearer,
+  davetOlusturTest,
   dbYok,
   otpIleGiris,
   rizaKabulEt,
@@ -118,12 +119,15 @@ describe.skipIf(dbYok())('abonelik: deneme, plan limiti, 402 ve sahip uc noktala
     return planId;
   }
 
-  const davetOlustur = async (k: KurumluKullanici, rol: 'ogrenci' | 'ogretmen') => {
-    const res = await app.inject({
-      method: 'POST',
-      url: hs(k, '/davetler'),
-      headers: bearer(k.token),
-      payload: { kanal: 'baglanti', rol },
+  const davetOlustur = async (
+    k: KurumluKullanici,
+    rol: 'ogrenci' | 'ogretmen',
+    telefon?: string,
+  ) => {
+    const res = await davetOlusturTest(t, hs(k, '/davetler'), k.token, {
+      kanal: 'baglanti',
+      rol,
+      ...(telefon ? { telefon } : {}),
     });
     expect(res.statusCode).toBe(201);
     return res.json<{ belirtec: string }>().belirtec;
@@ -147,7 +151,7 @@ describe.skipIf(dbYok())('abonelik: deneme, plan limiti, 402 ve sahip uc noktala
 
   async function ogrenciKatil(k: KurumluKullanici) {
     const u = await kullaniciHazirla();
-    return kabulEt(u.token, await davetOlustur(k, 'ogrenci'));
+    return kabulEt(u.token, await davetOlustur(k, 'ogrenci', u.telefon));
   }
 
   describe('deneme', () => {
@@ -238,7 +242,7 @@ describe.skipIf(dbYok())('abonelik: deneme, plan limiti, 402 ve sahip uc noktala
       expect((await ogrenciKatil(k)).statusCode).toBe(200);
 
       const u = await kullaniciHazirla();
-      const belirtec = await davetOlustur(k, 'ogrenci');
+      const belirtec = await davetOlustur(k, 'ogrenci', u.telefon);
       const red = await kabulEt(u.token, belirtec);
       expect(red.statusCode).toBe(402);
       expect(red.json<Hata>().error).toMatchObject({
@@ -290,7 +294,7 @@ describe.skipIf(dbYok())('abonelik: deneme, plan limiti, 402 ve sahip uc noktala
     it('ogretmen limiti: bireysel Baslangic 1 ogretmen (sahip-ogretmen dolu) -> ogretmen daveti 402', async () => {
       const k = await kurumluKullanici(t, 'bireysel');
       const u = await kullaniciHazirla();
-      const res = await kabulEt(u.token, await davetOlustur(k, 'ogretmen'));
+      const res = await kabulEt(u.token, await davetOlustur(k, 'ogretmen', u.telefon));
       expect(res.statusCode).toBe(402);
       expect(res.json<Hata>().error).toMatchObject({
         code: 'plan_limiti',
@@ -309,7 +313,9 @@ describe.skipIf(dbYok())('abonelik: deneme, plan limiti, 402 ve sahip uc noktala
       const k = await kurumluKullanici(t);
       await sinirliPlan(k, { max_ogrenci: 2 });
       const kullanicilar = await Promise.all([1, 2, 3, 4].map(() => kullaniciHazirla()));
-      const belirtecler = await Promise.all(kullanicilar.map(() => davetOlustur(k, 'ogrenci')));
+      const belirtecler = await Promise.all(
+        kullanicilar.map((u) => davetOlustur(k, 'ogrenci', u.telefon)),
+      );
       const sonuclar = await Promise.all(
         kullanicilar.map((u, i) => kabulEt(u.token, belirtecler[i] ?? '')),
       );
@@ -392,7 +398,8 @@ describe.skipIf(dbYok())('abonelik: deneme, plan limiti, 402 ve sahip uc noktala
     it('askida kurumda yazma 402, okuma ve abonelik uclari acik; kurumsal aktivasyonla yazma geri acilir', async () => {
       const k = await kurumluKullanici(t);
       // Askiya almadan once gecerli bir davet ve sinif kodu hazirlanir.
-      const belirtec = await davetOlustur(k, 'ogrenci');
+      const u = await kullaniciHazirla();
+      const belirtec = await davetOlustur(k, 'ogrenci', u.telefon);
       const grup = (
         await app.inject({
           method: 'POST',
@@ -451,7 +458,6 @@ describe.skipIf(dbYok())('abonelik: deneme, plan limiti, 402 ve sahip uc noktala
       expect(fatura.statusCode).toBe(200);
 
       // Davet kabul ve sinif kodu katilimi da kapali
-      const u = await kullaniciHazirla();
       const davet = await kabulEt(u.token, belirtec);
       expect(davet.statusCode).toBe(402);
       expect(davet.json<Hata>().error.code).toBe('abonelik_gerekli');
@@ -599,7 +605,7 @@ describe.skipIf(dbYok())('abonelik: deneme, plan limiti, 402 ve sahip uc noktala
       // Sahip olmayan roller 403 izin_yok
       const u = await kullaniciHazirla();
       const kurum = await kurumluKullanici(t, 'kurum');
-      const ogretmenDavet = await davetOlustur(kurum, 'ogretmen');
+      const ogretmenDavet = await davetOlustur(kurum, 'ogretmen', u.telefon);
       const kabul = await kabulEt(u.token, ogretmenDavet);
       expect(kabul.statusCode).toBe(200);
       const tok = await tokenAl(t, u.oturum, { kurum_id: kurum.kurumId });
@@ -622,11 +628,10 @@ describe.skipIf(dbYok())('abonelik: deneme, plan limiti, 402 ve sahip uc noktala
     it('yonetici de abonelik goremez (yalniz sahip)', async () => {
       const k = await kurumluKullanici(t);
       const u = await kullaniciHazirla();
-      const davet = await app.inject({
-        method: 'POST',
-        url: hs(k, '/davetler'),
-        headers: bearer(k.token),
-        payload: { kanal: 'baglanti', rol: 'yonetici' },
+      const davet = await davetOlusturTest(t, hs(k, '/davetler'), k.token, {
+        kanal: 'baglanti',
+        rol: 'yonetici',
+        telefon: u.telefon,
       });
       expect(davet.statusCode).toBe(201);
       const kabul = await kabulEt(u.token, davet.json<{ belirtec: string }>().belirtec);

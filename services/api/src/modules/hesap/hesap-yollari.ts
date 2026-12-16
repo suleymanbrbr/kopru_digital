@@ -22,10 +22,8 @@ import {
   UyeListeYanitSema,
   UyelikOzetSema,
   errorCodes,
-  hesapKademeDegistiV1,
   hesapKurumDegistiV1,
   hesapModulAyariDegistiV1,
-  hesapUyelikDegistiV1,
   kurumAyarlariSema,
   type Actor,
   type Rol,
@@ -45,13 +43,11 @@ import {
   kurumlar,
   modulAyarlari,
   soruMasalari,
-  subeler,
   uyelikler,
 } from '../../db/schema.js';
 import { kurumOlusturSistem } from '../../sistem/kurum-olustur.js';
-import { denemeBaslat } from '../abonelik/index.js';
 import type { YetkiBaglami } from './kimlik.js';
-import { kurucuRolleri, kurumYaniti, VARSAYILAN_KADEMELER } from './kurum-deposu.js';
+import { kurumuKur, kurumYaniti } from './kurum-deposu.js';
 import { modulAcikMi, modulDurumlari } from './modul-ayarlari.js';
 import { olayYaz, type OlayBaglami } from './olaylar.js';
 import { onayGerekliMi, rizaDurumu, rizaKaydet } from './riza.js';
@@ -167,6 +163,7 @@ export const hesapYollari: ServicePlugin = (app) => {
         },
         onay_gerekli: onayGerekliMi(durum),
         uyelikler: await uyelikleriGetir(db, kullaniciId),
+        kurum_acma_acik: kimlik.env.KURUM_ACMA === 'herkes',
       };
     },
   );
@@ -302,12 +299,22 @@ export const hesapYollari: ServicePlugin = (app) => {
       schema: {
         tags: ['hesap'],
         summary: 'Kurum olustur (onboarding): olusturan sahip olur; bireysel ise ogretmen de olur',
+        description:
+          '`KURUM_ACMA=platform` iken kapalidir: 403 `kurum_acma_kapali` (kurumu platform yoneticisi acar, ADR 0012).',
         body: KurumOlusturGirdiSema,
         response: { 201: KurumOlusturYanitSema },
       },
     },
     async (request, reply) => {
       const { kullaniciId } = auth(request);
+      // Kapali kayit (ADR 0012): canlida kurumu platform yoneticisi acar; sistem baglantisina hic girilmez.
+      if (kimlik.env.KURUM_ACMA !== 'herkes') {
+        throw new AppError(
+          403,
+          errorCodes.kurumAcmaKapali,
+          'Kurumunuzu kendiniz açamazsınız; kurumunuzun yöneticisinden davet isteyin.',
+        );
+      }
       const girdi = request.body;
       const [kullanici] = await db.orm
         .select({ gorunen_ad: kullanicilar.gorunen_ad })
@@ -316,8 +323,6 @@ export const hesapYollari: ServicePlugin = (app) => {
       const gorunenAd = girdi.gorunen_ad ?? kullanici?.gorunen_ad ?? null;
       const kurumId = uuidv7();
       const actor: Actor = { tur: 'kullanici', id: kullaniciId };
-      const baglam: OlayBaglami = { kurumId, actor, correlationId: request.correlationId };
-      const roller = kurucuRolleri(girdi.tur);
 
       const { kurum } = await kurumOlusturSistem(
         kimlik.sistemDb,
@@ -326,83 +331,17 @@ export const hesapYollari: ServicePlugin = (app) => {
           kurumId,
           istekId: request.correlationId.length === 36 ? request.correlationId : undefined,
         },
-        async (tx) => {
-          const [kurum] = await tx
-            .insert(kurumlar)
-            .values({
-              id: kurumId,
-              ad: girdi.ad,
-              tur: girdi.tur,
-              saat_dilimi: girdi.saat_dilimi,
-              olusturan_kullanici_id: kullaniciId,
-            })
-            .returning();
-          if (!kurum) throw new Error('kurum oluşturulamadı');
-          await olayYaz(tx, hesapKurumDegistiV1, baglam, {
-            kurum_id: kurum.id,
-            ad: kurum.ad,
-            tur: girdi.tur,
-            saat_dilimi: kurum.saat_dilimi,
-            durum: 'aktif',
-          });
-
-          // 14 gunluk deneme (kart istemeden): ayni islemde, boylece kurumun hic abonelik kaydi olmayan an yok.
-          await denemeBaslat(tx, {
+        (tx) =>
+          kurumuKur(tx, {
             kurumId,
-            kurumTuru: girdi.tur,
-            kullaniciId,
+            ad: girdi.ad,
+            tur: girdi.tur,
+            saatDilimi: girdi.saat_dilimi,
+            sahipKullaniciId: kullaniciId,
+            gorunenAd,
             actor,
             correlationId: request.correlationId,
-          });
-
-          // Tek sube varsayilani
-          await tx
-            .insert(subeler)
-            .values({ id: uuidv7(), kurum_id: kurumId, ad: 'Merkez', created_by: kullaniciId });
-
-          if (girdi.tur !== 'bireysel') {
-            for (const [ad, seviye] of VARSAYILAN_KADEMELER) {
-              const kademeId = uuidv7();
-              await tx.insert(kademeler).values({
-                id: kademeId,
-                kurum_id: kurumId,
-                ad,
-                seviye,
-                sira: seviye,
-                created_by: kullaniciId,
-              });
-              await olayYaz(tx, hesapKademeDegistiV1, baglam, {
-                kademe_id: kademeId,
-                ad,
-                seviye,
-                arsivlendi: false,
-              });
-            }
-          }
-
-          for (const rol of roller) {
-            const uyelikId = uuidv7();
-            await tx.insert(uyelikler).values({
-              id: uyelikId,
-              kurum_id: kurumId,
-              kullanici_id: kullaniciId,
-              rol,
-              durum: 'aktif',
-              gorunen_ad: gorunenAd,
-              katildi_at: new Date(),
-              created_by: kullaniciId,
-            });
-            await olayYaz(tx, hesapUyelikDegistiV1, baglam, {
-              uyelik_id: uyelikId,
-              kullanici_id: kullaniciId,
-              rol,
-              durum: 'aktif',
-              sube_id: null,
-              kademe_id: null,
-            });
-          }
-          return { kurum };
-        },
+          }),
       );
 
       const tumu = await uyelikleriGetir(db, kullaniciId);
