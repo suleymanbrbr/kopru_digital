@@ -29,6 +29,11 @@ export const IZINLI: readonly { yontem: string; desen: RegExp }[] = [
   { yontem: 'GET', desen: /^ben$/ },
   { yontem: 'POST', desen: /^ikinci-adim\/(?:kur|onayla|dogrula)$/ },
   { yontem: 'GET', desen: /^kurumlar$/ },
+  // Kapali kayit (ADR 0012): kurum olusturma, kurum duzenleme ve uye yonetimi
+  { yontem: 'POST', desen: /^kurumlar$/ },
+  { yontem: 'PUT', desen: new RegExp(`^kurumlar/${UUID}$`) },
+  { yontem: 'POST', desen: new RegExp(`^kurumlar/${UUID}/uyelikler$`) },
+  { yontem: 'PUT', desen: new RegExp(`^kurumlar/${UUID}/uyelikler/${UUID}/(?:rol|durum)$`) },
   { yontem: 'GET', desen: new RegExp(`^kurumlar/${UUID}$`) },
   { yontem: 'GET', desen: new RegExp(`^kurumlar/${UUID}/uyelikler$`) },
   { yontem: 'GET', desen: /^planlar$/ },
