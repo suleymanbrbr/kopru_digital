@@ -512,10 +512,14 @@ function KitapFormu({
             />
           )}
         </Alan>
-        <Alan etiket={t('gunlukSoru.kitap.ders')}>
+        <Alan
+          etiket={t('gunlukSoru.kitap.ders')}
+          {...(bransListesi.length === 0 ? { yardim: t('gunlukSoru.kitap.dersYok') } : {})}
+        >
           {(o) => (
             <Secim
               {...o}
+              disabled={bransListesi.length === 0}
               value={brans}
               onChange={(e) => {
                 setBrans(e.target.value);
@@ -548,7 +552,7 @@ function KitapFormu({
         </Alan>
         {olustur.error ? <Uyari>{hataMesaji(olustur.error)}</Uyari> : null}
         <div className="flex flex-wrap gap-2">
-          <Dugme type="submit" disabled={olustur.isPending}>
+          <Dugme type="submit" disabled={olustur.isPending || bransListesi.length === 0}>
             {t('gunlukSoru.kitap.olustur')}
           </Dugme>
           <Dugme

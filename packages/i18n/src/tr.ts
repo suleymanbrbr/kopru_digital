@@ -3525,6 +3525,8 @@ export const tr = {
       adGerekli: 'Kitap adını yaz.',
       yayinevi: 'Yayınevi (isteğe bağlı)',
       ders: 'Ders',
+      dersYok:
+        'Bu kurumda henüz seçilebilecek ders yok. Önce bir sınıfa ya da gruba öğretmen ata ve bir ders (branş) seç: Gruplar > grubu aç > Öğretmen ata. Atanan dersler burada görünür.',
       testler: 'Testler',
       testlerYardim:
         'Her satıra bir test: "ad, soru sayısı". Örn. Test 1, 20. Sonradan da ekleyebilirsin.',
