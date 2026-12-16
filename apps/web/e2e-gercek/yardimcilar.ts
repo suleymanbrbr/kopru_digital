@@ -6,10 +6,18 @@ export const API_URL = process.env.API_URL ?? 'http://localhost:4000';
 export const API_ADMIN_DB_URL =
   process.env.API_ADMIN_DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5433/api';
 
-/** Her calistirmada benzersiz, gecerli bir cep telefonu (5XXXXXXXXX). */
+const uretilenTelefonlar = new Set<string>();
+
+/** Her calistirmada benzersiz, gecerli bir cep telefonu (5XXXXXXXXX); ayni surecte iki kez ayni numara uretilmez. */
 export function benzersizTelefon(): string {
-  const sonek = `${String(Date.now() % 10_000_000)}${String(Math.floor(Math.random() * 100)).padStart(2, '0')}`;
-  return `5${sonek.padStart(9, '0').slice(-9)}`;
+  for (;;) {
+    const sonek = `${String(Date.now() % 10_000_000)}${String(Math.floor(Math.random() * 100)).padStart(2, '0')}`;
+    const telefon = `5${sonek.padStart(9, '0').slice(-9)}`;
+    if (!uretilenTelefonlar.has(telefon)) {
+      uretilenTelefonlar.add(telefon);
+      return telefon;
+    }
+  }
 }
 
 /** Api ve veritabani erisilebilir mi? Degilse atlama nedenini dondurur. */

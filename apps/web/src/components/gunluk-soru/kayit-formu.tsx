@@ -31,6 +31,7 @@ import {
   type DersTercihi,
   type SonKaynak,
 } from '@/lib/gunluk-soru/hatirla';
+import { ilkBrans } from '@/lib/gunluk-soru/ilk-brans';
 import {
   useKayitGuncelle,
   useKayitOlustur,
@@ -165,7 +166,12 @@ export function KayitFormu({
   // (render sirasinda durum ayarlama: efekt gerektirmez, ek bir cizim dongusu olmaz).
   if (!hazir && !son.isPending) {
     setHazir(true);
-    const b = baslangic.brans ?? tercihleriOku(kurumId).brans ?? dersler[0]?.brans_kodu ?? '';
+    const b = ilkBrans({
+      secili: brans,
+      baslangic: baslangic.brans,
+      yerel: tercihleriOku(kurumId).brans,
+      sunucu: dersler[0]?.brans_kodu,
+    });
     setBrans(b);
     if (b !== '') dersVarsayilanlari(b, true);
     // Oneriden gelen kaynak, hatirlanan kaynaktan once gelir.
