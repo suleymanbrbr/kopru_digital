@@ -451,7 +451,10 @@ test('destek rolü: salt okur; platform rolü olmayan hesap açık hata görür'
   const sahip = ortam('GERCEK_SAHIP1');
   await sayfa.getByLabel('Telefon numarası').fill(sahip);
   await sayfa.getByRole('button', { name: 'Kod gönder' }).click();
-  await sayfa.getByLabel('SMS ile gelen 6 haneli kod').fill(await sonOtpKodu(sahip));
+  // Kod alanı api kodu gönderdikten (ve logladıktan) sonra açılır; beklemeden okunursa önceki kod alınır.
+  const kodAlani = sayfa.getByLabel('SMS ile gelen 6 haneli kod');
+  await expect(kodAlani).toBeVisible();
+  await kodAlani.fill(await sonOtpKodu(sahip));
   await sayfa.getByRole('button', { name: 'Giriş yap' }).click();
   await expect(sayfa.getByRole('heading', { name: 'Platform yetkiniz yok' })).toBeVisible();
   await ekran(sayfa, 'yetki-yok');
