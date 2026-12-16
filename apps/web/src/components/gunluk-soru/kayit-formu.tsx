@@ -25,13 +25,13 @@ import { hataMesaji } from '@/lib/api';
 import { bransAdi, siraliBransler } from '@/lib/bransler';
 import { cn } from '@/lib/cn';
 import { zorlukAdi } from '@/lib/gunluk-soru/analiz';
-import { ilkBrans } from '@/lib/gunluk-soru/ilk-brans';
 import {
   tercihleriOku,
   tercihleriYaz,
   type DersTercihi,
   type SonKaynak,
 } from '@/lib/gunluk-soru/hatirla';
+import { ilkBrans } from '@/lib/gunluk-soru/ilk-brans';
 import {
   useKayitGuncelle,
   useKayitOlustur,
