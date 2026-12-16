@@ -12,6 +12,7 @@ Karar kaydı: [ADR 0005](../adr/0005-dagitim-docker-kamal.md) (topoloji, sağlay
 | Sırlar                | `.kamal/secrets-common`, `.kamal/secrets.<hedef>` (git'e girmez; örnek: `.kamal/secrets.example`)                                       |
 | Göç                   | `.kamal/hooks/pre-deploy` (owner rolü, yeni imajdan)                                                                                    |
 | Sıralı dağıtım        | `infra/scripts/dagit.sh <hedef> [servis...]`                                                                                            |
+| Demo (tek makine)     | `config/deploy.demo.yml`, [demo-kurulumu.md](demo-kurulumu.md) (kapalı grup, yalnız web, ücretsiz)                                      |
 | Staging provası       | `scripts/staging-prova/` (Docker içinde sunucu + Kamal; bkz. "Staging provası"); sağlayıcı: [karşılaştırma](saglayici-karsilastirma.md) |
 | Yerel üretim denemesi | `infra/docker/compose.prod-yerel.yaml` + `infra/scripts/duman-testi.sh`                                                                 |
 
@@ -226,6 +227,10 @@ infra/scripts/dagit.sh staging motivasyon bildirim medya web admin
 ```
 
 `kamal setup` yerine bu sıra kullanılır: `setup` accessory'leri proxy'den önce açmaya çalışır ve `s3` (proxy'li) `No such container: kamal-proxy` ile düşer. Kova CORS kuralı (tarayıcı PUT: `GET, PUT, HEAD`, izinli origin web alanı) sağlayıcı/RustFS aracıyla ayrıca verilir; yerel provada denenmedi.
+
+## Demo (tek makine)
+
+Kapalı kullanıcı grubuna yönelik, **yalnız web** ve ücretsiz demo için ayrı bir hedef vardır: `kamal -d demo` (`config/deploy.demo.yml`; ADR 0005'ten bilinçli sapma, bkz. ADR "Değişiklik notu (2026-12-16)"). Staging düzeninin (tek VM, veri katmanı Kamal accessory, Let's Encrypt, exporter'lar) açık kopyasıdır; farkları: `DEMO_*` değişkenleri, `staging.` önekisiz alan adları (`app.<alan>`, `api.<alan>`, `admin.<alan>`, `s3.<alan>`), `URETIM_YER_TUTUCU_IZINLI=earsiv,push,eposta`, `ODEME_IYZICO=kapali`, `EPOSTA_SAGLAYICI=log`, giriş izin listesi + sabit demo kodu (SMS yok), `DEMO_PLATFORM_IP` zorunlu. Yedek pgBackRest değil günlük `pg_dump` + sağlayıcı snapshot'ıdır (`config/demo/yedek.sh`); pgBackRest'e bağlı alarmlar (`KopruYedekYasli`, `KopruYedekMetrigiYok`, `KopruWalArsivHatasi`) demoya yüklenmez. KVKK metinleri, silme kararları ve dış pentest demo için **bilerek ertelenmiştir; genel açılıştan önce şarttır**. Kurulum, sunucu boyutu, güncelleme/geri alma ve production'a geçiş: [demo-kurulumu.md](demo-kurulumu.md).
 
 ## Staging provası (yerel, Docker içinde)
 
