@@ -262,6 +262,12 @@ export class GonderimYoneticisi {
         if (g.durum !== 'yukleniyor' || g.kapsam !== kapsam) continue;
         const kayitlar = Object.values(g.dosyalar).map((id) => this.sec.yukleme.al(id));
         const hatali = kayitlar.find((k) => k?.durum === 'hata');
+        const yetkisiz = kayitlar.some(
+          (k) => k?.hataKodu === 'yetkisiz' && k.durum !== 'hazir' && k.durum !== 'hata',
+        );
+        if ((g.hataKodu === 'yetkisiz') !== yetkisiz && !hatali) {
+          this.degistir(g.id, { hataKodu: yetkisiz ? 'yetkisiz' : undefined });
+        }
         if (hatali || kayitlar.some((k) => !k)) {
           this.degistir(g.id, { durum: 'hata', hataKodu: hatali?.hataKodu ?? 'dosya_yok' });
         } else if (kayitlar.every((k) => k?.durum === 'hazir')) {
@@ -277,6 +283,15 @@ export class GonderimYoneticisi {
         this.ilerlet();
       }
     }
+  }
+
+  /** Oturum sorunu yuzunden bekleyen gonderimi (yukleme/gonderme) beklemeden yeniden dener. */
+  hemenDene(id: string) {
+    const g = this.al(id);
+    if (g?.hataKodu !== 'yetkisiz' || g.durum === 'hata') return;
+    this.degistir(id, { hataKodu: undefined });
+    if (g.durum === 'gonderiliyor') void this.sec.kuyruk.hemenDene(g.istekId);
+    else this.sec.yukleme.hemenDene();
   }
 
   /** Hatadaki gonderimi yeniden dener: hatali dosyalar bastan yuklenir; is kuyruga yeniden girer. */
@@ -437,7 +452,12 @@ export class GonderimYoneticisi {
       if (apiHatasiMi(e) && e.kod === 'cok_istek' && e.ayrinti !== 'kota_asildi') {
         throw new ApiHata('sunucu', e.message, { durum: 429, yenidenDenenebilir: true });
       }
-      if (apiHatasiMi(e) && (e.yenidenDenenebilir || e.kod === 'yetkisiz')) throw e;
+      if (apiHatasiMi(e) && e.kod === 'yetkisiz') {
+        // Gonderim "Gonderiliyor" kalmasin: kullaniciya "gonderilemedi, yeniden dene" gosterilir.
+        this.degistir(g.id, { hataKodu: 'yetkisiz' });
+        throw e;
+      }
+      if (apiHatasiMi(e) && e.yenidenDenenebilir) throw e;
       // Kalici hata: kuyrukta tutma, gonderimi hataya al (kullanici karar verir).
       const detay = apiHatasiMi(e)
         ? (e.detay as { kota?: { gunluk_sifirlanma_at?: string } } | undefined)

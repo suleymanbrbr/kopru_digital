@@ -253,6 +253,23 @@ describe('gercek adaptor: giris ve belirtec yonetimi', () => {
     expect(benler.map((b) => b.yetki)).toEqual(['Bearer eski-erisim', 'Bearer yeni-erisim']);
   });
 
+  it('yeni belirtecle de 401 gelen servis icin yenileme bir sure durdurulur (dongu yok)', async () => {
+    const depo = bellekBelirtecDeposu();
+    const { adaptorler, cagrilar, zaman } = kur((c) => {
+      if (c.yol === '/auth/token') return tokenYaniti('yeni-erisim');
+      return hata(401, 'yetkisiz');
+    }, depo);
+    await depo.yaz({ erisim: 'eski-erisim', yenileme: 'oturum-1', erisimBitis: zaman.t + 600_000 });
+
+    await expect(adaptorler.auth.oturumBilgisi()).rejects.toBeDefined();
+    expect(tokenCagrilari(cagrilar)).toHaveLength(1);
+    for (let i = 0; i < 5; i++) {
+      await expect(adaptorler.auth.oturumBilgisi()).rejects.toBeDefined();
+    }
+    // Kalici 401: ilk turdan sonra yenileme yeniden tetiklenmedi.
+    expect(tokenCagrilari(cagrilar)).toHaveLength(1);
+  });
+
   it('yenileme 401 verirse belirtecler silinir ve yetkisiz firlatilir', async () => {
     const depo = bellekBelirtecDeposu();
     const { adaptorler } = kur((c) => {

@@ -16,6 +16,7 @@ import { Metin } from '../../ui/Metin';
 import { useGunlukKayitlarim, useKayitSil } from '../../uygulama/gunluk';
 import { hataMesaji } from '../../uygulama/hatalar';
 import { CevrimdisiSerit } from '../CevrimdisiSerit';
+import { gunGrupla } from './gunGrupla';
 import { GunlukGonderimKartlari } from './GunlukGonderimKartlari';
 
 export function kayitKaynagi(k: GunlukKayit): string | null {
@@ -131,12 +132,7 @@ export function GunlukKayitlarim() {
   const router = useRouter();
   const sorgu = useGunlukKayitlarim({});
   const kayitlar = sorgu.data?.pages.flatMap((s) => s.kayitlar) ?? [];
-  const gunler: { gun: string; kayitlar: GunlukKayit[] }[] = [];
-  for (const k of kayitlar) {
-    const son = gunler[gunler.length - 1];
-    if (son?.gun === k.gun) son.kayitlar.push(k);
-    else gunler.push({ gun: k.gun, kayitlar: [k] });
-  }
+  const gunler = gunGrupla(kayitlar);
   return (
     <Ekran ust={<CevrimdisiSerit />} kenarlar={['left', 'right', 'bottom']}>
       <Dugme

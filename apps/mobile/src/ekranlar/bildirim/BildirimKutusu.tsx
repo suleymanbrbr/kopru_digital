@@ -1,6 +1,6 @@
 import { t } from '@kopru/i18n';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 
 import type { BildirimKategori, BildirimKutuOgesi } from '../../api/bildirimTipleri';
@@ -20,6 +20,9 @@ import {
 import { hataMesaji } from '../../uygulama/hatalar';
 import { useModulAcik } from '../../uygulama/operasyon';
 import { CevrimdisiSerit } from '../CevrimdisiSerit';
+
+/** Arsivleme bu sure boyunca geri alinabilir; sure dolunca (ya da ekrandan cikilinca) api'ye gider. */
+export const ARSIV_GERI_AL_MS = 5000;
 
 type IkonAdi = Parameters<typeof Ikon>[0]['ad'];
 
@@ -114,8 +117,57 @@ export function BildirimKutusu() {
   const { okundu, tumunuOku, arsivle } = useBildirimIslemleri();
   const [yenileniyor, setYenileniyor] = useState(false);
   const [hata, setHata] = useState<string | null>(null);
+  /** Arsivlenmek uzere bekleyen oge: listede gizlenir, "Geri al" suresi dolunca api'ye gider. */
+  const [bekleyenArsiv, setBekleyenArsiv] = useState<BildirimKutuOgesi | null>(null);
+  const bekleyenRef = useRef<BildirimKutuOgesi | null>(null);
+  const zamanlayici = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const arsivleRef = useRef(arsivle.mutate);
+  useEffect(() => {
+    arsivleRef.current = arsivle.mutate;
+  });
 
-  const ogeler = sorgu.data?.pages.flatMap((s) => s.ogeler) ?? [];
+  function arsivGonder(oge: BildirimKutuOgesi) {
+    arsivleRef.current(oge.id, {
+      onError: () => {
+        setHata(t('mobil.bildirim.islemHatasi'));
+      },
+    });
+  }
+  function bekleyeniGonder() {
+    if (zamanlayici.current) clearTimeout(zamanlayici.current);
+    zamanlayici.current = null;
+    const oge = bekleyenRef.current;
+    bekleyenRef.current = null;
+    setBekleyenArsiv(null);
+    if (oge) arsivGonder(oge);
+  }
+  function arsivleBaslat(oge: BildirimKutuOgesi) {
+    setHata(null);
+    bekleyeniGonder(); // onceki bekleyen varsa hemen gonderilir
+    bekleyenRef.current = oge;
+    setBekleyenArsiv(oge);
+    zamanlayici.current = setTimeout(bekleyeniGonder, ARSIV_GERI_AL_MS);
+  }
+  function arsivGeriAl() {
+    if (zamanlayici.current) clearTimeout(zamanlayici.current);
+    zamanlayici.current = null;
+    bekleyenRef.current = null;
+    setBekleyenArsiv(null);
+  }
+  // Ekrandan cikilirken bekleyen arsivleme kaybolmasin.
+  useEffect(
+    () => () => {
+      if (zamanlayici.current) clearTimeout(zamanlayici.current);
+      const oge = bekleyenRef.current;
+      bekleyenRef.current = null;
+      if (oge) arsivGonder(oge);
+    },
+    [],
+  );
+
+  const ogeler = (sorgu.data?.pages.flatMap((s) => s.ogeler) ?? []).filter(
+    (o) => o.id !== bekleyenArsiv?.id,
+  );
   const okunmamisSayisi = sayac.data ?? ogeler.filter((o) => o.okundu_at === null).length;
   const eskiVeri = sorgu.isError && ogeler.length > 0;
 
@@ -215,12 +267,7 @@ export function BildirimKutusu() {
               ac(item);
             }}
             onArsivle={() => {
-              setHata(null);
-              arsivle.mutate(item.id, {
-                onError: () => {
-                  setHata(t('mobil.bildirim.islemHatasi'));
-                },
-              });
+              arsivleBaslat(item);
             }}
           />
         )}
@@ -258,6 +305,22 @@ export function BildirimKutusu() {
           ) : undefined
         }
       />
+      {bekleyenArsiv ? (
+        <View
+          testID="arsiv-geri-al-seridi"
+          className="flex-row items-center gap-2 border-t border-kenar bg-yuzey px-4"
+        >
+          <Metin varyant="etiket" className="flex-1" accessibilityLiveRegion="polite">
+            {t('mobil.bildirim.arsivlendi')}
+          </Metin>
+          <Dugme
+            varyant="hayalet"
+            etiket={t('mobil.bildirim.geriAl')}
+            testID="arsiv-geri-al"
+            onPress={arsivGeriAl}
+          />
+        </View>
+      ) : null}
     </View>
   );
 }

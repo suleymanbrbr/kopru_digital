@@ -218,6 +218,9 @@ describe('YuklemeKuyrugu', () => {
     const a = gerekli(kuyruk, k.id);
     expect(a.durum).toBe('bekliyor');
     expect(a.deneme).toBe(0);
+    // Kullaniciya gosterilebilsin diye isaretlenir; donguyle (50 ms'de bir) denenmez.
+    expect(a.hataKodu).toBe('yetkisiz');
+    expect(a.sonrakiDenemeAt).toBeGreaterThan(Date.now() + 10_000);
   });
 
   it('isleme surerken hata saymaz, sonra hazir olur', async () => {

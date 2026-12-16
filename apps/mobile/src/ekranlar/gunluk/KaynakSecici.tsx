@@ -53,6 +53,15 @@ export function KaynakSecici({ bransKodu, deger, onDegis, sonlar, baslangicKitap
   const [testAcik, setTestAcik] = useState(deger.tur !== 'test');
   const kitaplar = useKaynakKitaplar(bransKodu ?? undefined, undefined, mod === 'test');
   const detay = useKaynakKitap(mod === 'test' ? kitapId : null);
+  // Duzeltmede kayit yalniz kimlikleri tasir (ad bos): adlar kitap ayrintisindan tamamlanir.
+  const adliDeger: KaynakSecimi =
+    deger.tur === 'test' && !deger.kitapAd && !deger.testAd && detay.data?.id === deger.kitapId
+      ? {
+          ...deger,
+          kitapAd: detay.data.ad,
+          testAd: detay.data.testler.find((x) => x.id === deger.testId)?.ad ?? '',
+        }
+      : deger;
 
   function modDegis(m: Mod) {
     setMod(m);
@@ -126,7 +135,7 @@ export function KaynakSecici({ bransKodu, deger, onDegis, sonlar, baslangicKitap
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('mobil.gunluk.form.testDegistirEtiketi', {
-              kaynak: kaynakAdi(deger) ?? '',
+              kaynak: kaynakAdi(adliDeger) ?? '',
             })}
             testID="secili-test"
             onPress={() => {
@@ -136,7 +145,7 @@ export function KaynakSecici({ bransKodu, deger, onDegis, sonlar, baslangicKitap
           >
             <Ikon ad="checkmark" boyut={18} />
             <Metin varyant="etiket" className="flex-1">
-              {kaynakAdi(deger)}
+              {kaynakAdi(adliDeger)}
             </Metin>
             <Metin varyant="kucuk">{t('mobil.gunluk.form.testDegistir')}</Metin>
           </Pressable>
