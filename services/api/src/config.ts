@@ -10,6 +10,8 @@ import {
 } from '@kopru/service-kit';
 import { z } from 'zod';
 
+import { OTP_UZUNLUK } from './otp-sabitleri.js';
+
 export const serviceName = 'api';
 
 const base = createEnvSchema({ defaultPort: 4000 });
@@ -30,8 +32,50 @@ export const envSchema = base.safeExtend({
   WEB_URL: z.url().default('http://localhost:3000'),
   /** Better Auth imza sirri ve JWKS ozel anahtar sifreleme anahtarinin kaynagi. */
   BETTER_AUTH_SECRET: z.string().min(32).default(devSecret),
-  /** `log`: OTP kodu loga yazilir (yalnizca gelistirme). Gercek saglayici bildirim ile gelir. */
-  SMS_SAGLAYICI: z.enum(['log']).default('log'),
+  /**
+   * `log`: OTP kodu loga yazilir (yalnizca gelistirme). `demo`: SMS gonderilmez; izin listesindeki numaralar
+   * icin `DEMO_GIRIS_KODU` gecerli OTP olur (`GIRIS_IZIN_LISTESI=zorunlu` ve `DEMO_GIRIS_KODU` zorunlu).
+   * Gercek saglayici bildirim ile gelir.
+   */
+  SMS_SAGLAYICI: z.enum(['log', 'demo']).default('log'),
+  /**
+   * `kapali` (varsayilan): her gecerli numara OTP isteyebilir. `zorunlu`: OTP istegi ve dogrulamasi yalniz izin
+   * listesindeki numaralar icin (`GIRIS_IZINLI_TELEFONLAR` ortam tohumu + `hesap.giris_izinleri` tablosu); digerleri
+   * `403 giris_izinli_degil`.
+   */
+  GIRIS_IZIN_LISTESI: z.enum(['kapali', 'zorunlu']).default('kapali'),
+  /** Virgulle ayrilmis E.164 numaralar: izin listesinin ortam tohumu (ilk acilis; sonra panelden eklenir). */
+  GIRIS_IZINLI_TELEFONLAR: z
+    .string()
+    .default('')
+    .transform((v, ctx) => {
+      const sonuc: string[] = [];
+      for (const ham of v.split(',')) {
+        const girdi = ham.trim();
+        if (girdi.length === 0) continue;
+        // Yalniz kesin E.164 (+90 icin cep bicimi): panelden eklenenler gibi normallestirilmez, hata erken gorulur.
+        if (
+          !/^\+[1-9][0-9]{7,14}$/.test(girdi) ||
+          (girdi.startsWith('+90') && !/^\+905[0-9]{9}$/.test(girdi))
+        ) {
+          ctx.addIssue({
+            code: 'custom',
+            message: 'GIRIS_IZINLI_TELEFONLAR yalnız geçerli telefon numaraları içermeli (E.164)',
+          });
+          return z.NEVER;
+        }
+        if (!sonuc.includes(girdi)) sonuc.push(girdi);
+      }
+      return sonuc;
+    }),
+  /** `SMS_SAGLAYICI=demo` iken izin listesindeki numaralarin sabit OTP'si (sir). OTP uzunlugunda rakam. */
+  DEMO_GIRIS_KODU: z
+    .string()
+    .regex(
+      new RegExp(`^[0-9]{${String(OTP_UZUNLUK)}}$`),
+      `DEMO_GIRIS_KODU ${String(OTP_UZUNLUK)} haneli rakam olmalı`,
+    )
+    .optional(),
   /** `log`: e-posta gonderilmez, yalnizca iliski kimligi loglanir. `smtp`: SMTP_HOST ile gonderir. */
   EPOSTA_SAGLAYICI: z.enum(['log', 'smtp']).default('log'),
   SMTP_HOST: z.string().min(1).optional(),
@@ -170,11 +214,21 @@ export function uretimKurallari(env: z.output<typeof envSchema>): UretimKurali[]
       mesaj: 'yerel/Mailpit adresi üretimde kullanılamaz',
     },
     {
-      // Şema şimdilik yalnız `log` kabul eder; gerçek sağlayıcı eklenince bu karşılaştırma anlam kazanır.
-      ihlal: (env.SMS_SAGLAYICI as string) === 'log',
+      ihlal: env.SMS_SAGLAYICI === 'log',
       degisken: 'SMS_SAGLAYICI',
       mesaj: 'log sağlayıcısı OTP kodunu loga yazar ve SMS göndermez',
       yerTutucu: 'sms',
+    },
+    {
+      ihlal: env.SMS_SAGLAYICI === 'demo' && env.GIRIS_IZIN_LISTESI !== 'zorunlu',
+      degisken: 'SMS_SAGLAYICI',
+      mesaj:
+        'demo modu üretimde yalnız GIRIS_IZIN_LISTESI=zorunlu ile kullanılabilir (aksi halde herkes sabit kodla girer)',
+    },
+    {
+      ihlal: env.SMS_SAGLAYICI === 'demo' && zayifDemoKodu(env.DEMO_GIRIS_KODU),
+      degisken: 'DEMO_GIRIS_KODU',
+      mesaj: 'zayıf kod kabul edilmez (tüm haneler aynı ya da ardışık, ör. 111111, 123456, 654321)',
     },
     {
       ihlal: env.EPOSTA_SAGLAYICI === 'log',
@@ -189,6 +243,15 @@ export function uretimKurallari(env: z.output<typeof envSchema>): UretimKurali[]
       yerTutucu: 'earsiv',
     },
   ];
+}
+
+/** Tum haneler ayni ya da ardisik (+1/-1, 9->0 sarmali): 111111, 123456, 654321, 345678, 901234. */
+export function zayifDemoKodu(kod: string | undefined): boolean {
+  if (!kod) return false;
+  const h = Array.from(kod, Number);
+  const adim = ((h[1] ?? 0) - (h[0] ?? 0) + 10) % 10;
+  if (adim !== 0 && adim !== 1 && adim !== 9) return false;
+  return h.every((d, i) => i === 0 || (d - (h[i - 1] ?? 0) + 10) % 10 === adim);
 }
 
 const yerelAdres = (ana: string | undefined) => yerelAdresMi(ana ? `http://${ana}` : undefined);
@@ -215,6 +278,24 @@ export function loadServiceEnv(source?: Record<string, string | undefined>): Env
   if (env.EPOSTA_SAGLAYICI === 'smtp' && !env.SMTP_HOST) {
     throw new Error('EPOSTA_SAGLAYICI=smtp iken SMTP_HOST tanımlanmalı.');
   }
+  if (env.SMS_SAGLAYICI === 'demo') {
+    if (!env.DEMO_GIRIS_KODU) {
+      throw new Error('SMS_SAGLAYICI=demo iken DEMO_GIRIS_KODU (6 haneli rakam) tanımlanmalı.');
+    }
+    if (env.GIRIS_IZIN_LISTESI !== 'zorunlu') {
+      throw new Error('SMS_SAGLAYICI=demo iken GIRIS_IZIN_LISTESI=zorunlu olmalı.');
+    }
+  }
   const yerTutucular = uretimYapilandirmasiniDenetle(env, uretimKurallari(env));
+  // Demo SMS de gercek gonderim yapmaz: uretimde (kosullari saglanip kabul edildiginde) `sms` yer tutucusu gibi
+  // uyari, `/health` alani ve metrik uretir. `URETIM_YER_TUTUCU_IZINLI=sms` gerekmez (demo kendi guvenceleriyle gelir).
+  if (
+    env.NODE_ENV === 'production' &&
+    env.SMS_SAGLAYICI === 'demo' &&
+    !yerTutucular.includes('sms')
+  ) {
+    yerTutucular.push('sms');
+    yerTutucular.sort();
+  }
   return { ...env, yerTutucular };
 }

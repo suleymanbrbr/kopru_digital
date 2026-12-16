@@ -4,18 +4,19 @@ import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { bearer } from 'better-auth/plugins/bearer';
 import { phoneNumber } from 'better-auth/plugins/phone-number';
+import { eq } from 'drizzle-orm';
 import type { FastifyBaseLogger } from 'fastify';
 import { uuidv7 } from 'uuidv7';
 
 import type { Env } from '../../config.js';
 import { dogrulamalar, hesaplar, kullanicilar, oturumlar } from '../../db/schema.js';
+import { OTP_EN_COK_DENEME, OTP_GECERLILIK_SN, OTP_UZUNLUK } from '../../otp-sabitleri.js';
 import type { EpostaGonderici } from './eposta.js';
+import type { GirisIzni } from './giris-izni.js';
 import type { SmsGonderici } from './sms.js';
 import { telefonuNormallestir } from './telefon.js';
 
-export const OTP_UZUNLUK = 6;
-export const OTP_GECERLILIK_SN = 300;
-export const OTP_EN_COK_DENEME = 5;
+export { OTP_EN_COK_DENEME, OTP_GECERLILIK_SN, OTP_UZUNLUK };
 const OTURUM_OMRU_SN = 30 * 86_400;
 
 /** Telefonla kayitta Better Auth zorunlu e-posta ister; bu alan veritabanina yazilmadan once bosaltilir. */
@@ -26,6 +27,7 @@ export interface BetterAuthGirdisi {
   db: Database;
   sms: SmsGonderici;
   eposta: EpostaGonderici;
+  girisIzni: GirisIzni;
   log: Pick<FastifyBaseLogger, 'error'>;
 }
 
@@ -33,7 +35,7 @@ export interface BetterAuthGirdisi {
  * Better Auth yapilandirmasi (ADR 0004): yalnizca telefon OTP, bearer (mobil); e-posta/parola ve sosyal giris yoktur (2026-12-04 degisiklik notu).
  * Tablolar `hesap` semasindaki Turkce adlara esler. Hiz siniri uygulama katmanindadir (`otp-hiz-siniri.ts`), burada kapali.
  */
-export function createBetterAuth({ env, db, sms, eposta, log }: BetterAuthGirdisi) {
+export function createBetterAuth({ env, db, sms, eposta, girisIzni, log }: BetterAuthGirdisi) {
   return betterAuth({
     appName: 'kopru',
     baseURL: env.PUBLIC_URL,
@@ -176,6 +178,18 @@ export function createBetterAuth({ env, db, sms, eposta, log }: BetterAuthGirdis
         allowedAttempts: OTP_EN_COK_DENEME,
         phoneNumberValidator: (numara) => telefonuNormallestir(numara) === numara,
         sendOTP: async ({ phoneNumber: telefon, code }) => {
+          // Demo (SMS yok): Better Auth'un urettigi rastgele kod, izin listesindeki numara icin sabit demo koduyla
+          // degistirilir; boylece deneme sayaci, sure ve tek kullanim dogrulamasi Better Auth'ta aynen kalir.
+          // Listede olmayan numaraya dokunulmaz (rastgele kod kalir; rota katmani zaten 403 verir).
+          if (env.SMS_SAGLAYICI === 'demo') {
+            if (env.DEMO_GIRIS_KODU && (await girisIzni.izinliMi(telefon))) {
+              await db.orm
+                .update(dogrulamalar)
+                .set({ deger: `${env.DEMO_GIRIS_KODU}:0` })
+                .where(eq(dogrulamalar.tanimlayici, `phone-number-otp-${telefon}`));
+            }
+            return;
+          }
           await sms.gonder({
             telefon,
             kod: code,

@@ -490,6 +490,16 @@ export const platformMesajlari = hesap.table('platform_mesajlari', {
   iptal_at: tstz('iptal_at'),
 });
 
+/** Giris izin listesi (kiracisiz platform tablosu): `api_app` yalniz okur, yazma `api_sistem` ile platform ucundan. */
+export const girisIzinleri = hesap.table('giris_izinleri', {
+  id: uuid('id').primaryKey(),
+  created_at: olusturma(),
+  updated_at: guncelleme(),
+  telefon_e164: text('telefon_e164').notNull(),
+  not: text('not'),
+  ekleyen_kullanici_id: uuid('ekleyen_kullanici_id'),
+});
+
 export const kurumBetaOzellikleri = hesap.table('kurum_beta_ozellikleri', {
   ...kiraci(),
   ...surumlu(),

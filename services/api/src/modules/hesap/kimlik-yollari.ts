@@ -130,6 +130,7 @@ export const kimlikYollari: ServicePlugin = (app) => {
     },
     async (request) => {
       const telefon = telefonuCoz(request.body.telefon);
+      await kimlik.girisIzni.kontrolEt(telefon);
       await otpHizKontrolu(telefon, request.ip);
       await auth.api.sendPhoneNumberOTP({ body: { phoneNumber: telefon } });
       return { gonderildi: true as const, gecerlilik_sn: OTP_GECERLILIK_SN };
@@ -149,6 +150,7 @@ export const kimlikYollari: ServicePlugin = (app) => {
     },
     async (request, reply) => {
       const telefon = telefonuCoz(request.body.telefon);
+      await kimlik.girisIzni.kontrolEt(telefon);
       const [onceki] = await db.orm
         .select({ id: kullanicilar.id })
         .from(kullanicilar)

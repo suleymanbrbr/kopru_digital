@@ -470,6 +470,141 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/platform/giris-izinleri": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Giriş izin listesi (telefonlar maskeli) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Ortam degiskeninden gelen (silinemez) numara sayisi. */
+                            env_tohum_sayisi: number;
+                            izinler: {
+                                /** Format: date-time */
+                                created_at: string;
+                                /** Format: uuid */
+                                id: string;
+                                not: string | null;
+                                telefon_maskeli: string;
+                            }[];
+                            /**
+                             * @description `GIRIS_IZIN_LISTESI` degeri.
+                             * @enum {string}
+                             */
+                            mod: "kapali" | "zorunlu";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Giriş izin listesine numara ekle
+         * @description Numara E.164’e normalleştirilir. Zaten listedeyse `409`. `GIRIS_IZIN_LISTESI=zorunlu` değilse liste etkisizdir (kayıt yine de tutulur).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        not?: string;
+                        telefon: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            created_at: string;
+                            /** Format: uuid */
+                            id: string;
+                            not: string | null;
+                            telefon_maskeli: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/giris-izinleri/{izin_id}/sil": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Giriş izin listesinden numara sil
+         * @description Yeni OTP isteği/doğrulaması artık reddedilir; açık oturumlar bu uçla sonlandırılmaz. Ortam tohumundaki numaralar buradan silinemez.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    izin_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {boolean} */
+                            silindi: true;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/platform/ikinci-adim/dogrula": {
         parameters: {
             query?: never;
