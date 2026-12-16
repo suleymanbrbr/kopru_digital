@@ -76,8 +76,8 @@ export function KurumListesi({ oturum }: { oturum: Oturum }) {
             baslik={t('kurumSec.bos')}
             aciklama={t('kurumSec.bosAciklama')}
           >
-            <Link href="/sinif-kodu" className={dugmeStili()}>
-              {t('hesap.sinifKodu.katilLink')}
+            <Link href="/kurum-olustur" className={dugmeStili()}>
+              {t('hesap.kurumOlustur.link')}
             </Link>
           </BosDurum>
         </div>
@@ -125,6 +125,16 @@ export function KurumListesi({ oturum }: { oturum: Oturum }) {
       )}
 
       <div className="mt-6">
+        <Link
+          href="/kurum-olustur"
+          className="inline-flex min-h-11 items-center rounded-orta text-sm font-medium text-birincil hover:underline"
+        >
+          {t('hesap.kurumOlustur.link')}
+        </Link>
+        <p className="text-sm text-metin-ikincil">{t('hesap.kurumOlustur.linkAciklama')}</p>
+      </div>
+
+      <div className="mt-4">
         <Link
           href="/sinif-kodu"
           className="inline-flex min-h-11 items-center rounded-orta text-sm font-medium text-birincil hover:underline"

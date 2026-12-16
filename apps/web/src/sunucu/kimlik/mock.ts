@@ -1,5 +1,6 @@
 import { MODUL_KODLARI, type ModulKodu } from '@kopru/contracts';
 
+import { mockYeniKurumBul, YENI_KURUM_KIMLIGI } from '../yeni-kurum-mock';
 import { KimlikHatasi, type KimlikAdaptoru, type OturumSecimi, type OturumSonucu } from './arayuz';
 
 import type { KurumBaglami, Oturum, RizaMetni, Uyelik } from '@/oturum/tipler';
@@ -57,6 +58,14 @@ const kurumlar: Record<string, { uyelik: Uyelik; moduller: ModulKodu[] }> = {
 
 const uyelikler = Object.values(kurumlar).map((k) => k.uyelik);
 
+/**
+ * `+905559` ile baslayan telefonlar kurumsuz yeni kullanicidir (onboarding denemesi): hicbir kurumda
+ * uyelikleri yoktur, kurumu kendileri olusturur. Diger telefonlar dort deneme kurumunu gorur.
+ */
+const YENI_KULLANICI_ONEKI = '+905559';
+const yeniKullaniciMi = (telefon: string | null) =>
+  telefon?.startsWith(YENI_KULLANICI_ONEKI) === true;
+
 const kullanici = { id: 'kullanici-demo', ad: 'Elif Yılmaz', telefon: '+905321234567' };
 
 /** Mock oturum belirteci: opak gorunur ama imzasizdir; yalnizca deneme ortami icindir. */
@@ -65,6 +74,10 @@ interface BelirtecIcerigi {
   r: string | null;
   /** Etkin uyelik kimligi. */
   a: string | null;
+  /** Giris telefonu (yeni kullanici ayrimi icin). */
+  t: string | null;
+  /** Bu oturumda olusturulan kurumlarin uyelikleri (mock kurum olusturma). */
+  x: Uyelik[];
 }
 
 function belirtecYaz(icerik: BelirtecIcerigi): string {
@@ -77,7 +90,12 @@ function belirtecOku(belirtec: string): BelirtecIcerigi {
     const cozulen = JSON.parse(
       Buffer.from(belirtec.slice(5), 'base64url').toString('utf8'),
     ) as Partial<BelirtecIcerigi>;
-    return { r: cozulen.r ?? null, a: cozulen.a ?? null };
+    return {
+      r: cozulen.r ?? null,
+      a: cozulen.a ?? null,
+      t: cozulen.t ?? null,
+      x: Array.isArray(cozulen.x) ? cozulen.x : [],
+    };
   } catch {
     throw new KimlikHatasi(401, 'yetkisiz', 'Oturum geçersiz.');
   }
@@ -121,12 +139,20 @@ const rizaMetni: RizaMetni = {
   ],
 };
 
+/** Belirtecin gorebildigi uyelikler: temel deneme kurumlari (yeni kullanicida yok) + olusturulanlar. */
+const gorunenUyelikler = (icerik: BelirtecIcerigi): Uyelik[] => [
+  ...(yeniKullaniciMi(icerik.t) ? [] : uyelikler),
+  ...icerik.x,
+];
+
 function oturumKur(icerik: BelirtecIcerigi): Oturum {
   return {
     erisimBelirteci: `mock-erisim.${Math.random().toString(36).slice(2, 10)}`,
     bitisAt: new Date(Date.now() + 15 * 60_000).toISOString(),
-    kullanici,
-    uyelikler,
+    kullanici: yeniKullaniciMi(icerik.t)
+      ? { ...kullanici, ad: '', telefon: icerik.t ?? '' }
+      : kullanici,
+    uyelikler: gorunenUyelikler(icerik),
     aktifUyelikId: icerik.a,
     rizaGerekli: icerik.r !== MOCK_RIZA_SURUMU,
   };
@@ -154,11 +180,13 @@ export function mockKimlik(): KimlikAdaptoru {
       return Promise.resolve({ yenidenSn: 30 });
     },
 
-    kodDogrula(_telefon, kod) {
+    kodDogrula(telefon, kod) {
       if (kod !== MOCK_KOD) {
         return Promise.reject(new KimlikHatasi(400, 'otp_gecersiz', 'Kod hatalı.'));
       }
-      return Promise.resolve({ oturumBelirteci: belirtecYaz({ r: null, a: null }) });
+      return Promise.resolve({
+        oturumBelirteci: belirtecYaz({ r: null, a: null, t: telefon, x: [] }),
+      });
     },
 
     oturumAl(oturumBelirteci, secim?: OturumSecimi): Promise<OturumSonucu> {
@@ -198,11 +226,30 @@ export function mockKimlik(): KimlikAdaptoru {
 }
 
 function oturumAlSenkron(oturumBelirteci: string, secim?: OturumSecimi): OturumSonucu {
-  const icerik = belirtecOku(oturumBelirteci);
+  let icerik = belirtecOku(oturumBelirteci);
+  // Kurum olusturma (hesap mock'u) sonrasi yeni uyelik ilk kez secilirken belirtece alinir.
+  const yeniKayit = secim?.uyelikId ? mockYeniKurumBul(secim.uyelikId) : undefined;
+  if (yeniKayit && !icerik.x.some((u) => u.id === yeniKayit.uyelikId)) {
+    icerik = {
+      ...icerik,
+      x: [
+        ...icerik.x,
+        {
+          id: yeniKayit.uyelikId,
+          kurumId: YENI_KURUM_KIMLIGI,
+          kurumAd: yeniKayit.kurumAd,
+          rol: 'sahip',
+          kurumTur: yeniKayit.kurumTur,
+          vurguRengi: null,
+        },
+      ],
+    };
+  }
+  const gorunen = gorunenUyelikler(icerik);
   const secilen = secim?.uyelikId
-    ? uyelikler.find((u) => u.id === secim.uyelikId)
+    ? gorunen.find((u) => u.id === secim.uyelikId)
     : secim?.kurumId
-      ? uyelikler.find((u) => u.kurumId === secim.kurumId)
+      ? gorunen.find((u) => u.kurumId === secim.kurumId)
       : undefined;
   if ((secim?.uyelikId ?? secim?.kurumId) && !secilen) {
     throw new KimlikHatasi(403, 'yasak', 'Bu kurumda üyeliğin yok.');
@@ -210,6 +257,6 @@ function oturumAlSenkron(oturumBelirteci: string, secim?: OturumSecimi): OturumS
   const yeni: BelirtecIcerigi = secilen ? { ...icerik, a: secilen.id } : icerik;
   return {
     oturum: oturumKur(yeni),
-    ...(secilen ? { oturumBelirteci: belirtecYaz(yeni) } : {}),
+    ...(secilen || yeniKayit ? { oturumBelirteci: belirtecYaz(yeni) } : {}),
   };
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { mockYeniKurumKaydet } from '../yeni-kurum-mock';
 import { KimlikHatasi } from './arayuz';
 import { MOCK_KOD, MOCK_RIZA_SURUMU, mockKimlik } from './mock';
 
@@ -51,5 +52,26 @@ describe('mock kimlik adaptoru', () => {
     const baglam = await adaptor.kurumBaglami(oturumBelirteci, 'x', 'kurum-mavi');
     expect(baglam.moduller).not.toContain('finans');
     expect(baglam.moduller).toContain('odev');
+  });
+
+  it('+905559 telefonu kurumsuz yeni kullanicidir; olusturulan kurum uyelikle oturuma girer', async () => {
+    const { oturumBelirteci } = await adaptor.kodDogrula('+905559001234', MOCK_KOD);
+    const ilk = await adaptor.oturumAl(oturumBelirteci);
+    expect(ilk.oturum.uyelikler).toEqual([]);
+    expect(ilk.oturum.kullanici.ad).toBe('');
+
+    mockYeniKurumKaydet({
+      uyelikId: 'uyelik-yeni-test',
+      kurumAd: 'Ayşe Hoca',
+      kurumTur: 'bireysel',
+    });
+    const sonuc = await adaptor.oturumAl(oturumBelirteci, { uyelikId: 'uyelik-yeni-test' });
+    expect(sonuc.oturum.aktifUyelikId).toBe('uyelik-yeni-test');
+    expect(sonuc.oturum.uyelikler).toMatchObject([
+      { kurumAd: 'Ayşe Hoca', rol: 'sahip', kurumTur: 'bireysel' },
+    ]);
+    // Belirtec donusur ve sonraki yenilemede uyelik korunur.
+    const sonraki = await adaptor.oturumAl(sonuc.oturumBelirteci ?? '');
+    expect(sonraki.oturum.uyelikler).toHaveLength(1);
   });
 });

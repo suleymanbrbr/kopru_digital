@@ -79,6 +79,7 @@ describe('izinli yollar', () => {
     expect(hesapYolIzinliMi(['bransler'], 'GET')).toBe(true);
     expect(hesapYolIzinliMi(['ben'], 'PATCH')).toBe(true);
     expect(hesapYolIzinliMi(['ben', 'baska'], 'PATCH')).toBe(false);
+    expect(hesapYolIzinliMi(['kurumlar'], 'POST')).toBe(true);
     expect(hesapYolIzinliMi(['kurumlar', K], 'GET')).toBe(true);
     expect(hesapYolIzinliMi(['kurumlar', K], 'PATCH')).toBe(false);
     expect(hesapYolIzinliMi(['kurumlar', K, 'gruplar'], 'POST')).toBe(true);

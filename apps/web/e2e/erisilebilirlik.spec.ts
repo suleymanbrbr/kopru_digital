@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 
-import { girisYap, test } from './yardimcilar';
+import { girisYap, test, yeniKullaniciGirisi } from './yardimcilar';
 
 async function ihlaller(page: Page) {
   // Sayfa gecisinde <title> ayrica akar; tarama basliktan once calisirsa document-title yanlis alarm verir.
@@ -19,6 +19,22 @@ for (const tema of ['light', 'dark'] as const) {
     test('giris ekrani', async ({ page }) => {
       await page.goto('/giris');
       await expect(page.getByRole('heading', { name: 'Hoş geldin' })).toBeVisible();
+      expect(await ihlaller(page)).toEqual([]);
+    });
+
+    test('kurum secimi (bos) ve kurum olusturma', async ({ page }) => {
+      await yeniKullaniciGirisi(page);
+      await expect(
+        page.getByRole('heading', { name: 'Hangi kurumla devam edelim?' }),
+      ).toBeVisible();
+      expect(await ihlaller(page)).toEqual([]);
+
+      await page.getByRole('link', { name: 'Kendi kurumunu oluştur' }).first().click();
+      await expect(page.getByRole('heading', { name: 'Kurumunu kur', level: 1 })).toBeVisible();
+      expect(await ihlaller(page)).toEqual([]);
+      // Dogrulama hatalari da erisilebilir olmali.
+      await page.getByRole('button', { name: 'Kurumu oluştur' }).click();
+      await expect(page.getByText('Nasıl çalıştığını seç.')).toBeVisible();
       expect(await ihlaller(page)).toEqual([]);
     });
 
