@@ -3567,6 +3567,7 @@ export interface paths {
                                 soru_aylik_ogrenci: number;
                             };
                             ucretsiz: boolean;
+                            web_odeme_acik: boolean;
                             yazma_kilitli: boolean;
                         };
                     };

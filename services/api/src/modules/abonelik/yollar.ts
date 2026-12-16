@@ -150,6 +150,7 @@ export const abonelikYollari: ServicePlugin = (app) => {
             ogrenci: { mevcut: sayilar.ogrenci, ust_sinir: sinirOlarak(limitler.max_ogrenci) },
             ogretmen: { mevcut: sayilar.ogretmen, ust_sinir: sinirOlarak(limitler.max_ogretmen) },
           },
+          web_odeme_acik: app.hasDecorator('abonelikOdeme') && app.abonelikOdeme.iyzico !== null,
         };
       });
     },

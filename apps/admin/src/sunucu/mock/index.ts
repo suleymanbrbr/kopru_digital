@@ -104,6 +104,11 @@ function telefonMaske(t: string): string {
   const s = t.replace(/\D/g, '');
   return `+${s.slice(0, 2)} ${s.slice(2, 5)} *** ** ${s.slice(-2)}`;
 }
+/** Giris izinleri: api ile ayni bicim, son dort hane gorunur (`+90 5** *** 12 34`). */
+function girisIzniMaske(t: string): string {
+  const s = t.replace(/\D/g, '');
+  return `+${s.slice(0, 2)} ${s.slice(2, 3)}** *** ${s.slice(-4, -2)} ${s.slice(-2)}`;
+}
 function epostaMaske(e: string): string {
   const [a = '', b = ''] = e.split('@');
   return `${a.slice(0, 1)}***@${b}`;
@@ -526,7 +531,7 @@ export function mockPlatform(istek: MockPlatformIstek): MockYanit {
       created_at: string;
     }) => ({
       id: i.id,
-      telefon_maskeli: telefonMaske(i.telefon),
+      telefon_maskeli: girisIzniMaske(i.telefon),
       not: i.not,
       created_at: i.created_at,
     });

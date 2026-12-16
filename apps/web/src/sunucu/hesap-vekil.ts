@@ -9,6 +9,8 @@ import { servisVekili, yolIzinliMi as ortakYolIzinliMi, type VekilTanimi } from 
  * Kurum bilgisi (saat dilimi, ayarlar) yalniz okunabilir; kurum guncellemesi bu gecitten gecmez.
  */
 export const HESAP_IZINLI_YOLLAR: readonly RegExp[] = [
+  // Kurum olusturma (onboarding): `POST /kurumlar`
+  /^kurumlar$/,
   /^kurumlar\/[^/]+\/(gruplar|kademeler|davetler|uyelikler|atamalar)(\/|$)/,
   // Duyuru ek dosyalarinin okuma adresleri (yetki bildirim servisinden sorulur)
   /^kurumlar\/[^/]+\/duyurular\/[^/]+\/ek-adresleri$/,

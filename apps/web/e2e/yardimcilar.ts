@@ -38,6 +38,24 @@ export async function girisYap(page: Page, kurumAdi: string, opsiyon: { kvkkOnay
 }
 
 /**
+ * Kurumsuz yeni kullanici (mock: `+905559` ile baslayan telefonlar): telefon -> OTP -> KVKK -> kurum secimi
+ * (bos durum). Her cagri farkli bir telefon kullanir.
+ */
+export async function yeniKullaniciGirisi(page: Page) {
+  const son = String(Math.floor(Math.random() * 1_000_000)).padStart(6, '0');
+  await page.goto('/giris');
+  await page
+    .getByLabel('Telefon numaran')
+    .fill(`555 9${son.slice(0, 2)} ${son.slice(2, 4)} ${son.slice(4)}`);
+  await page.getByRole('button', { name: 'Kod gönder' }).click();
+  await page.getByLabel('SMS ile gelen 6 haneli kodu gir').fill('123456');
+  await expect(page).toHaveURL(/\/kvkk$/);
+  await page.getByRole('checkbox', { name: /Aydınlatma metnini okudum/ }).click();
+  await page.getByRole('button', { name: 'Kabul et ve devam et' }).click();
+  await expect(page).toHaveURL(/\/kurum-sec$/);
+}
+
+/**
  * Abonelik mock senaryosu (`mock_senaryo` cerezi): teste ozel anahtar kullanilir, paralel testler ve
  * masaustu/mobil projeleri birbirinin durumunu bozmaz. Giristen once cagrilir.
  */

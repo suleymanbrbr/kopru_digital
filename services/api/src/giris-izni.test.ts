@@ -274,6 +274,10 @@ describe.skipIf(dbYok())('giriş izin listesi ve demo giriş kodu', () => {
       const kayit = ekle.json<{ id: string; telefon_maskeli: string; not: string | null }>();
       expect(kayit.not).toBe('Ahmet hoca');
       expect(kayit.telefon_maskeli).toContain('***');
+      // Kayitlar ayirt edilebilsin: son dort hane gorunur (`+90 5** *** 12 34`).
+      expect(kayit.telefon_maskeli).toBe(
+        `+90 ${telefon[3] ?? ''}** *** ${telefon.slice(-4, -2)} ${telefon.slice(-2)}`,
+      );
       expect(JSON.stringify(kayit)).not.toContain(telefon.slice(3));
       expect(
         (await cagri('POST', '/platform/giris-izinleri', yonetici.token, { telefon })).statusCode,

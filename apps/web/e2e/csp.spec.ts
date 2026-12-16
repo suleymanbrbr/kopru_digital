@@ -31,7 +31,7 @@ test('nonce tabanli CSP: giris ve ana sayfalarda ihlal yok, yanit basligi nonce 
 
   await girisYap(page, 'Atlas Etüt Merkezi');
   await page.waitForLoadState('networkidle');
-  for (const yol of ['/kurum-sec', '/sinif-kodu', '/abonelik']) {
+  for (const yol of ['/kurum-sec', '/sinif-kodu', '/kurum-olustur', '/abonelik']) {
     await page.goto(yol);
     await page.waitForLoadState('networkidle');
   }

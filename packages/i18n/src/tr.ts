@@ -773,7 +773,7 @@ export const tr = {
     aciliyor: 'Açılıyor…',
     bos: 'Henüz hiçbir kurumda üyeliğin yok',
     bosAciklama:
-      'Kurumun seni davet ettiğinde burada görünür. Davet beklediğini düşünüyorsan kurum yöneticinle konuş.',
+      'Öğretmen ya da kurum yöneticisiysen kendi kurumunu kurabilirsin. Öğrenciysen öğretmeninin verdiği sınıf koduyla katıl ya da davet bağlantısına dokun.',
     erisimYok: 'Bu kuruma erişimin yok',
     erisimYokAciklama: 'Bu bağlantıdaki kurumda üyeliğin görünmüyor. Kurum listesinden birini seç.',
     kurumListesi: 'Kurum listesine dön',
@@ -1091,6 +1091,10 @@ export const tr = {
       yaklasti: 'Sınıra yaklaştın',
       ilerleme: '{ad} kullanımı: {mevcut} / {sinir}',
     },
+    odemeKapali: {
+      baslik: 'Ücretsiz deneme dönemi',
+      aciklama: 'Şu an ücretsiz deneme dönemindesin; ödeme alınmıyor.',
+    },
     plan: {
       baslik: 'Planlar',
       aciklama: 'Fiyatlar KDV hariçtir; ödemede %{kdv} KDV eklenir.',
@@ -1253,7 +1257,8 @@ export const tr = {
     abonelik_zaten_aktif:
       'Aboneliğin zaten aktif. Plan değiştirmek için plan değiştirme seçeneğini kullan.',
     fatura_bilgisi_gerekli: 'Ödeme başlatmak için önce fatura bilgilerini gir.',
-    odeme_kanali_kapali: 'Web ödemesi şu anda kullanılamıyor. Biraz sonra tekrar dene.',
+    odeme_kanali_kapali:
+      'Şu an ödeme alınmıyor; ücretsiz deneme döneminde kullanabilirsin. Ödeme gerekmiyor.',
     ag: 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.',
     bulunamadi: 'Aradığın kayıt bulunamadı. Silinmiş ya da erişim yetkin kalkmış olabilir.',
     davet_gecersiz: 'Bu davet geçersiz, süresi dolmuş ya da kullanılmış.',
@@ -1695,6 +1700,39 @@ export const tr = {
       kurumlaraDon: 'Kurum listesine dön',
       katilLink: 'Sınıf koduyla katıl',
       katilAciklama: 'Öğretmeninin verdiği kodu varsa kurumuna buradan katılabilirsin.',
+    },
+    kurumOlustur: {
+      link: 'Kendi kurumunu oluştur',
+      linkAciklama: 'Öğretmen ya da kurum yöneticisiysen kendi çalışma alanını birkaç adımda kur.',
+      baslik: 'Kurumunu kur',
+      aciklama: 'Üç kısa soru. Hepsini sonradan değiştirebilirsin; kurum son adımda oluşur.',
+      kurumlaraDon: 'Geri dön',
+      turBaslik: 'Nasıl çalışıyorsun?',
+      turBirebir: 'Birebir ders veriyorum',
+      turBirebirAciklama: 'Öğrencilerle tek tek çalışırım.',
+      turGrup: 'Grup dersleri veriyorum',
+      turGrupAciklama: 'Küçük gruplarla ya da sınıflarla çalışırım.',
+      turKocluk: 'Koçluk yapıyorum',
+      turKoclukAciklama: 'Öğrencilerin çalışma planını ve takibini yürütürüm.',
+      turKurum: 'Kurum ya da dershane yönetiyorum',
+      turKurumAciklama: 'Birden çok öğretmen, sınıf ve kademe için.',
+      gorunenAd: 'Adın',
+      gorunenAdYardim: 'Öğrencilerin ve öğretmenlerin seni bu adla görür.',
+      kurumAdi: 'Kurum adı',
+      kurumAdiYardim:
+        'Öğrencilerin göreceği ad. Logoyu ve rengi sonra kurum ayarlarından ekleyebilirsin.',
+      kurumAdiYer: 'Örn. Ayşe Hoca – Özel Ders',
+      oneriBirebir: '{ad} – Özel Ders',
+      oneriGrup: '{ad} – Grup Dersleri',
+      oneriKocluk: '{ad} – Koçluk',
+      olustur: 'Kurumu oluştur',
+      olusturuluyor: 'Oluşturuluyor…',
+      turHata: 'Nasıl çalıştığını seç.',
+      gorunenAdHata: 'Adını yaz.',
+      kurumAdiHata: 'Kurum adını yaz.',
+      kurumAdiUzun: 'Kurum adı en fazla 200 karakter olabilir.',
+      adUzun: 'Ad en fazla 200 karakter olabilir.',
+      acilamadi: 'Kurumun oluşturuldu ama açılamadı. Kurum listesinden devam edebilirsin.',
     },
     davetKabul: {
       baslik: 'Kuruma davet edildin',
@@ -3487,6 +3525,8 @@ export const tr = {
       adGerekli: 'Kitap adını yaz.',
       yayinevi: 'Yayınevi (isteğe bağlı)',
       ders: 'Ders',
+      dersYok:
+        'Bu kurumda henüz seçilebilecek ders yok. Önce bir sınıfa ya da gruba öğretmen ata ve bir ders (branş) seç: Gruplar > grubu aç > Öğretmen ata. Atanan dersler burada görünür.',
       testler: 'Testler',
       testlerYardim:
         'Her satıra bir test: "ad, soru sayısı". Örn. Test 1, 20. Sonradan da ekleyebilirsin.',

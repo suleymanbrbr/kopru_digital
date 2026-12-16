@@ -1146,6 +1146,49 @@ function ownGorunum(kurumId: string, k: KurumDurumu, i: Kayit): Kayit {
   };
 }
 
+/**
+ * Kurum olusturma (onboarding). Mock kurum kimlikleri sabit oldugu icin yeni kurum, `kurum-kuzey`in
+ * deneme verisini yeni adla kullanir; kimlik mock'u (`kimlik/mock.ts`) yeni uyeligi `mockYeniKurumKaydet`
+ * ile oturuma ekler.
+ */
+function kurumOlustur(govde: unknown): Yanit {
+  const g = govdeNesnesi(govde);
+  const ad = typeof g.ad === 'string' ? g.ad.trim() : '';
+  if (ad.length === 0 || ad.length > 200) return dogrulama('Kurum adı geçersiz.');
+  if (g.tur !== 'bireysel' && g.tur !== 'ekip' && g.tur !== 'kurum') {
+    return dogrulama('Kurum türü geçersiz.');
+  }
+  const uyelikId = `uyelik-yeni-${rastgele(10, 'abcdefghjkmnpqrstuvwxyz23456789')}`;
+  mockYeniKurumKaydet({ uyelikId, kurumAd: ad, kurumTur: g.tur });
+  return {
+    durum: 201,
+    govde: {
+      kurum: {
+        id: YENI_KURUM_KIMLIGI,
+        ad,
+        tur: g.tur,
+        kisa_ad: null,
+        saat_dilimi: typeof g.saat_dilimi === 'string' ? g.saat_dilimi : 'Europe/Istanbul',
+        durum: 'aktif',
+        ayarlar: {},
+        surum: 1,
+        created_at: simdi(),
+      },
+      uyelikler: [
+        {
+          uyelik_id: uyelikId,
+          kurum_id: YENI_KURUM_KIMLIGI,
+          kurum_ad: ad,
+          kurum_tur: g.tur,
+          rol: 'sahip',
+          durum: 'aktif',
+          sube_id: null,
+        },
+      ],
+    },
+  };
+}
+
 export function hesapMock(istek: Istek): Yanit {
   const parcalar = istek.yol.split('/');
   // Abonelik senaryosu `limit-dolu`: yeni ogrenci daveti 402 `plan_limiti` doner.
@@ -1160,6 +1203,7 @@ export function hesapMock(istek: Istek): Yanit {
     const doldu = mockOgrenciLimitiDolu(istek.senaryo);
     if (doldu) return hata(402, 'plan_limiti', 'Kurumun öğrenci sınırı doldu.', doldu);
   }
+  if (istek.yontem === 'POST' && istek.yol === 'kurumlar') return kurumOlustur(istek.govde);
   if (parcalar[0] === 'kurumlar' && parcalar[1]) {
     if (!(parcalar[1] in KURUM_ADLARI)) return bulunamadi();
     return kurumdaIsle(parcalar[1], parcalar.slice(2), istek);
@@ -1169,4 +1213,5 @@ export function hesapMock(istek: Istek): Yanit {
 import { mockOgrenciLimitiDolu } from './abonelik-mock';
 import { duyuruEkDeposu } from './duyuru-ek-mock';
 import { mockSimdi } from './mock-zaman';
+import { mockYeniKurumKaydet, YENI_KURUM_KIMLIGI } from './yeni-kurum-mock';
 import { YOGUN_OGRENCI_SAYISI, yogunDepoOnegi, yogunMu } from './yogun-senaryo';
