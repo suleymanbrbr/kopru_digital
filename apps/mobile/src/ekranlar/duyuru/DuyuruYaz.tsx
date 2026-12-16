@@ -6,7 +6,7 @@ import {
 } from '@kopru/contracts';
 import { t } from '@kopru/i18n';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Alert, TextInput, View } from 'react-native';
 
 import type { Duyuru, DuyuruAliciRol, DuyuruOlustur } from '../../api/bildirimTipleri';
@@ -72,7 +72,14 @@ function Form({
   const [roller, setRoller] = useState<DuyuruAliciRol[]>(ilk?.hedef_roller ?? ['ogrenci']);
   const [sabit, setSabit] = useState(ilk?.sabit ?? false);
   const [push, setPush] = useState(ilk?.push_gonderildi ?? true);
-  const [hata, setHata] = useState<string | null>(null);
+  // Hata, yazildigi andaki alanlara baglidir: alanlar degisince eskimis sayilir (onay penceresinin
+  // arkasinda ya da duzeltilmis alanlarin altinda eski uyari kalmasin).
+  const alanAnahtari = JSON.stringify([baslik, govde, hedef, roller]);
+  const [hataKaydi, setHataKaydi] = useState<{ mesaj: string; anahtar: string } | null>(null);
+  const hata = hataKaydi?.anahtar === alanAnahtari ? hataKaydi.mesaj : null;
+  function setHata(mesaj: string | null) {
+    setHataKaydi(mesaj === null ? null : { mesaj, anahtar: alanAnahtari });
+  }
   const [mevcutEkler, setMevcutEkler] = useState<DuyuruEk[]>(ilkEkler);
   const ekDepo = useEkSecimi('duyuru_eki', mevcutEkler.length, DUYURU_EK_EN_FAZLA);
 
@@ -107,10 +114,6 @@ function Form({
   const modulKapali = aliciSorgusu.data?.modul_acik === false;
   const kayitta = islem.taslak.isPending || islem.guncelle.isPending || islem.yayinla.isPending;
   const ekBekliyor = ekDepo.yukleniyor;
-  // Alanlar degisince onceki dogrulama hatasi eskimistir; eski kalirsa onay penceresinin arkasinda da gorunur.
-  useEffect(() => {
-    setHata(null);
-  }, [baslik, govde, hedef, roller]);
   const gecerli =
     baslik.trim() !== '' && govde.trim() !== '' && hedef !== null && roller.length > 0;
 
