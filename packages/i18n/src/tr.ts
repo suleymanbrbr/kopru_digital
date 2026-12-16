@@ -5576,6 +5576,9 @@ export const tr = {
       bekleyenGonderiliyor: 'Bekleyen değişiklikler gönderiliyor…',
       hataBaslik: 'Yüklenemedi',
       bosBaslik: 'Henüz bir şey yok',
+      bulunamadiBaslik: 'Bulunamadı',
+      bulunamadiAciklama: 'Aradığın sayfa ya da bağlantı artık yok ya da geçersiz.',
+      anaSayfaya: 'Ana sayfaya dön',
     },
     hata: {
       yetkisiz: 'Oturumun sona erdi. Lütfen tekrar giriş yap.',
@@ -6479,6 +6482,7 @@ export const tr = {
       },
       kural: {
         yoklama_geldi: 'Derse katıldın',
+        gunluk_soru: 'Günlük soru kaydı',
         odev_teslim: 'Ödev teslimi',
         odev_onay: 'Ödev onaylandı',
         plan_gorevi_tamam: 'Plan görevi tamam',
