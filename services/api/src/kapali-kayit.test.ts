@@ -289,11 +289,12 @@ describe.skipIf(dbYok())('kapalı kayıt modeli', () => {
     it('(c) bekleyen davet: süresi dolmuş, iptal ya da kullanılmış davet izin vermez; telefonsuz eski davet kimseye izin vermez', async () => {
       const sahip = await kurumAc({ ad: 'Davet İzni', tur: 'kurum', telefon: rastgeleTelefon() });
       const kurumId = sahip.json<KurumYaniti>().kurum.id;
-      const sahipTel = (
-        await sistem<{ t: string }[]>`
+      const sahipTel =
+        (
+          await sistem<{ t: string }[]>`
         select k.telefon_e164 t from hesap.uyelikler u join hesap.kullanicilar k on k.id = u.kullanici_id
         where u.kurum_id = ${kurumId}`
-      )[0]?.t as string;
+        )[0]?.t ?? '';
       const sg = await kapaliGiris(sahipTel);
       const sahipToken = (await tokenAl(kapali, sg.oturum, { kurum_id: kurumId })).accessToken;
       const davetEt = (telefon: string) =>
@@ -463,9 +464,10 @@ describe.skipIf(dbYok())('kapalı kayıt modeli', () => {
       sahipTel = rastgeleTelefon();
       const r = await kurumAc({ ad: 'Üye Yönetimi', tur: 'kurum', telefon: sahipTel });
       kurumId = r.json<KurumYaniti>().kurum.id;
-      sahipUyelikId = (
-        await sistem<{ id: string }[]>`select id from hesap.uyelikler where kurum_id = ${kurumId}`
-      )[0]?.id as string;
+      sahipUyelikId =
+        (
+          await sistem<{ id: string }[]>`select id from hesap.uyelikler where kurum_id = ${kurumId}`
+        )[0]?.id ?? '';
     });
 
     it('yetki: destek 403, kimliksiz 401', async () => {
