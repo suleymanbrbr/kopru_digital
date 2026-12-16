@@ -15,6 +15,20 @@ import { hesapIstek } from '@/lib/hesap-istek';
 
 const TURLER = ['sinif', 'grup', 'etut', 'birebir'] as const;
 
+export interface KademeSecenegi {
+  id: string;
+  ad: string;
+}
+
+/**
+ * Formun sinif ekranindaki kullanimi (geriye uyumlu, ikisi de istege bagli): `sabitTur` turu kilitler
+ * ve metinleri o tura uyarlar; `kademeler` verilirse "Kademe" alani cikar.
+ */
+export interface GrupFormuSecenekleri {
+  sabitTur?: (typeof TURLER)[number];
+  kademeler?: readonly KademeSecenegi[];
+}
+
 /**
  * Grup olustur / duzenle penceresi. `grup` doluysa duzenleme (tur degismez). Pencere kapaninca
  * icerik kaldirilir, bu yuzden her acilista alanlar yeniden kurulur.
@@ -25,20 +39,36 @@ export function GrupFormu({
   kurumId,
   grup,
   bitti,
+  sabitTur,
+  kademeler,
 }: {
   acik: boolean;
   degisti: (acik: boolean) => void;
   kurumId: string;
   grup: GrupTipi | null;
   bitti: (metin: string) => void;
-}) {
+} & GrupFormuSecenekleri) {
+  const sinifMi = sabitTur === 'sinif';
   return (
     <Pencere
       acik={acik}
       degisti={degisti}
-      baslik={grup ? t('hesap.gruplar.form.duzenleBaslik') : t('hesap.gruplar.form.olusturBaslik')}
+      baslik={
+        grup
+          ? t('hesap.gruplar.form.duzenleBaslik')
+          : sinifMi
+            ? t('siniflar.form.olusturBaslik')
+            : t('hesap.gruplar.form.olusturBaslik')
+      }
     >
-      <GrupFormIcerigi degisti={degisti} kurumId={kurumId} grup={grup} bitti={bitti} />
+      <GrupFormIcerigi
+        degisti={degisti}
+        kurumId={kurumId}
+        grup={grup}
+        bitti={bitti}
+        {...(sabitTur ? { sabitTur } : {})}
+        {...(kademeler ? { kademeler } : {})}
+      />
     </Pencere>
   );
 }
@@ -48,18 +78,22 @@ function GrupFormIcerigi({
   kurumId,
   grup,
   bitti,
+  sabitTur,
+  kademeler,
 }: {
   degisti: (acik: boolean) => void;
   kurumId: string;
   grup: GrupTipi | null;
   bitti: (metin: string) => void;
-}) {
+} & GrupFormuSecenekleri) {
+  const sinifMi = sabitTur === 'sinif';
   const qc = useQueryClient();
   const kimlik = useId();
   const [ad, setAd] = useState(grup?.ad ?? '');
   const [tur, setTur] = useState<(typeof TURLER)[number]>(
-    TURLER.find((x) => x === grup?.tur) ?? 'sinif',
+    TURLER.find((x) => x === grup?.tur) ?? sabitTur ?? 'sinif',
   );
+  const [kademeId, setKademeId] = useState(grup?.kademe_id ?? '');
   const [kapasite, setKapasite] = useState(grup?.kapasite != null ? String(grup.kapasite) : '');
   const [hata, setHata] = useState<{ ad?: string; kapasite?: string; genel?: string }>({});
 
@@ -72,7 +106,11 @@ function GrupFormIcerigi({
       void qc.invalidateQueries({ queryKey: ['hesap', kurumId, 'gruplar'] });
       degisti(false);
       bitti(
-        grup ? t('hesap.gruplar.guncellendi') : t('hesap.gruplar.olusturuldu', { ad: ad.trim() }),
+        grup
+          ? t('hesap.gruplar.guncellendi')
+          : sinifMi
+            ? t('siniflar.olusturuldu', { ad: ad.trim() })
+            : t('hesap.gruplar.olusturuldu', { ad: ad.trim() }),
       );
     },
     onError: (e) => {
@@ -96,12 +134,17 @@ function GrupFormIcerigi({
     if (Object.keys(yeni).length > 0) return;
 
     if (grup) {
-      kaydet.mutate({ ad: temizAd, kapasite: kap });
+      kaydet.mutate({
+        ad: temizAd,
+        kapasite: kap,
+        ...(kademeler ? { kademe_id: kademeId || null } : {}),
+      });
     } else {
       kaydet.mutate({
         tur,
         ad: temizAd,
         ...(tur === 'birebir' ? { kapasite: 1 } : kap !== null ? { kapasite: kap } : {}),
+        ...(kademeler && kademeId ? { kademe_id: kademeId } : {}),
       });
     }
   }
@@ -111,12 +154,14 @@ function GrupFormIcerigi({
       {hata.genel ? <Uyari>{hata.genel}</Uyari> : null}
 
       <div className="flex flex-col gap-1.5">
-        <Etiket htmlFor={`${kimlik}-ad`}>{t('hesap.gruplar.form.ad')}</Etiket>
+        <Etiket htmlFor={`${kimlik}-ad`}>
+          {sinifMi ? t('siniflar.form.ad') : t('hesap.gruplar.form.ad')}
+        </Etiket>
         <Girdi
           id={`${kimlik}-ad`}
           value={ad}
           maxLength={200}
-          placeholder={t('hesap.gruplar.form.adYer')}
+          placeholder={sinifMi ? t('siniflar.form.adYer') : t('hesap.gruplar.form.adYer')}
           aria-invalid={hata.ad ? true : undefined}
           aria-describedby={hata.ad ? `${kimlik}-ad-hata` : undefined}
           onChange={(e) => {
@@ -130,29 +175,51 @@ function GrupFormIcerigi({
         ) : null}
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Etiket htmlFor={`${kimlik}-tur`}>{t('hesap.gruplar.form.tur')}</Etiket>
-        <Secim
-          id={`${kimlik}-tur`}
-          value={tur}
-          disabled={grup !== null}
-          aria-describedby={grup ? `${kimlik}-tur-yardim` : undefined}
-          onChange={(e) => {
-            setTur(e.target.value as (typeof TURLER)[number]);
-          }}
-        >
-          {TURLER.map((k) => (
-            <option key={k} value={k}>
-              {t(`hesap.gruplar.tur.${k}`)}
-            </option>
-          ))}
-        </Secim>
-        {grup ? (
-          <p id={`${kimlik}-tur-yardim`} className="text-sm text-metin-ikincil">
-            {t('hesap.gruplar.form.turDegismez')}
-          </p>
-        ) : null}
-      </div>
+      {sabitTur ? null : (
+        <div className="flex flex-col gap-1.5">
+          <Etiket htmlFor={`${kimlik}-tur`}>{t('hesap.gruplar.form.tur')}</Etiket>
+          <Secim
+            id={`${kimlik}-tur`}
+            value={tur}
+            disabled={grup !== null}
+            aria-describedby={grup ? `${kimlik}-tur-yardim` : undefined}
+            onChange={(e) => {
+              setTur(e.target.value as (typeof TURLER)[number]);
+            }}
+          >
+            {TURLER.map((k) => (
+              <option key={k} value={k}>
+                {t(`hesap.gruplar.tur.${k}`)}
+              </option>
+            ))}
+          </Secim>
+          {grup ? (
+            <p id={`${kimlik}-tur-yardim`} className="text-sm text-metin-ikincil">
+              {t('hesap.gruplar.form.turDegismez')}
+            </p>
+          ) : null}
+        </div>
+      )}
+
+      {kademeler ? (
+        <div className="flex flex-col gap-1.5">
+          <Etiket htmlFor={`${kimlik}-kademe`}>{t('siniflar.form.kademe')}</Etiket>
+          <Secim
+            id={`${kimlik}-kademe`}
+            value={kademeId}
+            onChange={(e) => {
+              setKademeId(e.target.value);
+            }}
+          >
+            <option value="">{t('siniflar.form.kademeYok')}</option>
+            {kademeler.map((k) => (
+              <option key={k.id} value={k.id}>
+                {k.ad}
+              </option>
+            ))}
+          </Secim>
+        </div>
+      ) : null}
 
       {tur !== 'birebir' ? (
         <div className="flex flex-col gap-1.5">
@@ -197,7 +264,9 @@ function GrupFormIcerigi({
               : t('hesap.gruplar.form.olusturuluyor')
             : grup
               ? t('hesap.ortak.kaydet')
-              : t('hesap.gruplar.olustur')}
+              : sinifMi
+                ? t('siniflar.olustur')
+                : t('hesap.gruplar.olustur')}
         </Dugme>
       </div>
     </form>
