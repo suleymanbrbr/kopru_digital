@@ -41,6 +41,12 @@ describe('kurum secimi ekrani', () => {
     push.mockClear();
   });
 
+  it('hic uyelik yokken aciklama "birden fazla kurum" demez', () => {
+    render(<KurumListesi oturum={oturum([])} />);
+    expect(screen.getByText('Henüz hiçbir kurumda üyeliğin yok')).toBeInTheDocument();
+    expect(screen.queryByText(/birden fazla/i)).not.toBeInTheDocument();
+  });
+
   it('tek bireysel kurumda secim atlanir ve sahip uyeligiyle acilir', async () => {
     render(
       <KurumListesi
