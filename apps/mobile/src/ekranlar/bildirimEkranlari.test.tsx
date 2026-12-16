@@ -20,6 +20,7 @@ import {
   metinler,
   ortamKur,
   temizle,
+  testIDDokun,
   var_,
   type Ortam,
 } from './testYardimcisi';
@@ -231,6 +232,30 @@ describe('BildirimKutusu', () => {
     await bekle(30);
     expect(metinler(r)).not.toContain('Sorduğun soruya cevap geldi');
     expect(metinler(r)).toContain('Yeni ödev');
+  });
+
+  it('arsivle geri alinabilir: oge geri gelir, api cagrilmaz', async () => {
+    const o = await girisliOrtam();
+    const arsivle = jest.spyOn(o.adaptorler.bildirim, 'arsivle');
+    const r = await ac(o, <BildirimKutusu />);
+    await dokun(r, 'Sorun cevaplandı bildirimini arşivle');
+    expect(metinler(r)).toContain('Bildirim arşivlendi.');
+    await testIDDokun(r, 'arsiv-geri-al');
+    await bekle(30);
+    expect(metinler(r)).toContain('Sorduğun soruya cevap geldi');
+    expect(arsivle).not.toHaveBeenCalled();
+  });
+
+  it("arsivle ekrandan cikilinca api'ye gider", async () => {
+    const o = await girisliOrtam();
+    const arsivle = jest.spyOn(o.adaptorler.bildirim, 'arsivle');
+    const r = await ac(o, <BildirimKutusu />);
+    await dokun(r, 'Sorun cevaplandı bildirimini arşivle');
+    expect(arsivle).not.toHaveBeenCalled();
+    await act(async () => {
+      r.unmount();
+    });
+    expect(arsivle).toHaveBeenCalledTimes(1);
   });
 
   it('hata durumunda tekrar dene gosterir', async () => {

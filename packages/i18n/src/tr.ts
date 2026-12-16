@@ -5469,6 +5469,8 @@ export const tr = {
       tercihler: 'Tercihler',
       arsivle: 'Arşivle',
       arsivleEtiketi: '{baslik} bildirimini arşivle',
+      arsivlendi: 'Bildirim arşivlendi.',
+      geriAl: 'Geri al',
       okunmamis: 'Okunmamış',
       okundu: 'Okundu',
       dahaFazla: 'Daha fazla göster',
