@@ -89,3 +89,17 @@ export function HataDurumu({ mesaj, tekrar }: { mesaj: string; tekrar?: () => vo
     </View>
   );
 }
+
+/** Gecersiz yol / baglanti: "Bulunamadi" (genel hata degil). */
+export function BulunamadiDurumu() {
+  const { renkler } = useTema();
+  return (
+    <View className="items-center gap-3 px-4 py-6" accessibilityRole="alert">
+      <Ikon ad="alert-circle-outline" boyut={28} renk={renkler.metinIkincil} />
+      <Metin varyant="etiket">{t('mobil.durum.bulunamadiBaslik')}</Metin>
+      <Metin varyant="ikincil" className="text-center">
+        {t('mobil.durum.bulunamadiAciklama')}
+      </Metin>
+    </View>
+  );
+}
