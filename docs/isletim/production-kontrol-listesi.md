@@ -1,0 +1,73 @@
+# Production'a çıkış kontrol listesi
+
+Son güncelleme: 15 Aralık 2026 (PR #123–#130 sonrası). Bu liste `docs/urun/devir-notu.md` ve `docs/urun/plan.md` ile birlikte okunur.
+Kodun production'ı engelleyen açıkları kapatıldı. Kalanların çoğu dış hesaplara, sözleşmelere ve proje sahibinin kararlarına bağlı.
+
+İşaretler: ✅ tamam · ⏳ kod hazır, dış hesap ya da deneme bekliyor · ⛔ production'ı engelliyor · 🟡 lansman öncesi önerilir
+
+## 1. Production'ı engelleyenler
+
+Bunlar tamamlanmadan production **açılmaz**: üretim yapılandırma denetimi (`docs/isletim/dagitim.md` "Üretim yapılandırma denetimi") eksik ya da yer tutucu değerle açılışı reddeder. `config/deploy.production.yml`'de `URETIM_YER_TUTUCU_IZINLI` bilerek yoktur.
+
+| Durum | İş                                         | Sahibi                          | Not                                                                                                                                                                                                                                                                                                              |
+| ----- | ------------------------------------------ | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ⛔    | **SMS sağlayıcısı (Netgsm)**               | proje sahibi (hesap) + kod      | Giriş yalnız telefon OTP'si; SMS olmadan kimse giriş yapamaz. Kod tarafı **bilerek ertelendi** (proje sahibi kararı, 15 Aralık 2026): `bildirim`'de `POST /ic/sms` + Netgsm sağlayıcısı, `api`'nin `SmsGonderici`'sinin bu uca bağlanması (ADR 0001/0002: senkron iç çağrı). `SMS_SAGLAYICI` şu an yalnız `log`. |
+| ⛔    | **Barındırma sağlayıcısı** (Türkiye'de VM) | proje sahibi                    | Aday karşılaştırması `saglayici-karsilastirma.md`. Seçilince `STAGING_*` / production değişkenleri verilir.                                                                                                                                                                                                      |
+| ⛔    | **e-Arşiv entegratörü**                    | proje sahibi (seçim) + kod      | `EARSIV_SAGLAYICI` yalnız `log`; fatura PDF'i oluşmaz. Web fatura listesi ve PDF indirme ucu hazır (#128). Kalan: gerçek sağlayıcı + PDF'i medyaya yazacak servisler arası iç uç (medya `/ic/...`; bugün yok) + dosyanın "bağlandı" işaretlenmesi.                                                               |
+| ⛔    | **Push (Expo/EAS proje kimliği)**          | proje sahibi (hesap)            | `PUSH_SAGLAYICI=expo` için EAS proje kimliği gerekir. Gerçek cihazda push denenmedi.                                                                                                                                                                                                                             |
+| ⛔    | **E-posta (SMTP sağlayıcısı)**             | proje sahibi                    | `EPOSTA_SAGLAYICI=smtp` + gerçek `SMTP_HOST`. Production'da `log` kabul edilmez.                                                                                                                                                                                                                                 |
+| ⛔    | **KVKK metinleri**                         | KVKK avukatı                    | Aydınlatma metni yer tutucu; avukat metni yeni sürüm olarak yayınlanır. VERBİS kaydı. RevenueCat aydınlatma metnine ve envantere eklenmeli.                                                                                                                                                                      |
+| ⛔    | **KVKK silme kararları**                   | proje sahibi (avukatı bekliyor) | 30 gün soğuma, rıza kaydının saklanması, 18 yaş altı için veli onayı. `docs/schema/kvkk-silme.md`. Kod şu anki varsayılanlarla çalışıyor.                                                                                                                                                                        |
+| ⛔    | **Dış pentest**                            | proje sahibi (firma)            | İç denetim `guvenlik-denetimi.md`. Plan: genel beta ön koşulu.                                                                                                                                                                                                                                                   |
+
+## 2. Ödeme ve abonelik
+
+| Durum | İş                                                      | Not                                                                                                                                                  |
+| ----- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ⏳    | iyzico üye işyeri + sandbox doğrulaması                 | Protokol ayrıntıları `iyzico.ts: IYZICO_PROTOKOL`. Production'da `IYZICO_BASE_URL=https://api.iyzipay.com` (sandbox adresiyle gerçek kanal açılmaz). |
+| ⏳    | RevenueCat + App Store Connect / Google Play ürünleri   | `revenuecat.ts: REVENUECAT_PROTOKOL`. Ürün kodları admin `/planlar` ekranından girilir; girilene kadar mobilde planlar "Yakında".                    |
+| ⛔    | Plan fiyatları ve limitleri                             | Katalog yer tutucu. Onaylanınca yeni plan sürümü olarak girilir.                                                                                     |
+| 🟡    | Çift kanal ödemede eski aboneliğin otomatik iade/iptali | Bugün alarm logu + elle işlem.                                                                                                                       |
+
+## 3. Altyapı ve işletim
+
+| Durum | İş                                                                | Not                                                                                                                                                                                                                            |
+| ----- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ✅    | Üretim yapılandırma denetimi (fail-fast)                          | #129. Tüm servisler, worker'lar, web/admin başlatıcısı. Staging `sms,earsiv,push` yer tutucu iznine sahip; `/health` `yer_tutucu_saglayicilar` alanı ve `kopru_yer_tutucu_saglayici` metriği.                                  |
+| ✅    | Disk, WAL, replikasyon yuvası, yedek yaşı, exporter yok alarmları | #125. `node_exporter` + `postgres_exporter` staging accessory; `promtool` birim testleri.                                                                                                                                      |
+| ✅    | Fail-open token iptali alarmı                                     | Önceden vardı (`KopruIptalKontrolAtlandi*`); #125 promtool testi ekledi.                                                                                                                                                       |
+| ✅    | Çoklu kopya güvenliği                                             | #126. Sınıf kodu deneme sayacı Postgres'te; tarama sonuçları `coklu-kopya.md`.                                                                                                                                                 |
+| ⏳    | Staging kurulumu                                                  | Kamal yapılandırması hazır ve yerel Docker'da prova edildi. Gerçek sunucuda denenmedi: Let's Encrypt, `path_prefix`, pre-deploy hook, TLS/yük dengeleyici, exporter accessory'leri (`rslave`), toplayıcının hedefleri çekmesi. |
+| ⏳    | Alarmların Grafana/Alertmanager'a bağlanması                      | Kurallar hazır; bildirim kanalı (e-posta/telefon) seçilmeli. `KopruYedekYasli` yalnız pgBackRest olan production'a yüklenir.                                                                                                   |
+| ⏳    | Ağ ve güven ayarları                                              | `TRUST_PROXY`/`API_TRUST_PROXY` yalnız özel ağdaki proxy; `WEB_GUVENILEN_PROXY_SAYISI=1`; api'ye doğrudan genel erişim yok (ADR 0009). `PLATFORM_IP_IZINLI`, admin ayrı alt alan adı, `WEB_CSP_EK_KAYNAKLAR`'a S3 adresi.      |
+| ⏳    | Gerçek pgBackRest yedeği ve geri yükleme tatbikatı                | Betik ve tatbikat belgesi var; gerçek depoda denenmedi.                                                                                                                                                                        |
+| 🟡    | Paylaşımlı hız sınırlayıcı                                        | Fastify rate-limit kopya başına; güvenlik sınırları zaten DB'de. Gerekirse ADR ile.                                                                                                                                            |
+
+## 4. Mobil ve mağaza
+
+| Durum | İş                                                 | Not                                                                                                                                                                |
+| ----- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ⛔    | Apple Developer (D-U-N-S) ve Google Play hesapları | Şirket kuruluşu ön koşul.                                                                                                                                          |
+| ⛔    | İnceleme için demo hesap                           | Mağaza incelemesi OTP girişini geçebilmeli.                                                                                                                        |
+| ⏳    | Universal link / App Links                         | Kod hazır (`uygulama-baglantilari.md`); gerçek alan adı, Team ID, imza parmak izi ve cihazda doğrulama kaldı.                                                      |
+| ⏳    | Yeni native derleme                                | Yeni yerel modüller (tarih seçici, belge seçici, iOS belge tarayıcı, Android ML Kit #127) yeni dev build / EAS derlemesi ister.                                    |
+| ⏳    | Cihaz denemeleri                                   | Android'de sınıf kodu, operasyon ekranları, ML Kit tarayıcı; iOS/Android'de büyük yazı, ekran okuyucu, gerçek uçak modu, kapalı uygulamada derin bağlantı ve push. |
+| 🟡    | 13 yaş altı hedeflenirse çocuk politikaları        | Mağaza politikaları.                                                                                                                                               |
+
+## 5. İçerik ve ürün
+
+| Durum | İş                    | Not                                                                                         |
+| ----- | --------------------- | ------------------------------------------------------------------------------------------- |
+| ⛔    | Deneme net kuralları  | Yanlış katsayıları, soru dağılımları ve süreler ÖSYM/MEB kılavuzlarıyla doğrulanmalı.       |
+| ⛔    | Müfredat içeriği      | Taslak; branş öğretmeni kontrolünden sonra admin müfredat editöründen yayınlanır.           |
+| 🟡    | Marka ve karakter     | "Köprü" adı ve logo geçici; nihai karakter çizimi özgün siluetle (illüstratör, Faz 2 Rive). |
+| 🟡    | Koçluk süre hedefleri | 15 sn kayıt ve 30 sn değerlendirme bir koçla kronometreyle ölçülmeli.                       |
+
+## 6. Production günü sırası (özet)
+
+1. Sağlayıcı hesapları ve sırlar hazır (SMS, SMTP, e-Arşiv, push, iyzico, RevenueCat).
+2. Staging'de uçtan uca deneme: gerçek SMS ile giriş, ödeme sandbox'ı, push, yedek ve geri yükleme.
+3. Production değişkenleri: `URETIM_YER_TUTUCU_IZINLI` **yok**; açılış denetimi hatasız geçmeli.
+4. Alarmların bildirim kanalı denenmiş olmalı (sahte bir alarmı tetikle).
+5. Müfredat ve deneme kuralları yayınlanmış, KVKK metni yayınlanmış olmalı.
+6. Mağaza sürümleri incelemeden geçmiş olmalı.
