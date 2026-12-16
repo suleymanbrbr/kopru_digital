@@ -4,7 +4,8 @@
 #
 # Sira onemlidir: api (hesap olaylari, JWKS) -> motivasyon -> bildirim -> medya -> web -> admin.
 #
-# Kullanim (repo kokunden, kamal kurulu ve .kamal/secrets.<hedef> hazir):
+# Kullanim (repo kokunden, kamal kurulu ve .kamal/secrets.<hedef> hazir). Kamal kurulu degilse resmi imajdan
+# calistiran sarmalayici: KAMAL=infra/scripts/kamal-docker.sh infra/scripts/dagit.sh demo
 #   infra/scripts/dagit.sh staging                 # hepsi, sirayla
 #   infra/scripts/dagit.sh demo                    # tek makineli demo hedefi
 #   infra/scripts/dagit.sh production api web      # yalniz belirtilenler, verilen sirayla
@@ -21,6 +22,6 @@ fi
 for servis in "$@"; do
   case "$servis" in api | motivasyon | bildirim | medya | web | admin) ;; *) echo "bilinmeyen servis: $servis" >&2; exit 2 ;; esac
   echo "=== $servis -> $hedef"
-  KOPRU_SERVIS="$servis" kamal deploy -d "$hedef"
+  KOPRU_SERVIS="$servis" "${KAMAL:-kamal}" deploy -d "$hedef"
 done
 echo "bitti: $*"

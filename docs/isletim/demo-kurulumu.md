@@ -6,13 +6,13 @@ Tarih: 16 Aralık 2026 (proje sahibi kararı). Karar kaydı: [ADR 0005](../adr/0
 
 - **Kapalı kullanıcı grubu** (proje sahibinin kendi aralarında) için **yalnız web** demosu. Mobil uygulama, mağaza ve veli arayüzü yok.
 - **Ücret alınmaz:** `ODEME_IYZICO=kapali`. Üretim denetimi `kapali`'yı kabul eder, yalnız `sahte`'yi reddeder (`dagitim.md` "Üretim yapılandırma denetimi").
-- **SMS gönderilmez.** Giriş yalnız **izin listesindeki** telefon numaralarıyla yapılır ve kod sabittir (`SMS_SAGLAYICI=demo`, `GIRIS_IZIN_LISTESI=zorunlu`, sır `DEMO_GIRIS_KODU`). Bu üç ayar api tarafında ayrı bir işte geliştirilir; **o iş birleşmeden demo dağıtılırsa api açılmaz ya da giriş çalışmaz** (bkz. "Kod bağımlılığı").
-- **NODE_ENV=production ve üretim yapılandırma denetimi açıktır.** Yer tutucuya izin: `URETIM_YER_TUTUCU_IZINLI=earsiv,push,eposta` (`eposta`: gerçek SMTP yok; `earsiv`: entegratör yok; `push`: mobil yok). `sms` listede yoktur çünkü `SMS_SAGLAYICI=demo`, `log` değildir. Api'nin üretim denetimi `demo` değerini nasıl ele alıyorsa (ek izin isteyip istemediği) ona göre `DEMO_YER_TUTUCU_IZINLI` değişkeniyle ayarlanır.
+- **SMS gönderilmez.** Giriş yalnız **izin listesindeki** telefon numaralarıyla yapılır ve kod sabittir (`SMS_SAGLAYICI=demo`, `GIRIS_IZIN_LISTESI=zorunlu`, sır `DEMO_GIRIS_KODU`). Bu ayarlar api'de #132 ile geldi (bkz. "Giriş ayarları").
+- **NODE_ENV=production ve üretim yapılandırma denetimi açıktır.** Yer tutucuya izin: `URETIM_YER_TUTUCU_IZINLI=earsiv,push,eposta` (`eposta`: gerçek SMTP yok; `earsiv`: entegratör yok; `push`: mobil yok). `sms` listede yoktur: `SMS_SAGLAYICI=demo` üretim denetiminde ayrı ele alınır (zayıf kod reddedilir, açılışta `warn`, `/health` `yer_tutucu_saglayicilar` içinde `sms` görünür) ve `sms` izni istemez.
 - **Bilinçli ertelemeler (demo için; genel açılıştan önce ŞARTTIR):** KVKK aydınlatma metni ve silme kararları, VERBİS, dış pentest, gerçek SMS, e-Arşiv, e-posta, push, iyzico, mağaza. Demo yalnızca kapalı grupla ve **gerçek öğrenci/veli verisi girilmeden** kullanılmalıdır; gruba bu söylenir. Ayrıntı: [production-kontrol-listesi.md](production-kontrol-listesi.md) "Demo çıkışı".
 
-## Kod bağımlılığı (bu dalın dışında)
+## Giriş ayarları
 
-Aşağıdakiler `services/api`'de ayrı bir işte eklenir; bu dal yalnız yapılandırmayı taşır:
+Api tarafı #132 ile `main`'dedir; bu belgedeki yapılandırma onu kullanır:
 
 | Ayar                         | Nerede                          | Anlamı                                                                                           |
 | ---------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -20,8 +20,6 @@ Aşağıdakiler `services/api`'de ayrı bir işte eklenir; bu dal yalnız yapıl
 | `SMS_SAGLAYICI=demo`         | `deploy.demo.yml` (düz)         | SMS gönderilmez; izinli numaralar için sabit kod                                                 |
 | `GIRIS_IZINLI_TELEFONLAR`    | `.kamal/secrets.demo` (**sır**) | Virgüllü E.164; ilk giriş için tohum (proje sahibinin numarası). Kişisel veri olduğu için sırdır |
 | `DEMO_GIRIS_KODU`            | `.kamal/secrets.demo` (**sır**) | 6 hane sabit kod; zayıf kod (`000000`, `123456` vb.) reddedilir                                  |
-
-Bugünkü `main`'de `SMS_SAGLAYICI` yalnız `log` kabul eder: bu dal birleşse bile api bu değişkenlerle **api işi gelene kadar açılmaz**. Dağıtımdan önce api işinin `main`'de olduğunu ve üretim denetiminin `SMS_SAGLAYICI=demo` için gerekirse `sms` izni isteyip istemediğini doğrulayın; isterse `DEMO_YER_TUTUCU_IZINLI=sms,earsiv,push,eposta` verin.
 
 ## Hedefin değişkenleri
 
@@ -39,6 +37,7 @@ Bugünkü `main`'de `SMS_SAGLAYICI` yalnız `log` kabul eder: bu dal birleşse b
 | `DEMO_S3_BOLGE`                                   | hayır   | S3 bölgesi (varsayılan `us-east-1`)                                                                                                           |
 | `DEMO_YER_TUTUCU_IZINLI`                          | hayır   | `URETIM_YER_TUTUCU_IZINLI` değeri (varsayılan `earsiv,push,eposta`)                                                                           |
 | `KAYIT_DEFTERI_ADRESI`, `KAYIT_DEFTERI_KULLANICI` | evet    | Özel kayıt defteri; parola `KAMAL_REGISTRY_PASSWORD` sırrında                                                                                 |
+| `KOPRU_BUILD_REMOTE`                              | hayır   | Uzak derleyici, ör. `ssh://deploy@<DEMO_VM_IP>`: imajlar o makinede amd64 olarak derlenir (Apple Silicon'da emülasyon yerine)                 |
 | `KOPRU_BUILD_ARCH`, `KOPRU_BUILD_DRIVER`          | hayır   | Varsayılan `amd64` + `docker-container`; sunucu amd64'tür (Apple Silicon'da emülasyonla derleme yavaştır, bkz. "Derleme")                     |
 
 Sabit olarak yapılandırmaya yazılanlar: `NODE_ENV=production`, `ODEME_IYZICO=kapali`, `EPOSTA_SAGLAYICI=log`, `PUSH_SAGLAYICI=log`, `WEB_GUVENILEN_PROXY_SAYISI=1` (`DEMO_TLS=yok` ise 2), `TRUST_PROXY=<DEMO_KAMAL_AG>`, `CORS_ORIGINS=https://app.<alan>`, `WEB_CSP_EK_KAYNAKLAR=https://s3.<alan>`.
@@ -66,10 +65,22 @@ Sırlar `.kamal/secrets.demo` dosyasındadır ([örnek](../../.kamal/secrets.exa
 
 Komutlar Kamal'ı çalıştıran makinededir (proje sahibinin Mac'i ya da CI). Kamal 2.12: `docker run --rm ... ghcr.io/basecamp/kamal:v2.12.0` ya da `gem install kamal`. Dağıtım **temiz ve işlenmiş** git ağacı ister (sürüm = commit sha).
 
+### 0. Mac'ten dağıtım: Kamal sarmalayıcısı ve uzak derleme
+
+Kamal Mac'e kurulmadan resmi imajdan çalıştırılabilir: `infra/scripts/kamal-docker.sh` (aşağıdaki `kamal` komutlarının yerine; `dagit.sh` için `KAMAL=infra/scripts/kamal-docker.sh`). Sarmalayıcı makinenin ssh-agent'ını ve `~/.ssh/known_hosts`'u konteynere verir, `KOPRU_*`, `DEMO_*`, `KAYIT_DEFTERI_*` değişkenlerini aktarır. Kayıt defteri parolasını ortamdan ya da macOS anahtar zincirinden (`kopru-kayit-defteri`) okur; `.kamal/secrets-common` içinde `KAMAL_REGISTRY_PASSWORD=$KAMAL_REGISTRY_PASSWORD` yazılır.
+
+```sh
+ssh-add --apple-use-keychain ~/.ssh/<anahtar>                       # parolalı anahtar: bir kez
+security add-generic-password -a "$USER" -s kopru-kayit-defteri -w  # kayıt defteri belirteci (sorar)
+export KOPRU_BUILD_REMOTE=ssh://deploy@$DEMO_VM_IP                  # imajları sunucuda derle
+```
+
+Uzak derlemede imajlar sunucuda derlenip kayıt defterine itilir. Derleme sunucu belleğini kullanır (Next.js derlemesi birkaç GB); ilk kurulumda servisler henüz çalışmadığı için sorun değildir, sonraki güncellemelerde yoğun saatlerden kaçının.
+
 ### 1. Sunucu hazırlığı
 
-1. Ubuntu LTS (24.04), TR bölgesi, genel IPv4. `deploy` kullanıcısı (`docker` grubunda), yalnız SSH anahtarı; parola girişi kapalı.
-2. Güvenlik duvarı (sağlayıcı güvenlik grubu ya da `ufw`): **80 ve 443 internetten açık** (Let's Encrypt 80'den doğrular), **22 yalnız yönetim IP'nizden**, başka her şey kapalı. Exporter portları (9100, 9187) `127.0.0.1`'e bağlıdır, dışarı açılmaz.
+1. Ubuntu LTS (24.04) ya da Debian 12/13 (Kamal yalnız SSH ve Docker Engine ister; `yedek.sh` bash, docker ve coreutils kullanır), TR bölgesi, genel IPv4. `deploy` kullanıcısı (`docker` grubunda), yalnız SSH anahtarı; parola girişi kapalı.
+2. Güvenlik duvarı (sağlayıcı güvenlik grubu ya da `ufw`): **80 ve 443 internetten açık** (Let's Encrypt 80'den doğrular), **22 yalnız yönetim IP'nizden**, başka her şey kapalı. Exporter portları (9100, 9187) `127.0.0.1`'e bağlıdır, dışarı açılmaz. Google Cloud'da: VM'de `http-server` ve `https-server` ağ etiketleri (80/443), varsayılan `default-allow-ssh` kuralının kaynak aralığı `0.0.0.0/0` yerine yönetim IP'niz (`/32`). Ev bağlantısının IP'si değişirse hem bu kural hem `DEMO_PLATFORM_IP` güncellenir.
 3. Docker Engine (elle kurduysanız `deploy`'u `docker` grubuna ekleyin; ya da ilk `kamal` komutu root/sudo ile kurar).
 4. Swap (yukarıda), saat (`timedatectl set-timezone Europe/Istanbul` isteğe bağlı; veriler UTC).
 5. Exporter textfile dizini, yedek dizini ve betik:
@@ -83,6 +94,8 @@ Komutlar Kamal'ı çalıştıran makinededir (proje sahibinin Mac'i ya da CI). K
 ### 2. DNS
 
 Dört A kaydı, hepsi `DEMO_VM_IP`'ye: `app.<alan>`, `api.<alan>`, `admin.<alan>`, `s3.<alan>`. Let's Encrypt, ilk dağıtımdan önce kayıtların yayılmış olmasını ister (`dig +short app.<alan>`).
+
+Alan adı yoksa `<IP-tireli>.sslip.io` (ör. `34-154-59-199.sslip.io`) DNS kaydı gerektirmez. Ama `sslip.io` Public Suffix List'te olmadığı için Let's Encrypt'in alan başına haftalık sertifika sınırını tüm kullanıcıları paylaşır; sertifika alınamayabilir. kamal-proxy sertifikayı ilk HTTPS isteğinde ister (dağıtım buna bağlı değildir); alınamazsa gerçek bir alan adına geçip `DEMO_ALAN_ADI`'yı değiştirerek tüm servisleri ve `s3` accessory'sini yeniden dağıtın.
 
 ### 3. Ortam, ağ ve sırlar
 
