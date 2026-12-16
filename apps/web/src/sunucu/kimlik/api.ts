@@ -137,6 +137,7 @@ export function apiKimlik(): KimlikAdaptoru {
         uyelikler: token.uyelikler.filter((u) => u.durum === 'aktif').map(uyelikCevir),
         aktifUyelikId: token.uyelik_id,
         rizaGerekli: ben.onay_gerekli,
+        kurumAcmaAcik: ben.kurum_acma_acik,
       };
       return {
         oturum,

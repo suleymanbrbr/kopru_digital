@@ -41,6 +41,8 @@ const bilinenKodlar = new Set([
   'ag',
   'bulunamadi',
   'davet_gecersiz',
+  'davet_telefon_uyusmuyor',
+  'kurum_acma_kapali',
   'davet_beklemiyor',
   'yeniden_gonderilemez',
   'gonderim_siniri_asildi',

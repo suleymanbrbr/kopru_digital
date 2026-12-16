@@ -73,12 +73,16 @@ export function KurumListesi({ oturum }: { oturum: Oturum }) {
         <div className="rounded-buyuk border border-kenar bg-yuzey">
           <BosDurum
             ikon={Building2}
-            baslik={t('kurumSec.bos')}
-            aciklama={t('kurumSec.bosAciklama')}
+            baslik={oturum.kurumAcmaAcik ? t('kurumSec.bos') : t('kurumSec.bosKapaliBaslik')}
+            aciklama={
+              oturum.kurumAcmaAcik ? t('kurumSec.bosAciklama') : t('kurumSec.bosKapaliAciklama')
+            }
           >
-            <Link href="/kurum-olustur" className={dugmeStili()}>
-              {t('hesap.kurumOlustur.link')}
-            </Link>
+            {oturum.kurumAcmaAcik ? (
+              <Link href="/kurum-olustur" className={dugmeStili()}>
+                {t('hesap.kurumOlustur.link')}
+              </Link>
+            ) : null}
           </BosDurum>
         </div>
       ) : (
@@ -124,15 +128,17 @@ export function KurumListesi({ oturum }: { oturum: Oturum }) {
         </ul>
       )}
 
-      <div className="mt-6">
-        <Link
-          href="/kurum-olustur"
-          className="inline-flex min-h-11 items-center rounded-orta text-sm font-medium text-birincil hover:underline"
-        >
-          {t('hesap.kurumOlustur.link')}
-        </Link>
-        <p className="text-sm text-metin-ikincil">{t('hesap.kurumOlustur.linkAciklama')}</p>
-      </div>
+      {oturum.kurumAcmaAcik ? (
+        <div className="mt-6">
+          <Link
+            href="/kurum-olustur"
+            className="inline-flex min-h-11 items-center rounded-orta text-sm font-medium text-birincil hover:underline"
+          >
+            {t('hesap.kurumOlustur.link')}
+          </Link>
+          <p className="text-sm text-metin-ikincil">{t('hesap.kurumOlustur.linkAciklama')}</p>
+        </div>
+      ) : null}
 
       <div className="mt-4">
         <Link

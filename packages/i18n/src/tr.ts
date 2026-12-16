@@ -833,6 +833,9 @@ export const tr = {
     bos: 'Henüz hiçbir kurumda üyeliğin yok',
     bosAciklama:
       'Öğretmen ya da kurum yöneticisiysen kendi kurumunu kurabilirsin. Öğrenciysen öğretmeninin verdiği sınıf koduyla katıl ya da davet bağlantısına dokun.',
+    bosKapaliBaslik: 'Henüz bir kuruma eklenmedin',
+    bosKapaliAciklama:
+      'Kurumunun yöneticisinden davet iste. Davet bağlantısı yalnız davetin gönderildiği telefon numarasıyla açılır. Sınıf kodun varsa kodla da katılabilirsin.',
     erisimYok: 'Bu kuruma erişimin yok',
     erisimYokAciklama: 'Bu bağlantıdaki kurumda üyeliğin görünmüyor. Kurum listesinden birini seç.',
     kurumListesi: 'Kurum listesine dön',
@@ -1321,6 +1324,10 @@ export const tr = {
     ag: 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.',
     bulunamadi: 'Aradığın kayıt bulunamadı. Silinmiş ya da erişim yetkin kalkmış olabilir.',
     davet_gecersiz: 'Bu davet geçersiz, süresi dolmuş ya da kullanılmış.',
+    davet_telefon_uyusmuyor:
+      'Bu davet başka bir telefon numarasına gönderilmiş. Davetin gönderildiği numarayla giriş yapıp tekrar dene.',
+    kurum_acma_kapali:
+      'Kurumlar platform ekibi tarafından açılıyor. Kurumunun yöneticisinden davet iste.',
     davet_beklemiyor: 'Bu davet artık bekleyen durumda değil. Listeyi yenile.',
     yeniden_gonderilemez: 'Bağlantı davetleri yeniden gönderilemez; bağlantıyı kendin paylaş.',
     gonderim_siniri_asildi: 'Bu davet için en fazla 3 gönderim yapılabilir.',
@@ -1564,13 +1571,13 @@ export const tr = {
         rol: 'Rol',
         telefon: 'Telefon',
         telefonYer: '5XX XXX XX XX',
+        telefonIpucu:
+          'Davet bu numaraya bağlıdır: bağlantıyı yalnız bu numarayla giriş yapan kişi kabul edebilir.',
         eposta: 'E-posta',
         epostaYer: 'ad@ornek.com',
         hedefAd: 'Ad (isteğe bağlı)',
         grup: 'Grup (isteğe bağlı)',
         grupYok: 'Gruba ekleme',
-        maxKullanim: 'En çok kullanım',
-        maxKullanimYardim: 'Bağlantıyı birden çok kişi kullanabilir.',
         gecerlilik: 'Geçerlilik (gün)',
         olustur: 'Daveti oluştur',
         olusturuluyor: 'Oluşturuluyor…',
@@ -1761,6 +1768,9 @@ export const tr = {
       katilAciklama: 'Öğretmeninin verdiği kodu varsa kurumuna buradan katılabilirsin.',
     },
     kurumOlustur: {
+      kapaliBaslik: 'Kurumunu kendin kuramazsın',
+      kapaliAciklama:
+        'Kurumlar platform ekibi tarafından açılır. Kurumunun yöneticisinden davet iste; kurumunu açtırmak için bizimle iletişime geç.',
       link: 'Kendi kurumunu oluştur',
       linkAciklama: 'Öğretmen ya da kurum yöneticisiysen kendi çalışma alanını birkaç adımda kur.',
       baslik: 'Kurumunu kur',

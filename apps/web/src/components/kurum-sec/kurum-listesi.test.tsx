@@ -26,13 +26,14 @@ const u = (
   kurumTur,
   vurguRengi: null,
 });
-const oturum = (uyelikler: Uyelik[]): Oturum => ({
+const oturum = (uyelikler: Uyelik[], kurumAcmaAcik = true): Oturum => ({
   erisimBelirteci: 't',
   bitisAt: '2030-01-01T00:00:00Z',
   kullanici: { id: 'k', ad: 'Hoca', telefon: '+905321234567' },
   uyelikler,
   aktifUyelikId: null,
   rizaGerekli: false,
+  kurumAcmaAcik,
 });
 
 describe('kurum secimi ekrani', () => {
@@ -45,6 +46,20 @@ describe('kurum secimi ekrani', () => {
     render(<KurumListesi oturum={oturum([])} />);
     expect(screen.getByText('Henüz hiçbir kurumda üyeliğin yok')).toBeInTheDocument();
     expect(screen.queryByText(/birden fazla/i)).not.toBeInTheDocument();
+  });
+
+  it('kurum acma kapaliyken "Kurumunu kur" baglantisi yok; davet isteme mesaji gorunur', () => {
+    render(<KurumListesi oturum={oturum([], false)} />);
+    expect(screen.getByText('Henüz bir kuruma eklenmedin')).toBeInTheDocument();
+    expect(screen.getByText(/yöneticisinden davet iste/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /kurumunu oluştur/i })).not.toBeInTheDocument();
+    // Sinif koduyla katilim kapali kayitta da calisir.
+    expect(screen.getByRole('link', { name: /sınıf kodu/i })).toBeInTheDocument();
+  });
+
+  it('kurum acma aciksa baglanti gorunur', () => {
+    render(<KurumListesi oturum={oturum([], true)} />);
+    expect(screen.getAllByRole('link', { name: /kurumunu oluştur/i }).length).toBeGreaterThan(0);
   });
 
   it('tek bireysel kurumda secim atlanir ve sahip uyeligiyle acilir', async () => {

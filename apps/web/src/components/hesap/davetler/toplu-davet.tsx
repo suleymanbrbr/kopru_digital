@@ -126,7 +126,8 @@ function TopluIcerik({
           davetler: gonderilen.map((s) => ({
             kanal,
             rol,
-            ...(kanal === 'sms' ? { telefon: s.telefon } : {}),
+            // Telefon her kanalda zorunlu (ADR 0012); eksik satir api'de satir hatasi olur.
+            telefon: s.telefon,
             ...(s.ad ? { hedef_ad: s.ad } : {}),
             ...(rol === 'ogrenci' && grupId ? { grup_id: grupId } : {}),
           })),
