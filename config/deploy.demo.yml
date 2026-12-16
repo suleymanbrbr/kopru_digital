@@ -200,7 +200,7 @@ env:
 accessories:
   postgres:
     service: kopru-postgres
-    image: postgres:17
+    image: postgres:17.12   # surum sabit; yukseltme planli yapilir (kamal accessory reboot)
     host: "<%= vm_ip %>"
     options:
       network-alias: postgres
@@ -219,7 +219,7 @@ accessories:
       - kopru_pgdata:/var/lib/postgresql/data
   nats:
     service: kopru-nats
-    image: nats:2-alpine
+    image: nats:2.15.4-alpine
     host: "<%= vm_ip %>"
     cmd: "-js -sd /data -m 8222"
     options:
@@ -255,7 +255,7 @@ accessories:
         - DATA_SOURCE_PASS:VERI_DB_PAROLA_IZLEME
   s3:
     service: kopru-s3
-    image: rustfs/rustfs:latest
+    image: rustfs/rustfs:1.0.7
     host: "<%= vm_ip %>"
     options:
       network-alias: s3
