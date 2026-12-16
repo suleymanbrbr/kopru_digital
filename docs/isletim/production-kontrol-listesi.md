@@ -1,6 +1,6 @@
 # Production'a çıkış kontrol listesi
 
-Son güncelleme: 15 Aralık 2026 (PR #123–#130 sonrası). Bu liste `docs/urun/devir-notu.md` ve `docs/urun/plan.md` ile birlikte okunur.
+Son güncelleme: 16 Aralık 2026 (PR #132–#137, demo hazırlığı ve uçtan uca test turları sonrası). Bu liste `docs/urun/devir-notu.md` ve `docs/urun/plan.md` ile birlikte okunur.
 Kodun production'ı engelleyen açıkları kapatıldı. Kalanların çoğu dış hesaplara, sözleşmelere ve proje sahibinin kararlarına bağlı.
 
 İşaretler: ✅ tamam · ⏳ kod hazır, dış hesap ya da deneme bekliyor · ⛔ production'ı engelliyor · 🟡 lansman öncesi önerilir
@@ -11,14 +11,15 @@ Proje sahibi kararı (16 Aralık 2026): ürün önce kendi aralarında ücretsiz
 
 **Demo için şart olanlar:**
 
-| Durum | İş                                         | Not                                                                                                                                                                                                                                      |
-| ----- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ⛔    | Sunucu (tek VM, Türkiye)                   | 4 vCPU / 8 GB / 100 GB NVMe, Ubuntu LTS, 80/443 açık, 22 yalnız yönetim IP'si. Sağlayıcı seçimi ve satıştan teyit: `saglayici-karsilastirma.md`.                                                                                         |
-| ⛔    | Alan adı ve DNS                            | `app.`, `api.`, `admin.`, `s3.` A kayıtları sunucuya; Let's Encrypt.                                                                                                                                                                     |
-| ⛔    | S3 (nesne depolama)                        | Ayrı sağlayıcı gerekmez: sunucuyla aynı makinede RustFS accessory'si; `medya-ozel` kovası ve CORS kuralı elle (doğrulanmadı, ilk kurulumda denenir).                                                                                     |
-| ⏳    | Kod: giriş izin listesi + demo kodu        | `GIRIS_IZIN_LISTESI=zorunlu`, `SMS_SAGLAYICI=demo`, `GIRIS_IZINLI_TELEFONLAR`, `DEMO_GIRIS_KODU` (api'de ayrı iş). Bu iş `main`'de olmadan demo api'si açılmaz. Üretim denetiminin `demo` için `sms` izni isteyip istemediği doğrulanır. |
-| ⏳    | Yedek                                      | Günlük `pg_dump` (`config/demo/yedek.sh`) + makine dışı kopya + sağlayıcı snapshot'ı; ilk haftada geri yükleme denemesi.                                                                                                                 |
-| ⏳    | Demo dağıtımının gerçek sunucuda denenmesi | Yapılandırma şeması doğrulandı; Let's Encrypt, `path_prefix`, pre-deploy hook ve accessory'ler gerçek sunucuda denenmedi (staging ile aynı sınır).                                                                                       |
+| Durum | İş                                         | Not                                                                                                                                                                                                                                  |
+| ----- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ⛔    | Sunucu (tek VM, Türkiye)                   | 4 vCPU / 8 GB / 100 GB NVMe, Ubuntu LTS, 80/443 açık, 22 yalnız yönetim IP'si. Sağlayıcı seçimi ve satıştan teyit: `saglayici-karsilastirma.md`.                                                                                     |
+| ⛔    | Alan adı ve DNS                            | `app.`, `api.`, `admin.`, `s3.` A kayıtları sunucuya; Let's Encrypt.                                                                                                                                                                 |
+| ⛔    | S3 (nesne depolama)                        | Ayrı sağlayıcı gerekmez: sunucuyla aynı makinede RustFS accessory'si; `medya-ozel` kovası ve CORS kuralı elle (doğrulanmadı, ilk kurulumda denenir).                                                                                 |
+| ✅    | Kod: giriş izin listesi + demo kodu        | #132. `GIRIS_IZIN_LISTESI=zorunlu`, `SMS_SAGLAYICI=demo`, `GIRIS_IZINLI_TELEFONLAR` ve `DEMO_GIRIS_KODU` Kamal sırları. Numaralar admin "Giriş izinleri" sayfasından eklenir. `demo` için `sms` izni gerekmez (kendi koşulları var). |
+| ✅    | Kod: web kurum kurulumu (onboarding)       | #136. Yeni hoca `kurum-sec` → "Kurumunu kur" ile kurum açar. Ödeme kapalıyken abonelik ekranı "ücretsiz deneme" der. Kurumlar 14 günlük denemeyle açılır; demo uzarsa admin "Kurumlar"dan deneme uzatılır.                           |
+| ⏳    | Yedek                                      | Günlük `pg_dump` (`config/demo/yedek.sh`) + makine dışı kopya + sağlayıcı snapshot'ı; ilk haftada geri yükleme denemesi.                                                                                                             |
+| ⏳    | Demo dağıtımının gerçek sunucuda denenmesi | Yapılandırma şeması doğrulandı; Let's Encrypt, `path_prefix`, pre-deploy hook ve accessory'ler gerçek sunucuda denenmedi (staging ile aynı sınır).                                                                                   |
 
 **Bilinçli ertelenenler (demo için; genel açılış ve ücret almadan önce ŞART):**
 
