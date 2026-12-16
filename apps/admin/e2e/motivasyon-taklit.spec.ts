@@ -120,3 +120,29 @@ test('sistem sağlığı', async ({ page }) => {
   await expect(page.getByText('Bekleyen olay')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'HTTP istekleri' })).toBeVisible();
 });
+
+test('giriş izinleri: numara ekle (maskeli görünür), tekrarı reddedilir, sil', async ({ page }) => {
+  await panelAc(page);
+  await menuGit(page, 'Giriş izinleri');
+  await expect(page.getByRole('heading', { name: 'Giriş izinleri', level: 1 })).toBeVisible();
+  await expect(page.getByText('Henüz numara eklenmedi.')).toBeVisible();
+
+  await page.getByLabel('Telefon numarası').fill('0532 987 65 43');
+  await page.getByLabel('Not (isteğe bağlı)').fill('Ahmet hoca');
+  await page.getByRole('button', { name: 'Ekle', exact: true }).click();
+  await expect(page.getByText('Numara izin listesine eklendi.')).toBeVisible();
+
+  const liste = page.getByRole('region', { name: 'Giriş izinli numaralar' });
+  const satir = liste.getByRole('row', { name: /Ahmet hoca/ });
+  await expect(satir.getByText(/\*\*\*/)).toBeVisible();
+  await expect(liste.getByText('987 65 43')).toHaveCount(0);
+
+  await page.getByLabel('Telefon numarası').fill('+905329876543');
+  await page.getByRole('button', { name: 'Ekle', exact: true }).click();
+  await expect(page.getByText('Bu numara zaten listede.')).toBeVisible();
+
+  await satir.getByRole('button', { name: 'Sil: Ahmet hoca' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Sil', exact: true }).click();
+  await expect(page.getByText('Numara listeden silindi.')).toBeVisible();
+  await expect(page.getByText('Henüz numara eklenmedi.')).toBeVisible();
+});

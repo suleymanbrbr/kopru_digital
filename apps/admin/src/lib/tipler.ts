@@ -40,6 +40,10 @@ export type MesajListesi = Yanit<A['/platform/mesajlar']['get'], 200>;
 export type Mesaj = MesajListesi['mesajlar'][number];
 export type MesajGovde = Govde<A['/platform/mesajlar']['post']>;
 
+export type GirisIzniListesi = Yanit<A['/platform/giris-izinleri']['get'], 200>;
+export type GirisIzni = GirisIzniListesi['izinler'][number];
+export type GirisIzniGovde = Govde<A['/platform/giris-izinleri']['post']>;
+
 type MufredatYolu = '/platform/mufredat/kataloglar';
 export type KatalogListesi = Yanit<A[MufredatYolu]['get'], 200>;
 export type Katalog = KatalogListesi['kataloglar'][number];

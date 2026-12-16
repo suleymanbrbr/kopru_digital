@@ -132,6 +132,8 @@ export function hataMesaji(e: unknown): string {
       return t('mobil.hata.cevrimdisiIslem');
     case 'otp_gecersiz':
       return t('mobil.giris.kodGecersiz');
+    case 'giris_izinli_degil':
+      return t('mobil.giris.izinliDegil');
     case 'otp_cok_deneme':
       return t('mobil.giris.kodCokDeneme');
     case 'otp_gonderim_siniri':

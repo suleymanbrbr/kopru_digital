@@ -49,6 +49,10 @@ export const IZINLI: readonly { yontem: string; desen: RegExp }[] = [
   { yontem: 'GET', desen: /^mesajlar$/ },
   { yontem: 'POST', desen: /^mesajlar$/ },
   { yontem: 'POST', desen: new RegExp(`^mesajlar/${UUID}/iptal$`) },
+  // Giris izin listesi
+  { yontem: 'GET', desen: /^giris-izinleri$/ },
+  { yontem: 'POST', desen: /^giris-izinleri$/ },
+  { yontem: 'POST', desen: new RegExp(`^giris-izinleri/${UUID}/sil$`) },
   // Mufredat editoru
   { yontem: 'GET', desen: /^mufredat\/kataloglar$/ },
   { yontem: 'GET', desen: new RegExp(`^${MUF}/surumler/\\d+/(?:agac|fark)$`) },

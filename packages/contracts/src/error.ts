@@ -41,6 +41,8 @@ export const errorCodes = {
   ikinciAdimKurulu: 'ikinci_adim_kurulu',
   ustDuzeyKapali: 'ust_duzey_kapali',
   gecersizTelefon: 'gecersiz_telefon',
+  /** 403: `GIRIS_IZIN_LISTESI=zorunlu` iken numara izin listesinde degil (OTP istegi/dogrulamasi). */
+  girisIzinliDegil: 'giris_izinli_degil',
   kodGecersiz: 'kod_gecersiz',
   /** 409: kurumun tek sahibi; hesap silinemez (`details.kurumlar`). */
   kurumSahibiEngeli: 'kurum_sahibi_engeli',

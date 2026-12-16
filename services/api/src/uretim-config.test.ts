@@ -85,6 +85,74 @@ describe('api üretim yapılandırma denetimi', () => {
     ).toThrow(/AUTH_ENABLED/);
   });
 
+  describe('SMS_SAGLAYICI=demo (giriş izin listesi + sabit demo kodu)', () => {
+    const demo = {
+      ...gecerliUretim,
+      URETIM_YER_TUTUCU_IZINLI: 'earsiv',
+      SMS_SAGLAYICI: 'demo',
+      GIRIS_IZIN_LISTESI: 'zorunlu',
+      DEMO_GIRIS_KODU: '482915',
+      GIRIS_IZINLI_TELEFONLAR: '+905551110001, +905552220002',
+    };
+
+    it('zorunlu izin listesi ve güçlü kodla kabul edilir; sms izni gerekmez ama yer tutucu olarak görünür', () => {
+      const env = loadServiceEnv(demo);
+      expect(env.yerTutucular).toEqual(['earsiv', 'sms']);
+      expect(env.GIRIS_IZINLI_TELEFONLAR).toEqual(['+905551110001', '+905552220002']);
+    });
+
+    it('izin listesi kapalıysa reddedilir; `sms` izni de atlatamaz', () => {
+      const kural = { ...demo, GIRIS_IZIN_LISTESI: 'kapali' };
+      expect(() => loadServiceEnv(kural)).toThrow(/GIRIS_IZIN_LISTESI=zorunlu/);
+      expect(() => loadServiceEnv({ ...kural, URETIM_YER_TUTUCU_IZINLI: 'sms' })).toThrow(
+        /GIRIS_IZIN_LISTESI=zorunlu/,
+      );
+    });
+
+    it('DEMO_GIRIS_KODU yoksa (üretimde ve geliştirmede) açılmaz', () => {
+      const { DEMO_GIRIS_KODU: _k, ...kodsuz } = demo;
+      expect(() => loadServiceEnv(kodsuz)).toThrow(/DEMO_GIRIS_KODU/);
+      expect(() => loadServiceEnv({ ...kodsuz, NODE_ENV: 'development' })).toThrow(
+        /DEMO_GIRIS_KODU/,
+      );
+    });
+
+    it('biçimi bozuk kod reddedilir', () => {
+      for (const kod of ['12345', '1234567', 'abcdef']) {
+        expect(() => loadServiceEnv({ ...demo, DEMO_GIRIS_KODU: kod })).toThrow(/DEMO_GIRIS_KODU/);
+      }
+    });
+
+    for (const zayif of ['111111', '000000', '123456', '654321', '234567', '987654', '901234']) {
+      it(`zayıf kod ${zayif} üretimde reddedilir`, () => {
+        expect(() => loadServiceEnv({ ...demo, DEMO_GIRIS_KODU: zayif })).toThrow(/zayıf kod/);
+      });
+    }
+
+    it('zayıf olmayan kodlar kabul edilir; geliştirmede zayıf kod denetlenmez', () => {
+      for (const iyi of ['482915', '123457', '121212', '100001']) {
+        expect(loadServiceEnv({ ...demo, DEMO_GIRIS_KODU: iyi }).yerTutucular).toContain('sms');
+      }
+      expect(
+        loadServiceEnv({ ...demo, NODE_ENV: 'development', DEMO_GIRIS_KODU: '123456' })
+          .yerTutucular,
+      ).toEqual([]);
+    });
+
+    it('geçersiz izinli telefon açılışta hata verir', () => {
+      expect(() =>
+        loadServiceEnv({ ...demo, GIRIS_IZINLI_TELEFONLAR: '+905551110001,abc' }),
+      ).toThrow(/GIRIS_IZINLI_TELEFONLAR/);
+    });
+
+    it('log modu davranışı değişmedi: izinsiz üretimde reddedilir, izinle kabul edilir', () => {
+      expect(() =>
+        loadServiceEnv({ ...gecerliUretim, URETIM_YER_TUTUCU_IZINLI: 'earsiv' }),
+      ).toThrow(/SMS_SAGLAYICI/);
+      expect(loadServiceEnv(gecerliUretim).yerTutucular).toEqual(['earsiv', 'sms']);
+    });
+  });
+
   it('geliştirmede ve testte hiçbir üretim kuralı işlemez', () => {
     for (const NODE_ENV of ['development', 'test']) {
       const env = loadServiceEnv({ NODE_ENV });

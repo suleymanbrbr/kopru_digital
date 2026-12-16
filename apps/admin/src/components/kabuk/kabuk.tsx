@@ -7,6 +7,7 @@ import {
   Building2,
   ClipboardList,
   Gauge,
+  KeyRound,
   GraduationCap,
   LogOut,
   Package,
@@ -43,6 +44,12 @@ const OGELER: readonly Oge[] = [
   { yol: '/denetim', etiket: 'yonetim.nav.denetim', Ikon: ClipboardList, yalnizYonetici: true },
   { yol: '/saglik', etiket: 'yonetim.nav.saglik', Ikon: Activity },
   { yol: '/mesajlar', etiket: 'yonetim.nav.mesajlar', Ikon: Megaphone },
+  {
+    yol: '/giris-izinleri',
+    etiket: 'yonetim.nav.girisIzinleri',
+    Ikon: KeyRound,
+    yalnizYonetici: true,
+  },
   { yol: '/mufredat', etiket: 'yonetim.nav.mufredat', Ikon: GraduationCap, yalnizYonetici: true },
   { yol: '/motivasyon', etiket: 'yonetim.nav.motivasyon', Ikon: Gauge, yalnizYonetici: true },
 ];

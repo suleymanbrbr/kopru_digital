@@ -5,6 +5,7 @@ import {
   platformDenetimSaglikMesajYollari,
   platformMesajiAcikYol,
 } from './denetim-saglik-mesaj-yollari.js';
+import { platformGirisIzniYollari } from './giris-izni-yollari.js';
 import { ikinciAdimYollari } from './ikinci-adim-yollari.js';
 import { platformKapisiKur } from './kapi.js';
 import { platformKurumYollari } from './kurum-yollari.js';
@@ -21,6 +22,7 @@ export const platformYollari: ServicePlugin = async (app) => {
       await platform.register(ikinciAdimYollari);
       await platform.register(platformKurumYollari);
       await platform.register(platformAbonelikYollari);
+      await platform.register(platformGirisIzniYollari);
       await platform.register(taklitYollari);
       await platform.register(platformDenetimSaglikMesajYollari);
     },

@@ -380,6 +380,32 @@ export const PlatformSistemSagligiYanitSema = z.object({
   }),
 });
 
+// --- Giris izinleri (demo / kapali on yuz) -----------------------------------------------------
+
+/** Etkin izin = ortam tohumu (`GIRIS_IZINLI_TELEFONLAR`) + bu tablo. Telefon yalniz maskeli doner. */
+export const PlatformGirisIzniSema = z.object({
+  id: z.uuid(),
+  telefon_maskeli: z.string(),
+  not: z.string().nullable(),
+  created_at: zaman,
+});
+export const PlatformGirisIzniListeYanitSema = z.object({
+  izinler: z.array(PlatformGirisIzniSema),
+  mod: z.enum(['kapali', 'zorunlu']).describe('`GIRIS_IZIN_LISTESI` degeri.'),
+  env_tohum_sayisi: z
+    .number()
+    .int()
+    .describe('Ortam degiskeninden gelen (silinemez) numara sayisi.'),
+});
+export const PlatformGirisIzniEkleGirdiSema = z.object({
+  telefon: z.string().trim().min(7).max(20),
+  not: z.string().trim().min(1).max(60).optional(),
+});
+export const PlatformGirisIzniSilYanitSema = z.object({
+  id: z.uuid(),
+  silindi: z.literal(true),
+});
+
 // --- Bakim / duyuru mesaji --------------------------------------------------------------------
 
 export const PlatformMesajOnemSema = z.enum(['bilgi', 'uyari', 'kritik']);
@@ -418,6 +444,7 @@ export const PlatformMesajiAcikYanitSema = z.object({
 export type PlatformAbonelikOzeti = z.infer<typeof PlatformAbonelikOzetiSema>;
 export type PlatformAbonelikYanit = z.infer<typeof PlatformAbonelikYanitSema>;
 export type PlatformKurumDetayYanit = z.infer<typeof PlatformKurumDetayYanitSema>;
+export type PlatformGirisIzni = z.infer<typeof PlatformGirisIzniSema>;
 export type PlatformPlan = z.infer<typeof PlatformPlanSema>;
 export type PlatformUyelik = z.infer<typeof PlatformUyelikSema>;
 export type PlatformMesaji = z.infer<typeof PlatformMesajiSema>;

@@ -82,6 +82,14 @@ export interface MockMesaj {
   iptal_at?: string;
 }
 
+export interface MockGirisIzni {
+  id: string;
+  /** E.164 (yalniz mock icinde; api maskeli doner). */
+  telefon: string;
+  not: string | null;
+  created_at: string;
+}
+
 export interface MockKonu {
   id: string;
   ad: string;
@@ -157,6 +165,7 @@ export interface MockDurum {
   kurumlar: MockKurum[];
   denetim: MockDenetim[];
   mesajlar: MockMesaj[];
+  girisIzinleri: MockGirisIzni[];
   katalog: Record<string, MockSurum[]>;
   ayarlar: MockAyarSurumu[];
   taklitler: MockTaklit[];
@@ -343,6 +352,7 @@ function durumUret(): MockDurum {
     kurumlar: kurumlariUret(),
     denetim: [],
     mesajlar: [],
+    girisIzinleri: [],
     katalog: katalogUret(),
     ayarlar: [
       {

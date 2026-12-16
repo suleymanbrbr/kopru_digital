@@ -16,6 +16,7 @@ import { AnahtarDeposu } from './anahtarlar.js';
 import { createBetterAuth, type KimlikDogrulama } from './better-auth.js';
 import { epostaGondericiOlustur, type EpostaGonderici } from './eposta.js';
 import { JWT_AUDIENCE } from './erisim-belirteci.js';
+import { girisIzniOlustur, type GirisIzni } from './giris-izni.js';
 import { platformKokKancalari } from './platform/kapi.js';
 import { onayGerekliMi, rizaDurumu } from './riza.js';
 import { LogSmsGonderici, type SmsGonderici } from './sms.js';
@@ -42,6 +43,7 @@ export interface KimlikHizmeti {
   anahtarlar: AnahtarDeposu;
   sms: SmsGonderici;
   eposta: EpostaGonderici;
+  girisIzni: GirisIzni;
 }
 
 declare module 'fastify' {
@@ -106,6 +108,16 @@ export function createKimlik(env: Env, options: KimlikSecenekleri = {}) {
         : null;
       const sms = options.sms ?? new LogSmsGonderici(app.log, env.NODE_ENV === 'production');
       const eposta = options.eposta ?? epostaGondericiOlustur(env, app.log);
+      const girisIzni = girisIzniOlustur(env, db);
+      if (env.SMS_SAGLAYICI === 'demo') {
+        app.log.warn(
+          {
+            giris_izin_listesi: env.GIRIS_IZIN_LISTESI,
+            tohum_sayisi: env.GIRIS_IZINLI_TELEFONLAR.length,
+          },
+          'DEMO GİRİŞ AKTİF: SMS gönderilmiyor; izin listesindeki numaralar sabit demo koduyla giriş yapabilir',
+        );
+      }
       const hizmet: KimlikHizmeti = {
         env,
         issuer,
@@ -114,8 +126,9 @@ export function createKimlik(env: Env, options: KimlikSecenekleri = {}) {
         sistemDb,
         sms,
         eposta,
+        girisIzni,
         anahtarlar,
-        auth: createBetterAuth({ env, db, sms, eposta, log: app.log }),
+        auth: createBetterAuth({ env, db, sms, eposta, girisIzni, log: app.log }),
       };
       app.decorate('kimlik', hizmet);
       app.addHook('onClose', async () => {

@@ -583,6 +583,20 @@ Platform kullanıcılarının TOTP ikinci adımı ([ADR 0004](../adr/0004-kimlik
 
 Olaylar: yok. Sıfırlama yalnız `platform:yonetici-ekle --2fa-sifirla` betiğiyle.
 
+#### `hesap.giris_izinleri`
+
+Giriş izin listesi (`GIRIS_IZIN_LISTESI=zorunlu` iken yalnız bu numaralar ve `GIRIS_IZINLI_TELEFONLAR` ortam tohumu OTP isteyip giriş/kayıt yapabilir; ilk web demosu için, migration 0028). Profil: `G` (kiracısız platform tablosu, RLS yok; giriş kurum bağlamından önce olur). `api_app` yalnız `SELECT` (OTP isteği/doğrulamasında izin sorgusu); yazma yalnız platform yöneticisi aracılığıyla `_sistem` ile (`/platform/giris-izinleri`, denetim kaydıyla). Telefon giriş kararı için tam eşleşme gerektiğinden düz saklanır; platform uçları yalnız maskeli döndürür, denetim kaydı ve olaylar telefonu taşımaz.
+
+| Sütun | Tür | Boş | Varsayılan | Not |
+|---|---|---|---|---|
+| `id` | uuid | hayır | | UUIDv7 |
+| `created_at` / `updated_at` | timestamptz | hayır | `now()` | |
+| `telefon_e164` | text | hayır | | `UNIQUE`; CHECK E.164 (`^\+[1-9][0-9]{7,14}$`) |
+| `not` | text | evet | | İsteğe bağlı kısa etiket (ör. "Ahmet hoca"); CHECK `char_length BETWEEN 1 AND 60` |
+| `ekleyen_kullanici_id` | uuid | evet | | Ekleyen platform kullanıcısı |
+
+Olaylar: yok. İzin kapalı (`GIRIS_IZIN_LISTESI=kapali`, varsayılan) iken tablo uygulanmaz. Etkin izin = ortam tohumu ∪ bu tablo. Listede olmayan numara `403 giris_izinli_degil`.
+
 #### `hesap.platform_mesajlari`
 
 Tüm kullanıcılara görünen bakım/duyuru mesajı. Profil: `G`. RLS: hayır (kiracısız, kişisel veri yok). `api_app` yalnız `SELECT`; yazma `_sistem` ile (`/platform/mesajlar`).
