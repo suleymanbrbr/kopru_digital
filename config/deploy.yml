@@ -43,6 +43,10 @@ image: kopru/<%= servis %>
 builder:
   arch: <%= ENV.fetch('KOPRU_BUILD_ARCH', 'amd64') %>
   driver: <%= ENV.fetch('KOPRU_BUILD_DRIVER', 'docker-container') %>
+<% if ENV['KOPRU_BUILD_REMOTE'].to_s != '' %>
+  # Uzak derleyici (ornek ssh://deploy@<sunucu>): Apple Silicon'da amd64 emulasyonu yerine imaj o makinede derlenir.
+  remote: <%= ENV['KOPRU_BUILD_REMOTE'] %>
+<% end %>
   context: .
   dockerfile: <%= dizin %>/<%= servis %>/Dockerfile
 
