@@ -112,12 +112,12 @@ async function kutuSayisi(belirtec: string, kurumId: string): Promise<number> {
 /**
  * Motivasyon servisi de aciksa ayni kutuya meşru ek bildirimler (seviye atlama, "Ders nasil gecti?" vb.)
  * duser; bu yuzden testler kesin sayi yerine beklenen bildirimlerin varligina bakar. Sayi, ek bildirimler
- * oturana kadar (art arda 4 saniye ayni) beklenip alinir ve sonraki beklentiler buna goreli yazilir.
+ * oturana kadar (art arda 8 saniye ayni; motivasyon olaylari yuk altinda gec gelebilir) beklenip alinir ve sonraki beklentiler buna goreli yazilir.
  */
 async function kararliOkunmamis(belirtec: string, kurumId: string): Promise<number> {
   let son = -1;
   let ayniSayac = 0;
-  for (let i = 0; i < 40 && ayniSayac < 4; i += 1) {
+  for (let i = 0; i < 60 && ayniSayac < 8; i += 1) {
     const n = await kutuSayisi(belirtec, kurumId);
     ayniSayac = n === son ? ayniSayac + 1 : 0;
     son = n;
