@@ -9,7 +9,7 @@
 # Portlar (degistirilebilir): API_PORT=41720 MOT_PORT=41722 ADMIN_PORT=41723 NATS_PORT=4243.
 # Betik veritabanlarini olusturur, bitince siler; yalniz kendi surecleri/portlarini oldurur. `next dev`
 # yerine build + start kullanilir (dosya izleme sorunu); servisler watch'siz calisir.
-# Ortam: PLAYWRIGHT_CHROME_PATH (Playwright tarayicisi yoksa yerel Chrome).
+# Ortam: PLAYWRIGHT_CHROME_PATH (Playwright tarayicisi yoksa yerel Chrome); BEKLE_SN (servis acilis beklemesi, varsayilan 90).
 set -euo pipefail
 
 KOK="$(cd "$(dirname "$0")/../../.." && pwd)"
@@ -71,10 +71,14 @@ adim "api ve motivasyon (watch'siz)"
 PIDS="$PIDS $!"
 (cd "$KOK/services/motivasyon" && exec node dist/main.js >"$TMP/mot.log" 2>&1) &
 PIDS="$PIDS $!"
-for i in $(seq 1 30); do
+# Soguk acilis (ozellikle baska surecler CPU'yu yorarken) 30 sn'yi asabilir; 90 sn'ye kadar bekler.
+BEKLE_SN="${BEKLE_SN:-90}"
+for i in $(seq 1 "$BEKLE_SN"); do
   if curl -fsS "http://localhost:$API_PORT/health" >/dev/null 2>&1 && curl -fsS "http://localhost:$MOT_PORT/health" >/dev/null 2>&1; then break; fi
   sleep 1
 done
+curl -fsS "http://localhost:$API_PORT/health" >/dev/null 2>&1 || { echo "api $BEKLE_SN sn icinde acilmadi (log: $TMP/api.log)"; exit 1; }
+curl -fsS "http://localhost:$MOT_PORT/health" >/dev/null 2>&1 || { echo "motivasyon $BEKLE_SN sn icinde acilmadi (log: $TMP/mot.log)"; exit 1; }
 
 adim "Tohum (okul sahipleri, platform yoneticisi ve destek)"
 (cd "$KOK" && API_LOG="$TMP/api.log" bash apps/admin/scripts/gercek-tohum.sh >"$TMP/tohum.env" 2>/dev/null)
@@ -84,10 +88,11 @@ adim "Admin (gercek mod) build + start"
 (cd "$KOK/apps/admin" && NEXT_PUBLIC_API_MOCK=0 pnpm build >"$TMP/admin-build.log" 2>&1)
 (cd "$KOK/apps/admin" && NEXT_PUBLIC_API_MOCK=0 exec pnpm exec next start --port "$ADMIN_PORT" >"$TMP/admin.log" 2>&1) &
 PIDS="$PIDS $!"
-for i in $(seq 1 30); do
+for i in $(seq 1 "$BEKLE_SN"); do
   if curl -fsS "http://localhost:$ADMIN_PORT/giris" >/dev/null 2>&1; then break; fi
   sleep 1
 done
+curl -fsS "http://localhost:$ADMIN_PORT/giris" >/dev/null 2>&1 || { echo "admin $BEKLE_SN sn icinde acilmadi (log: $TMP/admin.log)"; exit 1; }
 
 adim "Playwright (gercek akislar)"
 set -a
