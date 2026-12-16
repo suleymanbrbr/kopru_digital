@@ -69,7 +69,7 @@ case "$ad" in
 esac
 
 echo "== Worker ($imaj node dist/worker.js, NATS ile)"
-docker run -d --name "$nats" --network "$ag" nats:2 -js >/dev/null
+docker run -d --name "$nats" --network "$ag" "${NATS_IMAJ:-nats:2}" -js >/dev/null
 docker run -d --name "$wrk" --network "$ag" "${ortak[@]}" \
   -e NATS_URL="nats://${nats}:4222" -e WORKER_SAGLIK_DOSYASI=/tmp/worker-canli \
   "$imaj" node dist/worker.js >/dev/null
