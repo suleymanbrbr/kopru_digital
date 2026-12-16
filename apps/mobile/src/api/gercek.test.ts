@@ -447,6 +447,7 @@ describe('hata esleme (ADR 0004)', () => {
     [403, 'riza_gerekli', 'riza_gerekli'],
     [403, 'modul_kapali', 'modul_kapali'],
     [403, 'izin_yok', 'izin_yok'],
+    [403, 'davet_telefon_uyusmuyor', 'davet_telefon_uyusmuyor'],
     [403, 'taklit_salt_okunur', 'izin_yok'],
     [400, 'kod_gecersiz', 'otp_gecersiz'],
     [429, 'cok_fazla_istek', 'cok_istek'],

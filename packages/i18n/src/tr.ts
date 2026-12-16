@@ -4688,6 +4688,8 @@ export const tr = {
       kapat: 'Kapat',
     },
     davet: {
+      telefonUyusmuyor:
+        'Bu davet başka bir telefon numarasına gönderilmiş. Davetin gönderildiği numarayla giriş yapıp bağlantıyı yeniden aç.',
       saklandi: 'Davet bağlantın saklandı. Giriş yaptıktan sonra otomatik kabul edilecek.',
       isleniyor: 'Davetin kabul ediliyor…',
       basariliBaslik: 'Davet kabul edildi',

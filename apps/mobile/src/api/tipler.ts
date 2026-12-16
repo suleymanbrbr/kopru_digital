@@ -220,6 +220,8 @@ export const HATA_KODLARI = [
   'zaten_uye',
   /** Davet gecersiz/kullanilmis/suresi dolmus (410). */
   'davet_gecersiz',
+  /** Davet baska bir telefon numarasina bagli (403 davet_telefon_uyusmuyor, ADR 0012). */
+  'davet_telefon_uyusmuyor',
   /** Durum cakismasi (409): kapasite_dolu, istek_beklemiyor ...; ayrinti `ayrinti`da. */
   'cakisma',
   /** Islem baglanti gerektirir ve cihaz cevrimdisi (istek gonderilmedi). */
