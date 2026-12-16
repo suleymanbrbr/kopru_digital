@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import type { CakisanDers, DersOlusturSonucu } from '../api/operasyonTipleri';
 import { apiHatasiMi } from '../api/tipler';
 import { useHareketAzalt } from '../hooks/useHareketAzalt';
-import { cakisanDersleriOku, hatirla, hatirlananiOku } from '../lib/cakisma';
+import { cakisanDersleriOku, gecerliSecim, hatirla, hatirlananiOku } from '../lib/cakisma';
 import { bugunTarihi, saatGecerliMi, tarihEkle, tarihGecerliMi } from '../lib/saat';
 import { Anahtar } from '../ui/Anahtar';
 import { Dugme } from '../ui/Dugme';
@@ -68,7 +68,13 @@ export function DersFormu({ tarih }: Props) {
   const kurumBransleri = useKurumBransler();
   const bransSecenekleri = kurumBransleri ?? BRANSLAR;
 
-  const [grupId, setGrupId] = useState<string | null>(hatirlananiOku(SON_GRUP));
+  const [grupSecimi, setGrupId] = useState<string | null>(hatirlananiOku(SON_GRUP));
+  // Hatirlanan grup baska bir kurum/hesaptan kalmis olabilir: listede yoksa secili sayilmaz (gorunmeyen
+  // kimlikle istek atilip genel hata gosterilmesin).
+  const grupId = gecerliSecim(
+    grupSecimi,
+    gruplar.data?.map((g) => g.id),
+  );
   const [gun, setGun] = useState(tarih ?? bugunTarihi(tz));
   const [saat, setSaat] = useState(hatirlananiOku(SON_SAAT) ?? '16:00');
   const [sure, setSure] = useState(hatirlananiOku(SON_SURE) ?? '60');
