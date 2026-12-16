@@ -16,7 +16,7 @@ import { api, belirtecAl, rizaKabul } from './yardimcilar-operasyon';
 
 /**
  * Gercek `api` + gercek `bildirim` (+ iki worker, ayri NATS) ile gelen kutusu ve tercihler: ogrenci iki soru
- * sorar, sahip (solo hoca) cevaplar, NATS'a bir seri hatirlatmasi olayi yayimlanir -> web'de zil rozeti 3,
+ * sorar, sahip (solo hoca) cevaplar, NATS'a bir seri hatirlatmasi olayi yayimlanir -> web'de zil rozeti (beklenen 3 bildirim + varsa motivasyon bildirimleri),
  * acilir liste, derin baglanti (soru), okundu / tumunu oku, bildirimler sayfasi, tercih matrisi, sessiz saat ve
  * ders hatirlatma (api'den dogrulanir). `EKRAN_KAYDET=<dizin>` verilirse goruntuler yazilir.
  * On kosul: api (API_URL) + worker, bildirim (web `BILDIRIM_URL`, varsayilan 4002) + worker, ayni NATS
@@ -109,6 +109,23 @@ async function kutuSayisi(belirtec: string, kurumId: string): Promise<number> {
   return ((await y.json()) as { okunmamis: number }).okunmamis;
 }
 
+/**
+ * Motivasyon servisi de aciksa ayni kutuya meşru ek bildirimler (seviye atlama, "Ders nasil gecti?" vb.)
+ * duser; bu yuzden testler kesin sayi yerine beklenen bildirimlerin varligina bakar. Sayi, ek bildirimler
+ * oturana kadar (art arda 4 saniye ayni) beklenip alinir ve sonraki beklentiler buna goreli yazilir.
+ */
+async function kararliOkunmamis(belirtec: string, kurumId: string): Promise<number> {
+  let son = -1;
+  let ayniSayac = 0;
+  for (let i = 0; i < 40 && ayniSayac < 4; i += 1) {
+    const n = await kutuSayisi(belirtec, kurumId);
+    ayniSayac = n === son ? ayniSayac + 1 : 0;
+    son = n;
+    await new Promise((coz) => setTimeout(coz, 1000));
+  }
+  return son;
+}
+
 async function bildirimGet<T>(belirtec: string, yol: string): Promise<T> {
   const y = await fetch(`${BILDIRIM_URL}/v1/bildirim/${yol}`, {
     headers: { authorization: `Bearer ${belirtec}` },
@@ -187,7 +204,24 @@ test('gercek api + bildirim: zil, kutu, derin baglanti, okundu, tercihler', asyn
       env: { ...process.env, NATS_URL: process.env.NATS_URL ?? 'nats://localhost:4932' },
     },
   );
-  await expect.poll(() => kutuSayisi(ogr, o.kurumId), { timeout: 60_000 }).toBe(3);
+  // Beklenen uc bildirim (2 cevap + seri) gelmis olmali; baska meşru bildirimler de olabilir.
+  await expect
+    .poll(
+      async () => {
+        const { ogeler } = await bildirimGet<{ ogeler: { baslik: string }[] }>(
+          ogr,
+          `kurumlar/${o.kurumId}/kutu`,
+        );
+        return {
+          cevap: ogeler.filter((b) => b.baslik === 'Sorun cevaplandı').length,
+          seri: ogeler.filter((b) => b.baslik === 'Serini koru!').length,
+        };
+      },
+      { timeout: 60_000 },
+    )
+    .toEqual({ cevap: 2, seri: 1 });
+  const N = await kararliOkunmamis(ogr, o.kurumId);
+  expect(N).toBeGreaterThanOrEqual(3);
 
   // --- Web: ogrenci -------------------------------------------------------------------------------
   const ctx = await browser.newContext({
@@ -199,12 +233,11 @@ test('gercek api + bildirim: zil, kutu, derin baglanti, okundu, tercihler', asyn
   await girisYap(w, ogrTelefon, o.kurumAdi);
   const zil = w.getByTestId('bildirim-zili').filter({ visible: true });
   const rozet = w.getByTestId('bildirim-rozeti').filter({ visible: true });
-  await expect(rozet).toHaveText('3');
-  await expect(zil).toHaveAccessibleName('Bildirimler, 3 okunmamış');
+  await expect(rozet).toHaveText(String(N));
+  await expect(zil).toHaveAccessibleName(`Bildirimler, ${String(N)} okunmamış`);
 
   await zil.click();
   const acilir = w.getByRole('dialog', { name: 'Son bildirimler' });
-  await expect(acilir.getByTestId('bildirim-satiri')).toHaveCount(3);
   await expect(acilir.getByText('Sorun cevaplandı')).toHaveCount(2);
   await expect(acilir.getByText('Serini koru!').first()).toBeVisible();
   await goruntu(w, 'bildirim-zil-acilir', false);
@@ -215,19 +248,19 @@ test('gercek api + bildirim: zil, kutu, derin baglanti, okundu, tercihler', asyn
     .first()
     .click();
   await expect(w).toHaveURL(new RegExp(`/${o.kurumId}/soru-sor/(${sorular.join('|')})$`));
-  await expect(rozet).toHaveText('2');
-  await expect.poll(() => kutuSayisi(ogr, o.kurumId)).toBe(2);
+  await expect(rozet).toHaveText(String(N - 1));
+  await expect.poll(() => kutuSayisi(ogr, o.kurumId)).toBe(N - 1);
 
   // Bildirimler sayfasi
   await w.goto(`/${o.kurumId}/bildirimler`);
-  await expect(w.getByTestId('bildirim-satiri')).toHaveCount(3);
+  await expect(w.getByTestId('bildirim-satiri')).toHaveCount(N);
   await goruntu(w, 'bildirimler-liste');
   await w.getByRole('button', { name: /^Okunmamış/ }).click();
-  await expect(w.getByTestId('bildirim-satiri')).toHaveCount(2);
+  await expect(w.getByTestId('bildirim-satiri')).toHaveCount(N - 1);
   await goruntu(w, 'bildirimler-okunmamis');
   await w.getByRole('button', { name: /“Serini koru!” bildirimini okundu işaretle/ }).click();
-  await expect(w.getByTestId('bildirim-satiri')).toHaveCount(1);
-  await expect.poll(() => kutuSayisi(ogr, o.kurumId)).toBe(1);
+  await expect(w.getByTestId('bildirim-satiri')).toHaveCount(N - 2);
+  await expect.poll(() => kutuSayisi(ogr, o.kurumId)).toBe(N - 2);
   await w.getByRole('button', { name: 'Tümünü okundu yap' }).click();
   await expect(w.getByText('Okunmamış bildirimin yok.')).toBeVisible();
   await expect(rozet).toBeHidden();
@@ -236,15 +269,15 @@ test('gercek api + bildirim: zil, kutu, derin baglanti, okundu, tercihler', asyn
 
   // Arsivle
   await w.getByRole('button', { name: 'Tümü', exact: true }).click();
-  await expect(w.getByTestId('bildirim-satiri')).toHaveCount(3);
+  await expect(w.getByTestId('bildirim-satiri')).toHaveCount(N);
   await w.getByRole('button', { name: /“Serini koru!” bildirimini arşivle/ }).click();
-  await expect(w.getByTestId('bildirim-satiri')).toHaveCount(2);
+  await expect(w.getByTestId('bildirim-satiri')).toHaveCount(N - 1);
   await expect
     .poll(
       async () =>
         (await bildirimGet<{ ogeler: unknown[] }>(ogr, `kurumlar/${o.kurumId}/kutu`)).ogeler.length,
     )
-    .toBe(2);
+    .toBe(N - 1);
 
   // --- Tercihler ----------------------------------------------------------------------------------
   await w.getByRole('main').getByRole('link', { name: 'Bildirim tercihleri' }).click();
@@ -306,7 +339,7 @@ test('gercek api + bildirim: zil, kutu, derin baglanti, okundu, tercihler', asyn
   const m = await mobil.newPage();
   await girisYap(m, ogrTelefon, o.kurumAdi);
   await m.goto(`/${o.kurumId}/bildirimler`);
-  await expect(m.getByTestId('bildirim-satiri')).toHaveCount(2);
+  await expect(m.getByTestId('bildirim-satiri')).toHaveCount(N - 1);
   await goruntu(m, 'dar-bildirimler');
   await m.getByTestId('bildirim-zili').filter({ visible: true }).click();
   await expect(m.getByRole('dialog', { name: 'Son bildirimler' })).toBeVisible();
