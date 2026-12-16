@@ -47,7 +47,8 @@ builder:
   # Uzak derleyici (ornek ssh://deploy@<sunucu>): Apple Silicon'da amd64 emulasyonu yerine imaj o makinede derlenir.
   remote: <%= ENV['KOPRU_BUILD_REMOTE'] %>
 <% end %>
-  context: .
+  # `context` verilmez: Kamal imaji calisma dizininden degil, isleme alinmis HEAD'in temiz git kopyasindan derler.
+  # Git'e girmemis yerel dosyalar (ajan kopyalari, test ciktilari, sirlar) derleyiciye hic gonderilmez.
   dockerfile: <%= dizin %>/<%= servis %>/Dockerfile
 
 # Roller: `web` HTTP alir (kamal-proxy onunde); `worker` ayni imajdan, HTTP'siz arka plan sureci (outbox relay,
