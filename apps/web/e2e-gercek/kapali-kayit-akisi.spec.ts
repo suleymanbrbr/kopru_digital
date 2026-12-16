@@ -40,7 +40,7 @@ async function demoKodlaGir(page: Page, telefon: string) {
 
 async function kvkkVarsaOnayla(page: Page) {
   await page.waitForURL(/\/(kvkk|kurum-sec|[0-9a-f-]{36}\/.*|davet\/.+)$/, { timeout: 30_000 });
-  if (/\/kvkk$/.test(page.url())) {
+  if (page.url().endsWith('/kvkk')) {
     await page.getByRole('checkbox', { name: /Aydınlatma metnini okudum/ }).click();
     await page.getByRole('button', { name: 'Kabul et ve devam et' }).click();
   }
