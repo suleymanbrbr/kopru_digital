@@ -13,13 +13,16 @@ import type { Gonderim } from '../../yukleme/gonderim';
 function GonderimKarti({ g }: { g: Gonderim }) {
   const { gonderim, agGozlemcisi } = useServisler();
   const hata = g.durum === 'hata';
+  const oturumSorunu = !hata && g.hataKodu === 'yetkisiz';
   const cevrimdisi = !agGozlemcisi.cevrimiciMi();
   const govde = g.govde.tur === 'gunluk_soru' ? g.govde : null;
   const durumMetni = hata
     ? t('mobil.gunluk.gonderim.hata', { neden: kuyrukHataMesaji(g.hataKodu) })
-    : cevrimdisi
-      ? t('mobil.gunluk.gonderim.cevrimdisi')
-      : t('mobil.gunluk.gonderim.gonderiliyor');
+    : oturumSorunu
+      ? t('mobil.gunluk.gonderim.gonderilemediOturum')
+      : cevrimdisi
+        ? t('mobil.gunluk.gonderim.cevrimdisi')
+        : t('mobil.gunluk.gonderim.gonderiliyor');
   const ozet = govde
     ? t('mobil.gunluk.gonderim.ozet', {
         konu: g.baslik,
@@ -42,6 +45,15 @@ function GonderimKarti({ g }: { g: Gonderim }) {
       <Metin accessibilityLiveRegion="polite" className={hata ? 'text-hata' : ''}>
         {durumMetni}
       </Metin>
+      {oturumSorunu ? (
+        <Dugme
+          etiket={t('mobil.gunluk.gonderim.yenidenDene')}
+          testID="gonderim-oturum-yeniden"
+          onPress={() => {
+            gonderim.hemenDene(g.id);
+          }}
+        />
+      ) : null}
       {hata ? (
         <View className="flex-row gap-2">
           <Dugme

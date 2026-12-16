@@ -115,6 +115,39 @@ const soruGovdesi: GonderimGovdesi = {
 };
 
 describe('GonderimYoneticisi', () => {
+  it('yetkisiz sonrasi gonderim "gonderiliyor" kalmaz: hataKodu yetkisiz isaretlenir, hemenDene devam ettirir', async () => {
+    let yetkili = false;
+    const o = kur({
+      soruSor: jest.fn(() =>
+        yetkili
+          ? Promise.resolve(sonuc)
+          : Promise.reject(new ApiHata('yetkisiz', undefined, { durum: 401 })),
+      ),
+    });
+    const g = await o.y.baslat({
+      tur: 'soru',
+      baslik: 'Matematik',
+      govde: { tur: 'soru', bransKodu: 'matematik', fotograflar: [] },
+      dosyalar: {},
+    });
+    await bitir(o, 4);
+    const takili = o.y.al(g.id);
+    expect(takili?.durum).toBe('gonderiliyor');
+    expect(takili?.hataKodu).toBe('yetkisiz');
+    // Is korunur ve 20 sn'lik ara verilir (donguyle denenmez).
+    expect(o.kuyruk.bekleyenler()[0]?.sonrakiDenemeAt).toBeGreaterThan(Date.now());
+    const cagriSayisi = (o.adaptor.soruSor as jest.Mock).mock.calls.length;
+    await o.kuyruk.bosalt();
+    expect((o.adaptor.soruSor as jest.Mock).mock.calls.length).toBe(cagriSayisi);
+
+    yetkili = true;
+    o.y.hemenDene(g.id);
+    await o.kuyruk.bosalt();
+    const son = o.y.al(g.id);
+    expect(son?.durum).toBe('gonderildi');
+    expect(son?.hataKodu).toBeUndefined();
+  });
+
   it('dosyalar hazir olunca soruyu istek_id ile gonderir ve gonderildi olur', async () => {
     const o = kur();
     const g = await o.y.baslat({

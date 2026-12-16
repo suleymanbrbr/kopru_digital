@@ -44,6 +44,8 @@ export interface YuklemeKaydi {
 }
 
 export const YUKLEME_EN_FAZLA_DENEME = 40;
+/** `yetkisiz` sonrasi dosyanin yeniden denenmeden once beklenecek suresi. */
+const YETKISIZ_BEKLEME_MS = 20_000;
 const ADRES_PAYI_MS = 30_000;
 /** `tamam` sonrasi `hazir` icin tek turdaki yoklama sayisi ve araligi. */
 const HAZIR_YOKLAMA = { sayi: 12, araMs: 800 } as const;
@@ -179,6 +181,16 @@ export class YuklemeKuyrugu {
     return kayit;
   }
 
+  /** `yetkisiz` ile bekleyen dosyalari beklemeden dener. */
+  hemenDene() {
+    for (const k of this.durum.kayitlar) {
+      if (k.hataKodu === 'yetkisiz' && k.durum !== 'hazir' && k.durum !== 'hata') {
+        this.degistir(k.id, { sonrakiDenemeAt: 0 });
+      }
+    }
+    void this.calistir();
+  }
+
   /** `hata` durumundaki dosyayi bastan dener (kimlik ve anahtar korunur). */
   yenidenDene(id: string) {
     const k = this.al(id);
@@ -261,8 +273,10 @@ export class YuklemeKuyrugu {
     const bekle = this.sec.bekle ?? uyu;
     try {
       for (;;) {
-        const k = this.al(id);
+        let k = this.al(id);
         if (!k || k.durum === 'hazir' || k.durum === 'hata') return;
+        // Yeniden deneme basladi: onceki `yetkisiz` isareti hata ile yeniden yazilmazsa kalkar.
+        if (k.hataKodu === 'yetkisiz') k = this.degistir(id, { hataKodu: undefined }) ?? k;
 
         if (k.durum === 'bekliyor') {
           const bilgi =
@@ -350,7 +364,14 @@ export class YuklemeKuyrugu {
   private hataIsle(id: string, e: unknown) {
     const k = this.al(id);
     if (!k) return;
-    if (apiHatasiMi(e) && e.kod === 'yetkisiz') return; // oturum yenilenince devam
+    if (apiHatasiMi(e) && e.kod === 'yetkisiz') {
+      // Oturum yenilenince devam; ama ayni anda donguyle denenmez ve kullanici durumu gorebilir.
+      this.degistir(id, {
+        hataKodu: 'yetkisiz',
+        sonrakiDenemeAt: this.simdi() + YETKISIZ_BEKLEME_MS,
+      });
+      return;
+    }
     const hataKodu = apiHatasiMi(e) ? (e.ayrinti ?? e.kod) : 'bilinmeyen';
     // PUT adresi gecersiz (403) ya da nesne yok: izin bastan alinir; gecici sayilir.
     const adresSorunu = apiHatasiMi(e) && e.ayrinti === 'yukleme_adresi_gecersiz';
