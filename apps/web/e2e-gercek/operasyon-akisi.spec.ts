@@ -123,7 +123,8 @@ test('gercek api: kurum, ogrenci, paket, ders, yoklama, duzeltme ve Excel', asyn
     await menu.getByRole('link', { name: 'Bugün' }).click();
     const kart = page.getByRole('region', { name: 'Bugünkü dersler' });
     await expect(kart.getByText(`${o.ogrenciAdi} (birebir) · Üslü sayılar`)).toBeVisible();
-    await expect(kart.getByText('Planlı')).toBeVisible();
+    // Bir saat önce başlamış ve yoklaması alınmamış ders "Planlı" değil "Yoklama bekliyor" görünür.
+    await expect(kart.getByText('Yoklama bekliyor')).toBeVisible();
     await expect(page.getByText('Bugün için planlanmış ders yok')).toHaveCount(0);
   }
 

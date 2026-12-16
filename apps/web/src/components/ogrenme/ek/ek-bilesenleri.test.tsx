@@ -116,6 +116,39 @@ describe('EkDuzenleyici', () => {
     expect(screen.getByText('Ek 1')).toBeInTheDocument(); // kalan dosya yeniden numaralandi
   });
 
+  it('api kopyasi henuz gelmediyse (409 dosya_hazir_degil) PUT hata gostermeden yeniden denenir', async () => {
+    const kullanici = userEvent.setup();
+    let put = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: string, init?: RequestInit) => {
+        const yanit = (durum: number, govde: unknown) =>
+          Promise.resolve(
+            new Response(JSON.stringify(govde), {
+              status: durum,
+              headers: { 'content-type': 'application/json' },
+            }),
+          );
+        if ((init?.method ?? 'GET') !== 'PUT') return yanit(200, liste([A, B]));
+        put += 1;
+        if (put === 1) {
+          return yanit(409, {
+            error: { code: 'dosya_hazir_degil', message: 'Dosya henüz hazır değil.' },
+          });
+        }
+        return yanit(200, liste([B]));
+      }),
+    );
+    sarmala(
+      <EkDuzenleyici kurumId="k1" yol="odevler/o1" tur="odev_eki" aciklama="Açıklama metni" />,
+    );
+    await screen.findByText('Ek 2');
+    await kullanici.click(screen.getByRole('button', { name: 'Ek 1 dosyasını kaldır' }));
+    expect(await screen.findByText('Ekler güncellendi.')).toBeInTheDocument();
+    expect(put).toBe(2);
+    expect(screen.queryByText(/henüz hazır değil/i)).not.toBeInTheDocument();
+  });
+
   it('salt okunur modda kaldirma ve dosya secici yok, neden gorunur', async () => {
     sunucuTaklidi([A]);
     sarmala(

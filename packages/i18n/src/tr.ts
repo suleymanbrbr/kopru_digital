@@ -768,7 +768,7 @@ export const tr = {
   },
   kurumSec: {
     baslik: 'Hangi kurumla devam edelim?',
-    aciklama: 'Birden fazla kurumda üyeliğin var. Birini seç, istediğin zaman değiştirebilirsin.',
+    aciklama: 'Üyeliğin olan kurumlardan birini seç; istediğin zaman değiştirebilirsin.',
     sec: 'Bu kurumla devam et',
     aciliyor: 'Açılıyor…',
     bos: 'Henüz hiçbir kurumda üyeliğin yok',
