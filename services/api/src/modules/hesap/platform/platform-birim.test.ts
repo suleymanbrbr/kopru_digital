@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ipIzinListesi } from './ip-izin.js';
-import { epostayiMaskele, telefonuMaskele } from './maskele.js';
+import { epostayiMaskele, telefonuMaskele, telefonuSonDortHaneyleMaskele } from './maskele.js';
 import { HataSayaci } from './sayac.js';
 import {
   IkinciAdimKasasi,
@@ -86,6 +86,10 @@ describe('maskeleme', () => {
   it('telefon ve e-posta yalniz gereken kadar gorunur', () => {
     expect(telefonuMaskele('+905321234567')).toBe('+90 ******** 67');
     expect(telefonuMaskele(null)).toBeNull();
+    // Giris izinleri listesi: son dort hane (kayitlari ayirt etmek icin)
+    expect(telefonuSonDortHaneyleMaskele('+905321234567')).toBe('+90 5** *** 12 34');
+    expect(telefonuSonDortHaneyleMaskele('+441234567890')).toBe('+44 ****** 78 90');
+    expect(telefonuSonDortHaneyleMaskele(null)).toBeNull();
     expect(epostayiMaskele('ayse@ornek.com')).toBe('a***@o***.com');
     expect(epostayiMaskele(null)).toBeNull();
   });

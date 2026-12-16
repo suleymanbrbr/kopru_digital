@@ -15,7 +15,7 @@ import {
   type GirisIzniSatiri,
 } from '../../../sistem/platform-giris-izni.js';
 import { telefonuNormallestir } from '../telefon.js';
-import { telefonuMaskele } from './maskele.js';
+import { telefonuMaskele, telefonuSonDortHaneyleMaskele } from './maskele.js';
 import { denetimAlanlari, platformIslem, sistemDbAl } from './ortak.js';
 
 const tag = ['platform'];
@@ -23,7 +23,7 @@ const YONETICI = 'yonetici' as const;
 
 const izinYaniti = (s: GirisIzniSatiri) => ({
   id: s.id,
-  telefon_maskeli: telefonuMaskele(s.telefon_e164) ?? '',
+  telefon_maskeli: telefonuSonDortHaneyleMaskele(s.telefon_e164) ?? '',
   not: s.not,
   created_at: s.created_at,
 });
