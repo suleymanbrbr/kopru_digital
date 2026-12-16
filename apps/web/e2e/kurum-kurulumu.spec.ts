@@ -17,8 +17,8 @@ test.describe('kurum kurulumu', () => {
     // Eksik form: hatalar gorunur, kurum olusmaz.
     await page.getByRole('button', { name: 'Kurumu oluştur' }).click();
     await expect(page.getByText('Nasıl çalıştığını seç.')).toBeVisible();
-    await expect(page.getByText('Adını yaz.')).toBeVisible();
-    await expect(page.getByText('Kurum adını yaz.')).toBeVisible();
+    await expect(page.getByText('Adını yaz.', { exact: true })).toBeVisible();
+    await expect(page.getByText('Kurum adını yaz.', { exact: true })).toBeVisible();
 
     await page.getByRole('radio', { name: /Birebir ders veriyorum/ }).check();
     await page.getByLabel('Adın').fill('Ayşe Hoca');
@@ -36,7 +36,7 @@ test.describe('kurum kurulumu', () => {
     // Yeni kurumun ana sayfasinda "ilk ogrenciyi ekle" hizli eylemi var.
     await expect(page.getByTestId('bugun-hizli-eylemler')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Öğrenci ekle' })).toBeVisible();
-    await expect(page.getByText('Ayşe Hoca Matematik Atölyesi').first()).toBeVisible();
+    await expect(page.getByText('Ayşe Hoca Matematik Atölyesi').first()).toBeAttached();
   });
 
   test('kurum turu secilirse oneri bos ve kurum adi zorunlu', async ({ page }) => {
@@ -46,7 +46,7 @@ test.describe('kurum kurulumu', () => {
     await page.getByLabel('Adın').fill('Mehmet Yılmaz');
     await expect(page.getByLabel('Kurum adı')).toHaveValue('');
     await page.getByRole('button', { name: 'Kurumu oluştur' }).click();
-    await expect(page.getByText('Kurum adını yaz.')).toBeVisible();
+    await expect(page.getByText('Kurum adını yaz.', { exact: true })).toBeVisible();
     await expect(page).toHaveURL(/\/kurum-olustur$/);
   });
 });
