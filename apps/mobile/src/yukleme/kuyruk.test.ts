@@ -1,7 +1,7 @@
 import { mockMedya, type MockMedyaKancalari } from '../api/mockMedya';
 import { ApiHata } from '../api/tipler';
 import { bellekKv, type KvDepo } from '../depo/kv';
-import { YuklemeKuyrugu, type YuklemeKaydi } from './kuyruk';
+import { YETKISIZ_EN_FAZLA_DENEME, YuklemeKuyrugu, type YuklemeKaydi } from './kuyruk';
 
 function kur(
   secenek: {
@@ -221,6 +221,30 @@ describe('YuklemeKuyrugu', () => {
     // Kullaniciya gosterilebilsin diye isaretlenir; donguyle (50 ms'de bir) denenmez.
     expect(a.hataKodu).toBe('yetkisiz');
     expect(a.sonrakiDenemeAt).toBeGreaterThan(Date.now() + 10_000);
+  });
+
+  it('yetkisiz arka arkaya surerse dosya hataya duser; yenidenDene sayaci sifirlar', async () => {
+    let yetkisiz = true;
+    const { kuyruk } = kur({
+      kancalar: {
+        izinAl: () => (yetkisiz ? new ApiHata('yetkisiz', undefined, { durum: 401 }) : null),
+      },
+    });
+    const k = await kuyruk.ekle(girdi);
+    for (let i = 0; i < YETKISIZ_EN_FAZLA_DENEME + 5; i++) {
+      kuyruk.hemenDene();
+      await kuyruk.calistir();
+    }
+    const a = gerekli(kuyruk, k.id);
+    expect(a.durum).toBe('hata');
+    expect(a.hataKodu).toBe('yetkisiz');
+    expect(a.yetkisizDeneme).toBe(YETKISIZ_EN_FAZLA_DENEME);
+    yetkisiz = false;
+    kuyruk.yenidenDene(k.id);
+    await bitir(kuyruk);
+    const b = gerekli(kuyruk, k.id);
+    expect(b.durum).toBe('hazir');
+    expect(b.yetkisizDeneme).toBe(0);
   });
 
   it('isleme surerken hata saymaz, sonra hazir olur', async () => {
