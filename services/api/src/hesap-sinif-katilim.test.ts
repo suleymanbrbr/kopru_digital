@@ -596,6 +596,20 @@ describe.skipIf(dbYok())('hesap: sinif katilim kodu ve ogretmen onayi', () => {
       const baska = await ogrenciHazirla();
       expect((await katil(baska.token, kod.kod)).statusCode).toBe(201);
     });
+
+    it('ortak IP (okul agi): bir ogrencinin 5 yanlis denemesi ayni IP adresindeki baska ogrenciyi kilitlemez', async () => {
+      const k = await kurumluKullanici(t);
+      const g = await grupAc(k);
+      const kod = await kodAl(k, g.id);
+      const okulIp = yeniIp();
+      const hatali = await ogrenciHazirla();
+      for (let i = 0; i < 5; i++) {
+        expect((await katil(hatali.token, 'ABCDEFGH', okulIp)).statusCode).toBe(410);
+      }
+      expect((await katil(hatali.token, kod.kod, okulIp)).statusCode).toBe(429);
+      const sinifArkadasi = await ogrenciHazirla();
+      expect((await katil(sinifArkadasi.token, kod.kod, okulIp)).statusCode).toBe(201);
+    });
   });
 
   describe('birden cok api kopyasi', () => {

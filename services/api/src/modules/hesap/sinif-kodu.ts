@@ -45,9 +45,13 @@ export const katilimKoduYaniti = (k: KodSatiri): z.infer<typeof KatilimKoduSema>
 });
 const DAKIKA_MS = 60_000;
 
+/** IP anahtari icin basarisiz deneme esigi (ortak NAT'taki sinifi kilitlememek icin kullanicidan yuksek). */
+export const IP_BASARISIZ_ESIGI = 30;
+
 /**
  * Basarisiz kod cozme denemesi sayaci (docs/schema/api.md): 15 dakika icinde 5 basarisiz
- * deneme -> anahtar 15 dakika bloklanir (`429`). Anahtarlar IP ve kullanicidir.
+ * deneme -> anahtar 15 dakika bloklanir (`429`). Katilim yolu kullanici anahtarina 5, IP anahtarina
+ * `IP_BASARISIZ_ESIGI` uygular.
  *
  * Sayac `hesap.sinif_kodu_denemeleri` tablosundadir; boylece kac api kopyasi calisirsa calissin sinir
  * toplamda 5'tir (kopya basina degil). Artirma tek atomik `insert ... on conflict do update` ifadesidir;

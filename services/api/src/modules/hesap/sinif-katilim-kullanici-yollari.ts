@@ -20,7 +20,11 @@ import {
   uyelikler,
 } from '../../db/schema.js';
 import { planLimitiniDenetle, yazmaKapisi } from '../abonelik/index.js';
-import { BasarisizDenemeSiniri, katilimKoduNormallestir } from './sinif-kodu.js';
+import {
+  BasarisizDenemeSiniri,
+  IP_BASARISIZ_ESIGI,
+  katilimKoduNormallestir,
+} from './sinif-kodu.js';
 
 type IstekSatiri = typeof sinifKatilimIstekleri.$inferSelect;
 type KendiIstek = z.infer<typeof KendiKatilimIstegiSema>;
@@ -35,7 +39,23 @@ const kodGecersiz = () =>
  */
 export const sinifKatilimKullaniciYollari: ServicePlugin = (app) => {
   const { db } = app.kimlik;
-  const sinir = new BasarisizDenemeSiniri(db, app.kimlik.env.BETTER_AUTH_SECRET);
+  // Kullanici basina 5 basarisiz deneme; IP basina daha yuksek esik: okul/kurum aginda (ortak NAT) ayni IP'yi
+  // paylasan ogrencilerden birinin yanlis denemeleri tum sinifi kilitlemesin. Kod uzayi buyuk oldugu icin
+  // IP basina 30 deneme kaba kuvvete karsi yeterli koruma saglar (ayrica dakikada 10 istek siniri var).
+  const kullaniciSiniri = new BasarisizDenemeSiniri(db, app.kimlik.env.BETTER_AUTH_SECRET);
+  const ipSiniri = new BasarisizDenemeSiniri(
+    db,
+    app.kimlik.env.BETTER_AUTH_SECRET,
+    IP_BASARISIZ_ESIGI,
+  );
+  const sinir = {
+    denetle: (ip: string, kullanici: string) =>
+      Promise.all([ipSiniri.denetle(ip), kullaniciSiniri.denetle(kullanici)]).then(() => undefined),
+    basarisiz: (ip: string, kullanici: string) =>
+      Promise.all([ipSiniri.basarisiz(ip), kullaniciSiniri.basarisiz(kullanici)]).then(
+        () => undefined,
+      ),
+  };
 
   function girisli(request: FastifyRequest): string {
     const auth = request.auth;
@@ -103,7 +123,7 @@ export const sinifKatilimKullaniciYollari: ServicePlugin = (app) => {
       schema: {
         tags: ['hesap'],
         summary:
-          'Sinif koduyla katilim istegi gonder (ogretmen onayi gerekir). Gecersiz/kapali/suresi dolmus/kullanimi dolu/bulunamayan kod ayni 410 kod_gecersiz. IP basina dakikada 10 istek; 5 basarisiz denemede 15 dk bekleme (429). Zaten uyeyse 409 zaten_uye; bekleyen istek varsa ayni istek doner.',
+          'Sinif koduyla katilim istegi gonder (ogretmen onayi gerekir). Gecersiz/kapali/suresi dolmus/kullanimi dolu/bulunamayan kod ayni 410 kod_gecersiz. IP basina dakikada 10 istek; 15 dk icinde kullanici basina 5, IP basina 30 basarisiz denemede 15 dk bekleme (429). Zaten uyeyse 409 zaten_uye; bekleyen istek varsa ayni istek doner.',
         body: SinifKoduKatilGirdiSema,
         response: { 200: KendiKatilimIstegiSema, 201: KendiKatilimIstegiSema },
       },
@@ -111,7 +131,7 @@ export const sinifKatilimKullaniciYollari: ServicePlugin = (app) => {
     async (request, reply) => {
       const kullaniciId = girisli(request);
       yazabilir(request);
-      const anahtarlar = [`ip:${request.ip}`, `kullanici:${kullaniciId}`];
+      const anahtarlar = [`ip:${request.ip}`, `kullanici:${kullaniciId}`] as const;
       await sinir.denetle(...anahtarlar);
 
       const kod = katilimKoduNormallestir(request.body.kod);
