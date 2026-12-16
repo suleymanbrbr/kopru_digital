@@ -10,7 +10,7 @@ export function telefonuMaskele(e164: string | null): string | null {
 
 /**
  * Giris izni listesi icin: kayitlari ayirt etmek amaciyla son DORT hane gorunur.
- * `+905321234567` -> `+90 5** *** 12 34`. Turkiye disi/beklenmeyen bicimde `+90` ayrimi yapilmaz:
+ * `+905321234567` -> `+90 5** *** 45 67`. Turkiye disi/beklenmeyen bicimde `+90` ayrimi yapilmaz:
  * `+441234567890` -> `+44 ****** 78 90`. Denetim kaydi ve diger uclar `telefonuMaskele` (son iki hane) kullanir.
  */
 export function telefonuSonDortHaneyleMaskele(e164: string | null): string | null {

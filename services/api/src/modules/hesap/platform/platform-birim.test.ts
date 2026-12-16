@@ -87,7 +87,7 @@ describe('maskeleme', () => {
     expect(telefonuMaskele('+905321234567')).toBe('+90 ******** 67');
     expect(telefonuMaskele(null)).toBeNull();
     // Giris izinleri listesi: son dort hane (kayitlari ayirt etmek icin)
-    expect(telefonuSonDortHaneyleMaskele('+905321234567')).toBe('+90 5** *** 12 34');
+    expect(telefonuSonDortHaneyleMaskele('+905321234567')).toBe('+90 5** *** 45 67');
     expect(telefonuSonDortHaneyleMaskele('+441234567890')).toBe('+44 ****** 78 90');
     expect(telefonuSonDortHaneyleMaskele(null)).toBeNull();
     expect(epostayiMaskele('ayse@ornek.com')).toBe('a***@o***.com');
