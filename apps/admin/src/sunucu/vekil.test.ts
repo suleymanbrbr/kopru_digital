@@ -27,6 +27,9 @@ describe('vekil allowlist', () => {
     ['GET', 'sistem-sagligi'],
     ['POST', 'mesajlar'],
     ['POST', `mesajlar/${ID}/iptal`],
+    ['GET', 'giris-izinleri'],
+    ['POST', 'giris-izinleri'],
+    ['POST', `giris-izinleri/${ID}/sil`],
     ['GET', 'mufredat/kataloglar'],
     ['GET', 'mufredat/kataloglar/lgs/surumler/2/agac'],
     ['POST', 'mufredat/kataloglar/tyt/taslak'],
@@ -43,6 +46,9 @@ describe('vekil allowlist', () => {
 
   it.each([
     ['DELETE', `kurumlar/${ID}`],
+    ['DELETE', `giris-izinleri/${ID}`],
+    ['PUT', 'giris-izinleri'],
+    ['POST', 'giris-izinleri/uuid-degil/sil'],
     ['POST', 'kurumlar'],
     ['PUT', `kurumlar/${ID}/diger/x`],
     ['POST', `kurumlar/${ID}/uyelikler`],

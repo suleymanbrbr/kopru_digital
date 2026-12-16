@@ -52,6 +52,7 @@ for (const tema of ['light', 'dark'] as const) {
         { yol: '/denetim', baslik: 'Denetim kayıtları' },
         { yol: '/saglik', baslik: 'Sistem sağlığı' },
         { yol: '/mesajlar', baslik: 'Bakım ve duyurular' },
+        { yol: '/giris-izinleri', baslik: 'Giriş izinleri' },
         { yol: '/mufredat', baslik: 'Müfredat editörü' },
         { yol: '/motivasyon', baslik: 'Motivasyon ayarları' },
         { yol: '/taklit', baslik: 'Taklit oturumu' },

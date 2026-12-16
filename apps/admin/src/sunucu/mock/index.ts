@@ -516,6 +516,60 @@ export function mockPlatform(istek: MockPlatformIstek): MockYanit {
     return hata(404, 'bulunamadi', 'Kaynak bulunamadı.');
   }
 
+  // Giris izinleri
+  if (p[0] === 'giris-izinleri') {
+    if (!yonetici) return yoneticiGerekli();
+    const izinCikti = (i: {
+      id: string;
+      telefon: string;
+      not: string | null;
+      created_at: string;
+    }) => ({
+      id: i.id,
+      telefon_maskeli: telefonMaske(i.telefon),
+      not: i.not,
+      created_at: i.created_at,
+    });
+    if (p.length === 1 && yontem === 'GET') {
+      denetle('platform.giris_izni_listele');
+      return {
+        durum: 200,
+        govde: {
+          izinler: [...durum().girisIzinleri].reverse().map(izinCikti),
+          mod: 'zorunlu',
+          env_tohum_sayisi: 1,
+        },
+      };
+    }
+    if (p.length === 1 && yontem === 'POST') {
+      const ham = typeof g.telefon === 'string' ? g.telefon.trim() : '';
+      const rakam = ham.replace(/\D/g, '').replace(/^90/, '').replace(/^0/, '');
+      if (!/^5\d{9}$/.test(rakam)) {
+        return hata(400, 'gecersiz_telefon', 'Geçerli bir telefon numarası girin.');
+      }
+      const telefon = `+90${rakam}`;
+      const not = typeof g.not === 'string' && g.not.trim() ? g.not.trim().slice(0, 60) : null;
+      if (durum().girisIzinleri.some((i) => i.telefon === telefon)) {
+        return hata(409, 'cakisma', 'Bu numara zaten listede.');
+      }
+      const yeni = { id: yeniId(), telefon, not, created_at: simdi() };
+      durum().girisIzinleri.push(yeni);
+      denetle('platform.giris_izni_ekle', {
+        hedef_turu: 'giris_izni',
+        ayrinti: { telefon_maskeli: telefonMaske(telefon), not_var: not !== null },
+      });
+      return { durum: 200, govde: izinCikti(yeni) };
+    }
+    if (p.length === 3 && p[2] === 'sil' && yontem === 'POST') {
+      const dizin = durum().girisIzinleri.findIndex((i) => i.id === p[1]);
+      if (dizin < 0) return hata(404, 'bulunamadi', 'İzin kaydı bulunamadı.');
+      durum().girisIzinleri.splice(dizin, 1);
+      denetle('platform.giris_izni_sil', { hedef_turu: 'giris_izni', hedef_id: p[1] ?? '' });
+      return { durum: 200, govde: { id: p[1], silindi: true } };
+    }
+    return hata(404, 'bulunamadi', 'Kaynak bulunamadı.');
+  }
+
   // Denetim
   if (yol === 'denetim' && yontem === 'GET') {
     if (!yonetici) return yoneticiGerekli();
