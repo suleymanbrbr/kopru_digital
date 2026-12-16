@@ -25,6 +25,7 @@ import {
   ekPdfMi,
 } from '@/lib/ogrenme/ek';
 import { ogrenmeAnahtari } from '@/lib/ogrenme/veri';
+import { bekleMs, dosyaHazirDegilDene } from '@/lib/soru/yukleme';
 
 const MB = 1024 * 1024;
 
@@ -379,11 +380,17 @@ export function EkDuzenleyici({
       const is = kuyruk.current.then(async () => {
         const guncel = await ogrenmeIstek(`kurumlar/${kurumId}/${ekYolu}`, { sema: EkListesiSema });
         const yeni = degistir(guncel.ekler.map((e) => e.medya_dosya_id));
-        const sonuc: EkListesiTipi = await ogrenmeIstek(`kurumlar/${kurumId}/${ekYolu}`, {
-          yontem: 'PUT',
-          govde: { medya_dosya_idleri: yeni },
-          sema: EkListesiSema,
-        });
+        // Medya `hazir` olsa da api'nin yerel kopyasi olay gecikmesiyle henuz gelmemis olabilir (409
+        // `dosya_hazir_degil`): kullaniciya hata gostermeden kisa aralikla yeniden denenir.
+        const sonuc: EkListesiTipi = await dosyaHazirDegilDene(
+          () =>
+            ogrenmeIstek(`kurumlar/${kurumId}/${ekYolu}`, {
+              yontem: 'PUT',
+              govde: { medya_dosya_idleri: yeni },
+              sema: EkListesiSema,
+            }),
+          bekleMs,
+        );
         qc.setQueryData(ekAnahtari(kurumId, ekYolu), sonuc);
       });
       kuyruk.current = is.catch(() => undefined);
