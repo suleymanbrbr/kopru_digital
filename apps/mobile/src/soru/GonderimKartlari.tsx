@@ -19,6 +19,7 @@ function Kart_({ g }: { g: Gonderim }) {
   const cevrimdisi = !agGozlemcisi.cevrimiciMi();
   const surer = g.durum === 'yukleniyor' || g.durum === 'gonderiliyor';
   const hata = g.durum === 'hata';
+  const oturumSorunu = surer && g.hataKodu === 'yetkisiz';
   const tahmin = g.sonuc?.tahmin;
 
   const baslik =
@@ -27,11 +28,13 @@ function Kart_({ g }: { g: Gonderim }) {
       : g.tur === 'cevap'
         ? t('mobil.soru.cevap.baslik')
         : t('mobil.soru.detay.takipSorusu');
-  const durumMetni = surer
-    ? t('mobil.soru.ogrenci.gonderiliyor')
-    : hata
-      ? t('mobil.soru.ogrenci.gonderimHata', { neden: gonderimHataMesaji(g.hataKodu) })
-      : t('mobil.soru.ogrenci.gonderildi');
+  const durumMetni = oturumSorunu
+    ? t('mobil.soru.ogrenci.gonderilemediOturum')
+    : surer
+      ? t('mobil.soru.ogrenci.gonderiliyor')
+      : hata
+        ? t('mobil.soru.ogrenci.gonderimHata', { neden: gonderimHataMesaji(g.hataKodu) })
+        : t('mobil.soru.ogrenci.gonderildi');
 
   return (
     <Kart
@@ -52,7 +55,16 @@ function Kart_({ g }: { g: Gonderim }) {
       <Metin accessibilityLiveRegion="polite" className={hata ? 'text-hata' : ''}>
         {durumMetni}
       </Metin>
-      {g.durum === 'yukleniyor' ? (
+      {oturumSorunu ? (
+        <Dugme
+          etiket={t('mobil.soru.ogrenci.yenidenDene')}
+          testID="gonderim-oturum-yeniden"
+          onPress={() => {
+            gonderim.hemenDene(g.id);
+          }}
+        />
+      ) : null}
+      {g.durum === 'yukleniyor' && !oturumSorunu ? (
         <Metin varyant="kucuk">
           {cevrimdisi
             ? t('mobil.soru.ogrenci.gonderimBekliyor')

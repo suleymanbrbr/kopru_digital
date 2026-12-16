@@ -5140,6 +5140,7 @@ export const tr = {
       gonderim: {
         hata: 'Gönderilemedi: {neden}',
         cevrimdisi: 'Kaydedildi. Bağlantı gelince gönderilecek.',
+        gonderilemediOturum: 'Gönderilemedi: oturumun doğrulanamadı. Birazdan yeniden denenecek.',
         gonderiliyor: 'Gönderiliyor…',
         ozet: '{konu}: {soru} soru',
         yenidenDene: 'Yeniden dene',
@@ -6086,6 +6087,7 @@ export const tr = {
         gonderildi: 'Gönderildi',
         yuklemeSuruyor: 'Fotoğraflar yükleniyor; ekranı kapatabilirsin.',
         gonderimBekliyor: 'Bağlantı gelince gönderilecek.',
+        gonderilemediOturum: 'Gönderilemedi: oturumun doğrulanamadı. Birazdan yeniden denenecek.',
         gonderimHata: 'Gönderilemedi: {neden}',
         yenidenDene: 'Yeniden dene',
         vazgec: 'Vazgeç',

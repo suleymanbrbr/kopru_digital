@@ -63,6 +63,9 @@ export const YOKLAMA_KUYRUGU = {
   gecikme: (deneme: number) => Math.min(2 ** deneme * 1000, 60_000),
 } as const;
 
+/** `yetkisiz` sonrasi ayni isin yeniden denenmeden once beklenecek sure. */
+export const YETKISIZ_BEKLEME_MS = 20_000;
+
 const ustelGecikme = (deneme: number) => Math.min(2 ** deneme * 1000, 5 * 60_000);
 
 /**
@@ -159,6 +162,18 @@ export class OfflineKuyruk {
     this.yaz();
   }
 
+  /** Geri cekilmedeki isi beklemeden dener (kullanici "yeniden dene"ye basti). */
+  hemenDene(istekId: string): Promise<BosaltmaSonucu> {
+    this.durum = {
+      ...this.durum,
+      bekleyen: this.durum.bekleyen.map((i) =>
+        i.istekId === istekId ? { ...i, sonrakiDenemeAt: 0 } : i,
+      ),
+    };
+    this.yaz();
+    return this.bosalt();
+  }
+
   sil(istekId: string) {
     this.durum = {
       ...this.durum,
@@ -216,7 +231,15 @@ export class OfflineKuyruk {
         this.yaz();
         gonderilen += 1;
       } catch (e) {
-        if (apiHatasiMi(e) && e.kod === 'yetkisiz') break;
+        if (apiHatasiMi(e) && e.kod === 'yetkisiz') {
+          // Is korunur; ama sik sik (ve donguyle) denenmez: kisa bir ara verilir, kullanici "yeniden dene"
+          // ile `hemenDene` cagirabilir.
+          this.guncelle(is, {
+            sonHataKodu: 'yetkisiz',
+            sonrakiDenemeAt: this.simdi() + YETKISIZ_BEKLEME_MS,
+          });
+          break;
+        }
         const tekrar = !apiHatasiMi(e) || e.yenidenDenenebilir;
         const deneme = is.deneme + 1;
         const hata = e instanceof Error ? e.message : String(e);
