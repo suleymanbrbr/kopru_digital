@@ -166,11 +166,4 @@ describe('KurumAyarlariEkrani', () => {
     expect(screen.getByText(/düzenleme yetkin yok/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Değişiklikleri kaydet' })).toBeNull();
   });
-
-  it('logo varsa gosterir, yoksa bilgi verir', async () => {
-    goster('yonetici', { ayarlar: { logo_url: 'https://ornek.test/logo.png' } });
-    expect(
-      await screen.findByRole('img', { name: 'Mavi Kule Kurs Merkezi logosu' }),
-    ).toHaveAttribute('src', 'https://ornek.test/logo.png');
-  });
 });

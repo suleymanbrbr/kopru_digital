@@ -1,7 +1,7 @@
 'use client';
 
 import { t, type MessageKey } from '@kopru/i18n';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useId, useState, type SyntheticEvent } from 'react';
 
@@ -24,6 +24,7 @@ import { Secim } from '@/components/ui/secim';
 import { useKurum } from '@/kurum/baglam';
 import { hataMesaji } from '@/lib/api';
 import { hesapIstek } from '@/lib/hesap-istek';
+import { kurumAyarAnahtari, useKurumAyari } from '@/lib/kurum-ayar-sorgusu';
 import {
   degisenAlanlar,
   formHatalari,
@@ -34,11 +35,10 @@ import {
   type KurumFormHatalari,
   type KurumFormu,
 } from '@/lib/kurum-ayarlari';
-import { yenidenDene } from '@/lib/sayfali-sorgu';
 import { izinli } from '@/lib/yetki';
 import { useOturum } from '@/oturum/saglayici';
 
-/** Yonetici/sahip: kurum adi, saat dilimi, vurgu rengi ve (varsa) logo; kurum ozeti. */
+/** Yonetici/sahip: kurum adi, saat dilimi, vurgu rengi; kurum ozeti. */
 export function KurumAyarlariEkrani() {
   return (
     <BolumKapisi bolum="kurum">
@@ -47,16 +47,12 @@ export function KurumAyarlariEkrani() {
   );
 }
 
-const anahtar = (kurumId: string) => ['hesap', kurumId, 'kurum'] as const;
+const anahtar = kurumAyarAnahtari;
 
 function KurumAyarlariIcerigi() {
   const { uyelik } = useKurum();
   const kurumId = uyelik.kurumId;
-  const q = useQuery({
-    queryKey: anahtar(kurumId),
-    retry: yenidenDene,
-    queryFn: () => hesapIstek(`kurumlar/${kurumId}`, { sema: KurumAyarSema }),
-  });
+  const q = useKurumAyari(kurumId);
 
   return (
     <>
@@ -148,7 +144,6 @@ export function KurumFormuKarti({ kurum }: { kurum: KurumAyar }) {
       : d;
 
   const renk = /^#[0-9A-Fa-f]{6}$/.test(form.vurguRengi) ? form.vurguRengi : '#000000';
-  const logoUrl = kurum.ayarlar.logo_url;
 
   return (
     <Kart aria-labelledby={`${kimlik}-baslik`} className="overflow-hidden">
@@ -250,22 +245,6 @@ export function KurumFormuKarti({ kurum }: { kurum: KurumAyar }) {
                 </div>
               )}
             </Alan>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium">{t('kurumAyarlari.logo')}</span>
-            {logoUrl ? (
-              // Logo adresi kurumun kendi ayarindan gelir; yalnizca gosterilir (yukleme ayri is).
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={logoUrl}
-                alt={t('kurumAyarlari.logoAlt', { kurum: kurum.ad })}
-                className="h-16 w-auto max-w-48 rounded-orta border border-kenar bg-yuzey object-contain p-1"
-              />
-            ) : (
-              <p className="text-sm text-metin-ikincil">{t('kurumAyarlari.logoYok')}</p>
-            )}
-            <p className="text-xs text-metin-ikincil">{t('kurumAyarlari.logoYuklemeNotu')}</p>
           </div>
         </div>
         {yazabilir ? (
