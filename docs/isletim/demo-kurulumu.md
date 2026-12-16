@@ -125,30 +125,23 @@ export KOPRU_SERVIS=api
 kamal proxy boot -d demo                                  # accessory'lerden ve dağıtımdan ÖNCE
 kamal accessory boot postgres -d demo && kamal accessory boot nats -d demo
 kamal deploy -d demo                                      # api: göç + /ready kapısı
-kamal accessory boot s3 -d demo
-kamal accessory boot node_exporter -d demo && kamal accessory boot postgres_exporter -d demo
+kamal accessory boot s3 -d demo                           # medya'dan ÖNCE (medya açılışta kovayı kurar)
 infra/scripts/dagit.sh demo motivasyon bildirim medya web admin
 ```
 
 Sıra kuralı: olay üreticisi/şema sahibi önce (`api`), tüketiciler sonra. Bir servisin göçü ya da `/ready` kapısı başarısız olursa `dagit.sh` durur, eski sürüm çalışmaya devam eder.
 
+- **TLS ve yol önekli servisler:** motivasyon, bildirim ve medya `api.<alan>`'ı yol önekiyle paylaşır. kamal-proxy TLS ayarını yalnız kök yoldaki servisten (api) kabul eder; önekli servisler `ssl: false` ile kaydolur ve sertifikayı api'den alır (yapılandırmada otomatik). Bu yüzden **önce api** dağıtılır.
+- **Exporter'lar** (`node_exporter`, `postgres_exporter`) yalnız `127.0.0.1`'de yayınlar ve bir toplayıcı (Prometheus/Grafana) çekerse işe yarar. Demoda toplayıcı yoksa **açılmaz**; toplayıcı kurulunca: `kamal accessory boot node_exporter -d demo && kamal accessory boot postgres_exporter -d demo`.
+- **Derleyici konteyneri:** uzak derlemeden sonra sunucuda `buildx_buildkit_*` konteyneri çalışır kalır (önbellek hacmi korunur). Boşta bellek tutmasın diye durdurulabilir (`docker stop buildx_buildkit_...`); sonraki derlemede kendiliğinden başlar.
+
 ### 5. S3 kovası ve CORS
 
-Kova elle oluşturulur (accessory yalnız depolamayı açar). Anahtar/gizli `VERI_S3_ANAHTAR/GIZLI` değerleridir; komutlar sunucuda `kamal` ağından çalışır:
+Elle adım yoktur: demo ve staging'de `S3_KOVA_YAPILANDIR=true` ile **medya açılışta** `medya-ozel` kovasını ve CORS kuralını (yalnız `https://app.<alan>`, `GET, PUT, HEAD`) idempotent kurar; günlükte `kova ve CORS hazır`. Doğrulama (RustFS 1.0.7 ile denendi, 16 Aralık 2026):
 
 ```sh
-ssh deploy@$DEMO_VM_IP docker run --rm --network kamal curlimages/curl \
-  --aws-sigv4 "aws:amz:us-east-1:s3" --user "ANAHTAR:GIZLI" -X PUT http://s3:9000/medya-ozel
-```
-
-Tarayıcı presigned PUT/GET yaptığı için kovaya CORS kuralı gerekir (izinli origin `https://app.<alan>`, yöntemler `GET, PUT, HEAD`). Örnek (AWS CLI ile, kova yapılandırmasına dosya olarak verilir; **RustFS ile bu kural yerel provada denenmedi**, ilk kurulumda doğrulayın: tarayıcıdan bir dosya yükleyin):
-
-```sh
-cat >/tmp/cors.json <<'JSON'
-{"CORSRules":[{"AllowedOrigins":["https://app.<alan>"],"AllowedMethods":["GET","PUT","HEAD"],"AllowedHeaders":["*"],"ExposeHeaders":["ETag"],"MaxAgeSeconds":3000}]}
-JSON
-docker run --rm --network kamal -v /tmp/cors.json:/cors.json -e AWS_ACCESS_KEY_ID=ANAHTAR -e AWS_SECRET_ACCESS_KEY=GIZLI \
-  amazon/aws-cli --endpoint-url http://s3:9000 --region us-east-1 s3api put-bucket-cors --bucket medya-ozel --cors-configuration file:///cors.json
+curl -si -X OPTIONS https://s3.<alan>/medya-ozel/x -H "Origin: https://app.<alan>" -H "Access-Control-Request-Method: PUT" | grep -i access-control-allow-origin   # app adresi
+curl -si -X OPTIONS https://s3.<alan>/medya-ozel/x -H "Origin: https://baska.example" -H "Access-Control-Request-Method: PUT" | head -1                     # 403
 ```
 
 ### 6. Yedek ve snapshot
