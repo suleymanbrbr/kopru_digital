@@ -21,6 +21,7 @@ overrides:
   ws@>=8.0.0 <8.23.0: 8.23.0
   minimatch@>=11.0.0 <11.0.7: 11.0.7
   unzipper@<0.12.4: 0.12.5
+  vite@>=8.3.0 <8.3.7: 8.3.8
 # Surum sabitleme tek yerde: paketler "catalog:" ile referans verir.
 catalog:
   '@aws-sdk/client-s3': 3.1166.0
@@ -98,5 +99,6 @@ catalog:
   typescript: 5.9.3
   typescript-eslint: 8.72.1
   uuidv7: 1.2.1
+  vite: 8.3.8
   vitest: 5.1.0
   zod: 4.6.7
