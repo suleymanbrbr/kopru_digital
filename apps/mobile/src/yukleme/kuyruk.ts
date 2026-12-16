@@ -18,7 +18,8 @@ import type { AgGozlemcisi } from '../offline/kuyruk';
  *    bitirmis olabilir); nesne yoksa (409 `yukleme_bulunamadi`) PUT bastan yapilir. Tek PUT
  *    parcalanamaz: "kaldigi yerden devam" = dosya kaydi + izin korunur, yalniz eksik adim tekrarlanir.
  *  - Gecici hata (ag, zaman asimi, 5xx, 429): ustel geri cekilme (en cok 60 sn), `deneme` sayilir.
- *    Cevrimdisi iken hicbir istek denenmez. `yetkisiz`: bekler (oturum yenilenince devam).
+ *    Cevrimdisi iken hicbir istek denenmez. `yetkisiz`: bekler (oturum yenilenince devam); arka
+ *    arkaya `YETKISIZ_EN_FAZLA_DENEME` kez olursa `hata` (vazgecilmis yukleme sonsuza dek denenmez).
  *  - Kalici hata (415, 413, 403 tur yetkisi, 422 ...) ya da `EN_FAZLA_DENEME`: `hata`.
  */
 export type YuklemeDurumu = 'bekliyor' | 'izin_alindi' | 'yukleniyor' | 'tamam' | 'hazir' | 'hata';
@@ -37,6 +38,8 @@ export interface YuklemeKaydi {
   dosyaId: string | null;
   yukleme: YuklemeAdresi | null;
   deneme: number;
+  /** Arka arkaya `yetkisiz` sayisi (eski kayitlarda yok = 0). */
+  yetkisizDeneme?: number;
   sonrakiDenemeAt: number;
   /** Son hatanin makine kodu (api `ayrinti` / adaptor kodu). */
   hataKodu?: string;
@@ -46,6 +49,8 @@ export interface YuklemeKaydi {
 export const YUKLEME_EN_FAZLA_DENEME = 40;
 /** `yetkisiz` sonrasi dosyanin yeniden denenmeden once beklenecek suresi. */
 const YETKISIZ_BEKLEME_MS = 20_000;
+/** Arka arkaya bu kadar `yetkisiz` (~5 dk) sonra dosya `hata`ya duser; "Yeniden dene" sifirlar. */
+export const YETKISIZ_EN_FAZLA_DENEME = 15;
 const ADRES_PAYI_MS = 30_000;
 /** `tamam` sonrasi `hazir` icin tek turdaki yoklama sayisi ve araligi. */
 const HAZIR_YOKLAMA = { sayi: 12, araMs: 800 } as const;
@@ -198,6 +203,7 @@ export class YuklemeKuyrugu {
     this.degistir(id, {
       durum: 'bekliyor',
       deneme: 0,
+      yetkisizDeneme: 0,
       sonrakiDenemeAt: 0,
       yukleme: null,
     });
@@ -314,7 +320,7 @@ export class YuklemeKuyrugu {
           }
           this.degistir(id, { durum: 'yukleniyor' });
           await medya.yukle(k.yukleme, k.yerelUri, k.mimeTipi);
-          this.degistir(id, { durum: 'tamam', deneme: 0 });
+          this.degistir(id, { durum: 'tamam', deneme: 0, yetkisizDeneme: 0 });
           continue;
         }
 
@@ -366,7 +372,13 @@ export class YuklemeKuyrugu {
     if (!k) return;
     if (apiHatasiMi(e) && e.kod === 'yetkisiz') {
       // Oturum yenilenince devam; ama ayni anda donguyle denenmez ve kullanici durumu gorebilir.
+      const yetkisizDeneme = (k.yetkisizDeneme ?? 0) + 1;
+      if (yetkisizDeneme >= YETKISIZ_EN_FAZLA_DENEME) {
+        this.degistir(id, { durum: 'hata', hataKodu: 'yetkisiz', yetkisizDeneme });
+        return;
+      }
       this.degistir(id, {
+        yetkisizDeneme,
         hataKodu: 'yetkisiz',
         sonrakiDenemeAt: this.simdi() + YETKISIZ_BEKLEME_MS,
       });
