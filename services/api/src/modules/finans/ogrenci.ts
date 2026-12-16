@@ -19,6 +19,7 @@ import {
   bakiyeHareketleri,
   krediBakiyeleri,
   krediHareketleri,
+  kullanicilar,
   kurumlar,
   ogrenciBakiyeleri,
   ogrenciFinansProfilleri,
@@ -375,18 +376,23 @@ export const ogrenciYollari: ServicePlugin = (app) => {
         }
         if (dusuk_kredi !== undefined)
           kosullar.push(dusuk_kredi ? dusukKosul : sql`not ${dusukKosul}`);
-        if (q) kosullar.push(sql`${uyelikler.gorunen_ad} ilike ${`%${likeKacir(q)}%`}`);
+        // Uyelik adi yoksa ogrencinin kendi koydugu ad (gorunenAdlar ile ayni kural).
+        const ad = sql<
+          string | null
+        >`coalesce(${uyelikler.gorunen_ad}, ${kullanicilar.gorunen_ad})`;
+        if (q) kosullar.push(sql`${ad} ilike ${`%${likeKacir(q)}%`}`);
         if (imlec) kosullar.push(gt(uyelikler.id, imlec));
         const satirlar = await tx
           .select({
             ogrenci_id: uyelikler.id,
-            gorunen_ad: uyelikler.gorunen_ad,
+            gorunen_ad: ad,
             model,
             kalan,
             bakiye,
             dusuk: sql<boolean>`${dusukKosul}`,
           })
           .from(uyelikler)
+          .innerJoin(kullanicilar, eq(kullanicilar.id, uyelikler.kullanici_id))
           .leftJoin(
             ogrenciFinansProfilleri,
             and(

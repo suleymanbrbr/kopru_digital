@@ -551,6 +551,19 @@ describe.skipIf(dbYok())('finans: HTTP uclari', () => {
       expect((await al(x, '/ogrenciler?borclu=belki')).statusCode).toBe(400);
     });
 
+    it('uyelik adi bos ogrencide kendi koydugu ad gorunur ve aranabilir', async () => {
+      const x = await finansDunyasi(t, sistem);
+      const o = await x.ogrenciEkle();
+      await sistem`update hesap.uyelikler set gorunen_ad = null where id = ${o.uyelikId}`;
+      await sistem`update hesap.kullanicilar set gorunen_ad = 'Zeynep Demir' where id = ${o.kullaniciId}`;
+      const adlar = async (sorgu = '') =>
+        (await al(x, `/ogrenciler${sorgu}`))
+          .json<{ ogrenciler: { gorunen_ad: string | null }[] }>()
+          .ogrenciler.map((s) => s.gorunen_ad);
+      expect(await adlar()).toEqual(['Zeynep Demir']);
+      expect(await adlar('?q=zeynep')).toEqual(['Zeynep Demir']);
+    });
+
     it('paketsiz (modeli yok) ogrenci dusuk kredi sayilmaz', async () => {
       const x = await finansDunyasi(t, sistem);
       await x.ogrenciEkle('Kayıtsız');
