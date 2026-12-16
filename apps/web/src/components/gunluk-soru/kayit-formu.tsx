@@ -25,6 +25,7 @@ import { hataMesaji } from '@/lib/api';
 import { bransAdi, siraliBransler } from '@/lib/bransler';
 import { cn } from '@/lib/cn';
 import { zorlukAdi } from '@/lib/gunluk-soru/analiz';
+import { ilkBrans } from '@/lib/gunluk-soru/ilk-brans';
 import {
   tercihleriOku,
   tercihleriYaz,
@@ -165,7 +166,12 @@ export function KayitFormu({
   // (render sirasinda durum ayarlama: efekt gerektirmez, ek bir cizim dongusu olmaz).
   if (!hazir && !son.isPending) {
     setHazir(true);
-    const b = baslangic.brans ?? tercihleriOku(kurumId).brans ?? dersler[0]?.brans_kodu ?? '';
+    const b = ilkBrans({
+      secili: brans,
+      baslangic: baslangic.brans,
+      yerel: tercihleriOku(kurumId).brans,
+      sunucu: dersler[0]?.brans_kodu,
+    });
     setBrans(b);
     if (b !== '') dersVarsayilanlari(b, true);
     // Oneriden gelen kaynak, hatirlanan kaynaktan once gelir.
