@@ -110,6 +110,8 @@
       'S3_BUCKET' => 'medya-ozel',
       'S3_REGION' => ENV.fetch('DEMO_S3_BOLGE', 'us-east-1'),
       'S3_FORCE_PATH_STYLE' => 'true',
+      # Ayni makinedeki S3 accessory'si bos acilir: medya acilista kovayi ve CORS kuralini (yalniz CORS_ORIGINS) idempotent kurar.
+      'S3_KOVA_YAPILANDIR' => 'true',
       'CORS_ORIGINS' => "https://#{web_alan}",
     },
     'web' => {
