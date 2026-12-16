@@ -427,7 +427,9 @@ export const tr = {
       kuyruklar: 'Kuyruklar',
       pgbossKurulu: 'Kuyruk altyapısı',
       kurulu: 'Kurulu',
-      kurulDegil: 'Kurulu değil',
+      kurulDegil: 'Worker zamanlayıcısı',
+      kurulDegilAciklama:
+        'Zamanlanmış işler her servisin worker sürecinde çalışır; ayrı kuyruk altyapısı gerekmez.',
       basarisiz: 'Başarısız iş',
       derinlikler: 'Kuyruk derinlikleri',
       kuyruk: 'Kuyruk',
