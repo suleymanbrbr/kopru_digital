@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { agacKur, altlari, bransGrupla, duzles, uygunHedefler, uygunUstler } from './mufredat';
+import {
+  agacKur,
+  altlari,
+  bransAdi,
+  bransGrupla,
+  duzles,
+  uygunHedefler,
+  uygunUstler,
+} from './mufredat';
 import type { Konu } from './tipler';
 
 function konu(
@@ -86,5 +94,13 @@ describe('seçim yardımcıları', () => {
   it('bransGrupla: branşa göre gruplar', () => {
     const gruplar = bransGrupla(agacKur(KONULAR));
     expect(gruplar.map(([b]) => b)).toEqual(['fen', 'mat']);
+  });
+});
+
+describe('bransAdi', () => {
+  it('bilinen kodu i18n adiyla, bilinmeyeni okunur bicimde gosterir', () => {
+    expect(bransAdi('inkilap_tarihi')).toBe('İnkılap tarihi');
+    expect(bransAdi('matematik')).toBe('Matematik');
+    expect(bransAdi('yeni_ders')).toBe('Yeni ders');
   });
 });

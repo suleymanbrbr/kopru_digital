@@ -18,7 +18,7 @@ import { KATALOG_ANAHTARI } from './katalog-listesi';
 import { KonuIslemPenceresi, type KonuIslemi } from './konu-islemleri';
 
 import { platform } from '@/lib/api';
-import { agacKur, bransGrupla, type AgacDugumu } from '@/lib/mufredat';
+import { agacKur, bransAdi, bransGrupla, type AgacDugumu } from '@/lib/mufredat';
 import { useYonetici } from '@/lib/oturum';
 import type {
   Agac,
@@ -156,7 +156,7 @@ function AgacGorunumu({
         gruplar.map(([brans, dugumler]) => (
           <section key={brans} aria-labelledby={`brans-${brans}`}>
             <h3 id={`brans-${brans}`} className="mb-1 text-sm font-semibold text-metin-ikincil">
-              {t('yonetim.mufredat.agacBransi', { kod: brans })}
+              {t('yonetim.mufredat.agacBransi', { kod: bransAdi(brans) })}
             </h3>
             <ul>
               {dugumler.map((d) => (

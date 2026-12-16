@@ -1,6 +1,17 @@
+import { t, type MessageKey } from '@kopru/i18n';
+
 import type { Konu, KatalogKodu } from './tipler';
 
 export const KATALOG_KODLARI: readonly KatalogKodu[] = ['lgs', 'tyt', 'ayt', 'ydt', 'okul'];
+
+/** Brans kodunun Turkce adi (`hesap.brans.*`); bilinmeyen kod okunur hale getirilir ("yeni_ders" -> "Yeni ders"). */
+export function bransAdi(kod: string): string {
+  const anahtar = `hesap.brans.${kod}` as MessageKey;
+  const ad = t(anahtar);
+  if (ad !== anahtar) return ad;
+  const duz = kod.replace(/_/g, ' ');
+  return duz.charAt(0).toLocaleUpperCase('tr') + duz.slice(1);
+}
 
 export type Seviye = Konu['seviye'];
 /** unite > konu > alt_konu: kucuk sayi ust seviye. */
