@@ -50,6 +50,8 @@ export interface GercekAdaptorSecenekleri {
 
 /** Erisim belirteci bitmeden bu kadar once (ms) yenilenir; saat sapmasina karsi pay. */
 const YENILEME_PAYI_MS = 30_000;
+/** Yenilemeye ragmen suren (kalici) 401 donen servis icin yenilemeye ara verilen sure. */
+const KALICI_401_BEKLEME_MS = 60_000;
 const VARSAYILAN_ZAMAN_ASIMI_MS = 15_000;
 
 interface ApiRizaMetni {
@@ -213,6 +215,12 @@ export function gercekAdaptorler(sec: GercekAdaptorSecenekleri): Adaptorler {
   let aktif: { kurumId: string; uyelikId: string } | null = null;
   let uyelikOnbellek: ApiUyelik[] = [];
   let tekUcus: Promise<string> | null = null;
+  /**
+   * Yenilemeden hemen sonra YENI belirtecle de 401 donen servis (adres kaynagi) bu zamana kadar
+   * "kalici 401" sayilir: o servise giden 401'ler oturumu yeniden yenilemez (her istek icin yenileme
+   * ve oturum belirteci donusumu dongusunu keser).
+   */
+  const kalici401Bitis = new Map<string, number>();
 
   /** Ag/zaman asimi hatalarini `ApiHata`ya cevirir. Yanit durumu burada yorumlanmaz. */
   const aglaFetch: typeof globalThis.fetch = async (girdi, init) => {
@@ -253,12 +261,17 @@ export function gercekAdaptorler(sec: GercekAdaptorSecenekleri): Adaptorler {
     const kullanilan = girdi.headers.get('Authorization')?.replace(/^Bearer /, '') ?? null;
     const yanit = await aglaFetch(girdi, init);
     if (yanit.status !== 401) return yanit;
+    const kaynakAnahtari = new URL(girdi.url).origin;
+    if ((kalici401Bitis.get(kaynakAnahtari) ?? 0) > simdi()) return yanit;
     // Yeniden dogrulama (hesap silme) yanlis kod/parolada da 401 `kod_gecersiz` doner: oturum
     // gecerlidir, belirtec yenilemek ve istegi tekrarlamak yanlis denemeyi ikiye katlar.
     if (await kodGecersizMi(yanit)) return yanit;
     const yeni = await yenile(kullanilan);
     kopya.headers.set('Authorization', `Bearer ${yeni}`);
-    return aglaFetch(kopya, init);
+    const tekrar = await aglaFetch(kopya, init);
+    if (tekrar.status === 401) kalici401Bitis.set(kaynakAnahtari, simdi() + KALICI_401_BEKLEME_MS);
+    else kalici401Bitis.delete(kaynakAnahtari);
+    return tekrar;
   };
 
   const { api: ham } = createServisIstemcileri({
