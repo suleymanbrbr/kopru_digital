@@ -1,5 +1,5 @@
 import { ApiHata } from '../api/tipler';
-import { cakisanDersleriOku } from './cakisma';
+import { cakisanDersleriOku, gecerliSecim } from './cakisma';
 
 describe('cakisanDersleriOku', () => {
   it('ders_cakismasi detayindan cakisan dersleri camelCase okur', () => {
@@ -37,5 +37,19 @@ describe('cakisanDersleriOku', () => {
     expect(cakisanDersleriOku(new ApiHata('cakisma', 'x', { ayrinti: 'ders_cakismasi' }))).toEqual(
       [],
     );
+  });
+});
+
+describe('gecerliSecim', () => {
+  it('listede olan hatirlanan kimligi korur', () => {
+    expect(gecerliSecim('g1', ['g1', 'g2'])).toBe('g1');
+  });
+  it('listede olmayan (eski kurum/oturum) kimligi atar', () => {
+    expect(gecerliSecim('g-elif', ['g1', 'g2'])).toBeNull();
+  });
+  it('liste yokken ya da bossa secim yok sayilir', () => {
+    expect(gecerliSecim('g1', undefined)).toBeNull();
+    expect(gecerliSecim('g1', [])).toBeNull();
+    expect(gecerliSecim(null, ['g1'])).toBeNull();
   });
 });

@@ -40,3 +40,15 @@ export function hatirla(anahtar: string, deger: string): void {
     // tercih kaydedilemedi: sorun degil
   }
 }
+
+/**
+ * Hatirlanan (onceki oturumdan/kurumdan kalmis olabilir) secim gecerli seceneklerde yoksa `null` doner;
+ * boylece form gorunmeyen eski bir kimlikle istek atmaz.
+ */
+export function gecerliSecim(
+  hatirlanan: string | null,
+  kimlikler: readonly string[] | undefined,
+): string | null {
+  if (hatirlanan === null || !kimlikler) return null;
+  return kimlikler.includes(hatirlanan) ? hatirlanan : null;
+}
