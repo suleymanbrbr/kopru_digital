@@ -158,6 +158,7 @@ export function apiHatasiOlustur(durum: number, govde: unknown): ApiHata {
     return new ApiHata('abonelik_gerekli', mesaj, sec);
   }
   if (durum === 403) {
+    if (kod === 'giris_izinli_degil') return new ApiHata('giris_izinli_degil', mesaj, sec);
     if (kod === 'kurum_askida') return new ApiHata('kurum_askida', mesaj, sec);
     if (kod === 'riza_gerekli') return new ApiHata('riza_gerekli', mesaj, sec);
     if (kod === 'modul_kapali') return new ApiHata('modul_kapali', mesaj, sec);

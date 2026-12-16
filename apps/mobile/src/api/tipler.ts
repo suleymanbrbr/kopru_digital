@@ -208,6 +208,8 @@ export const HATA_KODLARI = [
   'yapilandirma',
   'otp_gecersiz',
   'otp_cok_deneme',
+  /** 403 giris_izinli_degil: giris izin listesi acik ve numara listede degil. */
+  'giris_izinli_degil',
   /** OTP gonderim siniri (429; telefon/IP basina saatlik). `detay.beklemeSn` kalan sure. */
   'otp_gonderim_siniri',
   /** Genel hiz siniri (429); OTP disinda. */

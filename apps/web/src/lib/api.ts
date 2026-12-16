@@ -22,6 +22,7 @@ const bilinenKodlar = new Set([
   'otp_gecersiz',
   'otp_deneme_asildi',
   'telefon_gecersiz',
+  'giris_izinli_degil',
   'cok_fazla_istek',
   'yetkisiz',
   'riza_gerekli',
