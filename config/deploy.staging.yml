@@ -81,6 +81,8 @@
       'EPOSTA_GONDEREN' => "Köprü <no-reply@#{alan_adi}>",
       'PLATFORM_IP_IZINLI' => ortam.('STAGING_PLATFORM_IP'),
       'ODEME_IYZICO' => 'kapali',
+      # Kapali kayit (ADR 0012): kurumu yalniz platform acar; POST /v1/hesap/kurumlar 403 kurum_acma_kapali.
+      'KURUM_ACMA' => 'platform',
     },
     'motivasyon' => { 'AUTH_ENABLED' => 'true', 'PLATFORM_IP_IZINLI' => ortam.('STAGING_PLATFORM_IP') },
     'bildirim' => { 'AUTH_ENABLED' => 'true', 'PUSH_SAGLAYICI' => 'expo' },

@@ -347,7 +347,7 @@ Olaylar: `hesap.atama.degisti.v1`.
 
 #### `hesap.davetler`
 
-Davet bağlantısı ve SMS davetleri. **Düz belirteç saklanmaz.**
+Davet bağlantısı ve SMS davetleri. **Düz belirteç saklanmaz.** Her davet (bağlantı dahil) bir telefona bağlıdır (`hedef_telefon_e164` zorunlu, ADR 0012); bağlantı yalnız aynı telefonla giriş yapmış kullanıcıca kabul edilir (`403 davet_telefon_uyusmuyor`), `max_kullanim` her zaman 1'dir. `hesap.telefona_bekleyen_davet_var_mi(text)` (`SECURITY DEFINER`, boolean; migration 0029) giriş izni kontrolünde kullanılır.
 
 Profil: `KS`. RLS: evet. Belirteçten kiracı bulma: `hesap.davet_coz(token_hash bytea)` (`SECURITY DEFINER`) yalnızca `kurum_id, davet_id, durum, expires_at` döner.
 
@@ -585,7 +585,7 @@ Olaylar: yok. Sıfırlama yalnız `platform:yonetici-ekle --2fa-sifirla` betiği
 
 #### `hesap.giris_izinleri`
 
-Giriş izin listesi (`GIRIS_IZIN_LISTESI=zorunlu` iken yalnız bu numaralar ve `GIRIS_IZINLI_TELEFONLAR` ortam tohumu OTP isteyip giriş/kayıt yapabilir; ilk web demosu için, migration 0028). Profil: `G` (kiracısız platform tablosu, RLS yok; giriş kurum bağlamından önce olur). `api_app` yalnız `SELECT` (OTP isteği/doğrulamasında izin sorgusu); yazma yalnız platform yöneticisi aracılığıyla `_sistem` ile (`/platform/giris-izinleri`, denetim kaydıyla). Telefon giriş kararı için tam eşleşme gerektiğinden düz saklanır; platform uçları yalnız maskeli döndürür, denetim kaydı ve olaylar telefonu taşımaz.
+Giriş izin listesi (`GIRIS_IZIN_LISTESI=zorunlu` iken giriş izni üç kaynaktan gelir, ADR 0012: bu tablo ∪ `GIRIS_IZINLI_TELEFONLAR` ortam tohumu, herhangi bir kurumda etkin üyelik, bekleyen süresi dolmamış telefonlu davet; bu tablo yalnız istisnalar içindir, migration 0028). Profil: `G` (kiracısız platform tablosu, RLS yok; giriş kurum bağlamından önce olur). `api_app` yalnız `SELECT` (OTP isteği/doğrulamasında izin sorgusu); yazma yalnız platform yöneticisi aracılığıyla `_sistem` ile (`/platform/giris-izinleri`, denetim kaydıyla). Telefon giriş kararı için tam eşleşme gerektiğinden düz saklanır; platform uçları yalnız maskeli döndürür, denetim kaydı ve olaylar telefonu taşımaz.
 
 | Sütun | Tür | Boş | Varsayılan | Not |
 |---|---|---|---|---|
@@ -2167,7 +2167,13 @@ Hepsi `/v1/hesap` altında; kurum yolu belirteçteki `kurum_id` ile eşleşmelid
 | POST | `.../davetler/:davet_id/iptal` | `davet.yaz` | İptal |
 | POST | `.../davetler/:davet_id/yeniden-gonder` | `davet.yaz` | Yeniden gönder (≤3) |
 | POST | `.../davetler/toplu` | `davet.yaz` | Toplu davet (≤100 satır, `400` aşarsa). Aynı yetki/kapsam kuralları; sonuç satır bazlı (`basarili`/`hata` + alan hata kodu, ör. `gecersiz_telefon`, `izin_yok`, `bulunamadi`); hatalı satır diğerlerini geri almaz |
-| POST | `/davetler/kabul` | giriş + KVKK | Davet kabulü; geçersiz `410 davet_gecersiz` |
+| POST | `/davetler/kabul` | giriş + KVKK | Davet kabulü; geçersiz `410 davet_gecersiz`, telefon uyuşmazsa `403 davet_telefon_uyusmuyor` (ADR 0012) |
+| POST | `/kurumlar` | giriş + KVKK | Kendi kurumunu kurma; `KURUM_ACMA=platform` iken `403 kurum_acma_kapali` (`GET /ben` `kurum_acma_acik` döner) |
+| POST | `/platform/kurumlar` | platform `yonetici` + 2FA | Kurum oluştur (ad, tür, telefon, rol `sahip`\|`yonetici`); telefon sahibi yoksa oluşturulur; denetim `platform.kurum_olustur` |
+| PUT | `/platform/kurumlar/:id` | platform `yonetici` | Ad / saat dilimi düzenle (`platform.kurum_guncelle`) |
+| POST | `/platform/kurumlar/:id/uyelikler` | platform `yonetici` | Telefonla üye ekle (sahip/yonetici/ogretmen/ogrenci; `platform.uyelik_ekle`); pasif/ayrılmış üyelik yeniden etkinleşir |
+| PUT | `/platform/kurumlar/:id/uyelikler/:uyelik_id/rol` | platform `yonetici` | Rol değiştir (yalnız sahip/yonetici/ogretmen arası); son etkin sahip/yönetici düşürülemez `409 son_yonetici_engeli` |
+| PUT | `/platform/kurumlar/:id/uyelikler/:uyelik_id/durum` | platform `yonetici` | `aktif`/`askida`/`ayrildi`; son etkin sahip/yönetici için `409 son_yonetici_engeli` |
 | POST / GET / DELETE | `/kurumlar/:kurum_id/gruplar/:grup_id/katilim-kodu` | `davet.yaz` (`grup` kapsamı) | Sınıf katılım kodu oluştur (yenileme eskisini kapatır; gövde `gecerlilik_gun?`, `max_kullanim?`) / etkin kodu getir (yoksa `404`) / kapat. Yalnız `tur='sinif'` (`422 grup_sinif_degil`), arşivli grup `409` |
 | GET | `.../gruplar/:grup_id/katilim-istekleri` | `davet.yaz` | Katılım istekleri (`durum`, sayfalı); yalnız ad, telefon/e-posta dönmez |
 | POST | `.../katilim-istekleri/:istek_id/onayla` | `davet.yaz` | Onay: üyelik (yoksa) + gruba ekleme + olaylar + denetim aynı işlemde. `409 kapasite_dolu` / `kod_kullanim_doldu` / `uyelik_askida`; tekrar onay etkisiz |

@@ -15,6 +15,7 @@ Biçim: Michael Nygard. Her kayıt `Başlık`, `Durum`, `Bağlam`, `Karar`, `Son
 | [0009](0009-guvenilir-proxy-istemci-ip.md) | Güvenilir proxy ve gerçek istemci IP'si | Kabul edildi |
 | [0010](0010-kullanici-duzeyi-olaylar-ve-kvkk-silme.md) | Kullanıcı düzeyi olaylar ve KVKK hesap silme | Kabul edildi |
 | [0011](0011-karakter-animasyonu-svg-rive-faz2.md) | Karakter animasyonu: Faz 1'de SVG, Rive Faz 2 | Kabul edildi |
+| [0012](0012-kapali-kayit-platformdan-kurum-ve-telefona-bagli-davet.md) | Kapalı kayıt: kurumu platform açar, giriş izni üç kaynaktan, davet telefona bağlı | Kabul edildi |
 
 Şema dokümanları: [../schema/README.md](../schema/README.md).
 
