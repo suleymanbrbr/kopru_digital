@@ -101,9 +101,11 @@ test.describe('rol ve modul duyarli navigasyon', () => {
     await expect(page.getByRole('region', { name: 'Yol arkadaşın' })).toBeVisible();
     if (isMobile) await page.getByRole('button', { name: 'Menü' }).click();
     const menu = page.getByRole('navigation', { name: 'Ana menü' });
-    for (const ad of ['Bugün', 'Görevler', 'Ödevlerim', 'Soru sor', 'Kayıtlarım', 'Karakterim']) {
+    for (const ad of ['Bugün', 'Ödevlerim', 'Soru sor', 'Kayıtlarım', 'Karakterim']) {
       await expect(menu.getByRole('link', { name: ad, exact: true })).toBeVisible();
     }
+    // Sayfasi olmayan "Görevler" girdisi menude yoktur (gorevler Bugun ve Planlar'dadir).
+    await expect(menu.getByRole('link', { name: 'Görevler', exact: true })).toHaveCount(0);
     // Ogrenci takvimini (salt okunur) gorur; yoklama ve finans menusu yoktur.
     await expect(menu.getByRole('link', { name: 'Takvim' })).toBeVisible();
     await expect(menu.getByRole('link', { name: 'Yoklama' })).toHaveCount(0);
@@ -131,10 +133,9 @@ test.describe('rol ve modul duyarli navigasyon', () => {
     await expect(page.getByText('Bu modül kurumunda kapalı')).toBeVisible();
   });
 
-  test('hazirlanmakta olan bolum yer tutucu gosterir', async ({ page }) => {
+  test('menude olmayan bolum adresi bulunamadi sayfasi gosterir', async ({ page }) => {
     await girisYap(page, 'Atlas Etüt Merkezi');
     await page.goto('/kurum-atlas/gorevler');
-    await expect(page.getByRole('heading', { name: 'Görevler', level: 1 })).toBeVisible();
-    await expect(page.getByText('Bu bölüm hazırlanıyor')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sayfa bulunamadı', level: 1 })).toBeVisible();
   });
 });
