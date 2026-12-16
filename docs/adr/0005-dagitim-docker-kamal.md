@@ -67,6 +67,15 @@ Geçiş yolu: imajlar zaten konteynerdir, sağlık uç noktaları ve ortam deği
 - **Göç:** `.kamal/hooks/pre-deploy` göçü yeni imajdan, owner rolüyle ve yalnız birincil sunucuda çalıştırır; owner bağlantısı uygulama ortamına girmez.
 - **İki sunucuda TLS:** Kamal, iki sunucuda Let's Encrypt (`proxy.ssl`) desteklemez; production'da TLS sağlayıcı yük dengeleyicide sonlanır (`ssl: false`). Ayrıntı: [docs/isletim/dagitim.md](../isletim/dagitim.md).
 
+### Değişiklik notu (2026-12-16, demo: tek makine)
+
+Ürün önce kendi aralarında ücretsiz, **yalnız web** bir demo olarak yayına çıkar (kapalı kullanıcı grubu, para alınmaz). Bunun için yukarıdaki topolojiden **bilinçli sapma**: iki uygulama VM'i ve ayrı veri VM'leri yerine **tek sanal makine**; PostgreSQL, NATS ve S3 aynı makinede Kamal accessory'dir (staging düzeni, hedef `demo`, `config/deploy.demo.yml`).
+
+- **Gerekçe:** birkaç on eşzamanlı kullanıcı için ölçü 4 vCPU / 8 GB / 100 GB yeter (`saglayici-karsilastirma.md`); ikinci VM, yük dengeleyici ve veri VM'leri maliyet ve işletim yükü katar, demo için karşılığı yoktur.
+- **Kabul edilen riskler:** makine kesintisi tüm servisleri durdurur (sıfır kesinti yalnız uygulama dağıtımında vardır); replika, PITR ve pgBackRest yoktur, yedek günlük `pg_dump` + sağlayıcı snapshot'ıdır (en kötü durumda bir güne yakın veri kaybı). Kapalı gruba bu açıkça söylenir; üretim verisi değildir.
+- **Sınırlar:** `ODEME_IYZICO=kapali`, e-posta/e-Arşiv/push yer tutucu, giriş yalnız izin listesindeki telefonlarla (SMS gönderilmez). KVKK metinleri ve silme kararları ile dış pentest demo için **bilerek ertelenmiştir; genel açılıştan önce şarttır**.
+- **Geri dönüş koşulu:** kapalı grubun dışına açılmadan, ücret alınmadan ya da gerçek öğrenci/hoca verisi tutulmadan önce topoloji yukarıdaki üretim biçimine (en az iki uygulama VM'i, ayrı veri katmanı, pgBackRest) taşınır; adımlar `docs/isletim/demo-kurulumu.md` "Demo'dan production'a geçiş".
+
 ## Sonuçlar
 
 Olumlu:

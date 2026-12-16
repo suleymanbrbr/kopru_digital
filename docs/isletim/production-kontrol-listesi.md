@@ -5,6 +5,36 @@ Kodun production'ı engelleyen açıkları kapatıldı. Kalanların çoğu dış
 
 İşaretler: ✅ tamam · ⏳ kod hazır, dış hesap ya da deneme bekliyor · ⛔ production'ı engelliyor · 🟡 lansman öncesi önerilir
 
+## 0. Demo çıkışı (kapalı grup, yalnız web)
+
+Proje sahibi kararı (16 Aralık 2026): ürün önce kendi aralarında ücretsiz bir **web demosu** olarak çıkar. Demo, aşağıdaki bölümlerdeki engellerin çoğunu **bilerek ertelemiştir**; bu, production'a çıkış değildir. Kurulum: [demo-kurulumu.md](demo-kurulumu.md), hedef: `config/deploy.demo.yml`.
+
+**Demo için şart olanlar:**
+
+| Durum | İş                                         | Not                                                                                                                                                                                                                                      |
+| ----- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ⛔    | Sunucu (tek VM, Türkiye)                   | 4 vCPU / 8 GB / 100 GB NVMe, Ubuntu LTS, 80/443 açık, 22 yalnız yönetim IP'si. Sağlayıcı seçimi ve satıştan teyit: `saglayici-karsilastirma.md`.                                                                                         |
+| ⛔    | Alan adı ve DNS                            | `app.`, `api.`, `admin.`, `s3.` A kayıtları sunucuya; Let's Encrypt.                                                                                                                                                                     |
+| ⛔    | S3 (nesne depolama)                        | Ayrı sağlayıcı gerekmez: sunucuyla aynı makinede RustFS accessory'si; `medya-ozel` kovası ve CORS kuralı elle (doğrulanmadı, ilk kurulumda denenir).                                                                                     |
+| ⏳    | Kod: giriş izin listesi + demo kodu        | `GIRIS_IZIN_LISTESI=zorunlu`, `SMS_SAGLAYICI=demo`, `GIRIS_IZINLI_TELEFONLAR`, `DEMO_GIRIS_KODU` (api'de ayrı iş). Bu iş `main`'de olmadan demo api'si açılmaz. Üretim denetiminin `demo` için `sms` izni isteyip istemediği doğrulanır. |
+| ⏳    | Yedek                                      | Günlük `pg_dump` (`config/demo/yedek.sh`) + makine dışı kopya + sağlayıcı snapshot'ı; ilk haftada geri yükleme denemesi.                                                                                                                 |
+| ⏳    | Demo dağıtımının gerçek sunucuda denenmesi | Yapılandırma şeması doğrulandı; Let's Encrypt, `path_prefix`, pre-deploy hook ve accessory'ler gerçek sunucuda denenmedi (staging ile aynı sınır).                                                                                       |
+
+**Bilinçli ertelenenler (demo için; genel açılış ve ücret almadan önce ŞART):**
+
+| Konu                   | Demo'daki durum                                                 | Not                                          |
+| ---------------------- | --------------------------------------------------------------- | -------------------------------------------- |
+| SMS (Netgsm)           | Gönderilmez; izinli numaralara sabit kod                        | Bölüm 1                                      |
+| e-Arşiv                | `log`; fatura PDF'i oluşmaz                                     | ücret alınmadığı için fatura yok             |
+| Push                   | `log`; mobil uygulama yok                                       |                                              |
+| SMTP                   | `EPOSTA_SAGLAYICI=log`                                          |                                              |
+| iyzico / RevenueCat    | `ODEME_IYZICO=kapali`; ücret alınmaz                            | Bölüm 2                                      |
+| KVKK metinleri, VERBİS | Yer tutucu; **kapalı grupla ve gerçek kişisel veri girilmeden** | **Genel açılıştan önce şart.** Bölüm 1       |
+| KVKK silme kararları   | Kod mevcut varsayılanlarla çalışır                              | **Genel açılıştan önce şart.**               |
+| Dış pentest            | Yapılmadı (kapalı kullanıcı grubu, admin `PLATFORM_IP_IZINLI`)  | **Genel açılıştan önce şart.**               |
+| Mağaza, mobil          | Yok (yalnız web)                                                | Bölüm 4                                      |
+| İki VM, pgBackRest     | Tek VM, günlük `pg_dump`                                        | ADR 0005 sapma notu; geri dönüş koşulu orada |
+
 ## 1. Production'ı engelleyenler
 
 Bunlar tamamlanmadan production **açılmaz**: üretim yapılandırma denetimi (`docs/isletim/dagitim.md` "Üretim yapılandırma denetimi") eksik ya da yer tutucu değerle açılışı reddeder. `config/deploy.production.yml`'de `URETIM_YER_TUTUCU_IZINLI` bilerek yoktur.

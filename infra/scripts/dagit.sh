@@ -6,12 +6,13 @@
 #
 # Kullanim (repo kokunden, kamal kurulu ve .kamal/secrets.<hedef> hazir):
 #   infra/scripts/dagit.sh staging                 # hepsi, sirayla
+#   infra/scripts/dagit.sh demo                    # tek makineli demo hedefi
 #   infra/scripts/dagit.sh production api web      # yalniz belirtilenler, verilen sirayla
 set -euo pipefail
 
-hedef="${1:?Kullanim: dagit.sh <staging|production> [servis...]}"
+hedef="${1:?Kullanim: dagit.sh <staging|demo|production> [servis...]}"
 shift
-case "$hedef" in staging | production) ;; *) echo "hedef staging ya da production olmali" >&2; exit 2 ;; esac
+case "$hedef" in staging | demo | production) ;; *) echo "hedef staging, demo ya da production olmali" >&2; exit 2 ;; esac
 
 if [ "$#" -eq 0 ]; then
   set -- api motivasyon bildirim medya web admin

@@ -1,0 +1,284 @@
+<%#
+  DEMO hedefi: kapali kullanici grubuna yonelik, YALNIZ WEB, UCRETSIZ demo (proje sahibi karari, 16 Aralik 2026;
+  docs/isletim/demo-kurulumu.md, ADR 0005 degisiklik notu). Kullanim: KOPRU_SERVIS=<servis> kamal deploy -d demo
+
+  ADR 0005'ten BILINCLI SAPMA: iki uygulama VM'i + ayri veri katmani yerine TEK sanal makine; veri katmani
+  (PostgreSQL, NATS, S3) ayni makinede Kamal accessory. Bu dosya deploy.staging.yml'nin kopyasidir (Kamal her hedef
+  dosyasini ayri isler ve dosyalar arasi ERB dahil etme yoktur; ortak mantik icin sablon uretmek yerine acik kopya
+  secildi). Staging'den FARKLAR, hepsi asagida isaretlidir:
+    - degiskenler DEMO_* ; alan adlari staging. oneksiz (app.<alan>, api.<alan>, admin.<alan>, s3.<alan>)
+    - URETIM_YER_TUTUCU_IZINLI varsayilani earsiv,push,eposta (SMS demo modu AYRI mekanizma: SMS_SAGLAYICI=demo)
+    - EPOSTA_SAGLAYICI=log (gercek SMTP yok), ODEME_IYZICO=kapali (ucret alinmaz)
+    - giris yalniz izin listesindeki telefonlarla (GIRIS_IZIN_LISTESI=zorunlu, sabit demo kodu)
+    - DEMO_PLATFORM_IP ZORUNLU (yer tutucu kalirsa uretim denetimi api/motivasyon acilisini reddeder)
+  Iki dosyayi senkron tutun: deploy.staging.yml'de accessory/exporter/proxy mantigi degisirse buraya da tasiyin.
+
+  Hedefe ozel degerler ORTAM DEGISKENLERINDEN gelir; verilmeyenler <...> YER TUTUCUDUR ve yer tutucuyla dagitim
+  yapilmaz (orn. <DEMO_VM_IP>).
+
+    DEMO_VM_IP               sunucu adresi (ssh ile erisilen)
+    DEMO_ALAN_ADI            kok alan adi (app.<alan>, api.<alan>, admin.<alan>, s3.<alan>)
+    DEMO_TLS                 letsencrypt (varsayilan) | ozel (sertifika sirlari; yalniz yerel prova) | yok
+    DEMO_KAMAL_AG            Kamal docker agi alt agi (ADR 0009; once sabitlenir: docker network create --subnet ... kamal)
+    DEMO_OZEL_IP             exporter'larin (node_exporter 9100, postgres_exporter 9187) dinleyecegi OZEL adres
+                             (genel arayuze acilmaz). Varsayilan 127.0.0.1: tek makine; baska bir izleme makinesi
+                             cekecekse VPC adresi verin.
+    DEMO_PLATFORM_IP         /platform/* ve taklit icin izinli IP/CIDR (proje sahibinin cikis IP'si; admin icin zorunlu)
+    DEMO_OTEL_URL            OTLP toplayici (verilmezse bos: telemetri kapali)
+    DEMO_S3_BOLGE            S3 bolgesi (varsayilan us-east-1)
+    DEMO_YER_TUTUCU_IZINLI   URETIM_YER_TUTUCU_IZINLI degeri (varsayilan: earsiv,push,eposta)
+    KAYIT_DEFTERI_ADRESI, KAYIT_DEFTERI_KULLANICI   (config/deploy.yml)
+
+  Sirlar: .kamal/secrets-common ve .kamal/secrets.demo (ornek: .kamal/secrets.example). Giris izin listesi tohumu
+  (GIRIS_IZINLI_TELEFONLAR) ve demo kodu (DEMO_GIRIS_KODU) kisisel/gizli oldugu icin ORTAM DEGISKENI DEGIL Kamal sirridir.
+%>
+<%
+  servis = ENV.fetch('KOPRU_SERVIS')
+  ortam = ->(ad) { ENV.fetch(ad, "<#{ad}>") }
+
+  vm_ip = ortam.('DEMO_VM_IP')
+  ozel_ip = ENV.fetch('DEMO_OZEL_IP', '127.0.0.1')
+  makineler = [vm_ip]
+  alan_adi = ortam.('DEMO_ALAN_ADI')
+  tls = ENV.fetch('DEMO_TLS', 'letsencrypt')
+  raise "DEMO_TLS letsencrypt | ozel | yok olmali (verilen: #{tls})" unless %w[letsencrypt ozel yok].include?(tls)
+
+  api_alan = "api.#{alan_adi}"
+  web_alan = "app.#{alan_adi}"
+  admin_alan = "admin.#{alan_adi}"
+  s3_alan = "s3.#{alan_adi}"
+  s3_genel = "#{tls == 'ozel' ? 'http' : 'https'}://#{s3_alan}"   # ozel: bkz. accessories.s3.proxy notu
+
+  # Mobil istemci tek taban adresle (api_alan) yol tabanli yonlendirmeyle servislere ulasir (ADR 0005 uygulama notu).
+  # /ic/* yollari hicbir zaman bir yol onekiyle disari acilmaz.
+  proxy = {
+    'api' => { 'host' => api_alan },
+    'medya' => { 'host' => api_alan, 'path_prefix' => '/v1/dosyalar' },
+    'bildirim' => { 'host' => api_alan, 'path_prefix' => '/v1/bildirim' },
+    'motivasyon' => { 'host' => api_alan, 'path_prefix' => '/v1/motivasyon' },
+    'web' => { 'host' => web_alan },
+    'admin' => { 'host' => admin_alan },
+  }.fetch(servis)
+
+  # ADR 0009: yalniz Kamal docker agi (kamal-proxy + dis konteynerler). Alt ag ilk kurulumda sabitlenir (docs).
+  guvenilen = ortam.('DEMO_KAMAL_AG')   # ornek bicim: 172.30.0.0/16
+
+  # Istemci -> [yuk dengeleyici] -> kamal-proxy -> uygulama: guvenilen sicrama sayisi (ADR 0009). TLS onundeki
+  # dengeleyicide sonlaniyorsa (DEMO_TLS=yok) 2, kamal-proxy dogrudan internete bakiyorsa 1.
+  guvenilen_sicrama = tls == 'yok' ? '2' : '1'
+
+  ortak = {
+    'TRUST_PROXY' => guvenilen,
+    'JWKS_URL' => 'http://api:4000/.well-known/jwks.json',
+    'JWT_ISSUER' => "https://#{api_alan}",
+    'JWT_AUDIENCE' => 'kopru',
+    'NATS_URL' => 'nats://nats:4222',
+    'OTEL_EXPORTER_OTLP_ENDPOINT' => ENV.fetch('DEMO_OTEL_URL', ''),
+    # Uretim yapilandirma denetimi (fail-fast) ACIK. Gercek hesabi olmayan saglayicilar demoda log ile kabul edilir.
+    'URETIM_YER_TUTUCU_IZINLI' => ENV.fetch('DEMO_YER_TUTUCU_IZINLI', 'earsiv,push,eposta'),
+  }
+  servise_ozel = {
+    'api' => {
+      'PUBLIC_URL' => "https://#{api_alan}",
+      'WEB_URL' => "https://#{web_alan}",
+      'MEDYA_URL' => 'http://medya:4003',
+      # KVKK veri disa aktarma / silme: diger servislerin ic adresleri (servis JWT'si ile /ic/kvkk/*)
+      'MOTIVASYON_URL' => 'http://motivasyon:4001',
+      'BILDIRIM_URL' => 'http://bildirim:4002',
+      # KVKK isi araligi (ms, worker; process.env'den ONEKLI adla okunur). Varsayilan 1 saat.
+      'API_KVKK_ARALIK_MS' => '3600000',
+      'CORS_ORIGINS' => "https://#{web_alan}",
+      # Demo: gercek SMTP yok; e-postalar log'a yazilir (URETIM_YER_TUTUCU_IZINLI'de `eposta` olmali).
+      'EPOSTA_SAGLAYICI' => 'log',
+      'EPOSTA_GONDEREN' => "Köprü <no-reply@#{alan_adi}>",
+      'PLATFORM_IP_IZINLI' => ortam.('DEMO_PLATFORM_IP'),
+      # Ucret alinmaz: iyzico kapali (uretim denetimi `kapali`'yi kabul eder, yalniz `sahte`'yi reddeder).
+      'ODEME_IYZICO' => 'kapali',
+      # Giris izin listesi (kod: api, ayri is): yalniz izinli telefonlar giris yapar. Ilk tohum telefonlar
+      # (GIRIS_IZINLI_TELEFONLAR) ve sabit demo kodu (DEMO_GIRIS_KODU) asagidaki env.secret'tedir.
+      'GIRIS_IZIN_LISTESI' => 'zorunlu',
+      # SMS gonderilmez: izinli numaralar icin sabit kod. Bu `log` DEGILDIR, uretim denetiminde `sms` izni gerekmez.
+      'SMS_SAGLAYICI' => 'demo',
+    },
+    'motivasyon' => { 'AUTH_ENABLED' => 'true', 'PLATFORM_IP_IZINLI' => ortam.('DEMO_PLATFORM_IP') },
+    # mobil yok: push log'a yazilir (`push` URETIM_YER_TUTUCU_IZINLI'de olmali)
+    'bildirim' => { 'AUTH_ENABLED' => 'true', 'PUSH_SAGLAYICI' => 'log' },
+    'medya' => {
+      'AUTH_ENABLED' => 'true',
+      'S3_ENDPOINT' => 'http://s3:9000',
+      'S3_GENEL_ENDPOINT' => s3_genel,
+      'S3_BUCKET' => 'medya-ozel',
+      'S3_REGION' => ENV.fetch('DEMO_S3_BOLGE', 'us-east-1'),
+      'S3_FORCE_PATH_STYLE' => 'true',
+      'CORS_ORIGINS' => "https://#{web_alan}",
+    },
+    'web' => {
+      'API_URL' => 'http://api:4000',
+      'MEDYA_URL' => 'http://medya:4003',
+      'BILDIRIM_URL' => 'http://bildirim:4002',
+      'MOTIVASYON_URL' => 'http://motivasyon:4001',
+      'WEB_GUVENILEN_PROXY_SAYISI' => guvenilen_sicrama,
+      # CSP connect/img/media icin S3 uyumlu depolamanin GENEL adresi (presigned yukleme/okuma)
+      'WEB_CSP_EK_KAYNAKLAR' => s3_genel,
+    },
+    'admin' => {
+      'API_URL' => 'http://api:4000',
+      'MOTIVASYON_URL' => 'http://motivasyon:4001',
+      'ADMIN_GUVENILEN_PROXY_SAYISI' => guvenilen_sicrama,
+      'WEB_CSP_EK_KAYNAKLAR' => s3_genel,
+    },
+  }.fetch(servis)
+  # web/admin Next.js uygulamalari servis ortak sozlesmesini (TRUST_PROXY, JWKS...) kullanmaz.
+  env_clear = %w[web admin].include?(servis) ? servise_ozel : ortak.merge(servise_ozel)
+
+  # Konteyner sirlari. UYARI: Kamal hedef dosyasindaki `env.secret` dizisi deploy.yml'dekini BIRLESTIRMEZ, DEGISTIRIR
+  # (kamal ile dogrulandi); bu yuzden deploy.yml'deki servis listesi burada tekrarlanir ve demo'ya ozel iki sir eklenir.
+  # deploy.yml'deki `gizli` listesi degisirse burayi da guncelleyin. Format: KONTEYNER_ADI:SIR_ADI (.kamal/secrets.demo).
+  gizli = {
+    'api' => %w[DATABASE_URL DATABASE_SISTEM_URL BETTER_AUTH_SECRET KAYNAK_PAROLA_ANAHTARI SMTP_USER SMTP_PASS
+                IYZICO_API_KEY IYZICO_SECRET_KEY REVENUECAT_WEBHOOK_SIRRI].map { |a| "#{a}:API_#{a}" } + [
+      # Demo'ye ozel: virgullu E.164 telefonlar (kisisel veri => sir) ve 6 haneli sabit demo kodu (zayif kod reddedilir)
+      'GIRIS_IZINLI_TELEFONLAR:API_GIRIS_IZINLI_TELEFONLAR',
+      'DEMO_GIRIS_KODU:API_DEMO_GIRIS_KODU',
+    ],
+    'motivasyon' => %w[DATABASE_URL DATABASE_SISTEM_URL].map { |a| "#{a}:MOTIVASYON_#{a}" },
+    'bildirim' => %w[DATABASE_URL DATABASE_SISTEM_URL EXPO_ERISIM_BELIRTECI].map { |a| "#{a}:BILDIRIM_#{a}" },
+    'medya' => %w[DATABASE_URL DATABASE_SISTEM_URL S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY].map { |a| "#{a}:MEDYA_#{a}" },
+    'web' => [],
+    'admin' => [],
+  }.fetch(servis)
+
+  # Veri katmani sirlari (accessory ortami): ad:SIR_ADI
+  db_parola_sirlari = %w[API API_APP API_SISTEM MOTIVASYON MOTIVASYON_APP MOTIVASYON_SISTEM BILDIRIM BILDIRIM_APP
+                         BILDIRIM_SISTEM MEDYA MEDYA_APP MEDYA_SISTEM IZLEME].map { |a| "DB_PAROLA_#{a}:VERI_DB_PAROLA_#{a}" }
+%>
+servers:
+  web:
+    hosts:
+<% makineler.each do |m| %>
+      - "<%= m %>"
+<% end %>
+<% if %w[api motivasyon bildirim medya].include?(servis) %>
+  worker:
+    hosts:
+<% makineler.each do |m| %>
+      - "<%= m %>"
+<% end %>
+<% end %>
+
+proxy:
+<% if tls == 'letsencrypt' %>
+  ssl: true   # Let's Encrypt (alan adi bu makineye cozulmeli, 80/443 internetten acik)
+<% elsif tls == 'ozel' %>
+  ssl:   # kendi sertifikan (ornegin kurum/CA ya da deneme icin kendinden imzali): sirlar .kamal/secrets.demo'da
+    certificate_pem: DEMO_TLS_SERTIFIKA
+    private_key_pem: DEMO_TLS_ANAHTAR
+<% else %>
+  ssl: false  # TLS onundeki saglayici yuk dengeleyicide sonlanir
+<% end %>
+  host: "<%= proxy['host'] %>"
+<% if proxy['path_prefix'] %>
+  path_prefix: "<%= proxy['path_prefix'] %>"
+<% end %>
+
+env:
+<% unless gizli.empty? %>
+  secret:
+<% gizli.each do |ad| %>
+    - <%= ad %>
+<% end %>
+<% end %>
+  clear:
+<% env_clear.each do |anahtar, deger| %>
+    <%= anahtar %>: "<%= deger %>"
+<% end %>
+
+<% if servis == 'api' %>
+# --- Veri katmani (accessory; yalniz api service'inde) -----------------------------------------------------------
+# Accessory'ler dagitimla guncellenmez, sifir kesinti yoktur (Kamal belgesi). Ag adlari (network-alias) uygulamalarin
+# bekledigi adlardir: postgres, nats, s3. Veri adlandirilmis Docker hacimlerindedir (kopru_*).
+accessories:
+  postgres:
+    service: kopru-postgres
+    image: postgres:17
+    host: "<%= vm_ip %>"
+    options:
+      network-alias: postgres
+      health-cmd: "pg_isready -U postgres"
+      health-interval: 5s
+    env:
+      secret:
+        - POSTGRES_PASSWORD:VERI_POSTGRES_PAROLA
+<% db_parola_sirlari.each do |s| %>
+        - <%= s %>
+<% end %>
+    files:
+      - infra/docker/postgres/init/01-roles-and-databases.sql:/seed/roller.sql:ro
+      - config/staging/postgres-roller.sh:/docker-entrypoint-initdb.d/01-roller.sh:ro
+    volumes:
+      - kopru_pgdata:/var/lib/postgresql/data
+  nats:
+    service: kopru-nats
+    image: nats:2-alpine
+    host: "<%= vm_ip %>"
+    cmd: "-js -sd /data -m 8222"
+    options:
+      network-alias: nats
+    volumes:
+      - kopru_natsdata:/data
+  # --- Gozlem exporter'lari (docs/isletim/dagitim.md "Exporter'lar"). Surumler sabit; yalniz OZEL IP'de yayinlanir. ---
+  node_exporter:
+    service: kopru-node-exporter
+    image: quay.io/prometheus/node-exporter:v1.8.2
+    host: "<%= vm_ip %>"
+    port: "<%= ozel_ip %>:9100:9100"
+    cmd: "--path.rootfs=/host --collector.textfile.directory=/textfile --web.listen-address=:9100"
+    options:
+      network-alias: node-exporter
+    volumes:
+      - /:/host:ro,rslave
+      # demo yedek betiginin yazdigi textfile metrikleri (kopru_*.prom); host dizini once olusturulur (docs)
+      - /var/lib/node_exporter/textfile_collector:/textfile:ro
+  postgres_exporter:
+    service: kopru-postgres-exporter
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.16.0
+    host: "<%= vm_ip %>"
+    port: "<%= ozel_ip %>:9187:9187"
+    cmd: "--collector.wal --collector.replication_slot"
+    options:
+      network-alias: postgres-exporter
+    env:
+      clear:
+        DATA_SOURCE_USER: izleme
+        DATA_SOURCE_URI: "postgres:5432/postgres?sslmode=disable"
+      secret:
+        - DATA_SOURCE_PASS:VERI_DB_PAROLA_IZLEME
+  s3:
+    service: kopru-s3
+    image: rustfs/rustfs:latest
+    host: "<%= vm_ip %>"
+    options:
+      network-alias: s3
+    env:
+      secret:
+        - RUSTFS_ACCESS_KEY:VERI_S3_ANAHTAR
+        - RUSTFS_SECRET_KEY:VERI_S3_GIZLI
+    volumes:
+      - kopru_s3data:/data
+    # Tarayici presigned adresle dogrudan depolamaya PUT/GET yapar: depolama genel bir alan adinda olmali.
+    proxy:
+      host: "<%= s3_alan %>"
+      app_port: 9000
+<% if tls == 'letsencrypt' %>
+      ssl: true
+<% elsif tls == 'ozel' %>
+      # Kamal 2.12: accessory proxy'si ozel sertifika yolunu (tls/cert.pem) yazmaz, yalniz uygulama rolleri yazar
+      # (tls/web/cert.pem); accessory dagitimi "unable to load certificate" ile basarisiz olur. Bu yuzden ozel
+      # sertifikada S3 alani duz HTTP calisir (yalniz yerel prova icin; gercek demo letsencrypt/yok kullanir).
+      ssl: false
+<% else %>
+      ssl: false
+<% end %>
+      healthcheck:
+        path: /health
+<% end %>
