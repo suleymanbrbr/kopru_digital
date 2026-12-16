@@ -5,6 +5,7 @@
  * Mock modda motivasyon ekranlari: Bugun karti, Karakterim (radar, seri, rozet, dolap), karakter
  * secimi, odak sayaci, XP geri bildirimi tetigi, ogretmen yildiz ve seri duraklatma.
  */
+import { t, type MessageKey } from '@kopru/i18n';
 import { act } from 'react';
 import { Alert } from 'react-native';
 
@@ -245,8 +246,8 @@ describe('Karakterim (yuva)', () => {
       'gunluk_soru',
     ];
     for (const kod of kodlar) {
-      const ham = kod.replace(/_/g, ' ');
-      expect(kuralAdi(kod).toLocaleLowerCase('tr')).not.toBe(ham);
+      const anahtar = `mobil.motivasyon.kural.${kod}` as MessageKey;
+      expect(t(anahtar)).not.toBe(anahtar);
     }
     expect(kuralAdi('gunluk_soru')).toBe('Günlük soru kaydı');
   });
