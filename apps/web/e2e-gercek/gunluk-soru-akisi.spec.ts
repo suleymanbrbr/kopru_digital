@@ -3,7 +3,7 @@ import { deflateSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
 
 import { benzersizTelefon, ortamSorunu, otpSiniriniTemizle, sonOtpKodu } from './yardimcilar';
-import { ogrenmeOrtaminiKur } from './yardimcilar-ogrenme';
+import { ogrenmeOrtaminiKur, ogretmenEkle } from './yardimcilar-ogrenme';
 
 /**
  * Gercek `api` (+ motivasyon + medya) ile gunluk soru takibi: kurum, grup ve ogrenci -> ogrenci uc zorlukta
@@ -97,6 +97,11 @@ test('gercek api: gunluk soru kaydi, konu analizi, gorev ver, plan (ogretmen + o
   while (ogrTel === sahipTel) ogrTel = benzersizTelefon();
   const ek = sahipTel.slice(-6);
   const o = await ogrenmeOrtaminiKur(sahipTel, ogrTel, ek);
+  // Kitap formundaki "Ders" secici, tur='kurum' kurumda grup ataması (ya da soru masası) olmadan bos kalir
+  // (bilincli: aciklama gosterilir, gonderme kapali). Gruba bir matematik ogretmeni atanir.
+  let hocaTel = benzersizTelefon();
+  while (hocaTel === sahipTel || hocaTel === ogrTel) hocaTel = benzersizTelefon();
+  await ogretmenEkle(o, hocaTel, `Ayse Matematik ${ek}`, 'matematik');
 
   const ogrContext = await browser.newContext({
     locale: 'tr-TR',

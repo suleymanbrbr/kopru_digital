@@ -140,7 +140,10 @@ async function girisYap(page: Page, telefon: string, kurumAdi: string) {
   await page.getByLabel('SMS ile gelen 6 haneli kodu gir').fill(await sonOtpKodu(telefon));
   await page.waitForURL(/\/(kurum-sec|[0-9a-f-]{36}\/bugun)$/);
   await page.waitForURL(/\/[0-9a-f-]{36}\/bugun$/, { timeout: 8000 }).catch(async () => {
-    await page.getByRole('button', { name: new RegExp(kurumAdi) }).click();
+    // Yuk altinda yonlendirme gecikebilir; yalniz hala kurum secim sayfasindaysa kurum adina tikla.
+    if (page.url().endsWith('/kurum-sec')) {
+      await page.getByRole('button', { name: new RegExp(kurumAdi) }).click();
+    }
   });
   await expect(page).toHaveURL(/\/[0-9a-f-]{36}\/bugun$/);
 }
@@ -350,6 +353,13 @@ test('gercek api + bildirim: zil, kutu, derin baglanti, okundu, tercihler', asyn
   await goruntu(m, 'dar-tercihler');
   await mobil.close();
 
-  // Sahip (hoca) ayri hesap: kutusu bos, ogrencinin bildirimlerini goremez.
-  expect(await kutuSayisi(sahip, o.kurumId)).toBe(0);
+  // Sahip (hoca) ayri hesap: kendi bildirimleri olabilir (sorulari soru masasi olarak alir, davet kabulu),
+  // ama ogrencinin bildirimlerini (cevap, seri hatirlatmasi) goremez.
+  const { ogeler: sahipKutu } = await bildirimGet<{ ogeler: { baslik: string }[] }>(
+    sahip,
+    `kurumlar/${o.kurumId}/kutu`,
+  );
+  const sahipBasliklar = sahipKutu.map((b) => b.baslik);
+  expect(sahipBasliklar).not.toContain('Sorun cevaplandı');
+  expect(sahipBasliklar).not.toContain('Serini koru!');
 });
