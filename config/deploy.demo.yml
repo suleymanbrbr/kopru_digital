@@ -167,7 +167,11 @@ servers:
 <% end %>
 
 proxy:
-<% if tls == 'letsencrypt' %>
+<% if proxy['path_prefix'] %>
+  # Yol onekli servis (api alan adini paylasir): kamal-proxy TLS ayarini yalniz kok yoldaki servisten (api) kabul eder
+  # ("TLS settings must be specified on the root path service"); sertifika ve HTTPS yonlendirmesi api'den gelir.
+  ssl: false
+<% elsif tls == 'letsencrypt' %>
   ssl: true   # Let's Encrypt (alan adi bu makineye cozulmeli, 80/443 internetten acik)
 <% elsif tls == 'ozel' %>
   ssl:   # kendi sertifikan (ornegin kurum/CA ya da deneme icin kendinden imzali): sirlar .kamal/secrets.demo'da
