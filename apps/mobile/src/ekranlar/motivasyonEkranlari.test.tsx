@@ -5,6 +5,7 @@
  * Mock modda motivasyon ekranlari: Bugun karti, Karakterim (radar, seri, rozet, dolap), karakter
  * secimi, odak sayaci, XP geri bildirimi tetigi, ogretmen yildiz ve seri duraklatma.
  */
+import { t, type MessageKey } from '@kopru/i18n';
 import { act } from 'react';
 import { Alert } from 'react-native';
 
@@ -226,6 +227,29 @@ describe('Karakterim (yuva)', () => {
   it('kural adlari Turkce, bilinmeyen kod okunur hale gelir', () => {
     expect(kuralAdi('plan_gorevi_tamam')).toBe('Plan görevi tamam');
     expect(kuralAdi('yeni_kural_kodu')).toBe('Yeni kural kodu');
+  });
+
+  it('motivasyon servisindeki tum XP kurallarinin Turkce adi var (ham koda dusmez)', () => {
+    const kodlar = [
+      'yoklama_geldi',
+      'odev_teslim',
+      'odev_onay',
+      'plan_gorevi_tamam',
+      'odak_oturumu',
+      'deneme_girisi',
+      'deneme_net_artisi',
+      'soru_sorma',
+      'soru_anladim',
+      'geri_bildirim',
+      'kayit_izledi',
+      'haftanin_yildizi',
+      'gunluk_soru',
+    ];
+    for (const kod of kodlar) {
+      const anahtar = `mobil.motivasyon.kural.${kod}` as MessageKey;
+      expect(t(anahtar)).not.toBe(anahtar);
+    }
+    expect(kuralAdi('gunluk_soru')).toBe('Günlük soru kaydı');
   });
 });
 
