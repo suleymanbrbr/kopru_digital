@@ -2,7 +2,7 @@
 
 import type { AbonelikPlanTipi, AbonelikYanitSema, Periyot } from '@kopru/contracts';
 import { kurusBicimle, t } from '@kopru/i18n';
-import { Check, Store } from 'lucide-react';
+import { Check, Gift, Store } from 'lucide-react';
 import { useState } from 'react';
 import type { z } from 'zod';
 
@@ -59,6 +59,23 @@ export function PlanKartlari({
   const denemede = a?.durum === 'deneme';
   const ucretliWeb = kanal === 'web' && a?.kaynak === 'iyzico' && a.durum === 'aktif';
   const kdv = planlar[0]?.kdv_orani ?? 20;
+
+  // Web odemesi bu ortamda kapali (ucretsiz demo): fiyat kartlari ve abone ol dugmesi yerine net bilgi.
+  if (kanal === 'web' && !yanit.web_odeme_acik) {
+    return (
+      <section aria-labelledby="abonelik-planlar">
+        <Kart className="flex items-start gap-3 p-5 text-sm" data-testid="odeme-kapali-bilgisi">
+          <Gift className="mt-0.5 size-5 shrink-0 text-metin-ikincil" aria-hidden />
+          <div>
+            <h2 id="abonelik-planlar" className="text-base font-semibold">
+              {t('abonelik.odemeKapali.baslik')}
+            </h2>
+            <p className="mt-1 text-metin-ikincil">{t('abonelik.odemeKapali.aciklama')}</p>
+          </div>
+        </Kart>
+      </section>
+    );
+  }
 
   return (
     <section aria-labelledby="abonelik-planlar" className="flex flex-col gap-4">

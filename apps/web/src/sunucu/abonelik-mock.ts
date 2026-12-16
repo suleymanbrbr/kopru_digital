@@ -31,6 +31,8 @@ export const SENARYOLAR = [
   'ucretsiz',
   'platform-askida',
   'faturalar',
+  /** Deneme + web odemesi kapali (`ODEME_IYZICO=kapali`): ucretsiz demo. */
+  'odeme-kapali',
 ] as const;
 export type Senaryo = (typeof SENARYOLAR)[number];
 
@@ -233,6 +235,7 @@ function senaryoKur(senaryo: Senaryo): Durum {
       odemeEkle();
       break;
     case 'deneme':
+    case 'odeme-kapali':
       ab({
         durum: 'deneme',
         kaynak: 'deneme',
@@ -533,6 +536,7 @@ export function abonelikMock(istek: MockIstek): MockYanit {
           ogrenci: { mevcut: d.ogrenci, ust_sinir: sinir(lim.max_ogrenci) },
           ogretmen: { mevcut: d.ogretmen, ust_sinir: sinir(lim.max_ogretmen) },
         },
+        web_odeme_acik: senaryo !== 'odeme-kapali',
       },
     };
   }
@@ -590,6 +594,9 @@ export function abonelikMock(istek: MockIstek): MockYanit {
   }
 
   if (alt === 'odeme/baslat' && yontem === 'POST') {
+    if (senaryo === 'odeme-kapali') {
+      return hata(503, 'odeme_kanali_kapali', 'Bu ödeme kanalı yapılandırılmamış.');
+    }
     const hedef = planBul(metinDeger(g.plan_kodu));
     if (!hedef) return hata(404, 'plan_bulunamadi', 'Plan bulunamadı.');
     const periyot = g.periyot === 'yillik' ? 'yillik' : 'aylik';

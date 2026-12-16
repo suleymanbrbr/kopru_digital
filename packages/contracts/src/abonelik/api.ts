@@ -126,6 +126,11 @@ export const AbonelikYanitSema = z.object({
   /** Gecerli limitler (etkin plan ya da ucretsiz katman). */
   limitler: PlanLimitleriSema,
   kullanim: z.object({ ogrenci: KullanimSayacSema, ogretmen: KullanimSayacSema }),
+  /**
+   * Web ödemesi (iyzico) bu ortamda açık mı? `false` iken `odeme/baslat` kalıcı olarak 503
+   * `odeme_kanali_kapali` döner (ör. ücretsiz demo dönemi); istemci abone ol düğmesini göstermemelidir.
+   */
+  web_odeme_acik: z.boolean(),
 });
 
 export const FaturaAdresiSema = z.object({

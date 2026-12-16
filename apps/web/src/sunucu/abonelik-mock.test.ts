@@ -97,6 +97,16 @@ describe('abonelik mock', () => {
     expect(govde(cagir('POST', 'abonelik/iptal')).error.code).toBe('etkin_abonelik_yok');
   });
 
+  it('odeme-kapali senaryosu: web_odeme_acik false ve odeme baslat 503; digerlerinde acik', () => {
+    senaryo('odeme-kapali');
+    expect(govde(cagir('GET', 'abonelik')).web_odeme_acik).toBe(false);
+    const y = cagir('POST', 'odeme/baslat', { plan_kodu: 'koc' });
+    expect(y.durum).toBe(503);
+    expect(govde(y).error.code).toBe('odeme_kanali_kapali');
+    senaryo('deneme');
+    expect(govde(cagir('GET', 'abonelik')).web_odeme_acik).toBe(true);
+  });
+
   it('odeme baslat: fatura yoksa 422, magazada 409, aktif iyzico 409', () => {
     senaryo('deneme');
     expect(govde(cagir('POST', 'odeme/baslat', { plan_kodu: 'koc' })).error.code).toBe(

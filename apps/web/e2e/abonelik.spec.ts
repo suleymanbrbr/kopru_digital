@@ -107,6 +107,20 @@ test.describe('abonelik ekrani', () => {
     await expect(page.getByRole('button', { name: 'Otomatik yenilemeyi iptal et' })).toHaveCount(0);
   });
 
+  test('odeme kapali (ucretsiz demo): abone ol yok, net bilgi ve deneme bitisi var', async ({
+    page,
+    isMobile,
+  }) => {
+    await abonelikAc(page, 'odeme-kapali', isMobile);
+    await expect(page.getByTestId('odeme-kapali-bilgisi')).toContainText(
+      'Şu an ücretsiz deneme dönemindesin; ödeme alınmıyor.',
+    );
+    await expect(page.getByRole('button', { name: /abone ol/ })).toHaveCount(0);
+    await expect(page.getByTestId('plan-koc')).toHaveCount(0);
+    await expect(page.getByTestId('abonelik-durum')).toContainText('gün kaldı');
+    expect(await ihlaller(page)).toEqual([]);
+  });
+
   test('fatura bilgisi: odeme once bunu ister, VKN dogrulanir, kaydedilir', async ({
     page,
     isMobile,

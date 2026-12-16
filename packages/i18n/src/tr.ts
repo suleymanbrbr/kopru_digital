@@ -1091,6 +1091,10 @@ export const tr = {
       yaklasti: 'Sınıra yaklaştın',
       ilerleme: '{ad} kullanımı: {mevcut} / {sinir}',
     },
+    odemeKapali: {
+      baslik: 'Ücretsiz deneme dönemi',
+      aciklama: 'Şu an ücretsiz deneme dönemindesin; ödeme alınmıyor.',
+    },
     plan: {
       baslik: 'Planlar',
       aciklama: 'Fiyatlar KDV hariçtir; ödemede %{kdv} KDV eklenir.',
@@ -1253,7 +1257,8 @@ export const tr = {
     abonelik_zaten_aktif:
       'Aboneliğin zaten aktif. Plan değiştirmek için plan değiştirme seçeneğini kullan.',
     fatura_bilgisi_gerekli: 'Ödeme başlatmak için önce fatura bilgilerini gir.',
-    odeme_kanali_kapali: 'Web ödemesi şu anda kullanılamıyor. Biraz sonra tekrar dene.',
+    odeme_kanali_kapali:
+      'Şu an ödeme alınmıyor; ücretsiz deneme döneminde kullanabilirsin. Ödeme gerekmiyor.',
     ag: 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.',
     bulunamadi: 'Aradığın kayıt bulunamadı. Silinmiş ya da erişim yetkin kalkmış olabilir.',
     davet_gecersiz: 'Bu davet geçersiz, süresi dolmuş ya da kullanılmış.',

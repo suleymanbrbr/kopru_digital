@@ -8465,6 +8465,9 @@
                     "ucretsiz": {
                       "type": "boolean"
                     },
+                    "web_odeme_acik": {
+                      "type": "boolean"
+                    },
                     "yazma_kilitli": {
                       "type": "boolean"
                     }
@@ -8474,7 +8477,8 @@
                     "ucretsiz",
                     "yazma_kilitli",
                     "limitler",
-                    "kullanim"
+                    "kullanim",
+                    "web_odeme_acik"
                   ],
                   "type": "object"
                 }

@@ -287,6 +287,12 @@ describe.skipIf(dbYok())('abonelik odeme: iyzico (sahte), RevenueCat, cift kanal
     expect((await rcGonder(k.kurumId, { type: 'TEST' }, `Bearer ${RC_SIR}`)).statusCode).toBe(200);
   });
 
+  it('kanal aciksa (sahte saglayici) abonelik yaniti web_odeme_acik: true doner', async () => {
+    const k = await kurumAc();
+    const res = await app.inject({ url: ab(k, '/abonelik'), headers: bearer(k.token) });
+    expect(res.json<{ web_odeme_acik: boolean }>().web_odeme_acik).toBe(true);
+  });
+
   it('kanal kapaliysa (env eksik): odeme baslatma ve webhook 503 odeme_kanali_kapali', async () => {
     const kapali = testServisi({}, iz?.urls ?? null);
     try {
@@ -299,6 +305,14 @@ describe.skipIf(dbYok())('abonelik odeme: iyzico (sahte), RevenueCat, cift kanal
       });
       expect(res.statusCode).toBe(503);
       expect(res.json<Hata>().error.code).toBe('odeme_kanali_kapali');
+      // Istemci kapali kanali abonelik yanitindan bilir (abone ol dugmesini gostermez).
+      const durum = await kapali.service.app.inject({
+        method: 'GET',
+        url: ab(k, '/abonelik'),
+        headers: bearer(k.token),
+      });
+      expect(durum.statusCode).toBe(200);
+      expect(durum.json<{ web_odeme_acik: boolean }>().web_odeme_acik).toBe(false);
       for (const yol of ['iyzico', 'revenuecat']) {
         const w = await kapali.service.app.inject({
           method: 'POST',
