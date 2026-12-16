@@ -227,6 +227,29 @@ describe('Karakterim (yuva)', () => {
     expect(kuralAdi('plan_gorevi_tamam')).toBe('Plan görevi tamam');
     expect(kuralAdi('yeni_kural_kodu')).toBe('Yeni kural kodu');
   });
+
+  it('motivasyon servisindeki tum XP kurallarinin Turkce adi var (ham koda dusmez)', () => {
+    const kodlar = [
+      'yoklama_geldi',
+      'odev_teslim',
+      'odev_onay',
+      'plan_gorevi_tamam',
+      'odak_oturumu',
+      'deneme_girisi',
+      'deneme_net_artisi',
+      'soru_sorma',
+      'soru_anladim',
+      'geri_bildirim',
+      'kayit_izledi',
+      'haftanin_yildizi',
+      'gunluk_soru',
+    ];
+    for (const kod of kodlar) {
+      const ham = kod.replace(/_/g, ' ');
+      expect(kuralAdi(kod).toLocaleLowerCase('tr')).not.toBe(ham);
+    }
+    expect(kuralAdi('gunluk_soru')).toBe('Günlük soru kaydı');
+  });
 });
 
 describe('karakter secimi (ilk acilis)', () => {

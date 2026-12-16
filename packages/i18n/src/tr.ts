@@ -6479,6 +6479,7 @@ export const tr = {
       },
       kural: {
         yoklama_geldi: 'Derse katıldın',
+        gunluk_soru: 'Günlük soru kaydı',
         odev_teslim: 'Ödev teslimi',
         odev_onay: 'Ödev onaylandı',
         plan_gorevi_tamam: 'Plan görevi tamam',
