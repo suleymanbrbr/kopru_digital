@@ -276,14 +276,40 @@ describe.skipIf(dbYok())('kapalı kayıt modeli', () => {
     });
 
     it('(b) etkin üyelik: askıda/ayrılmış üyelik izin vermez', async () => {
-      const telefon = rastgeleTelefon();
-      const r = await kurumAc({ ad: 'Üyelik İzni', tur: 'kurum', telefon, rol: 'yonetici' });
+      // Kurumun yonetimi baska bir numarada kalir (son yonetici korumasi); izni denenen numara ogretmendir.
+      const r = await kurumAc({ ad: 'Üyelik İzni', tur: 'kurum', telefon: rastgeleTelefon() });
       const kurumId = r.json<KurumYaniti>().kurum.id;
+      const telefon = rastgeleTelefon();
+      const eklendi = await platform(
+        'POST',
+        `/platform/kurumlar/${kurumId}/uyelikler`,
+        yonetici.token,
+        {
+          telefon,
+          rol: 'ogretmen',
+          neden: NEDEN,
+        },
+      );
+      expect(eklendi.statusCode).toBe(201);
+      const uyelikId = eklendi.json<{ uyelik: { uyelik_id: string } }>().uyelik.uyelik_id;
       expect((await otpIste(kapali, telefon)).statusCode).toBe(200);
-      await sistem`update hesap.uyelikler set durum = 'askida' where kurum_id = ${kurumId}`;
+      await sistem`update hesap.uyelikler set durum = 'askida' where id = ${uyelikId}`;
       expect((await otpIste(kapali, telefon)).statusCode).toBe(403);
-      await sistem`update hesap.uyelikler set durum = 'ayrildi', ayrildi_at = now() where kurum_id = ${kurumId}`;
+      await sistem`update hesap.uyelikler set durum = 'ayrildi', ayrildi_at = now() where id = ${uyelikId}`;
       expect((await otpIste(kapali, telefon)).statusCode).toBe(403);
+    });
+
+    it('sahipsiz kurumda son etkin yönetici veritabanı düzeyinde de ayrılamaz', async () => {
+      const r = await kurumAc({
+        ad: 'Sahipsiz',
+        tur: 'kurum',
+        telefon: rastgeleTelefon(),
+        rol: 'yonetici',
+      });
+      const kurumId = r.json<KurumYaniti>().kurum.id;
+      await expect(
+        sistem`update hesap.uyelikler set durum = 'askida' where kurum_id = ${kurumId}`,
+      ).rejects.toThrow(/son_sahip_ayrilamaz/);
     });
 
     it('(c) bekleyen davet: süresi dolmuş, iptal ya da kullanılmış davet izin vermez; telefonsuz eski davet kimseye izin vermez', async () => {

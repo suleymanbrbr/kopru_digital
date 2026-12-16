@@ -14,3 +14,12 @@ begin
   end if;
   return null;
 end $$;
+
+-- Tetikleyici kosulu da genisler: yalniz yoneticisi olan (sahipsiz) kurumda son etkin yoneticinin ayrilmasi da
+-- veritabani duzeyinde engellenir (uygulama kontrolu `son_yonetici_engeli` tek savunma kalmasin).
+drop trigger uyelikler_sahip_var_trg on hesap.uyelikler;
+create constraint trigger uyelikler_sahip_var_trg
+  after update or delete on hesap.uyelikler
+  deferrable initially deferred
+  for each row when (old.rol in ('sahip', 'yonetici') and old.durum = 'aktif')
+  execute function hesap.son_sahip_korumasi();
