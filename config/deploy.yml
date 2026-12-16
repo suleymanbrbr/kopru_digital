@@ -36,7 +36,8 @@
   }.fetch(servis)
 %>
 service: kopru-<%= servis %>
-image: kopru/<%= servis %>
+# Imaj ad alani (kayit defterindeki hesap/organizasyon; ghcr.io'da GitHub kullanici adi): KAYIT_DEFTERI_AD_ALANI.
+image: <%= ENV.fetch('KAYIT_DEFTERI_AD_ALANI', 'kopru') %>/<%= servis %>
 
 # Derleme mimarisi/surucusu ortamdan gelir (varsayilan: amd64, docker-container). Yerel prova (Apple Silicon Mac,
 # yerel kayit defteri) arm64 + docker surucusuyle calisir: scripts/staging-prova/prova.sh

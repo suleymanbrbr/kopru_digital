@@ -36,6 +36,7 @@ Api tarafı #132 ile `main`'dedir; bu belgedeki yapılandırma onu kullanır:
 | `DEMO_OTEL_URL`                                   | hayır   | OTLP toplayıcı; verilmezse telemetri kapalı                                                                                                   |
 | `DEMO_S3_BOLGE`                                   | hayır   | S3 bölgesi (varsayılan `us-east-1`)                                                                                                           |
 | `DEMO_YER_TUTUCU_IZINLI`                          | hayır   | `URETIM_YER_TUTUCU_IZINLI` değeri (varsayılan `earsiv,push,eposta`)                                                                           |
+| `KAYIT_DEFTERI_AD_ALANI`                          | hayır   | İmaj ad alanı (varsayılan `kopru`): `<adres>/<ad alanı>/<servis>`. ghcr.io'da GitHub kullanıcı ya da organizasyon adı (küçük harf) olmalı     |
 | `KAYIT_DEFTERI_ADRESI`, `KAYIT_DEFTERI_KULLANICI` | evet    | Özel kayıt defteri; parola `KAMAL_REGISTRY_PASSWORD` sırrında                                                                                 |
 | `KOPRU_BUILD_REMOTE`                              | hayır   | Uzak derleyici, ör. `ssh://deploy@<DEMO_VM_IP>`: imajlar o makinede amd64 olarak derlenir (Apple Silicon'da emülasyon yerine)                 |
 | `KOPRU_BUILD_ARCH`, `KOPRU_BUILD_DRIVER`          | hayır   | Varsayılan `amd64` + `docker-container`; sunucu amd64'tür (Apple Silicon'da emülasyonla derleme yavaştır, bkz. "Derleme")                     |
