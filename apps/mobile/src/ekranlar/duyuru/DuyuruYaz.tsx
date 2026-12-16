@@ -6,7 +6,7 @@ import {
 } from '@kopru/contracts';
 import { t } from '@kopru/i18n';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, TextInput, View } from 'react-native';
 
 import type { Duyuru, DuyuruAliciRol, DuyuruOlustur } from '../../api/bildirimTipleri';
@@ -107,6 +107,10 @@ function Form({
   const modulKapali = aliciSorgusu.data?.modul_acik === false;
   const kayitta = islem.taslak.isPending || islem.guncelle.isPending || islem.yayinla.isPending;
   const ekBekliyor = ekDepo.yukleniyor;
+  // Alanlar degisince onceki dogrulama hatasi eskimistir; eski kalirsa onay penceresinin arkasinda da gorunur.
+  useEffect(() => {
+    setHata(null);
+  }, [baslik, govde, hedef, roller]);
   const gecerli =
     baslik.trim() !== '' && govde.trim() !== '' && hedef !== null && roller.length > 0;
 

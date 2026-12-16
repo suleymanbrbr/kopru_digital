@@ -251,6 +251,19 @@ describe('Duyuru yaz: dosya ekleri', () => {
   });
 });
 
+describe('Duyuru yaz: dogrulama hatasi', () => {
+  it('eksik alanlar icin hata gosterilir ve alanlar duzeltilince kaybolur', async () => {
+    const o = await ogretmen();
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    const r = await ac(o, <DuyuruYaz />);
+    await testIDDokun(r, 'duyuru-yayinla-dugme');
+    expect(metinler(r)).toContain('Başlık, metin ve alıcı seçimi gerekli.');
+    await yaz(r, 'Başlık', 'Başlık');
+    expect(metinler(r)).not.toContain('Başlık, metin ve alıcı seçimi gerekli.');
+    expect(alert).not.toHaveBeenCalled();
+  });
+});
+
 describe('Ders formu: tarih ve saat secici', () => {
   it('saat secimi Istanbul saatine gore SS:DD olarak yazilir ve ders o saatte olusur', async () => {
     const o = await ogretmen();
