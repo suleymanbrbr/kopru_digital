@@ -303,6 +303,25 @@ describe('Kayitlarim: ayni gun duzelt / sil', () => {
     expect(yeni.surum).toBe(bugunku.surum + 1);
   });
 
+  it('duzeltme formu kitap testi kaynaginin adini gosterir (kayit yalniz kimlik tasir)', async () => {
+    const o = await ogrenciOrtami();
+    const { kayit } = await o.adaptorler.gunlukSoru.kayitOlustur({
+      gun: bugun(),
+      bransKodu: 'matematik',
+      konuId: 'konu-m-uslu',
+      zorluk: 'orta',
+      dogru: 5,
+      yanlis: 3,
+      bos: 0,
+      kaynakTestId: 'kitap-esen-t1',
+      dosyaIdleri: [],
+      istekId: 'istek-kaynak-adi',
+    });
+    const r = await ac(o, <GunlukSoruFormu duzelt={kayit.id} />);
+    await bekle(60);
+    expect(metinler(r)).toContain('Esen Soru Bankası · Test 1: Üslü sayılar');
+  });
+
   it('plan gorevine bagli kayit gorevin gerceklesenini artirir, silince geri alir', async () => {
     const o = await ogrenciOrtami();
     const gorevler = (await o.adaptorler.ogrenme.planim(bugun())).gorevler.filter(
