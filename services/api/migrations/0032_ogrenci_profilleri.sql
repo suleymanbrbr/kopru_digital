@@ -1,4 +1,4 @@
--- 0031_ogrenci_profilleri: ogrenci profili (hedef sinav, ogretmen notlari, 18 yas alti bayragi). Sinif/kademe zaten
+-- 0032_ogrenci_profilleri: ogrenci profili (hedef sinav, ogretmen notlari, 18 yas alti bayragi). Sinif/kademe zaten
 -- `hesap.uyelikler.kademe_id`dedir; arsivleme `durum = 'ayrildi'` (+ `ayrildi_at`) ile yapilir, yeni kolon gerekmez.
 -- Genislet-daralt: yalniz yeni tablo.
 --
