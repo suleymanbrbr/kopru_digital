@@ -54,13 +54,11 @@ export function DavetKabul({ belirtec }: { belirtec: string }) {
     queryFn: () =>
       hesapIstek('davetler/onizle', { govde: { belirtec }, sema: DavetOnizleYanitSema }),
   });
-  const onizlemeHatasi = onizleme.error;
+  const onizlemeGecersiz =
+    onizleme.error instanceof UygulamaHatasi && onizleme.error.kod === 'davet_gecersiz';
   useEffect(() => {
-    if (onizlemeHatasi instanceof UygulamaHatasi && onizlemeHatasi.kod === 'davet_gecersiz') {
-      devamSil();
-      setSonuc('gecersiz');
-    }
-  }, [onizlemeHatasi]);
+    if (onizlemeGecersiz) devamSil();
+  }, [onizlemeGecersiz]);
 
   const kabul = useMutation({
     mutationFn: () => hesapIstek('davetler/kabul', { govde: { belirtec }, sema: kabulSema }),
@@ -110,7 +108,7 @@ export function DavetKabul({ belirtec }: { belirtec: string }) {
     );
   }
 
-  if (sonuc === 'gecersiz') {
+  if (sonuc === 'gecersiz' || onizlemeGecersiz) {
     return (
       <Kapsayici>
         <Gecersiz aciklama={t('hesap.davetKabul.gecersizAciklama')} />

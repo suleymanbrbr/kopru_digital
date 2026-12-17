@@ -3,7 +3,7 @@
 import { BenGuncelleYanitSema, DavetOnizleYanitSema } from '@kopru/contracts';
 import { t } from '@kopru/i18n';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 
 import { Dugme } from '@/components/ui/button';
 import { Etiket, Girdi } from '@/components/ui/input';
@@ -44,9 +44,8 @@ export function AdEkrani({ sonra }: { sonra: () => void }) {
       }),
   });
   const onerilen = onizleme.data?.hedef_ad ?? null;
-  useEffect(() => {
-    if (onerilen && !dokunuldu) setAd(onerilen);
-  }, [onerilen, dokunuldu]);
+  // Kullanici yazmaya baslayana kadar davetin tasidigi ad onerilir (turetilmis deger, effect yok).
+  const deger = dokunuldu ? ad : (onerilen ?? ad);
 
   const kaydet = useMutation({
     mutationFn: (yeni: string) =>
@@ -66,7 +65,7 @@ export function AdEkrani({ sonra }: { sonra: () => void }) {
 
   function gonder(olay: React.SyntheticEvent) {
     olay.preventDefault();
-    const temiz = ad.trim();
+    const temiz = deger.trim();
     if (temiz.length < 2) {
       setHata(t('adAdimi.kisa'));
       return;
@@ -91,7 +90,7 @@ export function AdEkrani({ sonra }: { sonra: () => void }) {
           <Etiket htmlFor={alanId}>{t('adAdimi.etiket')}</Etiket>
           <Girdi
             id={alanId}
-            value={ad}
+            value={deger}
             maxLength={100}
             autoComplete="name"
             autoFocus
