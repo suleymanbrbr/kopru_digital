@@ -148,6 +148,11 @@ export const BenYanitSema = z.object({
     .describe(
       'Kullanici kendi kurumunu acabilir mi? `false` (KURUM_ACMA=platform): kurumu platform yoneticisi acar; istemci "Kurumunu kur" akisini gostermez.',
     ),
+  eposta_acik: z
+    .boolean()
+    .describe(
+      'E-posta gercekten gonderiliyor mu (`EPOSTA_SAGLAYICI=smtp`)? `false` iken dogrulama e-postasi kimseye ulasmaz; istemci e-posta ekleme kartini gostermez.',
+    ),
 });
 
 // --- Kurum ---------------------------------------------------------------------------------

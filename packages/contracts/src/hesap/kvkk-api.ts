@@ -92,6 +92,12 @@ export const BenGuncelleGirdiSema = z
     dil: z.enum(['tr']).optional(),
   })
   .refine((g) => g.gorunen_ad !== undefined || g.dil !== undefined, 'En az bir alan verilmeli.');
+export const BenEpostaGirdiSema = z.object({ eposta: z.email().max(254) });
+export const BenEpostaYanitSema = z.object({
+  gonderildi: z.literal(true),
+  eposta: z.string(),
+  eposta_dogrulandi: z.boolean(),
+});
 export const BenGuncelleYanitSema = z.object({
   gorunen_ad: z.string().nullable(),
   dil: z.string(),

@@ -8,7 +8,7 @@ import { test, yeniKullaniciGirisi } from './yardimcilar';
  */
 test.describe('kurum kurulumu', () => {
   test('yeni hoca: kurum olusturur ve panele ulasir', async ({ page }) => {
-    await yeniKullaniciGirisi(page);
+    await yeniKullaniciGirisi(page, 'Ayşe Hoca');
     await expect(page.getByText('Henüz hiçbir kurumda üyeliğin yok')).toBeVisible();
 
     await page.getByRole('link', { name: 'Kendi kurumunu oluştur' }).first().click();
@@ -17,11 +17,11 @@ test.describe('kurum kurulumu', () => {
     // Eksik form: hatalar gorunur, kurum olusmaz.
     await page.getByRole('button', { name: 'Kurumu oluştur' }).click();
     await expect(page.getByText('Nasıl çalıştığını seç.')).toBeVisible();
-    await expect(page.getByText('Adını yaz.', { exact: true })).toBeVisible();
+    // Ad zaten ad adiminda alindigi icin forma ad alani gelmez (Ö3).
+    await expect(page.getByLabel('Adın')).toHaveCount(0);
     await expect(page.getByText('Kurum adını yaz.', { exact: true })).toBeVisible();
 
     await page.getByRole('radio', { name: /Birebir ders veriyorum/ }).check();
-    await page.getByLabel('Adın').fill('Ayşe Hoca');
     // Kurum adi oneri olarak dolar ve duzenlenebilir.
     await expect(page.getByLabel('Kurum adı')).toHaveValue('Ayşe Hoca – Özel Ders');
     await page.getByRole('radio', { name: /Koçluk yapıyorum/ }).check();
@@ -40,10 +40,9 @@ test.describe('kurum kurulumu', () => {
   });
 
   test('kurum turu secilirse oneri bos ve kurum adi zorunlu', async ({ page }) => {
-    await yeniKullaniciGirisi(page);
+    await yeniKullaniciGirisi(page, 'Mehmet Yılmaz');
     await page.goto('/kurum-olustur');
     await page.getByRole('radio', { name: /Kurum ya da dershane yönetiyorum/ }).check();
-    await page.getByLabel('Adın').fill('Mehmet Yılmaz');
     await expect(page.getByLabel('Kurum adı')).toHaveValue('');
     await page.getByRole('button', { name: 'Kurumu oluştur' }).click();
     await expect(page.getByText('Kurum adını yaz.', { exact: true })).toBeVisible();

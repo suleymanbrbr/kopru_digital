@@ -13,6 +13,7 @@ import { uuidv7 } from 'uuidv7';
 import { kademeler, kurumlar, subeler, uyelikler } from '../../db/schema.js';
 import { denemeBaslat } from '../abonelik/index.js';
 import { olayYaz, type OlayBaglami } from './olaylar.js';
+import { profilAdiniDoldur } from './profil-ad.js';
 
 export type KurumSatiri = typeof kurumlar.$inferSelect;
 
@@ -134,6 +135,9 @@ export async function kurumuKur(tx: Tx, g: KurumKurGirdisi): Promise<{ kurum: Ku
       });
     }
   }
+
+  // Kurulumda girilen ad profil bossa profile de yazilir (yoksa "Adini ekle" uyarisi kalir).
+  await profilAdiniDoldur(tx, g.sahipKullaniciId, g.gorunenAd);
 
   for (const rol of kurucuRolleri(g.tur, g.sahipRolu)) {
     const uyelikId = uuidv7();

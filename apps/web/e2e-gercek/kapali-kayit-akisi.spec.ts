@@ -2,6 +2,8 @@ import { mkdirSync, readFileSync } from 'node:fs';
 
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
+import { adAdiminiGec } from './yardimcilar';
+
 /**
  * Kapali kayit (ADR 0012), web tarafi. Onkosul: `apps/admin/scripts/kapali-kayit-akis.sh` (admin akisi once kurumu
  * olusturur; `GERCEK_DURUM_DOSYASI`). Api: `KURUM_ACMA=platform`, `GIRIS_IZIN_LISTESI=zorunlu`, `SMS_SAGLAYICI=demo`.
@@ -43,6 +45,7 @@ async function kvkkVarsaOnayla(page: Page) {
   if (page.url().endsWith('/kvkk')) {
     await page.getByRole('checkbox', { name: /Aydınlatma metnini okudum/ }).click();
     await page.getByRole('button', { name: 'Kabul et ve devam et' }).click();
+    await adAdiminiGec(page);
   }
 }
 
@@ -107,7 +110,9 @@ test('sahip girer, Kurumunu kur yok, telefonlu davetler; davetliler girip kabul 
   await expect(o.getByRole('link', { name: /kurumunu oluştur/i })).toHaveCount(0);
   await ekran(o, 'davetli-uyeliksiz-kurum-sec');
   await o.goto(ogretmenBaglantisi);
-  await expect(o.getByRole('heading', { name: 'Kuruma davet edildin' })).toBeVisible();
+  await expect(
+    o.getByRole('heading', { name: `${kurumAdi} kurumuna davet edildin` }),
+  ).toBeVisible();
   await o.getByRole('button', { name: 'Daveti kabul et' }).click();
   await expect(o).toHaveURL(/\/[0-9a-f-]{36}\/bugun$/);
   await ekran(o, 'ogretmen-kabul-etti');

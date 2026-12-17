@@ -53,8 +53,10 @@ export function derinBaglantiyiAyristir(url: string | null | undefined): Ayrisan
  * - soru: ogrenci ve personel icin soru detayi; `soru_sor` modulu kapaliysa kutu.
  * - odev: ogrenci -> teslim ekrani, personel -> odev ozeti; `odev` modulu kapaliysa kutu.
  * - ders / yoklama: personel -> Dersler sekmesi (yoklama + kimlik -> yoklama ekrani); ogrenci -> Bugun.
+ *   `ders/<id>/geri-bildirim` ("Ders nasildi?") ogrencide Bugun'deki geri bildirim kartina gider.
+ * - kredi / tahsilat / finans: ogrenci -> Bugun (kalan ders sayisi orada); personel -> kutu.
  * - kayit / kayitlar / kayitlarim: ogrenci -> Kayitlarim; baska rol ya da modul kapali -> kutu.
- * - karakter / motivasyon / seri: ogrenci + `oyunlastirma` acik -> Karakterim, aksi halde Bugun.
+ * - karakter / motivasyon / seri / rozet / rozetler / seviye / xp: ogrenci + `oyunlastirma` acik -> Karakterim, aksi halde Bugun.
  * - degerlendirmelerim / kaynak-onerilerim: ogrenci -> "Ogretmenim" (ilgili bolum); baska rol -> kutu.
  * - duyuru: `duyuru` modulu aciksa duyuru detayi (okundu orada isaretlenir); kapaliysa ya da kimlik
  *   yoksa kutu.
@@ -98,6 +100,10 @@ export function baglantiRotasi(
     case 'karakter':
     case 'motivasyon':
     case 'seri':
+    case 'rozet':
+    case 'rozetler':
+    case 'seviye':
+    case 'xp':
       return ogrenci && acik('oyunlastirma')
         ? { pathname: '/karakterim', navigate: true }
         : { pathname: '/bugun', navigate: true };
@@ -113,6 +119,11 @@ export function baglantiRotasi(
     case 'duyuru':
       if (!b.id || !acik('duyuru')) return KUTU_ROTASI;
       return { pathname: '/duyuru/[id]', params: { id: b.id } };
+    case 'kredi':
+    case 'tahsilat':
+    case 'finans':
+      // Ogrencinin ayri bir finans ekrani yok; kalan ders sayisi Bugun'de gorunur.
+      return ogrenci ? { pathname: '/bugun', navigate: true } : KUTU_ROTASI;
     case 'bugun':
       return { pathname: '/bugun', navigate: true };
     default:

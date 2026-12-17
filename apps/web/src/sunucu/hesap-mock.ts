@@ -108,6 +108,8 @@ interface Depo {
   oturumlar: Kayit[];
   /** KVKK silme talebi (tek, bellekte). */
   silme: Kayit | null;
+  /** Profil e-postasi (`POST /ben/eposta`); mock'ta e-posta gitmez, adres dogrulanmamis kalir. */
+  eposta: { adres: string | null; dogrulandi: boolean };
 }
 
 const OGRENCI_ADLARI = [
@@ -371,7 +373,12 @@ function oturumlariKur(): Kayit[] {
 
 const kutu = globalThis as unknown as { __kopruHesapMock?: Depo };
 function depo(): Depo {
-  kutu.__kopruHesapMock ??= { kurumlar: {}, oturumlar: oturumlariKur(), silme: null };
+  kutu.__kopruHesapMock ??= {
+    kurumlar: {},
+    oturumlar: oturumlariKur(),
+    silme: null,
+    eposta: { adres: null, dogrulandi: false },
+  };
   return kutu.__kopruHesapMock;
 }
 
@@ -923,7 +930,7 @@ function kurumdaIsle(kurumId: string, kalan: string[], istek: Istek): Yanit {
     }
     const mevcut = k.kodlar[grup.id] ?? null;
     if (yontem === 'GET') {
-      return mevcut?.aktif ? { durum: 200, govde: mevcut } : bulunamadi();
+      return { durum: 200, govde: mevcut?.aktif ? mevcut : null };
     }
     if (grup.durum === 'arsiv') return hata(409, 'grup_arsivde', 'Grup arşivde.');
     if (yontem === 'POST') {
@@ -1017,6 +1024,35 @@ function kvkkMock(parcalar: string[], istek: Istek, d: Depo): Yanit {
   const senaryo = istek.senaryo?.split(':').pop();
   const g = govdeNesnesi(istek.govde);
   const talepYaniti = (t: Kayit) => ({ talep: t });
+  if (parcalar.length === 1 && istek.yontem === 'GET') {
+    return {
+      durum: 200,
+      govde: {
+        kullanici: {
+          id: MOCK_KULLANICI_ID,
+          gorunen_ad: 'Deneme Kullanıcı',
+          telefon_e164: '+905321234567',
+          eposta: d.eposta.adres,
+          eposta_dogrulandi: d.eposta.dogrulandi,
+          dil: 'tr',
+        },
+        onay_gerekli: false,
+        uyelikler: [],
+        kurum_acma_acik: true,
+        eposta_acik: true,
+      },
+    };
+  }
+  if (parcalar[1] === 'eposta' && istek.yontem === 'POST') {
+    const adres = typeof g.eposta === 'string' ? g.eposta.trim().toLowerCase() : '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adres))
+      return hata(400, 'dogrulama', 'İstek doğrulanamadı.');
+    if (d.eposta.adres !== adres) d.eposta = { adres, dogrulandi: false };
+    return {
+      durum: 200,
+      govde: { gonderildi: true, eposta: adres, eposta_dogrulandi: d.eposta.dogrulandi },
+    };
+  }
   if (parcalar.length === 1 && istek.yontem === 'PATCH') {
     const ad = typeof g.gorunen_ad === 'string' ? g.gorunen_ad.trim() : '';
     if (ad.length < 1) return hata(400, 'dogrulama', 'İstek doğrulanamadı.');
@@ -1153,6 +1189,18 @@ function kiracisiz(parcalar: string[], istek: Istek): Yanit {
       return { durum: 200, govde: { sonlandirildi: true } };
     }
     return bulunamadi();
+  }
+
+  if (parcalar[0] === 'davetler' && parcalar[1] === 'onizle' && yontem === 'POST') {
+    const belirtec = typeof g.belirtec === 'string' ? g.belirtec.trim() : '';
+    if (belirtec.length < 20) return dogrulama();
+    if (belirtec.startsWith('gecersiz')) {
+      return hata(410, 'davet_gecersiz', 'Davet geçersiz, süresi dolmuş ya da kullanılmış.');
+    }
+    return {
+      durum: 200,
+      govde: { kurum_ad: 'Ege Işık Dershanesi', rol: 'ogretmen', hedef_ad: 'Elif Yılmaz' },
+    };
   }
 
   if (parcalar[0] === 'davetler' && parcalar[1] === 'kabul' && yontem === 'POST') {

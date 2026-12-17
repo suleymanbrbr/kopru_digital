@@ -203,8 +203,8 @@ test.describe('davet kabul', () => {
 
   test('gecersiz (410) ve zaten uye (409) ekranlari', async ({ page }) => {
     await girisYap(page, 'Atlas Etüt Merkezi');
+    // Onizleme (K10) gecersiz daveti kabul dugmesi gostermeden bildirir.
     await page.goto(`/davet/${uzun('gecersiz')}`);
-    await page.getByRole('button', { name: 'Daveti kabul et' }).click();
     await expect(page.getByRole('heading', { name: 'Bu davet geçerli değil' })).toBeVisible();
 
     await page.goto(`/davet/${uzun('zatenuye')}`);

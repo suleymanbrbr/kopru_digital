@@ -22489,6 +22489,10 @@
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "eposta_acik": {
+                      "description": "E-posta gercekten gonderiliyor mu (`EPOSTA_SAGLAYICI=smtp`)? `false` iken dogrulama e-postasi kimseye ulasmaz; istemci e-posta ekleme kartini gostermez.",
+                      "type": "boolean"
+                    },
                     "kullanici": {
                       "additionalProperties": false,
                       "properties": {
@@ -22605,7 +22609,8 @@
                     "kullanici",
                     "onay_gerekli",
                     "uyelikler",
-                    "kurum_acma_acik"
+                    "kurum_acma_acik",
+                    "eposta_acik"
                   ],
                   "type": "object"
                 }
@@ -22681,6 +22686,68 @@
           }
         },
         "summary": "Görünen adı / dili güncelle (hesap.kullanici.degisti.v1 yayımlar; olayda ad taşınmaz)",
+        "tags": [
+          "hesap"
+        ]
+      }
+    },
+    "/v1/hesap/ben/eposta": {
+      "post": {
+        "description": "Adres baska bir hesapta kayitliysa kayit yapilmaz ve yanit yine ayni doner (adres numaralandirmasi onlenir). Adres degisince dogrulama sifirlanir. Giris yontemi degildir; fatura/davet e-postalari icindir.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "eposta": {
+                    "format": "email",
+                    "maxLength": 254,
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "eposta"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "eposta": {
+                      "type": "string"
+                    },
+                    "eposta_dogrulandi": {
+                      "type": "boolean"
+                    },
+                    "gonderildi": {
+                      "enum": [
+                        true
+                      ],
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "gonderildi",
+                    "eposta",
+                    "eposta_dogrulandi"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Profile e-posta adresi ekle/degistir ve dogrulama baglantisi gonder (ayni dogrulanmamis adres icin yeniden gonderir)",
         "tags": [
           "hesap"
         ]
@@ -23270,6 +23337,71 @@
           }
         },
         "summary": "Daveti kabul et (giris yapmis kullanici): uyelik olusur, davette grup varsa gruba eklenir. Gecersiz/kullanilmis/suresi dolmus: 410 davet_gecersiz.",
+        "tags": [
+          "hesap"
+        ]
+      }
+    },
+    "/v1/hesap/davetler/onizle": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "belirtec": {
+                    "maxLength": 200,
+                    "minLength": 20,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "belirtec"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "hedef_ad": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "kurum_ad": {
+                      "type": "string"
+                    },
+                    "rol": {
+                      "enum": [
+                        "sahip",
+                        "yonetici",
+                        "ogretmen",
+                        "ogrenci",
+                        "veli"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kurum_ad",
+                    "rol",
+                    "hedef_ad"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Davetin hangi kuruma ve hangi rolle yapildigini goster (kabul etmez). Gecersiz/kullanilmis/suresi dolmus: 410 davet_gecersiz. `hedef_ad` yalniz davetin telefonuyla giris yapmis kullaniciya doner.",
         "tags": [
           "hesap"
         ]
@@ -26903,6 +27035,7 @@
               "application/json": {
                 "schema": {
                   "additionalProperties": false,
+                  "nullable": true,
                   "properties": {
                     "aktif": {
                       "type": "boolean"
@@ -26969,7 +27102,7 @@
             "description": "Default Response"
           }
         },
-        "summary": "Grubun etkin katilim kodu (yoksa 404).",
+        "summary": "Grubun etkin katilim kodu (etkin kod yoksa 200 ve null; \"kod yok\" hata degildir).",
         "tags": [
           "hesap"
         ]

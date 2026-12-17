@@ -11,6 +11,7 @@ import type { TelafiKaynagi } from './ders-formu';
 import { cakisanlariOku, useDersDetayi, useDersYenile, type CakisanDers } from './ders-verisi';
 
 import { DersGeriBildirimi } from '@/components/geri-bildirim/ders-geri-bildirimi';
+import { OgrenciDersGeriBildirimi } from '@/components/geri-bildirim/ders-icin-geri-bildirim';
 import { HataDurumu } from '@/components/hata-durumu';
 import { basari, type Bildirim } from '@/components/hesap/ortak';
 import { DersKayitlari } from '@/components/kayit/ders-kayitlari';
@@ -348,6 +349,12 @@ function Ozet({
       ders.durum !== 'iptal' &&
       Date.parse(ders.bitis_at) <= simdi ? (
         <DersGeriBildirimi kurumId={kurumId} dersId={ders.id} />
+      ) : null}
+      {!personel &&
+      acikModuller.includes('geri_bildirim') &&
+      ders.durum !== 'iptal' &&
+      Date.parse(ders.bitis_at) <= simdi ? (
+        <OgrenciDersGeriBildirimi kurumId={kurumId} ders={ders} />
       ) : null}
     </div>
   );

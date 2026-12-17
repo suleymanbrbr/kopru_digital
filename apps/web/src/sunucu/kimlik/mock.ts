@@ -66,6 +66,22 @@ const YENI_KULLANICI_ONEKI = '+905559';
 const yeniKullaniciMi = (telefon: string | null) =>
   telefon?.startsWith(YENI_KULLANICI_ONEKI) === true;
 
+/**
+ * Yeni mock kullanicinin profil adi (Ö3): `PATCH /ben` sonrasi bellekte tutulur ki oturum yenilense de ad
+ * adimi yeniden cikmasin. Anahtar giris telefonudur; yalniz mock modunda kullanilir.
+ */
+const profilAdlari = new Map<string, string>();
+
+/** `PATCH /ben` ile kaydedilen adi, oturum belirtecinin telefonuna baglar (belirtec gecersizse yok sayilir). */
+export function mockProfilAdiKaydet(oturumBelirteci: string, ad: string): void {
+  try {
+    const telefon = belirtecOku(oturumBelirteci).t;
+    if (telefon && yeniKullaniciMi(telefon)) profilAdlari.set(telefon, ad);
+  } catch {
+    // gecersiz belirtec: yok say
+  }
+}
+
 const kullanici = { id: 'kullanici-demo', ad: 'Elif Yılmaz', telefon: '+905321234567' };
 
 /** Mock oturum belirteci: opak gorunur ama imzasizdir; yalnizca deneme ortami icindir. */
@@ -150,7 +166,7 @@ function oturumKur(icerik: BelirtecIcerigi): Oturum {
     erisimBelirteci: `mock-erisim.${Math.random().toString(36).slice(2, 10)}`,
     bitisAt: new Date(Date.now() + 15 * 60_000).toISOString(),
     kullanici: yeniKullaniciMi(icerik.t)
-      ? { ...kullanici, ad: '', telefon: icerik.t ?? '' }
+      ? { ...kullanici, ad: profilAdlari.get(icerik.t ?? '') ?? '', telefon: icerik.t ?? '' }
       : kullanici,
     uyelikler: gorunenUyelikler(icerik),
     aktifUyelikId: icerik.a,

@@ -19,7 +19,7 @@ export const HESAP_IZINLI_YOLLAR: readonly RegExp[] = [
   /^kurumlar\/[^/]+\/ogrenciler\/[^/]+\/(profil|arsivle|arsivden-cikar)$/,
   // Duyuru ek dosyalarinin okuma adresleri (yetki bildirim servisinden sorulur)
   /^kurumlar\/[^/]+\/duyurular\/[^/]+\/ek-adresleri$/,
-  /^davetler\/kabul$/,
+  /^davetler\/(kabul|onizle)$/,
   // Yonetici paneli (rapor) ve modul ayarlari
   /^kurumlar\/[^/]+\/(rapor\/(ozet|ogrenciler)|modul-ayarlari)$/,
   /^bransler$/,
@@ -27,7 +27,7 @@ export const HESAP_IZINLI_YOLLAR: readonly RegExp[] = [
   // KVKK: hesap silme talebi (+ OTP kodu) ve kisisel veri disa aktarma
   // Profil: kendi gorunen adini girme/degistirme
   /^ben$/,
-  /^ben\/(silme-talebi(\/kod-gonder)?|verilerim)$/,
+  /^ben\/(silme-talebi(\/kod-gonder)?|verilerim|eposta)$/,
   /^sinif-kodu\/(katil|istekler)(\/|$)/,
 ];
 export function yolIzinliMi(parcalar: readonly string[], yontem = 'GET'): boolean {

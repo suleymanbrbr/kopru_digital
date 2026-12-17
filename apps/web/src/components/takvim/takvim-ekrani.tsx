@@ -37,7 +37,7 @@ import {
   yerelTarih,
 } from '@/lib/saat';
 import { yenidenDene } from '@/lib/sayfali-sorgu';
-import { useYeniParametresi } from '@/lib/yeni-parametresi';
+import { useDegerParametresi, useYeniParametresi } from '@/lib/yeni-parametresi';
 import { izinli } from '@/lib/yetki';
 
 export function TakvimEkrani() {
@@ -97,6 +97,9 @@ function TakvimIcerigi() {
   useYeniParametresi('yeni', () => {
     dersEkle(bugun);
   });
+
+  // Bildirimden gelen ders (`?ders=<id>`): ayrinti penceresi dogrudan acilir.
+  useDegerParametresi('ders', setAyrintiId);
 
   return (
     <>

@@ -24,17 +24,19 @@ export function EkranYukleniyor() {
   );
 }
 
-type Hedef = 'giris' | 'kvkk' | 'kurum-sec';
+type Hedef = 'giris' | 'kvkk' | 'ad' | 'kurum-sec';
 
 /** Oturum durumuna gore bu ekranda kalinabilir mi? Degilse gidilecek yer. */
 export function yonlendirmeHedefi(
-  ekran: 'giris' | 'kvkk' | 'uygulama',
+  ekran: 'giris' | 'kvkk' | 'ad' | 'uygulama',
   durum: ReturnType<typeof useOturum>['durum'],
 ): Hedef | null {
   if (durum.tur === 'yukleniyor') return null;
   if (durum.tur === 'girissiz') return ekran === 'giris' ? null : 'giris';
-  const { rizaGerekli } = durum.oturum;
+  const { rizaGerekli, kullanici } = durum.oturum;
   if (rizaGerekli) return ekran === 'kvkk' ? null : 'kvkk';
+  // Adi olmayan kullaniciya KVKK'dan sonra, kurum seciminden once tek seferlik ad adimi gosterilir.
+  if (kullanici.ad.trim() === '') return ekran === 'ad' ? null : 'ad';
   return ekran === 'uygulama' ? null : 'kurum-sec';
 }
 
@@ -46,7 +48,7 @@ export function Koruma({
   ekran,
   children,
 }: {
-  ekran: 'giris' | 'kvkk' | 'uygulama';
+  ekran: 'giris' | 'kvkk' | 'ad' | 'uygulama';
   children: (oturum: Oturum | null) => ReactNode;
 }) {
   const { durum } = useOturum();

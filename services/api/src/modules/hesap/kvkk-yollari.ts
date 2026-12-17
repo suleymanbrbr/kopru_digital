@@ -1,6 +1,8 @@
 import {
   SILME_SOGUMA_GUN,
   BenGuncelleGirdiSema,
+  BenEpostaGirdiSema,
+  BenEpostaYanitSema,
   BenGuncelleYanitSema,
   KULLANICI_DUZEYI_KURUM_ID,
   hesapKullaniciDegistiV1,
@@ -173,6 +175,53 @@ export const kvkkYollari: ServicePlugin = (app) => {
         );
         return { gorunen_ad: k.gorunen_ad, dil: k.dil, degisen_alanlar: degisen };
       });
+    },
+  );
+
+  app.post(
+    '/ben/eposta',
+    {
+      config: { ...muaf, rateLimit: { max: 5, timeWindow: '1 minute' } },
+      schema: {
+        tags: ['hesap'],
+        summary:
+          'Profile e-posta adresi ekle/degistir ve dogrulama baglantisi gonder (ayni dogrulanmamis adres icin yeniden gonderir)',
+        description:
+          'Adres baska bir hesapta kayitliysa kayit yapilmaz ve yanit yine ayni doner (adres numaralandirmasi onlenir). ' +
+          'Adres degisince dogrulama sifirlanir. Giris yontemi degildir; fatura/davet e-postalari icindir.',
+        body: BenEpostaGirdiSema,
+        response: { 200: BenEpostaYanitSema },
+      },
+    },
+    async (request) => {
+      const { kullaniciId } = aktor(request, true);
+      const adres = request.body.eposta.trim().toLowerCase();
+      const [k] = await db.orm
+        .select({ eposta: kullanicilar.eposta, dogrulandi: kullanicilar.eposta_dogrulandi_at })
+        .from(kullanicilar)
+        .where(eq(kullanicilar.id, kullaniciId));
+      if (!k) throw new AppError(401, errorCodes.unauthorized, 'Kullanıcı bulunamadı.');
+      // NULL sutunlar surucuden donusturulmeden gelir: yalniz `true` dogrulanmistir (`/ben` ile ayni).
+      const ayni = k.eposta?.toLowerCase() === adres;
+      if (ayni && (k.dogrulandi as boolean | null) === true) {
+        return { gonderildi: true as const, eposta: adres, eposta_dogrulandi: true };
+      }
+      if (!ayni) {
+        try {
+          await db.orm
+            .update(kullanicilar)
+            .set({ eposta: adres, eposta_dogrulandi_at: false })
+            .where(eq(kullanicilar.id, kullaniciId));
+        } catch (err) {
+          const kod = (err as { code?: string; cause?: { code?: string } }).code;
+          const neden = (err as { cause?: { code?: string } }).cause?.code;
+          if (kod !== '23505' && neden !== '23505') throw err;
+          // Baska hesapta kayitli: ifsa etme; kayit yapilmadi, gonderim de yapilmaz.
+          return { gonderildi: true as const, eposta: adres, eposta_dogrulandi: false };
+        }
+      }
+      await auth.api.sendVerificationEmail({ body: { email: adres } });
+      return { gonderildi: true as const, eposta: adres, eposta_dogrulandi: false };
     },
   );
 

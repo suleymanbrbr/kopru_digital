@@ -109,6 +109,8 @@ describe.skipIf(dbYok())('kapalı kayıt modeli', () => {
         headers: bearer(u.token),
       });
       expect(ben.json<{ kurum_acma_acik: boolean }>().kurum_acma_acik).toBe(false);
+      // Test ortaminda e-posta saglayicisi `log`: dogrulama e-postasi ulasmaz, istemci karti gizler.
+      expect(ben.json<{ eposta_acik: boolean }>().eposta_acik).toBe(false);
     });
 
     it('herkes: kurum açılır; /ben kurum_acma_acik=true', async () => {
@@ -176,6 +178,10 @@ describe.skipIf(dbYok())('kapalı kayıt modeli', () => {
       const uyeler = await sistem<{ rol: string; durum: string; gorunen_ad: string }[]>`
         select rol, durum, gorunen_ad from hesap.uyelikler where kurum_id = ${kurumId}`;
       expect(uyeler).toEqual([{ rol: 'sahip', durum: 'aktif', gorunen_ad: 'Ayşe' }]);
+      // Profil adi da dolar (listelerde "Adsiz" gorunmesin)
+      const [profil] = await sistem<{ gorunen_ad: string | null }[]>`
+        select gorunen_ad from hesap.kullanicilar where telefon_e164 = ${telefon}`;
+      expect(profil?.gorunen_ad).toBe('Ayşe');
       const [abonelik] = await sistem<{ durum: string }[]>`
         select durum from abonelik.abonelikler where kurum_id = ${kurumId}`;
       expect(abonelik?.durum).toBe('deneme');
@@ -211,8 +217,16 @@ describe.skipIf(dbYok())('kapalı kayıt modeli', () => {
     it('var olan kullanıcı: yeni kullanıcı oluşmaz, yeni kurumun sahibi olur (birden çok kurum)', async () => {
       const telefon = rastgeleTelefon();
       const g1 = await otpIleGiris(acik, telefon);
-      const r = await kurumAc({ ad: 'Var Olan', tur: 'ekip', telefon });
+      const r = await kurumAc({
+        ad: 'Var Olan',
+        tur: 'ekip',
+        telefon,
+        sahip_gorunen_ad: 'Mevcut Sahip',
+      });
       expect(r.statusCode).toBe(201);
+      const [ad] = await sistem<{ gorunen_ad: string | null }[]>`
+        select gorunen_ad from hesap.kullanicilar where telefon_e164 = ${telefon}`;
+      expect(ad?.gorunen_ad).toBe('Mevcut Sahip');
       expect(r.json<KurumYaniti>().sahip_yeni_kullanici).toBe(false);
       expect(r.json<KurumYaniti>().kurum.sahipler[0]?.kullanici_id).toBe(g1.kullaniciId);
       const [n] = await sistem<{ n: number }[]>`
@@ -447,6 +461,85 @@ describe.skipIf(dbYok())('kapalı kayıt modeli', () => {
       });
       expect(ok.statusCode, ok.body).toBe(200);
       expect((await otpIste(kapali, hedef)).statusCode).toBe(200);
+    });
+
+    it('önizleme: kurum adı ve rol döner; hedef_ad yalnız davetin telefonuna; kabul profil adını doldurur (var olanı ezmez)', async () => {
+      const hedef = rastgeleTelefon();
+      const d = await davetEt({
+        kanal: 'baglanti',
+        rol: 'ogrenci',
+        telefon: hedef,
+        hedef_ad: 'Davetli Ad',
+      });
+      expect(d.statusCode, d.body).toBe(201);
+      const { belirtec } = d.json<{ belirtec: string }>();
+      const onizle = (token: string, b = belirtec) =>
+        kapali.service.app.inject({
+          method: 'POST',
+          url: '/v1/hesap/davetler/onizle',
+          headers: bearer(token),
+          payload: { belirtec: b },
+        });
+
+      const baska = rastgeleTelefon();
+      await izinEkle(baska);
+      const b = await kapaliGiris(baska);
+      const bos = await onizle(b.token);
+      expect(bos.statusCode, bos.body).toBe(200);
+      expect(bos.json()).toEqual({ kurum_ad: 'Davet Kurumu', rol: 'ogrenci', hedef_ad: null });
+
+      const h = await kapaliGiris(hedef);
+      const dolu = await onizle(h.token);
+      expect(dolu.json()).toEqual({
+        kurum_ad: 'Davet Kurumu',
+        rol: 'ogrenci',
+        hedef_ad: 'Davetli Ad',
+      });
+      expect((await onizle(h.token, 'x'.repeat(43))).statusCode).toBe(410);
+      expect(
+        (
+          await kapali.service.app.inject({
+            method: 'POST',
+            url: '/v1/hesap/davetler/onizle',
+            payload: { belirtec },
+          })
+        ).statusCode,
+      ).toBe(401);
+
+      const [once] = await sistem<{ gorunen_ad: string | null }[]>`
+        select gorunen_ad from hesap.kullanicilar where telefon_e164 = ${hedef}`;
+      expect(once?.gorunen_ad).toBeFalsy();
+      const ok = await kapali.service.app.inject({
+        method: 'POST',
+        url: '/v1/hesap/davetler/kabul',
+        headers: bearer(h.token),
+        payload: { belirtec },
+      });
+      expect(ok.statusCode, ok.body).toBe(200);
+      const [sonra] = await sistem<{ gorunen_ad: string | null }[]>`
+        select gorunen_ad from hesap.kullanicilar where telefon_e164 = ${hedef}`;
+      expect(sonra?.gorunen_ad).toBe('Davetli Ad');
+
+      // Var olan profil adi ezilmez
+      const hedef2 = rastgeleTelefon();
+      const d2 = await davetEt({
+        kanal: 'baglanti',
+        rol: 'ogrenci',
+        telefon: hedef2,
+        hedef_ad: 'Ikinci',
+      });
+      const h2 = await kapaliGiris(hedef2);
+      await sistem`update hesap.kullanicilar set gorunen_ad = 'Kendi Adim' where telefon_e164 = ${hedef2}`;
+      const ok2 = await kapali.service.app.inject({
+        method: 'POST',
+        url: '/v1/hesap/davetler/kabul',
+        headers: bearer(h2.token),
+        payload: { belirtec: d2.json<{ belirtec: string }>().belirtec },
+      });
+      expect(ok2.statusCode, ok2.body).toBe(200);
+      const [ezilmedi] = await sistem<{ gorunen_ad: string | null }[]>`
+        select gorunen_ad from hesap.kullanicilar where telefon_e164 = ${hedef2}`;
+      expect(ezilmedi?.gorunen_ad).toBe('Kendi Adim');
     });
 
     it('telefonsuz eski davet kabul edilemez (fail-closed)', async () => {

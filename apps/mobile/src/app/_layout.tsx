@@ -32,6 +32,8 @@ function Yonlendirme() {
   const { sema } = useTema();
   const giris = oturum.asama === 'giris';
   const kvkk = giris && kvkkOnayliMi(oturum.kvkk);
+  // Adi olmayan kullanici KVKK'dan sonra tek seferlik ad adimina gider (kurum secimi/uygulama oncesi).
+  const adVar = giris && oturum.kullanici.adSoyad.trim() !== '';
   const aktif = giris && oturum.aktif !== null;
 
   return (
@@ -46,11 +48,14 @@ function Yonlendirme() {
         <Stack.Protected guard={giris && !kvkk}>
           <Stack.Screen name="(onboarding)/kvkk" />
         </Stack.Protected>
-        <Stack.Protected guard={giris && kvkk && !aktif}>
+        <Stack.Protected guard={giris && kvkk && !adVar}>
+          <Stack.Screen name="(onboarding)/ad" />
+        </Stack.Protected>
+        <Stack.Protected guard={giris && kvkk && adVar && !aktif}>
           <Stack.Screen name="(onboarding)/kurum-sec" />
           <Stack.Screen name="(onboarding)/sinif-kodu" />
         </Stack.Protected>
-        <Stack.Protected guard={giris && kvkk && aktif}>
+        <Stack.Protected guard={giris && kvkk && adVar && aktif}>
           <Stack.Screen name="(uygulama)" />
         </Stack.Protected>
       </Stack>

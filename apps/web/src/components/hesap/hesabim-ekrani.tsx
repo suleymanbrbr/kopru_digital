@@ -1,7 +1,9 @@
 'use client';
 
 import {
+  BenEpostaYanitSema,
   BenGuncelleYanitSema,
+  BenYanitSema,
   SilmeDurumYanitSema,
   SilmeGeriAlYanitSema,
   SilmeKoduGonderYanitSema,
@@ -12,6 +14,7 @@ import { t } from '@kopru/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { z } from 'zod';
 
 import { basari, basarisiz, BildirimKutusu, tarihYaz, type Bildirim } from './ortak';
 
@@ -94,6 +97,170 @@ function ProfilKarti({ bildir }: { bildir: (b: Bildirim) => void }) {
           {kaydet.isPending ? t('hesap.profil.kaydediliyor') : t('hesap.profil.kaydet')}
         </Dugme>
       </form>
+    </Kart>
+  );
+}
+
+const BEN_ANAHTAR = ['hesap', 'ben'] as const;
+
+/** E-posta adresi: ekle/degistir, dogrulama baglantisi gonder (giris yine telefonladir). */
+function EpostaKarti({ bildir }: { bildir: (b: Bildirim) => void }) {
+  const qc = useQueryClient();
+  const sorgu = useQuery({
+    queryKey: BEN_ANAHTAR,
+    retry: yenidenDene,
+    queryFn: () => hesapIstek('ben', { sema: BenYanitSema }),
+  });
+  const mevcut = sorgu.data?.kullanici.eposta ?? null;
+  const dogrulandi = sorgu.data?.kullanici.eposta_dogrulandi === true;
+  const [duzenle, setDuzenle] = useState(false);
+  const [adres, setAdres] = useState('');
+  const [hata, setHata] = useState<string | null>(null);
+  const [gonderilen, setGonderilen] = useState(false);
+
+  const gonder = useMutation({
+    mutationFn: (yeni: string) =>
+      hesapIstek('ben/eposta', {
+        yontem: 'POST',
+        govde: { eposta: yeni },
+        sema: BenEpostaYanitSema,
+      }),
+    onSuccess: async (yanit) => {
+      setDuzenle(false);
+      setGonderilen(!yanit.eposta_dogrulandi);
+      bildir(basari(t('hesap.eposta.gonderildi')));
+      await qc.invalidateQueries({ queryKey: BEN_ANAHTAR });
+    },
+    onError: (e) => {
+      setHata(hataMesaji(e));
+    },
+  });
+
+  const formGoster = duzenle || (sorgu.isSuccess && mevcut === null);
+  // Gercek gonderici yokken (EPOSTA_SAGLAYICI=log) dogrulama e-postasi ulasmaz; kart gosterilmez.
+  if (sorgu.data?.eposta_acik !== true) return null;
+  return (
+    <Kart className="p-5" id="eposta">
+      <h2 className="text-lg font-semibold">{t('hesap.eposta.baslik')}</h2>
+      <p className="mt-1 text-sm text-metin-ikincil">{t('hesap.eposta.aciklama')}</p>
+      {sorgu.isPending ? (
+        <p role="status" className="mt-4 text-sm text-metin-ikincil">
+          {t('hesap.ortak.yukleniyor')}
+        </p>
+      ) : sorgu.isError ? (
+        <HataDurumu
+          baslik={t('hesap.eposta.yuklenemedi')}
+          aciklama={hataMesaji(sorgu.error)}
+          tekrarDene={() => void sorgu.refetch()}
+        />
+      ) : (
+        <>
+          {mevcut !== null ? (
+            <div className="mt-4 flex flex-wrap items-center gap-2" data-testid="eposta-durum">
+              <span className="font-medium">{mevcut}</span>
+              <span
+                className={
+                  dogrulandi
+                    ? 'rounded-tam bg-basari-yumusak px-2 py-0.5 text-xs'
+                    : 'rounded-tam bg-yuzey-ikincil px-2 py-0.5 text-xs text-metin-ikincil'
+                }
+              >
+                {dogrulandi ? t('hesap.eposta.dogrulandi') : t('hesap.eposta.dogrulanmadi')}
+              </span>
+            </div>
+          ) : null}
+          {mevcut !== null && !dogrulandi && gonderilen ? (
+            <p role="status" className="mt-2 text-sm text-metin-ikincil">
+              {t('hesap.eposta.dogrulamaBekliyor', { eposta: mevcut })}
+            </p>
+          ) : null}
+          {formGoster ? (
+            <form
+              className="mt-4 flex max-w-md flex-col gap-2"
+              noValidate
+              onSubmit={(e) => {
+                e.preventDefault();
+                const temiz = adres.trim();
+                if (!z.email().safeParse(temiz).success) {
+                  setHata(t('hesap.eposta.gecersiz'));
+                  return;
+                }
+                setHata(null);
+                gonder.mutate(temiz);
+              }}
+            >
+              <Etiket htmlFor="profil-eposta">{t('hesap.eposta.etiket')}</Etiket>
+              <Girdi
+                id="profil-eposta"
+                type="email"
+                autoComplete="email"
+                maxLength={254}
+                value={adres}
+                placeholder={t('hesap.eposta.ipucu')}
+                aria-invalid={hata !== null}
+                onChange={(e) => {
+                  setAdres(e.target.value);
+                  setHata(null);
+                }}
+              />
+              {hata ? (
+                <p role="alert" className="text-sm text-hata">
+                  {hata}
+                </p>
+              ) : null}
+              <div className="flex gap-2">
+                <Dugme type="submit" disabled={gonder.isPending}>
+                  {gonder.isPending ? t('hesap.eposta.gonderiliyor') : t('hesap.eposta.kaydet')}
+                </Dugme>
+                {duzenle ? (
+                  <Dugme
+                    type="button"
+                    gorunum="ikincil"
+                    onClick={() => {
+                      setDuzenle(false);
+                      setHata(null);
+                    }}
+                  >
+                    {t('hesap.eposta.vazgec')}
+                  </Dugme>
+                ) : null}
+              </div>
+            </form>
+          ) : (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {!dogrulandi && mevcut !== null ? (
+                <Dugme
+                  gorunum="ikincil"
+                  disabled={gonder.isPending}
+                  onClick={() => {
+                    setHata(null);
+                    gonder.mutate(mevcut);
+                  }}
+                >
+                  {gonder.isPending
+                    ? t('hesap.eposta.gonderiliyor')
+                    : t('hesap.eposta.yenidenGonder')}
+                </Dugme>
+              ) : null}
+              <Dugme
+                gorunum="ikincil"
+                onClick={() => {
+                  setAdres(mevcut ?? '');
+                  setHata(null);
+                  setDuzenle(true);
+                }}
+              >
+                {t('hesap.eposta.degistir')}
+              </Dugme>
+            </div>
+          )}
+          {!formGoster && hata ? (
+            <p role="alert" className="mt-2 text-sm text-hata">
+              {hata}
+            </p>
+          ) : null}
+        </>
+      )}
     </Kart>
   );
 }
@@ -202,6 +369,7 @@ export function HesabimEkrani() {
 
       <div className="flex flex-col gap-4">
         <ProfilKarti bildir={setBildirim} />
+        <EpostaKarti bildir={setBildirim} />
         <Kart className="p-5">
           <h2 className="text-lg font-semibold">{t('hesap.kvkk.indirBaslik')}</h2>
           <p className="mt-1 text-sm text-metin-ikincil">{t('hesap.kvkk.indirAciklama')}</p>

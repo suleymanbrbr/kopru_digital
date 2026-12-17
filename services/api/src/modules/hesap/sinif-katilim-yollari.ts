@@ -186,9 +186,10 @@ export const sinifKatilimYollari: ServicePlugin = (app) => {
       ...izin,
       schema: {
         tags: ['hesap'],
-        summary: 'Grubun etkin katilim kodu (yoksa 404).',
+        summary:
+          'Grubun etkin katilim kodu (etkin kod yoksa 200 ve null; "kod yok" hata degildir).',
         params: grupParam,
-        response: { 200: KatilimKoduSema },
+        response: { 200: KatilimKoduSema.nullable() },
       },
     },
     async (request) => {
@@ -199,8 +200,7 @@ export const sinifKatilimYollari: ServicePlugin = (app) => {
           .select()
           .from(sinifKatilimKodlari)
           .where(and(eq(sinifKatilimKodlari.grup_id, g.id), eq(sinifKatilimKodlari.aktif, true)));
-        if (!k) throw new AppError(404, errorCodes.notFound, 'Bu grup için etkin kod yok.');
-        return katilimKoduYaniti(k);
+        return k ? katilimKoduYaniti(k) : null;
       });
     },
   );

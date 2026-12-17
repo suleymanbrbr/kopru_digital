@@ -25,7 +25,19 @@ export async function kullaniciyiBulVeyaOlustur(
     if (mevcut[0].durum !== 'aktif') {
       throw new AppError(409, errorCodes.conflict, 'Bu telefona ait hesap etkin değil.');
     }
-    return { kullaniciId: mevcut[0].id, yeniKullanici: false, gorunenAd: mevcut[0].gorunen_ad };
+    // Profil adi bossa platformdan verilen ad profile de yazilir (listelerde "Adsiz" gorunmesin).
+    const verilen = girdi.gorunenAd?.trim() ?? '';
+    const kayitli = mevcut[0].gorunen_ad?.trim() ?? '';
+    if (kayitli === '' && verilen !== '') {
+      await tx.execute(
+        sql`update hesap.kullanicilar set gorunen_ad = ${verilen} where id = ${mevcut[0].id}::uuid`,
+      );
+    }
+    return {
+      kullaniciId: mevcut[0].id,
+      yeniKullanici: false,
+      gorunenAd: kayitli !== '' ? mevcut[0].gorunen_ad : verilen !== '' ? verilen : null,
+    };
   }
   const id = uuidv7();
   await tx.execute(sql`

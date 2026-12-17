@@ -39,6 +39,8 @@ export interface OturumBaglami {
   /** Etkin uyelik/kurum degistirir ya da belirteci yeniler. */
   yenile: (secim?: { uyelikId?: string; kurumId?: string }) => Promise<Oturum | null>;
   rizaKabul: (kabul: RizaKabul) => Promise<void>;
+  /** Kullanicinin kendi gorunen adi kaydedildikten sonra istemci oturum durumuna islenir. */
+  adiIsle: (ad: string) => void;
   cikis: () => Promise<void>;
 }
 
@@ -143,6 +145,11 @@ export function OturumSaglayici({ children }: { children: ReactNode }) {
             ? { uyelikId: durumRef.current.oturum.aktifUyelikId }
             : {},
         );
+      },
+      adiIsle: (ad) => {
+        const simdiki = durumRef.current;
+        if (simdiki.tur !== 'hazir') return;
+        oturumKoy({ ...simdiki.oturum, kullanici: { ...simdiki.oturum.kullanici, ad } });
       },
       cikis: async () => {
         await bffIstek('/api/oturum/cikis', { yontem: 'POST', govde: {} }).catch(() => undefined);
