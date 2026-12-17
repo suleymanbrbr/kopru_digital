@@ -1,6 +1,6 @@
 'use client';
 
-import { DersIslemYanitSema, type DersDetaySema } from '@kopru/contracts';
+import { DersIslemYanitSema, YOKLAMA_SAAT_SAPMASI_DK, type DersDetaySema } from '@kopru/contracts';
 import { t } from '@kopru/i18n';
 import { useMutation } from '@tanstack/react-query';
 import { CalendarClock, ExternalLink, MapPin, RefreshCw, Repeat, UserPlus } from 'lucide-react';
@@ -186,6 +186,10 @@ function Ozet({
   const gun = yerelTarih(ders.baslangic_at, saatDilimi);
   const baglanti = guvenliBaglanti(ders.online_baglanti);
   const grup = grupAdlari.get(ders.grup_id);
+  // Henuz baslamamis derse yoklama alinamaz (sunucu 422); dugme kapatilir ve nedeni gosterilir.
+  const yoklamaErken =
+    ders.durum === 'planli' &&
+    Date.parse(ders.baslangic_at) > simdi + YOKLAMA_SAAT_SAPMASI_DK * 60_000;
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -268,7 +272,11 @@ function Ozet({
       {yazabilir ? (
         <div className="flex flex-wrap gap-2 border-t border-kenar pt-4">
           {ders.durum !== 'iptal' && yoklamaAcik ? (
-            <Dugme onClick={yoklamaAl}>
+            <Dugme
+              onClick={yoklamaAl}
+              disabled={yoklamaErken}
+              aria-describedby={yoklamaErken ? 'yoklama-erken-aciklama' : undefined}
+            >
               {ders.durum === 'tamamlandi'
                 ? t('operasyon.takvim.ayrinti.yoklamayiDuzelt')
                 : t('operasyon.takvim.ayrinti.yoklamaAl')}
@@ -320,6 +328,11 @@ function Ozet({
             </Dugme>
           )}
         </div>
+      ) : null}
+      {yazabilir && yoklamaAcik && ders.durum !== 'iptal' && yoklamaErken ? (
+        <p id="yoklama-erken-aciklama" className="-mt-2 text-sm text-metin-ikincil">
+          {t('operasyon.takvim.ayrinti.yoklamaErken')}
+        </p>
       ) : null}
       {personel && acikModuller.includes('kayitlar') ? (
         <DersKayitlari

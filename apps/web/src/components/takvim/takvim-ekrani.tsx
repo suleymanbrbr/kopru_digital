@@ -63,7 +63,7 @@ function TakvimIcerigi() {
   const [ogretmenId, setOgretmenId] = useState('');
   const [grupId, setGrupId] = useState('');
 
-  const gruplar = useGruplar(kurumId, personel);
+  const gruplar = useGruplar(kurumId);
   const ogretmenler = useOgretmenler(kurumId, yonetim);
   const veri = useHaftaDersleri({
     kurumId,

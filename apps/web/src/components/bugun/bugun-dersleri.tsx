@@ -59,7 +59,7 @@ function Kart({ kurumId, genis }: { kurumId: string; genis: boolean }) {
     bitis: yerelUtc(tarihEkle(bugun, personel ? 1 : SIRADAKI_PENCERE_GUN), '00:00', saatDilimi),
     etkin: hazir,
   });
-  const gruplar = useGruplar(kurumId, personel);
+  const gruplar = useGruplar(kurumId);
   const ogretmenler = useOgretmenler(kurumId, yonetim);
   const bekleyen = useYoklamaBekleyen(kurumId, yoklamaVar);
   const [yoklamaId, setYoklamaId] = useState<string | null>(null);

@@ -59,11 +59,11 @@ function DenemelerYonlendir() {
 }
 
 /** Kural secimi: etiketli `<select>`; varsayilan ilk kural. */
-function useKuralSecimi(kurumId: string) {
+function useKuralSecimi(kurumId: string, varsayilanKod = '') {
   const kurallar = useDenemeKurallari(kurumId);
   const [kod, setKod] = useState('');
   const liste = kurallar.data?.kurallar ?? [];
-  const kural = liste.find((k) => k.kod === (kod || liste[0]?.kod));
+  const kural = liste.find((k) => k.kod === (kod || varsayilanKod || liste[0]?.kod));
   const secici = (
     <Alan etiket={t('ogrenme.deneme.tur')}>
       {(o) => (
@@ -288,7 +288,13 @@ function OgrenciDeneme() {
   const ayar = useDenemeAyarlari(kurumId);
   const [sekme, setSekme] = useState('denemelerim');
   const [bildirim, setBildirim] = useState<Bildirim>(null);
-  const { kural, secici } = useKuralSecimi(kurumId);
+  // Gelisimim: ogrencinin onayli denemesi olan ilk tur varsayilan secilir (bos ekran yaniltmasin).
+  const kurallar = useDenemeKurallari(kurumId);
+  const denemelerim = useDenemelerim(kurumId, '');
+  const { kural, secici } = useKuralSecimi(
+    kurumId,
+    onayliIlkTur(kurallar.data?.kurallar ?? [], denemelerim.denemeler),
+  );
   const girisAcik = ayar.data?.ogrenci_deneme_girisi ?? true;
 
   return (
@@ -356,6 +362,17 @@ function OgrenciDeneme() {
       />
     </>
   );
+}
+
+/** Onayli denemesi olan, kural listesinde ilk gelen sinav turunun kodu (yoksa bos). */
+function onayliIlkTur(
+  kurallar: readonly { kod: string }[],
+  denemeler: readonly { kural_kodu: string; onay_durumu: string }[],
+): string {
+  const onayli = new Set(
+    denemeler.filter((d) => d.onay_durumu === 'onaylandi').map((d) => d.kural_kodu),
+  );
+  return kurallar.find((k) => onayli.has(k.kod))?.kod ?? '';
 }
 
 const ONAY_TONU = { bekliyor: 'uyari', onaylandi: 'basari', reddedildi: 'hata' } as const;
