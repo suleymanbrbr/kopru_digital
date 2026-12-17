@@ -793,29 +793,5 @@ export function gercekAdaptorler(sec: GercekAdaptorSecenekleri): Adaptorler {
         };
       },
     },
-
-    // Ders/odev/motivasyon uclari henuz yok (faz 1 sonraki bloklar): bos durum doner.
-    veri: {
-      async ogretmenBugun() {
-        if (!(await depo.oku())) throw new ApiHata('yetkisiz', undefined, { durum: 401 });
-        return { dersler: [], bekleyenSorular: [] };
-      },
-      async ogrenciBugun() {
-        if (!(await depo.oku())) throw new ApiHata('yetkisiz', undefined, { durum: 401 });
-        return {
-          seri: 0,
-          gorevler: [],
-          karakter: {
-            ad: 'Közü',
-            tur: 'kivilcim',
-            asama: 1,
-            seviye: 1,
-            varyant: 0,
-            beceriler: { sayisal: 0, sozel: 0, fen: 0, sosyal: 0, dil: 0 },
-            uykulu: false,
-          },
-        };
-      },
-    },
   };
 }

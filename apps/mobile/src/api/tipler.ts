@@ -65,25 +65,6 @@ export interface Beceriler {
   sosyal: number;
   dil: number;
 }
-interface KarakterOzeti {
-  ad: string;
-  tur: TurKodu;
-  asama: number;
-  seviye: number;
-  varyant: 0 | 1;
-  beceriler: Beceriler;
-  uykulu: boolean;
-}
-
-export interface OgretmenBugun {
-  dersler: { id: string; baslik: string; saat: string }[];
-  bekleyenSorular: { id: string; ogrenciAd: string; konu: string }[];
-}
-export interface OgrenciBugun {
-  seri: number;
-  gorevler: { id: string; baslik: string; tamam: boolean }[];
-  karakter: KarakterOzeti;
-}
 
 /** Sinif koduyla katilim istegi (ogrencinin kendi istegi; kurum ve grup adiyla). */
 type KatilimDurumu = 'bekliyor' | 'onaylandi' | 'reddedildi' | 'iptal';

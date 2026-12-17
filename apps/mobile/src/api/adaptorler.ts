@@ -12,8 +12,6 @@ import type {
   DavetSonucu,
   KatilimIstegi,
   KatilimKodu,
-  OgrenciBugun,
-  OgretmenBugun,
   OturumBilgisi,
   OturumKaydi,
   RizaMetni,
@@ -56,12 +54,6 @@ interface AuthAdapter {
    * sonraki istekler ve belirtec yenilemesi bu kapsamla yapilir. `null`: baglam yok.
    */
   etkinBaglamiAyarla: (baglam: { kurumId: string; uyelikId: string } | null) => void;
-}
-
-/** Ekranlarin veri adaptoru (okuma). */
-interface VeriAdapter {
-  ogretmenBugun: () => Promise<OgretmenBugun>;
-  ogrenciBugun: () => Promise<OgrenciBugun>;
 }
 
 /**
@@ -115,7 +107,6 @@ export interface HesapAdapter {
 
 export interface Adaptorler {
   auth: AuthAdapter;
-  veri: VeriAdapter;
   hesap: HesapAdapter;
   ders: DersAdapter;
   finans: FinansAdapter;
