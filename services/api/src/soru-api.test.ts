@@ -871,7 +871,10 @@ describe.skipIf(dbYok())('soru sor API', () => {
       const s = await y.kur({ ogrenciSayisi: 0 });
       const o = await ogrenciKur(s);
       await istek('PUT', s.k.kurumId, s.k.token, '/soru-ayarlari', { gunluk_soru_limiti: null });
-      expect((await soruAc(s, o)).tahmini_cevap.sure_sn).toBeNull();
+      expect((await soruAc(s, o)).tahmini_cevap).toMatchObject({
+        sure_sn: 86_400,
+        kaynak: 'varsayilan',
+      });
       // 3 cevaplanmis ornek: ilk cevap 10, 20, 60 dk -> medyan 20 dk (+ ustteki cevapsiz soru ornek degil)
       for (const dk of [10, 20, 60]) {
         await sistem`insert into ogrenme.sorular
@@ -884,6 +887,7 @@ describe.skipIf(dbYok())('soru sor API', () => {
       const t1 = await soruAc(s, o);
       expect(t1.tahmini_cevap).toMatchObject({
         sure_sn: 1200,
+        kaynak: 'olcum',
         ornek_sayisi: 3,
         hedef_musait: true,
       });
