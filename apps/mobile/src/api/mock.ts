@@ -22,6 +22,7 @@ import {
   type MobilRol,
   type OturumBilgisi,
   type OturumKaydi,
+  type SilmeDogrulamaYontemi,
   type SilmeTalebi,
   type SinifGrubu,
   type RizaMetni,
@@ -199,6 +200,8 @@ export function mockAdaptorler(
   abonelikSenaryolari: readonly MockAbonelikSenaryosu[] = ['deneme'],
 ): Adaptorler {
   let telefon: string | null = null;
+  /** E-posta koduyla girildiyse true: silme dogrulamasi e-posta koduyla yapilir (telefon yok sayilir). */
+  let epostaIleGirdi = false;
   let kvkkSurum: string | null = null;
   const ekUyelikler: Uyelik[] = [];
   const gruplar = mockGruplar();
@@ -207,6 +210,12 @@ export function mockAdaptorler(
   let oturumlar: OturumKaydi[] = [];
   let silmeTalebi: SilmeTalebi | null = null;
   let aktifUyelikId: string | null = null;
+
+  /** E-postayla girenin yontemi e-posta; `…5` ile biten telefonun e-postasi da var (ikisi de secilir). */
+  function silmeYontemleri(tel: string): SilmeDogrulamaYontemi[] {
+    if (epostaIleGirdi) return ['eposta_otp'];
+    return tel.endsWith('5') ? ['otp', 'eposta_otp'] : ['otp'];
+  }
 
   function tumUyelikler(tel: string): Uyelik[] {
     return [...uyelikleriUret(tel), ...ekUyelikler];
@@ -357,6 +366,7 @@ export function mockAdaptorler(
         await bekle(gecikmeMs);
         if (kod !== MOCK_OTP) throw new ApiHata('otp_gecersiz', undefined, { durum: 400 });
         telefon = tel;
+        epostaIleGirdi = false;
         await depo.yaz({
           erisim: `mock-erisim-${tel}`,
           yenileme: `mock-yenileme-${tel}`,
@@ -378,6 +388,7 @@ export function mockAdaptorler(
         if (kod !== MOCK_OTP) throw new ApiHata('otp_gecersiz', undefined, { durum: 400 });
         // Mock: e-postayla giren kullanici ogretmen uyeligi gorur (telefon son hanesi `1`).
         telefon = '5550000001';
+        epostaIleGirdi = true;
         await depo.yaz({
           erisim: `mock-erisim-${telefon}`,
           yenileme: `mock-yenileme-${eposta}`,
@@ -429,6 +440,7 @@ export function mockAdaptorler(
         await bekle(100);
         await depo.sil();
         telefon = null;
+        epostaIleGirdi = false;
         ekUyelikler.length = 0;
         oturumlar = [];
         silmeTalebi = null;
@@ -591,12 +603,14 @@ export function mockAdaptorler(
           engeller: tel.endsWith('7')
             ? [{ kurumId: kurumlar.a.id, kurumAd: kurumlar.a.ad, digerUyeSayisi: 12 }]
             : [],
-          dogrulamaYontemleri: ['otp'],
+          dogrulamaYontemleri: silmeYontemleri(tel),
         };
       },
-      async silmeKoduGonder() {
+      async silmeKoduGonder(yontem = 'otp') {
         await bekle(gecikmeMs);
         await oturumGerekli();
+        if (!silmeYontemleri(telefon ?? '5550000001').includes(yontem))
+          throw new ApiHata('cakisma', undefined, { durum: 409 });
         return { gecerlilikSn: 300 };
       },
       async silmeTalebiAc(dogrulama) {

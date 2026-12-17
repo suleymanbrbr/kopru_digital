@@ -65,7 +65,7 @@ kullanici --POST kod-gonder (OTP)--> yeniden doğrulama
 - **Soğuma 30 gün** (`SILME_SOGUMA_GUN`): yanlışlıkla/ele geçirilmiş hesapla silme riskine karşı koruma, App Store/KVKK pratiğiyle uyumlu. Süre içinde hesap normal çalışır, oturumlar sürer; geri alma tek çağrıdır. **Proje sahibi onayı bekliyor** (7/14 gün de savunulabilir).
 - Talep geri alınırsa veri hiç değişmemiştir. Geri alınmış talep işlenmez. Kullanıcı sonra yeniden talep edebilir (yeni 30 gün).
 - Tek aktif talep (kısmi benzersiz dizin). Taklit (impersonation) oturumu talep açamaz/geri alamaz (`403 taklit_salt_okunur`).
-- **Yeniden doğrulama:** talep açarken `dogrulama` zorunludur: `{yontem:'otp', kod}` (kendi telefonuna `kod-gonder` ile gönderilen 6 haneli kod; saatte 5 sınır). Giriş yalnız telefon OTP olduğundan parola yöntemi 2026-12-04'te kaldırıldı. Kullanılabilir yöntemler durum ucunda döner. Geri alma için yeniden doğrulama gerekmez (zararsız yön). Çalıntı oturumla hesabı sildirmeyi engeller.
+- **Yeniden doğrulama:** talep açarken `dogrulama` zorunludur: `{yontem:'otp'|'eposta_otp', kod}`: `otp` kendi telefonuna, `eposta_otp` kendi *doğrulanmış* e-postasına `kod-gonder` ile gönderilen 6 haneli kod (adres/numara hep oturumdaki kullanıcıdan alınır; saatte 5 sınır). İkisi varsa kullanıcı seçer; yalnız e-postası olan kullanıcı da talep açabilir (ADR 0004, 2026-12-17). Parola yöntemi 2026-12-04'te kaldırıldı. Kullanılabilir yöntemler durum ucunda döner. Geri alma için yeniden doğrulama gerekmez (zararsız yön). Çalıntı oturumla hesabı sildirmeyi engeller.
 - İş idempotenttir ve tek işlemdir; yarıda kalırsa geri alınır, sonraki turda yeniden denenir. Çoklu worker güvenlidir (`FOR UPDATE SKIP LOCKED`).
 - Soğuma bitiminde kullanıcıya bilgilendirme gönderilmez (iletişim bilgisi silinmiş olur); talep anında e-posta/SMS bildirimi bildirim servisi geldiğinde eklenecek. **Proje sahibi onayı bekliyor.**
 
@@ -89,8 +89,8 @@ Hepsi `/v1/hesap/ben/...`, kullanıcı JWT'si, `rizaMuaf` (KVKK metnini onaylama
 | Uç | Amaç |
 | --- | --- |
 | `GET /ben/silme-talebi` | `{talep, soguma_gun, engeller[], dogrulama_yontemleri[]}`. Ekran açılışında çağrılır; `engeller` doluysa "sil" düğmesi yerine açıklama gösterilir |
-| `POST /ben/silme-talebi/kod-gonder` | Kendi telefonuna OTP (`dogrulama_yontemleri` içinde `otp` varsa) |
-| `POST /ben/silme-talebi` | Gövde `{dogrulama:{yontem:'otp',kod}, kaynak:'web'\|'ios'\|'android'}`; `201 {talep}`. Hatalar: `401 kod_gecersiz`, `409 kurum_sahibi_engeli`, `409 silme_talebi_var`, `429 cok_fazla_istek` |
+| `POST /ben/silme-talebi/kod-gonder` | Gövde isteğe bağlı `{yontem:'otp'\|'eposta_otp'}` (varsayılan `otp`). Kendi telefonuna ya da doğrulanmış e-postasına kod; seçilen yöntem için adres yoksa `409`, SMTP kapalıysa `503 eposta_girisi_kapali` |
+| `POST /ben/silme-talebi` | Gövde `{dogrulama:{yontem:'otp'\|'eposta_otp',kod}, kaynak:'web'\|'ios'\|'android'}`; `201 {talep}`. Hatalar: `401 kod_gecersiz`, `409 kurum_sahibi_engeli`, `409 silme_talebi_var`, `429 cok_fazla_istek` |
 | `DELETE /ben/silme-talebi` | Bekleyen talebi geri al (`200 {talep}`; yoksa `404`) |
 | `GET /ben/verilerim` | Kişisel veri JSON'u (`Content-Disposition: attachment`); dakikada 5 çağrı |
 | `PATCH /ben` | `{gorunen_ad?, dil?}` |

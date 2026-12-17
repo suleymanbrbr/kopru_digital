@@ -9601,7 +9601,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            dogrulama_yontemleri: "otp"[];
+                            dogrulama_yontemleri: ("otp" | "eposta_otp")[];
                             engeller: {
                                 diger_uye_sayisi: number;
                                 kurum_ad: string;
@@ -9629,7 +9629,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Hesap silme talebi (yeniden doğrulama: telefon OTP). 30 gün içinde geri alınabilir, sonra kalıcı anonimleştirme. */
+        /** Hesap silme talebi (yeniden doğrulama: telefon ya da e-posta OTP). 30 gün içinde geri alınabilir, sonra kalıcı anonimleştirme. */
         post: {
             parameters: {
                 query?: never;
@@ -9643,7 +9643,7 @@ export interface paths {
                         dogrulama: {
                             kod: string;
                             /** @enum {string} */
-                            yontem: "otp";
+                            yontem: "otp" | "eposta_otp";
                         };
                         /**
                          * @default web
@@ -9730,7 +9730,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Hesap silme için kendi telefonuna doğrulama kodu (OTP) gönder */
+        /**
+         * Hesap silme için kendi doğrulanmış telefonuna (`otp`, varsayılan) ya da e-postasına (`eposta_otp`) doğrulama kodu gönder
+         * @description Kod her zaman oturumdaki kullanıcının kendi adresine gider; istekte adres/numara alınmaz. Telefon: numara başına saatte 5. E-posta: adres başına saatte 5, IP başına saatte 20. 409 `conflict`: seçilen yöntem için doğrulanmış adres yok. 503 `eposta_girisi_kapali`: e-posta sağlayıcısı kapalı.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -9738,7 +9741,17 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @default otp
+                         * @enum {string}
+                         */
+                        yontem?: "otp" | "eposta_otp";
+                    } | null;
+                };
+            };
             responses: {
                 /** @description Default Response */
                 200: {

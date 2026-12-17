@@ -793,6 +793,162 @@ describe.skipIf(dbYok())('e-posta kodu girişi', () => {
     });
   });
 
+  describe('KVKK hesap silme: e-posta koduyla yeniden doğrulama', () => {
+    const SILME = '/v1/hesap/ben/silme-talebi';
+    const silmeKodu = (s: EpostaYakalayanTestServisi, adres: string): string => {
+      const m = s.eposta.mesajlar.findLast(
+        (x) => x.alici === adres.toLowerCase() && x.konu.includes('hesap silme'),
+      );
+      const kod = /(\d{6})/.exec(m?.metin ?? '')?.[1];
+      if (!kod) throw new Error(`silme kodu e-postası yok: ${adres}`);
+      return kod;
+    };
+    // `oturum` = giris oturumu belirteci; istekler erisim belirteciyle (JWT) yapilir.
+    const jwt = async (s: EpostaYakalayanTestServisi, oturum: string) =>
+      bearer((await tokenAl(s, oturum)).accessToken);
+    const kodIste = async (s: EpostaYakalayanTestServisi, oturum: string, yontem?: string) =>
+      s.service.app.inject({
+        method: 'POST',
+        url: `${SILME}/kod-gonder`,
+        headers: await jwt(s, oturum),
+        ...(yontem ? { payload: { yontem } } : {}),
+      });
+    const talepEt = async (
+      s: EpostaYakalayanTestServisi,
+      oturum: string,
+      yontem: string,
+      kod: string,
+    ) =>
+      s.service.app.inject({
+        method: 'POST',
+        url: SILME,
+        headers: await jwt(s, oturum),
+        payload: { dogrulama: { yontem, kod } },
+      });
+    const durum = async (s: EpostaYakalayanTestServisi, oturum: string) =>
+      (await s.service.app.inject({ url: SILME, headers: await jwt(s, oturum) })).json<{
+        dogrulama_yontemleri: string[];
+        talep: { durum: string } | null;
+      }>();
+    const talepSayisi = async (kullaniciId: string) =>
+      (
+        await sistem<
+          { yontem: string }[]
+        >`select dogrulama_yontemi as yontem from hesap.silme_talepleri where kullanici_id = ${kullaniciId}`
+      ).map((x) => x.yontem);
+
+    it('yalnız e-postası olan kullanıcı e-posta koduyla silme talebi açar', async () => {
+      const k = await epostaGiris(acik, rastgeleEposta());
+      expect((await durum(acik, k.oturum)).dogrulama_yontemleri).toEqual(['eposta_otp']);
+      const g = await kodIste(acik, k.oturum, 'eposta_otp');
+      expect(g.statusCode).toBe(200);
+      const r = await talepEt(acik, k.oturum, 'eposta_otp', silmeKodu(acik, k.adres));
+      expect(r.statusCode).toBe(201);
+      expect(await talepSayisi(k.kullaniciId)).toEqual(['eposta_otp']);
+      expect((await durum(acik, k.oturum)).talep?.durum).toBe('beklemede');
+    });
+
+    it('yanlış kod 401 kod_gecersiz; talep açılmaz. Giriş kodu silme için geçerli değildir', async () => {
+      const k = await epostaGiris(acik, rastgeleEposta());
+      await kodIste(acik, k.oturum, 'eposta_otp');
+      const dogru = silmeKodu(acik, k.adres);
+      const yanlis = dogru === '000000' ? '111111' : '000000';
+      const r = await talepEt(acik, k.oturum, 'eposta_otp', yanlis);
+      expect(r.statusCode).toBe(401);
+      expect(r.json<Hata>().error.code).toBe('kod_gecersiz');
+      // Giris icin giden kod ayri bir kod turudur: silmeyi acamaz.
+      const ip = yeniIp();
+      await gonder(acik, k.adres, ip);
+      const r2 = await talepEt(acik, k.oturum, 'eposta_otp', sonKod(acik, k.adres));
+      expect(r2.statusCode).toBe(401);
+      expect(await talepSayisi(k.kullaniciId)).toEqual([]);
+      // Dogru kod hala calisir
+      expect((await talepEt(acik, k.oturum, 'eposta_otp', dogru)).statusCode).toBe(201);
+    });
+
+    it('başkasının e-postasına kod istenemez: adres istekten alınmaz, başkasının kodu da işe yaramaz', async () => {
+      const a = await epostaGiris(acik, rastgeleEposta());
+      const b = await epostaGiris(acik, rastgeleEposta());
+      const once = acik.eposta.mesajlar.length;
+      const r = await acik.service.app.inject({
+        method: 'POST',
+        url: `${SILME}/kod-gonder`,
+        headers: await jwt(acik, a.oturum),
+        payload: { yontem: 'eposta_otp', eposta: b.adres },
+      });
+      expect(r.statusCode).toBe(200);
+      const yeniler = acik.eposta.mesajlar.slice(once);
+      expect(yeniler).toHaveLength(1);
+      expect(yeniler[0]?.alici).toBe(a.adres);
+      // B kendi kodunu alir; A bu kodla talep acamaz.
+      await kodIste(acik, b.oturum, 'eposta_otp');
+      const bKodu = silmeKodu(acik, b.adres);
+      const r2 = await talepEt(acik, a.oturum, 'eposta_otp', bKodu);
+      expect(r2.statusCode).toBe(401);
+      expect(await talepSayisi(a.kullaniciId)).toEqual([]);
+    });
+
+    it('telefonu ve e-postası olan kullanıcı ikisinden birini seçebilir; telefon akışı değişmez', async () => {
+      const telefon = rastgeleTelefon();
+      const k = await otpIleGiris(acik, telefon);
+      const adres = rastgeleEposta();
+      await sistem`update hesap.kullanicilar set eposta = ${adres}, eposta_dogrulandi_at = now() where id = ${k.kullaniciId}`;
+      expect((await durum(acik, k.oturum)).dogrulama_yontemleri).toEqual(['otp', 'eposta_otp']);
+      // Govdesiz/varsayilan istek telefona gider (eski istemci uyumu)
+      expect((await kodIste(acik, k.oturum)).statusCode).toBe(200);
+      const smsKodu = acik.sms.sonKod(telefon);
+      expect(smsKodu).toBeTruthy();
+      const r = await talepEt(acik, k.oturum, 'otp', smsKodu ?? '');
+      expect(r.statusCode).toBe(201);
+      expect(await talepSayisi(k.kullaniciId)).toEqual(['otp']);
+    });
+
+    it('e-posta yöntemi seçilen, telefonlu kullanıcı e-posta koduyla da açabilir', async () => {
+      const k = await otpIleGiris(acik);
+      const adres = rastgeleEposta();
+      await sistem`update hesap.kullanicilar set eposta = ${adres}, eposta_dogrulandi_at = now() where id = ${k.kullaniciId}`;
+      expect((await kodIste(acik, k.oturum, 'eposta_otp')).statusCode).toBe(200);
+      expect((await talepEt(acik, k.oturum, 'eposta_otp', silmeKodu(acik, adres))).statusCode).toBe(
+        201,
+      );
+    });
+
+    it('yalnız telefonu olan kullanıcıda e-posta yöntemi yok: liste yalnız otp, e-posta kodu istemi 409', async () => {
+      const k = await otpIleGiris(acik);
+      expect((await durum(acik, k.oturum)).dogrulama_yontemleri).toEqual(['otp']);
+      const r = await kodIste(acik, k.oturum, 'eposta_otp');
+      expect(r.statusCode).toBe(409);
+      const t = await talepEt(acik, k.oturum, 'eposta_otp', '123456');
+      expect(t.statusCode).toBe(401);
+    });
+
+    it('doğrulanmamış (kullanıcının kendi yazdığı) adres yeniden doğrulama için kullanılamaz', async () => {
+      const k = await otpIleGiris(acik);
+      await sistem`update hesap.kullanicilar set eposta = ${rastgeleEposta()}, eposta_dogrulandi_at = null where id = ${k.kullaniciId}`;
+      expect((await durum(acik, k.oturum)).dogrulama_yontemleri).toEqual(['otp']);
+      expect((await kodIste(acik, k.oturum, 'eposta_otp')).statusCode).toBe(409);
+    });
+
+    it('adres başına saatte 5 kod sınırı: altıncı istek 429', async () => {
+      const k = await epostaGiris(acik, rastgeleEposta());
+      // epostaGiris bir istek harcadi; kalan 4 hak
+      for (let i = 0; i < 4; i++)
+        expect((await kodIste(acik, k.oturum, 'eposta_otp')).statusCode).toBe(200);
+      const r = await kodIste(acik, k.oturum, 'eposta_otp');
+      expect(r.statusCode).toBe(429);
+      expect(r.json<Hata>().error.code).toBe('cok_fazla_istek');
+    });
+
+    it('e-posta sağlayıcısı kapalıyken e-posta yöntemi sunulmaz, kod istemi 503', async () => {
+      const k = await otpIleGiris(log);
+      await sistem`update hesap.kullanicilar set eposta = ${rastgeleEposta()}, eposta_dogrulandi_at = now() where id = ${k.kullaniciId}`;
+      expect((await durum(log, k.oturum)).dogrulama_yontemleri).toEqual(['otp']);
+      const r = await kodIste(log, k.oturum, 'eposta_otp');
+      expect(r.statusCode).toBe(503);
+      expect(r.json<Hata>().error.code).toBe('eposta_girisi_kapali');
+    });
+  });
+
   describe('veritabanı', () => {
     it('epostaya_bekleyen_davet_var_mi yalnız api_app ve api_sistem için çalıştırılabilir (PUBLIC yok)', async () => {
       const [satir] = await sistem<{ acl: string | null }[]>`

@@ -6,9 +6,16 @@ import { z } from 'zod';
 
 export const SILME_SOGUMA_GUN = 30;
 
-/** Giris yalniz telefon OTP oldugu icin silme dogrulamasi da yalniz OTP (ADR 0004, 2026-12-04 notu). */
+/**
+ * Silme yeniden dogrulamasi: `otp` = kullanicinin dogrulanmis telefonuna giden kod, `eposta_otp` = dogrulanmis
+ * e-postasina giden kod (ADR 0004, 2026-12-17 notu). Kod her zaman oturumdaki kullanicinin kendi adresine gider.
+ */
+export const SILME_DOGRULAMA_YONTEMLERI = ['otp', 'eposta_otp'] as const;
+export const SilmeDogrulamaYontemiSema = z.enum(SILME_DOGRULAMA_YONTEMLERI);
+export type SilmeDogrulamaYontemi = z.infer<typeof SilmeDogrulamaYontemiSema>;
+
 export const SilmeDogrulamaSema = z.object({
-  yontem: z.literal('otp'),
+  yontem: SilmeDogrulamaYontemiSema,
   kod: z.string().regex(/^[0-9]{6}$/, 'Kod 6 haneli olmalı.'),
 });
 export type SilmeDogrulama = z.infer<typeof SilmeDogrulamaSema>;
@@ -38,12 +45,16 @@ export const SilmeDurumYanitSema = z.object({
   soguma_gun: z.number().int(),
   /** Bugun talep edilirse engel olusturacak kurumlar (kurumun baska sahibi yok ve baska uye var). */
   engeller: z.array(SilmeKurumEngeliSema),
-  /** Dogrulama yontemleri: telefonu varsa `otp` (bos liste = dogrulanmis telefon yok). */
-  dogrulama_yontemleri: z.array(z.literal('otp')),
+  /** Kullanilabilir yontemler: dogrulanmis telefon varsa `otp`, dogrulanmis e-posta varsa `eposta_otp` (bos = yok). */
+  dogrulama_yontemleri: z.array(SilmeDogrulamaYontemiSema),
 });
 export type SilmeDurumYanit = z.infer<typeof SilmeDurumYanitSema>;
 
 export const SilmeTalebiYanitSema = z.object({ talep: SilmeTalebiSema });
+/** Kod gonderme govdesi; `yontem` verilmezse `otp` (telefon) kabul edilir. Adres istekten alinmaz. */
+export const SilmeKoduGonderGirdiSema = z
+  .object({ yontem: SilmeDogrulamaYontemiSema.default('otp') })
+  .nullish();
 export const SilmeKoduGonderYanitSema = z.object({
   gonderildi: z.literal(true),
   gecerlilik_sn: z.number().int(),

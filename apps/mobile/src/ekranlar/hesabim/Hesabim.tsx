@@ -3,7 +3,12 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 
-import { apiHatasiMi, silmeBekliyorMu, type SilmeDogrulama } from '../../api/tipler';
+import {
+  apiHatasiMi,
+  silmeBekliyorMu,
+  type SilmeDogrulama,
+  type SilmeDogrulamaYontemi,
+} from '../../api/tipler';
 import { veriyiPaylas } from '../../hesap/veriDisaAktar';
 import { tarihGoster } from '../../lib/zaman';
 import { ortam } from '../../ortam';
@@ -13,6 +18,7 @@ import { Ekran } from '../../ui/Ekran';
 import { Kart } from '../../ui/Kart';
 import { Metin } from '../../ui/Metin';
 import { MetinGirdisi } from '../../ui/MetinGirdisi';
+import { Secici } from '../../ui/Secici';
 import { useOturum, useServisler } from '../../uygulama/baglam';
 import { hataMesaji } from '../../uygulama/hatalar';
 import { silmeAnahtari, useSilmeDurumu } from '../../uygulama/hesap';
@@ -45,6 +51,7 @@ export function Hesabim() {
 
   const [adim, setAdim] = useState<Adim>('ozet');
   const [kod, setKod] = useState('');
+  const [secilenYontem, setSecilenYontem] = useState<SilmeDogrulamaYontemi | null>(null);
   const [kodGonderildi, setKodGonderildi] = useState(false);
   const [hata, setHata] = useState<string | null>(null);
   const [bilgi, setBilgi] = useState<string | null>(null);
@@ -69,13 +76,21 @@ export function Hesabim() {
     },
   });
 
+  // Kullanilabilir yontemler sunucudan gelir; ikisi varsa kullanici secer, aksi halde tek yontem kullanilir.
+  const yontemler = sorgu.data?.dogrulamaYontemleri ?? [];
+  const yontem: SilmeDogrulamaYontemi =
+    secilenYontem && yontemler.includes(secilenYontem) ? secilenYontem : (yontemler[0] ?? 'otp');
+  const epostaYontemi = yontem === 'eposta_otp';
+
   const kodGonder = useMutation({
     networkMode: 'always',
-    mutationFn: () => adaptorler.hesap.silmeKoduGonder(),
+    mutationFn: () => adaptorler.hesap.silmeKoduGonder(yontem),
     onSuccess: () => {
       setKodGonderildi(true);
       setHata(null);
-      setBilgi(t('mobil.hesabim.kodGonderildi'));
+      setBilgi(
+        t(epostaYontemi ? 'mobil.hesabim.kodGonderildiEposta' : 'mobil.hesabim.kodGonderildi'),
+      );
     },
     onError: (e) => {
       setBilgi(null);
@@ -134,7 +149,7 @@ export function Hesabim() {
   }
 
   function gonder() {
-    const d: SilmeDogrulama = { yontem: 'otp', kod };
+    const d: SilmeDogrulama = { yontem, kod };
     talepAc.mutate(d);
   }
 
@@ -238,10 +253,31 @@ export function Hesabim() {
           <View className="gap-3" testID="silme-dogrulama">
             <Metin varyant="etiket">{t('mobil.hesabim.dogrulamaBaslik')}</Metin>
             <Metin varyant="ikincil">{t('mobil.hesabim.dogrulamaAciklama')}</Metin>
+            {yontemler.length > 1 ? (
+              <Secici
+                baslik={t('mobil.hesabim.yontemBaslik')}
+                secenekler={[
+                  { deger: 'otp', etiket: t('mobil.hesabim.yontemTelefon') },
+                  { deger: 'eposta_otp', etiket: t('mobil.hesabim.yontemEposta') },
+                ]}
+                deger={yontem}
+                onDegis={(y) => {
+                  setSecilenYontem(y);
+                  setKod('');
+                  setKodGonderildi(false);
+                  setHata(null);
+                  setBilgi(null);
+                }}
+              />
+            ) : null}
             <>
               <Dugme
                 varyant="ikincil"
-                etiket={kodGonderildi ? t('mobil.hesabim.kodTekrar') : t('mobil.hesabim.kodGonder')}
+                etiket={
+                  kodGonderildi
+                    ? t('mobil.hesabim.kodTekrar')
+                    : t(epostaYontemi ? 'mobil.hesabim.kodGonderEposta' : 'mobil.hesabim.kodGonder')
+                }
                 yukleniyor={kodGonder.isPending}
                 onPress={() => {
                   kodGonder.mutate();

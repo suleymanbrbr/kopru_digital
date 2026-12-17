@@ -23229,7 +23229,8 @@
                     "dogrulama_yontemleri": {
                       "items": {
                         "enum": [
-                          "otp"
+                          "otp",
+                          "eposta_otp"
                         ],
                         "type": "string"
                       },
@@ -23351,7 +23352,8 @@
                       },
                       "yontem": {
                         "enum": [
-                          "otp"
+                          "otp",
+                          "eposta_otp"
                         ],
                         "type": "string"
                       }
@@ -23449,7 +23451,7 @@
             "description": "Default Response"
           }
         },
-        "summary": "Hesap silme talebi (yeniden doğrulama: telefon OTP). 30 gün içinde geri alınabilir, sonra kalıcı anonimleştirme.",
+        "summary": "Hesap silme talebi (yeniden doğrulama: telefon ya da e-posta OTP). 30 gün içinde geri alınabilir, sonra kalıcı anonimleştirme.",
         "tags": [
           "hesap"
         ]
@@ -23457,6 +23459,28 @@
     },
     "/v1/hesap/ben/silme-talebi/kod-gonder": {
       "post": {
+        "description": "Kod her zaman oturumdaki kullanıcının kendi adresine gider; istekte adres/numara alınmaz. Telefon: numara başına saatte 5. E-posta: adres başına saatte 5, IP başına saatte 20. 409 `conflict`: seçilen yöntem için doğrulanmış adres yok. 503 `eposta_girisi_kapali`: e-posta sağlayıcısı kapalı.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "nullable": true,
+                "properties": {
+                  "yontem": {
+                    "default": "otp",
+                    "enum": [
+                      "otp",
+                      "eposta_otp"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -23487,7 +23511,7 @@
             "description": "Default Response"
           }
         },
-        "summary": "Hesap silme için kendi telefonuna doğrulama kodu (OTP) gönder",
+        "summary": "Hesap silme için kendi doğrulanmış telefonuna (`otp`, varsayılan) ya da e-postasına (`eposta_otp`) doğrulama kodu gönder",
         "tags": [
           "hesap"
         ]

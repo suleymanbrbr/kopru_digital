@@ -219,9 +219,18 @@ export function createBetterAuth({ env, db, sms, eposta, girisIzni, log }: Bette
         allowedAttempts: OTP_EN_COK_DENEME,
         // Kod veritabaninda yalniz ozet olarak tutulur (telefon kodunun aksine: e-posta yolu yeni, ozet ucuz).
         storeOTP: 'hashed',
-        // Yalniz giris/kayit kodu kullanilir (`sign-in`); dogrulama/parola/e-posta degistirme tipleri kullanilmaz ve
-        // HTTP'ye acik degildir.
+        // `sign-in`: giris/kayit kodu. `email-verification`: yalniz KVKK hesap silme yeniden dogrulamasi (sunucu
+        // tarafindan kullanilir; Better Auth'un HTTP uclari acik degildir). Diger tipler kullanilmaz.
         sendVerificationOTP: async ({ email, otp, type }) => {
+          if (type === 'email-verification') {
+            await eposta.gonder({
+              alici: email,
+              konu: 'Köprü hesap silme doğrulama kodunuz',
+              metin: `Köprü hesap silme doğrulama kodunuz: ${otp}\n\nKod 5 dakika geçerlidir. Kodu kimseyle paylaşmayın. Bu işlemi siz başlatmadıysanız bu e-postayı yok sayın ve hesabınızın güvenliğini kontrol edin.`,
+              baglamId: 'eposta-silme-kodu',
+            });
+            return;
+          }
           if (type !== 'sign-in') return;
           // Kod loga/olaya YAZILMAZ; gonderim hatasi cagirana (rota `502 eposta_gonderilemedi`) iletilir.
           await eposta.gonder({

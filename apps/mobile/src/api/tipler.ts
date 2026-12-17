@@ -148,7 +148,8 @@ export interface SilmeTalebi {
   /** Talebin acildigi an (ISO). */
   talep: string;
 }
-export type SilmeDogrulamaYontemi = 'otp';
+/** `otp`: telefona SMS kodu; `eposta_otp`: dogrulanmis e-postaya kod (ADR 0004, 2026-12-17). */
+export type SilmeDogrulamaYontemi = 'otp' | 'eposta_otp';
 /** Kurumun tek aktif sahibiysen ve kurumda baska aktif uye varsa silme engellenir. */
 export interface SilmeEngeli {
   kurumId: string;
@@ -170,7 +171,7 @@ export function silmeBekliyorMu(d: Pick<SilmeDurumu, 'talep'> | undefined): bool
   return d?.talep?.durum === 'beklemede';
 }
 export interface SilmeDogrulama {
-  yontem: 'otp';
+  yontem: SilmeDogrulamaYontemi;
   kod: string;
 }
 

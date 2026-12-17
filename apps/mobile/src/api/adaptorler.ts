@@ -18,6 +18,7 @@ import type {
   OturumKaydi,
   RizaMetni,
   SilmeDogrulama,
+  SilmeDogrulamaYontemi,
   SilmeDurumu,
   SilmeTalebi,
   SinifBekleyenleri,
@@ -102,8 +103,8 @@ export interface HesapAdapter {
 
   /** Hesap silme durumu: bekleyen talep, engeller, dogrulama yontemleri (KVKK, App Store 5.1.1(v)). */
   silmeDurumu: () => Promise<SilmeDurumu>;
-  /** Kendi telefonuna silme dogrulama kodu (OTP) yollar. */
-  silmeKoduGonder: () => Promise<{ gecerlilikSn: number }>;
+  /** Kendi telefonuna (`otp`, varsayilan) ya da dogrulanmis e-postasina (`eposta_otp`) silme dogrulama kodu yollar. */
+  silmeKoduGonder: (yontem?: SilmeDogrulamaYontemi) => Promise<{ gecerlilikSn: number }>;
   /** Yeniden dogrulamayla silme talebi acar (30 gun sonra kalici). Yanlis kod `otp_gecersiz`. */
   silmeTalebiAc: (dogrulama: SilmeDogrulama) => Promise<SilmeTalebi>;
   /** Bekleyen talebi geri alir. */

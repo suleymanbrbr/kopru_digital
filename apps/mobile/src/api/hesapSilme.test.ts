@@ -78,6 +78,38 @@ describe('hesap silme ve verilerim (KVKK)', () => {
     expect(d.dogrulamaYontemleri).toEqual(['otp']);
   });
 
+  it('durum: e-posta yontemi de listelenir', async () => {
+    const { adaptorler } = await kur(() =>
+      json({
+        talep: null,
+        soguma_gun: 30,
+        engeller: [],
+        dogrulama_yontemleri: ['otp', 'eposta_otp'],
+      }),
+    );
+    expect((await adaptorler.hesap.silmeDurumu()).dogrulamaYontemleri).toEqual([
+      'otp',
+      'eposta_otp',
+    ]);
+  });
+
+  it('kod gonder: telefon govdesiz, e-posta yontemi govdede gider; adres gonderilmez', async () => {
+    const { adaptorler, cagrilar } = await kur(() =>
+      json({ gonderildi: true, gecerlilik_sn: 300 }),
+    );
+    await adaptorler.hesap.silmeKoduGonder();
+    await adaptorler.hesap.silmeKoduGonder('eposta_otp');
+    expect(cagrilar.map((c) => c.govde)).toEqual([undefined, { yontem: 'eposta_otp' }]);
+  });
+
+  it('e-posta koduyla talep acar: yontem eposta_otp gider', async () => {
+    const { adaptorler, cagrilar } = await kur(() => json({ talep }, 201));
+    await adaptorler.hesap.silmeTalebiAc({ yontem: 'eposta_otp', kod: '123456' });
+    expect(cagrilar[0]?.govde).toMatchObject({
+      dogrulama: { yontem: 'eposta_otp', kod: '123456' },
+    });
+  });
+
   it('talep acar: dogrulama ve kaynak gider', async () => {
     const { adaptorler, cagrilar } = await kur(() => json({ talep }, 201));
     const r = await adaptorler.hesap.silmeTalebiAc({ yontem: 'otp', kod: '123456' });

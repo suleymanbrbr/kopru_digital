@@ -749,8 +749,16 @@ export function gercekAdaptorler(sec: GercekAdaptorSecenekleri): Adaptorler {
           dogrulamaYontemleri: d.dogrulama_yontemleri,
         } satisfies SilmeDurumu;
       },
-      async silmeKoduGonder() {
-        const d = otpGonderAl(await yetkili.POST('/v1/hesap/ben/silme-talebi/kod-gonder', {}));
+      async silmeKoduGonder(yontem = 'otp') {
+        // Adres/numara gonderilmez: kod her zaman oturumdaki kullanicinin kendi dogrulanmis adresine gider.
+        // Telefon (varsayilan) akisi govdesiz kalir; yalniz e-posta yontemi govde tasir.
+        const d = otpGonderAl(
+          await yetkili.POST(
+            '/v1/hesap/ben/silme-talebi/kod-gonder',
+            // Gövde şeması null kabul eder (tip `body` zorunlu); telefon akışında gövde hiç gönderilmez.
+            { body: (yontem === 'otp' ? undefined : { yontem }) as { yontem: typeof yontem } },
+          ),
+        );
         return { gecerlilikSn: d.gecerlilik_sn };
       },
       async silmeTalebiAc(dogrulama) {
