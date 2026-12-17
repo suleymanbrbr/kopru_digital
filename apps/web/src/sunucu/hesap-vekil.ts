@@ -12,6 +12,8 @@ export const HESAP_IZINLI_YOLLAR: readonly RegExp[] = [
   // Kurum olusturma (onboarding): `POST /kurumlar`
   /^kurumlar$/,
   /^kurumlar\/[^/]+\/(gruplar|kademeler|davetler|uyelikler|atamalar)(\/|$)/,
+  // Ogrenci profili ve yasam dongusu: profil, arsivle, arsivden-cikar
+  /^kurumlar\/[^/]+\/ogrenciler\/[^/]+\/(profil|arsivle|arsivden-cikar)$/,
   // Duyuru ek dosyalarinin okuma adresleri (yetki bildirim servisinden sorulur)
   /^kurumlar\/[^/]+\/duyurular\/[^/]+\/ek-adresleri$/,
   /^davetler\/kabul$/,
