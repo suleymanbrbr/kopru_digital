@@ -181,6 +181,7 @@ function FormIcerigi({
       ? {
           hedef_turu: d.hedefTuru,
           ...(d.hedefTuru === 'kurum' ? {} : { hedef_id: formHedefi(d, kurumId).hedef_id }),
+          ek_grup_idleri: formHedefi(d, kurumId).ek_grup_idleri,
           hedef_roller: d.roller,
         }
       : null,
@@ -189,7 +190,12 @@ function FormIcerigi({
   const modulKapali = aliciSorgusu.data?.modul_acik === false;
   const hedefAdi =
     d.hedefTuru === 'grup'
-      ? (secilenGrup?.etiket ?? '')
+      ? [
+          secilenGrup?.etiket ?? '',
+          ...d.ekGrupIdleri.map((i) => gruplarListe.find((g) => g.id === i)?.etiket ?? ''),
+        ]
+          .filter((x) => x !== '')
+          .join(', ')
       : d.hedefTuru === 'kademe'
         ? (secilenKademe?.ad ?? t('duyurular.hedefKademe'))
         : t('duyurular.hedefKurum');
@@ -317,6 +323,34 @@ function FormIcerigi({
                     ? t('duyurular.form.grupYok')
                     : null}
               </p>
+              {gruplarListe.length > 1 && d.grupId !== '' ? (
+                <fieldset className="mt-1 flex flex-col" data-testid="ek-gruplar">
+                  <legend className="mb-1 text-sm font-medium">
+                    {t('duyurular.form.ekGruplar')}
+                  </legend>
+                  <p className="mb-1 text-sm text-metin-ikincil">
+                    {t('duyurular.form.ekGruplarYardim')}
+                  </p>
+                  {gruplarListe
+                    .filter((g) => g.id !== d.grupId)
+                    .map((g) => (
+                      <OnayKutusuSatiri
+                        key={g.id}
+                        id={`${kimlik}-ek-${g.id}`}
+                        etiket={g.etiket}
+                        secili={d.ekGrupIdleri.includes(g.id)}
+                        degisti={(s) => {
+                          alan(
+                            'ekGrupIdleri',
+                            s
+                              ? [...d.ekGrupIdleri.filter((x) => x !== g.id), g.id]
+                              : d.ekGrupIdleri.filter((x) => x !== g.id),
+                          );
+                        }}
+                      />
+                    ))}
+                </fieldset>
+              ) : null}
             </div>
           ) : null}
 

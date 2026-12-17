@@ -997,6 +997,8 @@ export const tr = {
       grup: 'Grup',
       grupSec: 'Grup seç',
       grupYok: 'Duyuru yazabileceğin aktif bir grup yok.',
+      ekGruplar: 'Aynı duyuruyu başka gruplara da gönder',
+      ekGruplarYardim: 'İsteğe bağlı. Atandığın diğer gruplardan istediklerini işaretle.',
       roller: 'Alıcı roller',
       rolOgrenci: 'Öğrenciler',
       rolOgretmen: 'Öğretmenler',

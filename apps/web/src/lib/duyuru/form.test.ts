@@ -46,6 +46,18 @@ describe('formHatalari', () => {
 });
 
 describe('formdanGovde', () => {
+  it('ek gruplar yalniz grup hedefinde govdeye girer; birincil grup tekrarlanmaz', () => {
+    const ek = '0198e7a0-0000-7000-8000-0000000000aa';
+    const g = DuyuruOlusturSema.parse(
+      formdanGovde({ ...gecerli, ekGrupIdleri: [ek, GRUP] }, KURUM),
+    );
+    expect(g.ek_grup_idleri).toEqual([ek]);
+    const kurum = DuyuruOlusturSema.parse(
+      formdanGovde({ ...gecerli, hedefTuru: 'kurum', ekGrupIdleri: [ek] }, KURUM),
+    );
+    expect(kurum.ek_grup_idleri).toEqual([]);
+  });
+
   it('sozlesme semasina uyar: grup hedefi grup kimligi, kurum hedefi kurum kimligi tasir', () => {
     const grup = DuyuruOlusturSema.parse(formdanGovde({ ...gecerli, sabit: true }, KURUM));
     expect(grup).toMatchObject({
@@ -106,6 +118,7 @@ describe('duyurudenForm', () => {
     govde: 'G',
     hedef_turu: 'kademe',
     hedef_id: KURUM,
+    ek_grup_idleri: [],
     hedef_roller: ['ogretmen'],
     yazar_id: KURUM,
     durum: 'taslak',

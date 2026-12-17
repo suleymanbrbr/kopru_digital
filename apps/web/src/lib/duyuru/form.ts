@@ -16,6 +16,8 @@ export interface DuyuruFormDegerleri {
   govde: string;
   hedefTuru: FormHedefTuru;
   grupId: string;
+  /** Birincil grup disinda ayni duyurunun gidecegi ek gruplar (yalniz grup hedefi). */
+  ekGrupIdleri: string[];
   kademeId: string;
   roller: DuyuruAliciRol[];
   sabit: boolean;
@@ -32,6 +34,7 @@ export const BOS_FORM: DuyuruFormDegerleri = {
   govde: '',
   hedefTuru: 'grup',
   grupId: '',
+  ekGrupIdleri: [],
   kademeId: '',
   roller: ['ogrenci'],
   sabit: false,
@@ -87,12 +90,15 @@ export function formHatalari(
 
 /** Hedef turu ve kimligi (alici sayisi ve govde icin ortak). */
 export function formHedefi(
-  d: Pick<DuyuruFormDegerleri, 'hedefTuru' | 'grupId' | 'kademeId'>,
+  d: Pick<DuyuruFormDegerleri, 'hedefTuru' | 'grupId' | 'kademeId'> &
+    Partial<Pick<DuyuruFormDegerleri, 'ekGrupIdleri'>>,
   kurumId: string,
-): { hedef_turu: FormHedefTuru; hedef_id: string } {
+): { hedef_turu: FormHedefTuru; hedef_id: string; ek_grup_idleri: string[] } {
   return {
     hedef_turu: d.hedefTuru,
     hedef_id: d.hedefTuru === 'grup' ? d.grupId : d.hedefTuru === 'kademe' ? d.kademeId : kurumId,
+    ek_grup_idleri:
+      d.hedefTuru === 'grup' ? (d.ekGrupIdleri ?? []).filter((g) => g !== d.grupId) : [],
   };
 }
 
@@ -121,6 +127,7 @@ export function duyurudenForm(duyuru: Duyuru): DuyuruFormDegerleri {
     govde: duyuru.govde,
     hedefTuru: duyuru.hedef_turu,
     grupId: duyuru.hedef_turu === 'grup' ? duyuru.hedef_id : '',
+    ekGrupIdleri: duyuru.hedef_turu === 'grup' ? duyuru.ek_grup_idleri : [],
     kademeId: duyuru.hedef_turu === 'kademe' ? duyuru.hedef_id : '',
     roller: duyuru.hedef_roller,
     sabit: duyuru.sabit,
