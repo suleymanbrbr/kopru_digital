@@ -2,6 +2,7 @@ import { t } from '@kopru/i18n';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { BildirimKategori, BildirimKutuOgesi } from '../../api/bildirimTipleri';
 import { baglantiRotasi, KUTU_ROTASI, yukuAyristir } from '../../bildirim/baglanti';
@@ -109,6 +110,7 @@ function Satir({
  */
 export function BildirimKutusu() {
   const router = useRouter();
+  const ins = useSafeAreaInsets();
   const { bildirim, agGozlemcisi } = useServisler();
   const aktif = useAktif();
   const duyuruAcik = useModulAcik('duyuru');
@@ -213,40 +215,40 @@ export function BildirimKutusu() {
         }}
         ListHeaderComponent={
           <View className="gap-3 px-4 pb-3">
-            <View className="flex-row flex-wrap gap-2">
-              <View className="min-w-0 flex-1">
+            <View className="gap-2">
+              <Dugme
+                varyant="ikincil"
+                etiket={t('mobil.bildirim.tumunuOku')}
+                disabled={okunmamisSayisi === 0}
+                yukleniyor={tumunuOku.isPending}
+                onPress={() => {
+                  setHata(null);
+                  tumunuOku.mutate(undefined, {
+                    onError: () => {
+                      setHata(t('mobil.bildirim.islemHatasi'));
+                    },
+                  });
+                }}
+              />
+              <View className="flex-row flex-wrap gap-2">
+                {duyuruAcik ? (
+                  <Dugme
+                    varyant="hayalet"
+                    etiket={t('mobil.duyuru.baslik')}
+                    testID="kutu-duyurular"
+                    onPress={() => {
+                      router.push('/duyurular');
+                    }}
+                  />
+                ) : null}
                 <Dugme
-                  varyant="ikincil"
-                  etiket={t('mobil.bildirim.tumunuOku')}
-                  disabled={okunmamisSayisi === 0}
-                  yukleniyor={tumunuOku.isPending}
+                  varyant="hayalet"
+                  etiket={t('mobil.bildirim.tercihler')}
                   onPress={() => {
-                    setHata(null);
-                    tumunuOku.mutate(undefined, {
-                      onError: () => {
-                        setHata(t('mobil.bildirim.islemHatasi'));
-                      },
-                    });
+                    router.push('/bildirim-tercihleri');
                   }}
                 />
               </View>
-              {duyuruAcik ? (
-                <Dugme
-                  varyant="hayalet"
-                  etiket={t('mobil.duyuru.baslik')}
-                  testID="kutu-duyurular"
-                  onPress={() => {
-                    router.push('/duyurular');
-                  }}
-                />
-              ) : null}
-              <Dugme
-                varyant="hayalet"
-                etiket={t('mobil.bildirim.tercihler')}
-                onPress={() => {
-                  router.push('/bildirim-tercihleri');
-                }}
-              />
             </View>
             {eskiVeri || (!agGozlemcisi.cevrimiciMi() && ogeler.length > 0) ? (
               <Metin varyant="kucuk" accessibilityLiveRegion="polite" testID="bildirim-onbellek">
@@ -309,6 +311,7 @@ export function BildirimKutusu() {
         <View
           testID="arsiv-geri-al-seridi"
           className="flex-row items-center gap-2 border-t border-kenar bg-yuzey px-4"
+          style={{ paddingBottom: ins.bottom }}
         >
           <Metin varyant="etiket" className="flex-1" accessibilityLiveRegion="polite">
             {t('mobil.bildirim.arsivlendi')}

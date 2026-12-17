@@ -25,11 +25,13 @@ export function Cip({ etiket, secili, onPress, testID }: Props) {
       testID={testID}
       onPress={onPress}
       className={`min-h-dokunma flex-row items-center gap-1 rounded-tam border px-4 py-2 active:opacity-80 ${
-        secili ? 'border-birincil bg-yuzeyIkincil' : 'border-kenar bg-yuzey'
+        secili ? 'border-birincil bg-birincil' : 'border-kenar bg-yuzey'
       }`}
     >
-      {secili ? <Ikon ad="checkmark" boyut={16} renk={renkler.birincil} /> : null}
-      <Metin varyant="etiket">{etiket}</Metin>
+      {secili ? <Ikon ad="checkmark" boyut={16} renk={renkler.birincilUzeri} /> : null}
+      <Metin varyant="etiket" className={secili ? 'text-birincilUzeri' : 'text-metin'}>
+        {etiket}
+      </Metin>
     </Pressable>
   );
 }

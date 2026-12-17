@@ -27,6 +27,8 @@ export function Anahtar({ etiket, aciklama, deger, onDegis, devreDisi = false }:
         disabled={devreDisi}
         accessibilityLabel={etiket}
         trackColor={{ true: renkler.birincil, false: renkler.kenar }}
+        thumbColor={deger ? renkler.birincilUzeri : renkler.yuzey}
+        ios_backgroundColor={renkler.kenar}
       />
     </View>
   );
