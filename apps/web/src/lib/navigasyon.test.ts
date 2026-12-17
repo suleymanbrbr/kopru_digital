@@ -156,6 +156,27 @@ describe('bolumDurumu', () => {
   });
 });
 
+describe('bolumDurumu: bireysel (solo) kurumda kurum yapisi', () => {
+  it('kurum, ogretmenler ve siniflar URL ile de kapali (bulunamadi); digerleri etkilenmez', () => {
+    for (const yol of ['kurum', 'ogretmenler', 'siniflar']) {
+      const solo = { rol: 'sahip', acikModuller: tumModuller, kurumTur: 'bireysel' } as const;
+      expect(bolumDurumu(yol, solo).durum).toBe('yok');
+      expect(bolumDurumu(yol, { ...solo, kurumTur: 'kurum' }).durum).toBe('acik');
+      expect(bolumDurumu(yol, { ...solo, kurumTur: 'ekip' }).durum).toBe('acik');
+    }
+    const solo = { rol: 'sahip', acikModuller: tumModuller, kurumTur: 'bireysel' } as const;
+    expect(bolumDurumu('ogrenciler', solo).durum).toBe('acik');
+    expect(bolumDurumu('moduller', solo).durum).toBe('acik');
+  });
+
+  it('ogretmen /ogretmenler sayfasina erisemez (yetkisiz)', () => {
+    expect(
+      bolumDurumu('ogretmenler', { rol: 'ogretmen', acikModuller: tumModuller, kurumTur: 'kurum' })
+        .durum,
+    ).toBe('yetkisiz');
+  });
+});
+
 describe('mobil bolme ve gruplama', () => {
   it('alt menude en cok 4 oge, kalanlar cekmecede', () => {
     const ogeler = gorunurOgeler({ rol: 'ogretmen', acikModuller: tumModuller });

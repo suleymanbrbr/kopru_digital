@@ -394,6 +394,10 @@ export function bolumDurumu(
   const adaylar = navOgeleri.filter((o) => o.yol === yol);
   const ilk = adaylar[0];
   if (!ilk) return { durum: 'yok' };
+  // Bireysel (solo) kurumda kurum yapisi sayfalari menuden oldugu gibi URL ile de kapali.
+  if (baglam.kurumTur === 'bireysel' && adaylar.every((o) => o.soloGizli === true)) {
+    return { durum: 'yok' };
+  }
   const rolunki = adaylar.find((o) => o.roller.includes(baglam.rol));
   if (!rolunki) return { durum: 'yetkisiz', oge: ilk };
   if (rolunki.modul !== null && !baglam.acikModuller.includes(rolunki.modul)) {
