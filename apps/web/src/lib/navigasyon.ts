@@ -237,7 +237,7 @@ export const navOgeleri: readonly NavOgesi[] = [
     modul: 'odev',
     roller: ['ogrenci'],
     grup: 'calisma',
-    mobilOncelik: 3,
+    mobilOncelik: 2,
   },
   {
     anahtar: 'planlar-ogrenci',
@@ -247,6 +247,7 @@ export const navOgeleri: readonly NavOgesi[] = [
     modul: 'haftalik_plan',
     roller: ['ogrenci'],
     grup: 'calisma',
+    mobilOncelik: 3,
   },
   {
     anahtar: 'denemeler-ogrenci',

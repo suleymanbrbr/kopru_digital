@@ -6,11 +6,14 @@ import { servisVekili, yolIzinliMi as ortakYolIzinliMi, type VekilTanimi } from 
 
 /**
  * `/api/hesap/<yol>` -> `api` servisinin `/v1/hesap/<yol>` ucu (kiraci uc noktalari icin ince gecit).
- * Kurum bilgisi (saat dilimi, ayarlar) yalniz okunabilir; kurum guncellemesi bu gecitten gecmez.
+ * Kurum temel bilgileri (`GET`/`PATCH /kurumlar/{id}`) de bu gecitten gecer; yazma yetkisi api'de
+ * `kurum.ayar.yaz` iznidir (yalniz sahip/yonetici).
  */
 export const HESAP_IZINLI_YOLLAR: readonly RegExp[] = [
   // Kurum olusturma (onboarding): `POST /kurumlar`
   /^kurumlar$/,
+  // Kurum temel bilgileri: okuma ve yonetim sayfasindan guncelleme
+  /^kurumlar\/[^/]+$/,
   /^kurumlar\/[^/]+\/(gruplar|kademeler|davetler|uyelikler|atamalar)(\/|$)/,
   // Duyuru ek dosyalarinin okuma adresleri (yetki bildirim servisinden sorulur)
   /^kurumlar\/[^/]+\/duyurular\/[^/]+\/ek-adresleri$/,
@@ -25,16 +28,13 @@ export const HESAP_IZINLI_YOLLAR: readonly RegExp[] = [
   /^ben\/(silme-talebi(\/kod-gonder)?|verilerim)$/,
   /^sinif-kodu\/(katil|istekler)(\/|$)/,
 ];
-const HESAP_YALNIZ_OKUMA: readonly RegExp[] = [/^kurumlar\/[^/]+$/];
-
 export function yolIzinliMi(parcalar: readonly string[], yontem = 'GET'): boolean {
-  return ortakYolIzinliMi(parcalar, HESAP_IZINLI_YOLLAR, yontem, HESAP_YALNIZ_OKUMA);
+  return ortakYolIzinliMi(parcalar, HESAP_IZINLI_YOLLAR, yontem);
 }
 
 const tanim: VekilTanimi = {
   servis: 'hesap',
   izinli: HESAP_IZINLI_YOLLAR,
-  yalnizOkuma: HESAP_YALNIZ_OKUMA,
   mock: (istek) => raporMock('hesap', istek) ?? hesapMock(istek),
 };
 

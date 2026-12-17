@@ -163,6 +163,21 @@ describe('mobil bolme ve gruplama', () => {
     expect(alt.length + cekmece.length).toBe(ogeler.length);
   });
 
+  it('ogrenci menusunde sayfasi olmayan Gorevler girdisi yoktur; alt menu Bugun, Odevlerim, Planlar, Soru sor', () => {
+    const ogeler = gorunurOgeler({ rol: 'ogrenci', acikModuller: tumModuller });
+    expect(ogeler.map((o) => o.anahtar)).not.toContain('gorevler');
+    expect(navOgeleri.some((o) => o.yol === 'gorevler')).toBe(false);
+    expect(bolumDurumu('gorevler', { rol: 'ogrenci', acikModuller: tumModuller }).durum).toBe(
+      'yok',
+    );
+    expect(mobilBolme(ogeler).alt.map((o) => o.yol)).toEqual([
+      'bugun',
+      'odevlerim',
+      'planlar',
+      'soru-sor',
+    ]);
+  });
+
   it('modul kapaliysa alt menu siradaki onceliklilerle dolar', () => {
     const ogeler = gorunurOgeler({ rol: 'ogrenci', acikModuller: ['odev'] });
     expect(mobilBolme(ogeler).alt.map((o) => o.yol)).toEqual(['bugun', 'odevlerim']);

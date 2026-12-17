@@ -76,13 +76,13 @@ export async function operasyonOrtaminiKur(telefon: string, ek: string): Promise
     govde: { ad: kurumAdi, tur: 'bireysel' },
   });
   const sahip = await belirtecAl(oturum, kurum.id);
+  const ogrTelefon = benzersizTelefon();
   const davet = await api<{ belirtec: string }>(`/v1/hesap/kurumlar/${kurum.id}/davetler`, {
     belirtec: sahip,
-    govde: { kanal: 'baglanti', rol: 'ogrenci' },
+    govde: { kanal: 'baglanti', rol: 'ogrenci', telefon: `+90${ogrTelefon}` },
   });
 
   const ogrenciAdi = `Deniz Yılmaz ${ek}`;
-  const ogrTelefon = benzersizTelefon();
   await api('/auth/otp/gonder', { govde: { telefon: ogrTelefon } });
   const { oturum_belirteci: ogrOturum } = await api<{ oturum_belirteci: string }>(
     '/auth/otp/dogrula',
