@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 import openapiTS, { astToString, type OpenAPI3 } from 'openapi-typescript';
@@ -67,10 +66,6 @@ const baslik = (servis: Servis) =>
 export async function tipUret(servis: Servis, anlik: string): Promise<string> {
   const ast = await openapiTS(JSON.parse(anlik) as OpenAPI3, { alphabetize: true });
   return baslik(servis) + astToString(ast);
-}
-
-export async function anlikOku(servis: Servis): Promise<string> {
-  return readFile(yol.anlik(servis), 'utf8');
 }
 
 /** Servislerin guncel anligi ve bunlardan uretilen tipler. */

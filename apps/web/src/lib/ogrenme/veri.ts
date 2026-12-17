@@ -8,7 +8,6 @@ import {
   DenemeListeYanitSema,
   GorevlerimYanitSema,
   GrupUyeListeYanitSema,
-  KatalogListeYanitSema,
   KonuListeYanitSema,
   OdevListeYanitSema,
   OdevOzetSema,
@@ -98,15 +97,6 @@ export function useKonular(kurumId: string) {
       }
       return hepsi;
     },
-  });
-}
-
-export function useKataloglar(kurumId: string) {
-  return useQuery({
-    queryKey: [...ogrenmeAnahtari(kurumId), 'kataloglar'],
-    staleTime: 10 * 60_000,
-    retry: yenidenDene,
-    queryFn: () => ogrenmeIstek(yol(kurumId, 'kataloglar'), { sema: KatalogListeYanitSema }),
   });
 }
 

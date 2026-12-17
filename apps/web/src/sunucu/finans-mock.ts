@@ -49,11 +49,6 @@ const gunOnce = (g: number) => new Date(mockSimdi() - g * 86_400_000).toISOStrin
 
 const kutu = globalThis as unknown as { __kopruFinansMock?: Record<string, FinansDurumu> };
 
-/** Testler: tum finans verisini bastan kurar. */
-export function finansMockSifirla(): void {
-  kutu.__kopruFinansMock = undefined;
-}
-
 function nesne(govde: unknown): Kayit {
   return typeof govde === 'object' && govde !== null ? (govde as Kayit) : {};
 }

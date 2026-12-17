@@ -32,11 +32,6 @@ export function modulKapaliMi(hata: unknown): boolean {
   return hata instanceof UygulamaHatasi && hata.durum === 403 && hata.kod === 'modul_kapali';
 }
 
-export function useMotivasyonYenile(kurumId: string) {
-  const qc = useQueryClient();
-  return () => qc.invalidateQueries({ queryKey: motivasyonAnahtari(kurumId) });
-}
-
 // --- Ogrenci ----------------------------------------------------------------------------------
 
 /** Ogrencinin kendi durumu (XP, seviye, beceriler, rozetler, karakter, seri ozeti, hareketler). */
