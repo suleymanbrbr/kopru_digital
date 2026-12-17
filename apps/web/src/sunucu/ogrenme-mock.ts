@@ -1672,6 +1672,45 @@ function denemeIsle(s: Durum, kurumId: string, p: string[], i: MockIstek): MockY
   const personel = personelMi(kurumId);
   const { benId } = kimlikler(kurumId);
 
+  if (p[0] === 'deneme-kurallari' && i.yontem === 'POST' && !p[1]) {
+    if (!yonetimMi(kurumId)) return izinYok();
+    const g = nesne(i.govde);
+    const kod = metin(g.kod);
+    const bolumler = Array.isArray(g.bolumler) ? (g.bolumler as Kural['bolumler']) : [];
+    if (!kod || !/^ozel_[a-z0-9_]{1,54}$/.test(kod) || !metin(g.ad) || bolumler.length === 0) {
+      return dogrulama();
+    }
+    if (s.kurallar.some((k) => k.kod === kod)) {
+      return hata(409, 'kural_kodu_kullanimda', 'Bu kodla bir sınav türü zaten var.');
+    }
+    const yeni: Kural = {
+      id: uid(),
+      kurum_id: kurumId,
+      global: false,
+      kod,
+      ad: metin(g.ad) as string,
+      yanlis_katsayisi: Number(g.yanlis_katsayisi),
+      bolumler,
+      toplam_soru_sayisi: bolumler.reduce((t, b) => t + Number(b.soru_sayisi), 0),
+      toplam_sure_dk: sayi(g.toplam_sure_dk),
+      gecerli_yil: null,
+      aktif: true,
+      surum: 1,
+    };
+    s.kurallar.push(yeni);
+    return ok(yeni, 201);
+  }
+  if (p[0] === 'deneme-kurallari' && p[1] && i.yontem === 'PATCH') {
+    if (!yonetimMi(kurumId)) return izinYok();
+    const k = s.kurallar.find((x) => x.id === p[1]);
+    if (!k) return bulunamadi();
+    if (k.global === true)
+      return hata(403, 'global_kural_yazilamaz', 'Global kural değiştirilemez.');
+    const g = nesne(i.govde);
+    if (typeof g.aktif === 'boolean') k.aktif = g.aktif;
+    k.surum = Number(k.surum) + 1;
+    return ok(k);
+  }
   if (p[0] === 'deneme-kurallari' && i.yontem === 'GET') {
     const aktif = i.sorgu.get('aktif');
     return ok({ kurallar: s.kurallar.filter((k) => aktif === null || String(k.aktif) === aktif) });

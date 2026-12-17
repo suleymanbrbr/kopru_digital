@@ -10,6 +10,7 @@ import { DenemeFormu } from './deneme-formu';
 import { ExcelYukle } from './excel-yukle';
 import { GelisimPaneli, SinifOzeti } from './gelisim';
 import { OnayKuyrugu } from './onay-kuyrugu';
+import { OzelTurYonetimi } from './ozel-tur-yonetimi';
 import { TabloGiris } from './tablo-giris';
 
 import { BosDurum } from '@/components/bos-durum';
@@ -255,28 +256,31 @@ function DenemeAyarlari({
     );
   }
   return (
-    <section
-      aria-label={t('ogrenme.deneme.sekme.ayarlar')}
-      className="rounded-buyuk border border-kenar bg-yuzey p-4"
-    >
-      <label className="flex min-h-11 cursor-pointer items-start gap-3">
-        <input
-          type="checkbox"
-          checked={ayar.data.ogrenci_deneme_girisi}
-          disabled={yaz.isPending}
-          onChange={(e) => {
-            yaz.mutate(e.target.checked);
-          }}
-          className="mt-0.5 size-5 accent-[var(--birincil)]"
-        />
-        <span>
-          <span className="block font-medium">{t('ogrenme.deneme.ayarOgrenciGirisi')}</span>
-          <span className="block text-sm text-metin-ikincil">
-            {t('ogrenme.deneme.ayarOgrenciGirisiAciklama')}
+    <>
+      <section
+        aria-label={t('ogrenme.deneme.sekme.ayarlar')}
+        className="rounded-buyuk border border-kenar bg-yuzey p-4"
+      >
+        <label className="flex min-h-11 cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            checked={ayar.data.ogrenci_deneme_girisi}
+            disabled={yaz.isPending}
+            onChange={(e) => {
+              yaz.mutate(e.target.checked);
+            }}
+            className="mt-0.5 size-5 accent-[var(--birincil)]"
+          />
+          <span>
+            <span className="block font-medium">{t('ogrenme.deneme.ayarOgrenciGirisi')}</span>
+            <span className="block text-sm text-metin-ikincil">
+              {t('ogrenme.deneme.ayarOgrenciGirisiAciklama')}
+            </span>
           </span>
-        </span>
-      </label>
-    </section>
+        </label>
+      </section>
+      <OzelTurYonetimi kurumId={kurumId} bildirim={bildirim} />
+    </>
   );
 }
 
