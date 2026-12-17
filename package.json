@@ -25,6 +25,7 @@
     "@kopru/config": "workspace:*",
     "prettier": "catalog:",
     "tsx": "catalog:",
-    "turbo": "catalog:"
+    "turbo": "catalog:",
+    "vite": "catalog:"
   }
 }
