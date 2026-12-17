@@ -20,7 +20,7 @@ test('kurum detayı: üye listesi süzülür, maskeli telefon gösterilir, liste
   await expect(tablo.getByText('@')).toHaveCount(0);
 
   // Rol süzgeci
-  await kart.getByLabel('Rol').selectOption('ogretmen');
+  await kart.getByLabel('Rol', { exact: true }).selectOption('ogretmen');
   await expect(tablo.getByRole('cell', { name: 'Öğretmen' }).first()).toBeVisible();
   await expect(tablo.getByRole('cell', { name: 'Öğrenci', exact: true })).toHaveCount(0);
 
@@ -36,7 +36,7 @@ test('kurum detayı: üye listesi süzülür, maskeli telefon gösterilir, liste
   await arama.fill('');
 
   // Sayfalama: öğrenci listesi 50'den uzun değilse düğme yok, uzunsa "Daha fazla" var
-  await kart.getByLabel('Rol').selectOption('');
+  await kart.getByLabel('Rol', { exact: true }).selectOption('');
   const dahaFazla = kart.getByRole('button', { name: 'Daha fazla göster' });
   if (await dahaFazla.isVisible()) {
     const once = await tablo.getByRole('row').count();
@@ -45,7 +45,7 @@ test('kurum detayı: üye listesi süzülür, maskeli telefon gösterilir, liste
   }
 
   // Listeden bir öğretmeni taklit et
-  await kart.getByLabel('Rol').selectOption('ogretmen');
+  await kart.getByLabel('Rol', { exact: true }).selectOption('ogretmen');
   const ilk = tablo.getByRole('button', { name: /^Taklit et: / }).first();
   const etiket = (await ilk.getAttribute('aria-label')) ?? '';
   const ad = etiket.replace('Taklit et: ', '');

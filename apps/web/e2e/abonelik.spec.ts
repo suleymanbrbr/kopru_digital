@@ -188,6 +188,8 @@ test.describe('limit ve aski deneyimi', () => {
       .getByRole('link', { name: 'Öğrenciler' })
       .click();
     await page.getByRole('button', { name: 'Davet oluştur' }).click();
+    // Kapali kayit (ADR 0012): her davet bir telefona baglidir.
+    await page.getByRole('dialog').getByLabel('Telefon').fill('532 000 00 16');
     await page.getByRole('dialog').getByRole('button', { name: 'Daveti oluştur' }).click();
     const pencere = page.getByRole('dialog', { name: 'Planını yükselt' });
     await expect(pencere.getByTestId('limit-ozeti')).toContainText('15 / 15');
