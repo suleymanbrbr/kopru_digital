@@ -39,8 +39,15 @@ fi
 tty=()
 [ -t 0 ] && [ -t 1 ] && tty=(-t)
 
+# Kamal 2.12 `deploy` imaji itmeden once yerel istemcide kayit defterine giris yapmaz; uzak derleyici (buildx) itme
+# yetkisini istemcinin girisinden alir. Giris bu gecici konteynerin icinde yapilir (parola stdin'den), konteynerle silinir.
+giris='if [ -n "${KAMAL_REGISTRY_PASSWORD:-}" ] && [ -n "${KAYIT_DEFTERI_ADRESI:-}" ] && [ -n "${KAYIT_DEFTERI_KULLANICI:-}" ]; then
+  printf %s "$KAMAL_REGISTRY_PASSWORD" | docker login "$KAYIT_DEFTERI_ADRESI" -u "$KAYIT_DEFTERI_KULLANICI" --password-stdin >/dev/null || exit 1
+fi
+exec kamal "$@"'
+
 exec docker run --rm -i ${tty[@]+"${tty[@]}"} \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "$depo:/workdir" -w /workdir \
   "${ek[@]}" \
-  "$KAMAL_IMAJ" "$@"
+  --entrypoint sh "$KAMAL_IMAJ" -c "$giris" kamal "$@"

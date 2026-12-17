@@ -112,6 +112,8 @@
       'S3_BUCKET' => 'medya-ozel',
       'S3_REGION' => ENV.fetch('DEMO_S3_BOLGE', 'us-east-1'),
       'S3_FORCE_PATH_STYLE' => 'true',
+      # Ayni makinedeki S3 accessory'si bos acilir: medya acilista kovayi ve CORS kuralini (yalniz CORS_ORIGINS) idempotent kurar.
+      'S3_KOVA_YAPILANDIR' => 'true',
       'CORS_ORIGINS' => "https://#{web_alan}",
     },
     'web' => {
@@ -169,7 +171,11 @@ servers:
 <% end %>
 
 proxy:
-<% if tls == 'letsencrypt' %>
+<% if proxy['path_prefix'] %>
+  # Yol onekli servis (api alan adini paylasir): kamal-proxy TLS ayarini yalniz kok yoldaki servisten (api) kabul eder
+  # ("TLS settings must be specified on the root path service"); sertifika ve HTTPS yonlendirmesi api'den gelir.
+  ssl: false
+<% elsif tls == 'letsencrypt' %>
   ssl: true   # Let's Encrypt (alan adi bu makineye cozulmeli, 80/443 internetten acik)
 <% elsif tls == 'ozel' %>
   ssl:   # kendi sertifikan (ornegin kurum/CA ya da deneme icin kendinden imzali): sirlar .kamal/secrets.demo'da
@@ -202,7 +208,7 @@ env:
 accessories:
   postgres:
     service: kopru-postgres
-    image: postgres:17
+    image: postgres:17.12   # surum sabit; yukseltme planli yapilir (kamal accessory reboot)
     host: "<%= vm_ip %>"
     options:
       network-alias: postgres
@@ -221,7 +227,7 @@ accessories:
       - kopru_pgdata:/var/lib/postgresql/data
   nats:
     service: kopru-nats
-    image: nats:2-alpine
+    image: nats:2.15.4-alpine
     host: "<%= vm_ip %>"
     cmd: "-js -sd /data -m 8222"
     options:
@@ -257,7 +263,7 @@ accessories:
         - DATA_SOURCE_PASS:VERI_DB_PAROLA_IZLEME
   s3:
     service: kopru-s3
-    image: rustfs/rustfs:latest
+    image: rustfs/rustfs:1.0.7
     host: "<%= vm_ip %>"
     options:
       network-alias: s3

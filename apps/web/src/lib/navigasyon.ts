@@ -15,7 +15,6 @@ import {
   Layers,
   LayoutDashboard,
   Library,
-  ListChecks,
   MessageCircleQuestion,
   Megaphone,
   NotebookPen,
@@ -231,16 +230,6 @@ export const navOgeleri: readonly NavOgesi[] = [
     grup: 'calisma',
   },
   {
-    anahtar: 'gorevler',
-    yol: 'gorevler',
-    baslik: 'nav.gorevler',
-    ikon: ListChecks,
-    modul: 'oyunlastirma',
-    roller: ['ogrenci'],
-    grup: 'calisma',
-    mobilOncelik: 2,
-  },
-  {
     anahtar: 'odevlerim',
     yol: 'odevlerim',
     baslik: 'nav.odevlerim',
@@ -248,7 +237,7 @@ export const navOgeleri: readonly NavOgesi[] = [
     modul: 'odev',
     roller: ['ogrenci'],
     grup: 'calisma',
-    mobilOncelik: 3,
+    mobilOncelik: 2,
   },
   {
     anahtar: 'planlar-ogrenci',
@@ -258,6 +247,7 @@ export const navOgeleri: readonly NavOgesi[] = [
     modul: 'haftalik_plan',
     roller: ['ogrenci'],
     grup: 'calisma',
+    mobilOncelik: 3,
   },
   {
     anahtar: 'denemeler-ogrenci',

@@ -81,7 +81,9 @@ describe('izinli yollar', () => {
     expect(hesapYolIzinliMi(['ben', 'baska'], 'PATCH')).toBe(false);
     expect(hesapYolIzinliMi(['kurumlar'], 'POST')).toBe(true);
     expect(hesapYolIzinliMi(['kurumlar', K], 'GET')).toBe(true);
-    expect(hesapYolIzinliMi(['kurumlar', K], 'PATCH')).toBe(false);
+    // Kurum temel bilgileri yonetim sayfasindan guncellenir; yetki api'de (kurum.ayar.yaz)
+    expect(hesapYolIzinliMi(['kurumlar', K], 'PATCH')).toBe(true);
+    expect(hesapYolIzinliMi(['kurumlar', K, 'denetim'], 'GET')).toBe(false);
     expect(hesapYolIzinliMi(['kurumlar', K, 'gruplar'], 'POST')).toBe(true);
   });
 });

@@ -81,8 +81,19 @@ interface Davet extends Kayit {
   id: string;
 }
 
+/** `GET/PATCH /kurumlar/{id}` ile degisebilen kurum bilgisi (ad bos ise `KURUM_ADLARI`). */
+interface KurumBilgisi {
+  ad: string;
+  saat_dilimi: string;
+  vurgu_rengi: string | null;
+  logo_url: string | null;
+  surum: number;
+  created_at: string;
+}
+
 interface KurumDurumu {
   yazabilir: boolean;
+  bilgi: KurumBilgisi;
   gruplar: Grup[];
   grupUyeleri: Record<string, Kayit[]>;
   atamalar: Kayit[];
@@ -112,6 +123,11 @@ const OGRENCI_ADLARI = [
   'Ece Korkmaz',
 ];
 const OGRETMEN_ADLARI = ['Burcu Tekin', 'Hasan Polat', 'Gül Yücel'];
+
+/** Mock kademe kimligi (`GET .../kademeler` ile ayni bicim). */
+function kademeKimligi(seviye: number): string {
+  return `00000000-0000-4000-8000-0000000000${String(seviye).padStart(2, '0')}`;
+}
 
 function grupYap(tur: string, ad: string, ek: Partial<Grup> = {}): Grup {
   return {
@@ -169,7 +185,11 @@ function kurumKur(kurumId: string): KurumDurumu {
     }
   }
   const ogrenciler = uyeler.filter((u) => u.rol === 'ogrenci');
-  const sinif = grupYap('sinif', '9-A Sınıfı', { kapasite: 30, renk: '#2E6FF2' });
+  const sinif = grupYap('sinif', '9-A Sınıfı', {
+    kapasite: 30,
+    renk: '#2E6FF2',
+    kademe_id: kademeKimligi(9),
+  });
   const etut = grupYap('etut', 'Matematik Etüdü', { kapasite: 12 });
   const grup = grupYap('grup', 'LGS Hazırlık Grubu', { kapasite: 8, renk: '#0E9F8E' });
   const birebir = grupYap('birebir', 'Çağlar ile birebir', { kapasite: 1 });
@@ -293,6 +313,14 @@ function kurumKur(kurumId: string): KurumDurumu {
 
   return {
     yazabilir: kurumId !== 'kurum-ege',
+    bilgi: {
+      ad: KURUM_ADLARI[kurumId] ?? kurumId,
+      saat_dilimi: 'Europe/Istanbul',
+      vurgu_rengi: null,
+      logo_url: null,
+      surum: 1,
+      created_at: gunOnce(120),
+    },
     gruplar,
     grupUyeleri,
     atamalar,
@@ -468,26 +496,72 @@ function kodNormalle(ham: string): string {
   return ham.replace(/[\s-]/g, '').toUpperCase();
 }
 
+function kurumYaniti(kurumId: string, k: KurumDurumu): Kayit {
+  const b = k.bilgi;
+  return {
+    id: kurumId,
+    ad: b.ad,
+    tur: 'kurum',
+    kisa_ad: null,
+    saat_dilimi: b.saat_dilimi,
+    durum: 'aktif',
+    ayarlar: {
+      yoklama_kilit_gun: 14,
+      ...(b.vurgu_rengi ? { vurgu_rengi: b.vurgu_rengi } : {}),
+      ...(b.logo_url ? { logo_url: b.logo_url } : {}),
+    },
+    surum: b.surum,
+    created_at: b.created_at,
+  };
+}
+
+/** `KurumGuncelleGirdiSema` kurallarinin mock karsiligi: gecerliyse bilgiyi gunceller, degilse 400 doner. */
+function kurumGuncelle(b: KurumBilgisi, g: Kayit): Yanit | null {
+  const alanlar = ['ad', 'saat_dilimi', 'logo_url', 'vurgu_rengi'];
+  const gelen = Object.keys(g).filter((a) => alanlar.includes(a));
+  if (gelen.length === 0) return dogrulama('En az bir alan gönderilmeli.');
+  const ad = typeof g.ad === 'string' ? g.ad.trim() : undefined;
+  if ('ad' in g && (ad === undefined || ad.length < 1 || ad.length > 200)) {
+    return dogrulama('Kurum adı geçersiz.');
+  }
+  const dilim = g.saat_dilimi;
+  if ('saat_dilimi' in g && (typeof dilim !== 'string' || dilim.length < 1 || dilim.length > 64)) {
+    return dogrulama('Saat dilimi geçersiz.');
+  }
+  const renk = g.vurgu_rengi;
+  if (
+    'vurgu_rengi' in g &&
+    renk !== null &&
+    !(typeof renk === 'string' && /^#[0-9A-Fa-f]{6}$/.test(renk))
+  ) {
+    return dogrulama('Renk #RRGGBB biçiminde olmalı.');
+  }
+  const logo = g.logo_url;
+  if ('logo_url' in g && logo !== null && typeof logo !== 'string') {
+    return dogrulama('Logo adresi geçersiz.');
+  }
+  if (ad !== undefined) b.ad = ad;
+  if (typeof dilim === 'string') b.saat_dilimi = dilim;
+  if ('vurgu_rengi' in g) b.vurgu_rengi = renk as string | null;
+  if ('logo_url' in g) b.logo_url = logo as string | null;
+  b.surum += 1;
+  return null;
+}
+
 function kurumdaIsle(kurumId: string, kalan: string[], istek: Istek): Yanit {
   const k = kurum(kurumId);
   const { yontem, sorgu } = istek;
   const g = govdeNesnesi(istek.govde);
   const [kaynak, id, alt, altId, eylem] = kalan;
 
-  // --- kurum bilgisi (saat dilimi, ayarlar) ---
+  // --- kurum bilgisi (ad, saat dilimi, ayarlar) ---
   if (!kaynak) {
-    if (yontem !== 'GET') return izinYok();
-    return {
-      durum: 200,
-      govde: {
-        id: kurumId,
-        ad: KURUM_ADLARI[kurumId] ?? kurumId,
-        tur: 'kurum',
-        saat_dilimi: 'Europe/Istanbul',
-        durum: 'aktif',
-        ayarlar: { yoklama_kilit_gun: 14 },
-      },
-    };
+    if (yontem === 'PATCH') {
+      if (!k.yazabilir) return izinYok();
+      const hatali = kurumGuncelle(k.bilgi, g);
+      if (hatali) return hatali;
+    } else if (yontem !== 'GET') return izinYok();
+    return { durum: 200, govde: kurumYaniti(kurumId, k) };
   }
 
   // --- duyuru ek adresleri (api vekili; ek listesi bildirim mock'undan) ---
@@ -552,6 +626,18 @@ function kurumdaIsle(kurumId: string, kalan: string[], istek: Istek): Yanit {
 
   // --- atamalar (kurum geneli) ---
   if (kaynak === 'atamalar') {
+    if (yontem === 'GET' && !id) {
+      const durum = sorgu.get('durum') ?? 'etkin';
+      const grupId = sorgu.get('grup_id');
+      const liste = k.atamalar.filter(
+        (a) =>
+          (!grupId || a.grup_id === grupId) &&
+          (durum === 'hepsi' ||
+            (durum === 'etkin' ? a.bitis_tarihi === null : a.bitis_tarihi !== null)),
+      );
+      const { dilim, sonraki } = sayfala(liste, sorgu);
+      return { durum: 200, govde: { atamalar: dilim, kapsam: 'kurum', sonraki_imlec: sonraki } };
+    }
     if (yontem === 'POST' && alt === 'bitir' && id) {
       if (!k.yazabilir) return izinYok();
       const a = k.atamalar.find((x) => x.id === id);
@@ -654,7 +740,7 @@ function kurumdaIsle(kurumId: string, kalan: string[], istek: Istek): Yanit {
       durum: 200,
       govde: {
         kademeler: [5, 6, 7, 8, 9, 10, 11, 12].map((seviye) => ({
-          id: `00000000-0000-4000-8000-0000000000${String(seviye).padStart(2, '0')}`,
+          id: kademeKimligi(seviye),
           ad: `${String(seviye)}. Sınıf`,
           seviye,
           sira: seviye * 10,
@@ -682,6 +768,7 @@ function kurumdaIsle(kurumId: string, kalan: string[], istek: Istek): Yanit {
       const yeni = grupYap(g.tur, ad, {
         kapasite: typeof g.kapasite === 'number' ? g.kapasite : g.tur === 'birebir' ? 1 : null,
         renk: typeof g.renk === 'string' ? g.renk : null,
+        kademe_id: typeof g.kademe_id === 'string' ? g.kademe_id : null,
         created_at: simdi(),
       });
       k.gruplar.unshift(yeni);
@@ -699,7 +786,7 @@ function kurumdaIsle(kurumId: string, kalan: string[], istek: Istek): Yanit {
     if (yontem === 'PATCH') {
       if (!k.yazabilir) return izinYok();
       if (Object.keys(g).length === 0) return dogrulama();
-      for (const alan of ['ad', 'kapasite', 'renk'] as const) {
+      for (const alan of ['ad', 'kapasite', 'renk', 'kademe_id'] as const) {
         if (alan in g) grup[alan] = g[alan] as never;
       }
       grup.surum += 1;

@@ -17,6 +17,7 @@ import { dugmeStili } from '@/components/ui/button';
 import { AbonelikDurumKatmani } from '@/kurum/abonelik-durumu';
 import { KurumKutusu, type KurumBaglami } from '@/kurum/baglam';
 import { bffIstek, hataMesaji, UygulamaHatasi } from '@/lib/api';
+import { useKurumAyari } from '@/lib/kurum-ayar-sorgusu';
 import { tercihEdilenUyelik } from '@/lib/kurum-secimi';
 import { faz1Roller } from '@/lib/navigasyon';
 import { vurguUygula } from '@/lib/vurgu';
@@ -48,10 +49,13 @@ export default function KurumDuzeni({ children }: { children: ReactNode }) {
     yenile({ uyelikId: aday.id }).catch(() => undefined);
   }, [etkin, aday, yenile]);
 
+  // Vurgu rengi kurum ayarlarindadir; kurum sayfasi kaydedince ayni sorgu guncellenir ve kabuk aninda boyanir.
+  const kurumAyari = useKurumAyari(kurumId, Boolean(etkin));
+  const vurguRengi = kurumAyari.data?.ayarlar.vurgu_rengi ?? etkin?.vurguRengi ?? null;
   useEffect(() => {
     if (!etkin) return;
-    return vurguUygula(document.documentElement, etkin.vurguRengi);
-  }, [etkin]);
+    return vurguUygula(document.documentElement, vurguRengi);
+  }, [etkin, vurguRengi]);
 
   const baglam = useQuery({
     queryKey: ['kurum-baglami', kurumId, etkin?.id],
