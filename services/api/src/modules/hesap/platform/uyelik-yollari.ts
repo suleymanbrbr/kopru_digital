@@ -22,11 +22,12 @@ import { atamalar, kurumlar, uyelikler } from '../../../db/schema.js';
 import {
   kullaniciyiBulVeyaOlustur,
   platformKurumIslemiSistem,
+  type PlatformKisiGirdisi,
 } from '../../../sistem/platform-kurum-olustur.js';
 import { birebirGrupOlustur } from '../grup-deposu.js';
 import { olayYaz, type OlayBaglami } from '../olaylar.js';
 import { telefonuNormallestir } from '../telefon.js';
-import { telefonuMaskele } from './maskele.js';
+import { epostayiMaskele, telefonuMaskele } from './maskele.js';
 import { denetimAlanlari, platformIslem, sistemDbAl } from './ortak.js';
 
 const tag = ['platform'];
@@ -43,6 +44,7 @@ interface UyelikOzetSatiri extends Record<string, unknown> {
   durum: string;
   gorunen_ad: string | null;
   telefon_e164: string | null;
+  eposta: string | null;
   created_at: string;
 }
 
@@ -51,7 +53,7 @@ async function uyelikYaniti(tx: Tx, uyelikId: string): Promise<PlatformUyelik> {
   const [s] = await tx.execute<UyelikOzetSatiri>(sql`
     select u.id as uyelik_id, u.kullanici_id, u.rol, u.durum,
            coalesce(nullif(u.gorunen_ad, ''), nullif(k.gorunen_ad, '')) as gorunen_ad,
-           k.telefon_e164, to_char(u.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as created_at
+           k.telefon_e164, k.eposta::text as eposta, to_char(u.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as created_at
     from hesap.uyelikler u join hesap.kullanicilar k on k.id = u.kullanici_id
     where u.id = ${uyelikId}::uuid`);
   if (!s) throw new Error('üyelik bulunamadı');
@@ -62,6 +64,7 @@ async function uyelikYaniti(tx: Tx, uyelikId: string): Promise<PlatformUyelik> {
     durum: s.durum as PlatformUyelik['durum'],
     gorunen_ad: s.gorunen_ad,
     telefon_maskeli: telefonuMaskele(s.telefon_e164),
+    eposta_maskeli: epostayiMaskele(s.eposta),
     created_at: s.created_at,
   };
 }
@@ -120,9 +123,9 @@ export const platformUyelikYollari: ServicePlugin = (app) => {
       config: { platformEylem: 'platform.uyelik_ekle', platformRolu: YONETICI },
       schema: {
         tags: tag,
-        summary: 'Kuruma telefonla üye ekle (sahip, yönetici, öğretmen, öğrenci)',
+        summary: 'Kuruma telefon ya da e-postayla üye ekle (sahip, yönetici, öğretmen, öğrenci)',
         description:
-          'Telefon E.164’e normalleştirilir; kullanıcı yoksa oluşturulur. Aynı rolde askıda/ayrılmış üyelik varsa yeniden etkinleştirilir; etkin ise `409 zaten_uye`. Plan limiti platformdan eklemede uygulanmaz. Telefon denetime yazılmaz.',
+          'Telefon ya da e-posta (yalnız biri). Telefon E.164’e normalleştirilir; kullanıcı yoksa oluşturulur (e-posta adresi doğrulanmamış açılır; ilk e-posta kodu girişinde doğrulanır). Aynı rolde askıda/ayrılmış üyelik varsa yeniden etkinleştirilir; etkin ise `409 zaten_uye`. Plan limiti platformdan eklemede uygulanmaz. Telefon/e-posta denetime yazılmaz.',
         params: PlatformUyelikParamSema.pick({ kurum_id: true }),
         body: PlatformUyelikEkleGirdiSema,
         response: { 201: PlatformUyelikEkleYanitSema },
@@ -131,10 +134,13 @@ export const platformUyelikYollari: ServicePlugin = (app) => {
     async (request, reply) => {
       const { kurum_id: kurumId } = request.params;
       const girdi = request.body;
-      const telefon = telefonuNormallestir(girdi.telefon);
-      if (!telefon) {
+      const telefon = girdi.telefon !== undefined ? telefonuNormallestir(girdi.telefon) : null;
+      if (girdi.telefon !== undefined && !telefon) {
         throw new AppError(400, errorCodes.gecersizTelefon, 'Geçerli bir telefon numarası girin.');
       }
+      const kisi: PlatformKisiGirdisi = telefon
+        ? { telefonE164: telefon, gorunenAd: girdi.gorunen_ad ?? null }
+        : { eposta: girdi.eposta?.trim().toLowerCase() ?? '', gorunenAd: girdi.gorunen_ad ?? null };
       denetimAlanlari(request, {
         kurumId,
         hedefTuru: 'uyelik',
@@ -151,10 +157,7 @@ export const platformUyelikYollari: ServicePlugin = (app) => {
         (b) =>
           platformKurumIslemiSistem(sistemDbAl(kimlik), b, async (tx) => {
             const kurum = await kurumuKilitle(tx, kurumId);
-            const k = await kullaniciyiBulVeyaOlustur(tx, {
-              telefonE164: telefon,
-              gorunenAd: girdi.gorunen_ad ?? null,
-            });
+            const k = await kullaniciyiBulVeyaOlustur(tx, kisi);
             const [mevcut] = await tx
               .select()
               .from(uyelikler)

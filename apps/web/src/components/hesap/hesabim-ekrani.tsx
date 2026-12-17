@@ -8,6 +8,7 @@ import {
   SilmeGeriAlYanitSema,
   SilmeKoduGonderYanitSema,
   SilmeTalebiYanitSema,
+  type SilmeDogrulamaYontemi,
   VerilerimYanitSema,
 } from '@kopru/contracts';
 import { t } from '@kopru/i18n';
@@ -272,6 +273,7 @@ export function HesabimEkrani() {
   const [pencere, setPencere] = useState(false);
   const [kod, setKod] = useState('');
   const [kodGitti, setKodGitti] = useState(false);
+  const [secilenYontem, setSecilenYontem] = useState<SilmeDogrulamaYontemi | null>(null);
   const [pencereHata, setPencereHata] = useState<string | null>(null);
 
   const sorgu = useQuery({
@@ -282,6 +284,11 @@ export function HesabimEkrani() {
   const durum = sorgu.data;
   const talep = durum?.talep?.durum === 'beklemede' ? durum.talep : null;
   const engellendi = durum?.talep?.durum === 'engellendi';
+  // Kullanilabilir yontemler sunucudan gelir; ikisi varsa kullanici secer, aksi halde tek yontem kullanilir.
+  const yontemler = durum?.dogrulama_yontemleri ?? [];
+  const yontem: SilmeDogrulamaYontemi =
+    secilenYontem && yontemler.includes(secilenYontem) ? secilenYontem : (yontemler[0] ?? 'otp');
+  const epostaYontemi = yontem === 'eposta_otp';
 
   const indir = useMutation({
     mutationFn: () => hesapIstek('ben/verilerim', { sema: VerilerimYanitSema }),
@@ -309,7 +316,11 @@ export function HesabimEkrani() {
 
   const kodGonder = useMutation({
     mutationFn: () =>
-      hesapIstek('ben/silme-talebi/kod-gonder', { yontem: 'POST', sema: SilmeKoduGonderYanitSema }),
+      hesapIstek('ben/silme-talebi/kod-gonder', {
+        yontem: 'POST',
+        govde: { yontem },
+        sema: SilmeKoduGonderYanitSema,
+      }),
     onSuccess: () => {
       setKodGitti(true);
       setPencereHata(null);
@@ -324,7 +335,7 @@ export function HesabimEkrani() {
       hesapIstek('ben/silme-talebi', {
         yontem: 'POST',
         govde: {
-          dogrulama: { yontem: 'otp', kod },
+          dogrulama: { yontem, kod },
           kaynak: 'web',
         },
         sema: SilmeTalebiYanitSema,
@@ -477,6 +488,30 @@ export function HesabimEkrani() {
           }}
         >
           <div className="flex flex-col gap-2">
+            {yontemler.length > 1 ? (
+              <fieldset className="flex flex-col gap-1" data-testid="silme-yontem">
+                <legend className="mb-1 text-sm font-medium">{t('hesap.kvkk.yontemBaslik')}</legend>
+                {yontemler.map((y) => (
+                  <label key={y} className="flex items-center gap-2 text-sm">
+                    <input
+                      type="radio"
+                      name="silme-yontem"
+                      value={y}
+                      checked={yontem === y}
+                      onChange={() => {
+                        setSecilenYontem(y);
+                        setKod('');
+                        setKodGitti(false);
+                        setPencereHata(null);
+                      }}
+                    />
+                    {y === 'eposta_otp'
+                      ? t('hesap.kvkk.yontemEposta')
+                      : t('hesap.kvkk.yontemTelefon')}
+                  </label>
+                ))}
+              </fieldset>
+            ) : null}
             <Dugme
               type="button"
               gorunum="ikincil"
@@ -489,10 +524,12 @@ export function HesabimEkrani() {
             </Dugme>
             {kodGitti ? (
               <p role="status" className="text-sm text-metin-ikincil">
-                {t('hesap.kvkk.kodGonderildi')}
+                {t(epostaYontemi ? 'hesap.kvkk.kodGonderildiEposta' : 'hesap.kvkk.kodGonderildi')}
               </p>
             ) : null}
-            <Etiket htmlFor="silme-kod">{t('hesap.kvkk.kod')}</Etiket>
+            <Etiket htmlFor="silme-kod">
+              {t(epostaYontemi ? 'hesap.kvkk.kodEposta' : 'hesap.kvkk.kod')}
+            </Etiket>
             <Girdi
               id="silme-kod"
               inputMode="numeric"

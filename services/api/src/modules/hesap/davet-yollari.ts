@@ -37,7 +37,7 @@ import {
   uyelikler,
 } from '../../db/schema.js';
 import { planLimitiniDenetle, yazmaKapisi } from '../abonelik/index.js';
-import { type EpostaGonderici } from './eposta.js';
+import { LogEpostaGonderici, type EpostaGonderici } from './eposta.js';
 import { birebirGrupOlustur, grubaOgrenciEkle } from './grup-deposu.js';
 import { atananGruplar } from './kapsam.js';
 import type { YetkiBaglami } from './kimlik.js';
@@ -114,6 +114,35 @@ function davetKapsami(tx: Tx, y: YetkiBaglami): SQL | undefined {
   }
 }
 
+/** Kabul eden kullanicinin DOGRULANMIS telefonu ya da DOGRULANMIS e-postasi davetin hedefiyle eslesiyor mu (ADR 0012). */
+interface DavetHedefi {
+  telefon: string | null;
+  eposta: string | null;
+}
+interface KullaniciKimligi {
+  telefon: string | null;
+  telefonDogrulandi: unknown;
+  eposta: string | null;
+  epostaDogrulandi: unknown;
+}
+function hedefEslesiyor(hedef: DavetHedefi | undefined, k: KullaniciKimligi | undefined): boolean {
+  if (!hedef || !k) return false;
+  const telefonEsles =
+    !!hedef.telefon && k.telefon === hedef.telefon && k.telefonDogrulandi === true;
+  const epostaEsles =
+    !!hedef.eposta &&
+    !!k.eposta &&
+    k.eposta.toLowerCase() === hedef.eposta.toLowerCase() &&
+    k.epostaDogrulandi === true;
+  return telefonEsles || epostaEsles;
+}
+const kullaniciKimligiAlani = {
+  telefon: kullanicilar.telefon_e164,
+  telefonDogrulandi: kullanicilar.telefon_dogrulandi_at,
+  eposta: kullanicilar.eposta,
+  epostaDogrulandi: kullanicilar.eposta_dogrulandi_at,
+};
+
 const davetBulunamadi = () => new AppError(404, errorCodes.notFound, 'Davet bulunamadı.');
 const davetGecersiz = () =>
   new AppError(
@@ -142,6 +171,9 @@ export const davetYollari = (eposta?: EpostaGonderici): ServicePlugin =>
           return 'gonderildi';
         }
         if (d.kanal === 'eposta' && d.hedef_eposta) {
+          // `EPOSTA_SAGLAYICI=log`: gonderici hicbir sey yollamaz; "gonderildi" demek yaniltici olurdu. Istemci
+          // baglantiyi kopyalatir (`gonderim: 'yok'`).
+          if (epostaGonderici instanceof LogEpostaGonderici) return 'yok';
           await epostaGonderici.gonder({
             alici: d.hedef_eposta,
             konu: 'Köprü daveti',
@@ -177,15 +209,20 @@ export const davetYollari = (eposta?: EpostaGonderici): ServicePlugin =>
           'Yalnızca atandığınız gruba öğrenci davet edebilirsiniz.',
         );
       }
-      // Kapali kayit (ADR 0012): her davet (baglanti, sms, eposta) bir telefona baglidir; yalniz o numarayla
-      // giris yapan kullanici kabul edebilir.
-      const telefon = telefonuNormallestir(g.telefon ?? '');
-      if (!telefon) {
+      // Kapali kayit (ADR 0012): her davet (baglanti, sms, eposta) bir telefona ya da e-postaya baglidir (en az
+      // biri); yalniz o numarayla/adresle giris yapan kullanici kabul edebilir.
+      const telefon = g.telefon ? telefonuNormallestir(g.telefon) : null;
+      if (g.telefon && !telefon) {
         throw new AppError(
           400,
           errorCodes.gecersizTelefon,
           'Davet için geçerli bir telefon numarası girin.',
         );
+      }
+      const hamEposta = g.eposta?.trim().toLowerCase();
+      const hedefEposta = hamEposta !== undefined && hamEposta !== '' ? hamEposta : null;
+      if (!telefon && !hedefEposta) {
+        throw new AppError(400, errorCodes.validation, 'Davet için telefon ya da e-posta gerekli.');
       }
       let subeId = g.sube_id ?? null;
       if (y.kapsam === 'sube') {
@@ -243,7 +280,7 @@ export const davetYollari = (eposta?: EpostaGonderici): ServicePlugin =>
             rol: g.rol,
             belirtec_hash: hashle(belirtec),
             hedef_telefon_e164: telefon,
-            hedef_eposta: g.kanal === 'eposta' ? (g.eposta ?? null) : null,
+            hedef_eposta: hedefEposta,
             hedef_ad: g.hedef_ad ?? null,
             grup_id: g.grup_id ?? null,
             kademe_id: g.kademe_id ?? null,
@@ -298,10 +335,21 @@ export const davetYollari = (eposta?: EpostaGonderici): ServicePlugin =>
         hata_kodu: kod,
         hata_mesaji: mesaj,
       });
-      if (!telefonuNormallestir(girdi.telefon ?? '')) {
+      // Telefon alani gelmisse (bos dahil) gecerli olmali; yalniz e-posta hedefi olan satirda bos telefon yok sayilir.
+      const telefonGirildi = girdi.telefon !== undefined && girdi.telefon.trim() !== '';
+      if (telefonGirildi && !telefonuNormallestir(girdi.telefon ?? '')) {
         return hata(errorCodes.gecersizTelefon, 'Telefon numarası geçersiz.');
       }
-      const ayrisim = DavetOlusturGirdiSema.safeParse(girdi);
+      if (!telefonGirildi && !girdi.eposta) {
+        return girdi.telefon !== undefined
+          ? hata(errorCodes.gecersizTelefon, 'Telefon numarası geçersiz.')
+          : hata(errorCodes.validation, 'Telefon ya da e-posta gerekli.');
+      }
+      const ayrisim = DavetOlusturGirdiSema.safeParse(
+        telefonGirildi
+          ? girdi
+          : Object.fromEntries(Object.entries(girdi).filter(([k]) => k !== 'telefon')),
+      );
       if (!ayrisim.success) {
         return hata(errorCodes.validation, ayrisim.error.issues[0]?.message ?? 'Satır geçersiz.');
       }
@@ -513,7 +561,7 @@ export const davetYollari = (eposta?: EpostaGonderici): ServicePlugin =>
         schema: {
           tags: ['hesap'],
           summary:
-            'Davetin hangi kuruma ve hangi rolle yapildigini goster (kabul etmez). Gecersiz/kullanilmis/suresi dolmus: 410 davet_gecersiz. `hedef_ad` yalniz davetin telefonuyla giris yapmis kullaniciya doner.',
+            'Davetin hangi kuruma ve hangi rolle yapildigini goster (kabul etmez). Gecersiz/kullanilmis/suresi dolmus: 410 davet_gecersiz. `hedef_ad` yalniz davetin telefonuyla ya da e-postasiyla (dogrulanmis) giris yapmis kullaniciya doner.',
           body: DavetOnizleGirdiSema,
           response: { 200: DavetOnizleYanitSema },
         },
@@ -538,6 +586,7 @@ export const davetYollari = (eposta?: EpostaGonderici): ServicePlugin =>
             .select({
               rol: davetler.rol,
               hedefTelefon: davetler.hedef_telefon_e164,
+              hedefEposta: davetler.hedef_eposta,
               hedefAd: davetler.hedef_ad,
               kurumAd: kurumlar.ad,
             })
@@ -546,10 +595,10 @@ export const davetYollari = (eposta?: EpostaGonderici): ServicePlugin =>
             .where(eq(davetler.id, c.davet_id));
           if (!d) throw davetGecersiz();
           const [ben] = await tx
-            .select({ telefon: kullanicilar.telefon_e164 })
+            .select(kullaniciKimligiAlani)
             .from(kullanicilar)
             .where(eq(kullanicilar.id, kullaniciId));
-          const esles = !!d.hedefTelefon && !!ben?.telefon && d.hedefTelefon === ben.telefon;
+          const esles = hedefEslesiyor({ telefon: d.hedefTelefon, eposta: d.hedefEposta }, ben);
           return {
             kurum_ad: d.kurumAd,
             rol: d.rol as Rol,
@@ -606,21 +655,22 @@ export const davetYollari = (eposta?: EpostaGonderici): ServicePlugin =>
         return withTenant(db, { kurumId: c.kurum_id, kullaniciId, roller: [] }, async (tx) => {
           // Kontrol sirasi adim 4: askida/sona_erdi kurumda davet kabul edilemez (402 abonelik_gerekli).
           await yazmaKapisi(tx, c.kurum_id);
-          // Telefon baglama (ADR 0012): baglanti baskasina iletilse de yalniz davetin telefonuyla giris
-          // yapmis kullanici kabul eder. Tuketimden ONCE denetlenir; telefon numarasi hata iletisine konmaz.
+          // Hedef baglama (ADR 0012): baglanti baskasina iletilse de yalniz davetin telefonuyla ya da e-postasiyla
+          // (DOGRULANMIS) giris yapmis kullanici kabul eder. Tuketimden ONCE denetlenir; telefon/adres hata
+          // iletisine konmaz.
           const [hedef] = await tx
-            .select({ telefon: davetler.hedef_telefon_e164 })
+            .select({ telefon: davetler.hedef_telefon_e164, eposta: davetler.hedef_eposta })
             .from(davetler)
             .where(eq(davetler.id, c.davet_id));
           const [kabulEden] = await tx
-            .select({ telefon: kullanicilar.telefon_e164 })
+            .select(kullaniciKimligiAlani)
             .from(kullanicilar)
             .where(eq(kullanicilar.id, kullaniciId));
-          if (!hedef?.telefon || !kabulEden?.telefon || hedef.telefon !== kabulEden.telefon) {
+          if (!hedefEslesiyor(hedef, kabulEden)) {
             throw new AppError(
               403,
-              hesapHataKodlari.davetTelefonUyusmuyor,
-              'Bu davet başka bir telefon numarası için gönderilmiş. Davetin gönderildiği numarayla giriş yapın.',
+              hesapHataKodlari.davetHedefUyusmuyor,
+              'Bu davet başka bir telefon numarası ya da e-posta adresi için gönderilmiş. Davetin gönderildiği telefon ya da e-postayla giriş yapın.',
             );
           }
           // Atomik tuketim: yaris durumunda ikinci kabul 0 satir alir.

@@ -399,14 +399,25 @@ describe.skipIf(dbYok())('kapalı kayıt modeli', () => {
         payload,
       });
 
-    it('her kanalda telefon zorunlu (bağlantı, sms, e-posta); toplu satırda satır hatası', async () => {
+    it('hedef zorunlu: telefon ya da e-posta (sms için telefon); toplu satırda satır hatası', async () => {
       for (const ek of [
         { kanal: 'baglanti' },
         { kanal: 'sms' },
-        { kanal: 'eposta', eposta: 'a@b.co' },
+        { kanal: 'sms', eposta: 'a@b.co' },
       ]) {
         const r = await davetEt({ rol: 'ogrenci', ...ek });
         expect(r.statusCode, JSON.stringify(ek)).toBe(400);
+      }
+      // Yalniz e-posta hedefi (telefonsuz) gecerlidir: e-posta kanali ve baglanti kanali.
+      for (const ek of [
+        { kanal: 'eposta', eposta: 'a@b.co' },
+        { kanal: 'baglanti', eposta: 'c@d.co' },
+      ]) {
+        const r = await davetEt({ rol: 'ogrenci', ...ek });
+        expect(r.statusCode, `${JSON.stringify(ek)} ${r.body}`).toBe(201);
+        expect(
+          r.json<{ davet: { hedef_telefon_e164: string | null } }>().davet.hedef_telefon_e164,
+        ).toBeNull();
       }
       const gecersiz = await davetEt({ kanal: 'baglanti', rol: 'ogrenci', telefon: '1234567' });
       expect(gecersiz.statusCode).toBe(400);
@@ -425,7 +436,7 @@ describe.skipIf(dbYok())('kapalı kayıt modeli', () => {
       });
       const sonuclar = toplu.json<{ sonuclar: { durum: string; hata_kodu: string | null }[] }>();
       expect(sonuclar.sonuclar.map((s) => s.durum)).toEqual(['hata', 'basarili']);
-      expect(sonuclar.sonuclar[0]?.hata_kodu).toBe('gecersiz_telefon');
+      expect(sonuclar.sonuclar[0]?.hata_kodu).toBe('dogrulama_hatasi');
     });
 
     it('bağlantıyı başka telefonla giriş yapmış kullanıcı kabul edemez; davet tüketilmez; doğru telefon kabul eder', async () => {
@@ -445,7 +456,7 @@ describe.skipIf(dbYok())('kapalı kayıt modeli', () => {
         payload: { belirtec },
       });
       expect(red.statusCode).toBe(403);
-      expect(red.json<Hata>().error.code).toBe('davet_telefon_uyusmuyor');
+      expect(red.json<Hata>().error.code).toBe('davet_hedef_uyusmuyor');
       expect(red.body).not.toContain(hedef.slice(3));
       const [durum] = await sistem<{ durum: string; kullanim_sayisi: number }[]>`
         select durum, kullanim_sayisi from hesap.davetler where kurum_id = ${kurumId} and hedef_telefon_e164 = ${hedef}`;
@@ -558,7 +569,7 @@ describe.skipIf(dbYok())('kapalı kayıt modeli', () => {
         payload: { belirtec },
       });
       expect(r.statusCode).toBe(403);
-      expect(r.json<Hata>().error.code).toBe('davet_telefon_uyusmuyor');
+      expect(r.json<Hata>().error.code).toBe('davet_hedef_uyusmuyor');
     });
   });
 

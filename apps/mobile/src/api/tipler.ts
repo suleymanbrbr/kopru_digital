@@ -148,7 +148,8 @@ export interface SilmeTalebi {
   /** Talebin acildigi an (ISO). */
   talep: string;
 }
-export type SilmeDogrulamaYontemi = 'otp';
+/** `otp`: telefona SMS kodu; `eposta_otp`: dogrulanmis e-postaya kod (ADR 0004, 2026-12-17). */
+export type SilmeDogrulamaYontemi = 'otp' | 'eposta_otp';
 /** Kurumun tek aktif sahibiysen ve kurumda baska aktif uye varsa silme engellenir. */
 export interface SilmeEngeli {
   kurumId: string;
@@ -170,7 +171,7 @@ export function silmeBekliyorMu(d: Pick<SilmeDurumu, 'talep'> | undefined): bool
   return d?.talep?.durum === 'beklemede';
 }
 export interface SilmeDogrulama {
-  yontem: 'otp';
+  yontem: SilmeDogrulamaYontemi;
   kod: string;
 }
 
@@ -220,8 +221,12 @@ export const HATA_KODLARI = [
   'zaten_uye',
   /** Davet gecersiz/kullanilmis/suresi dolmus (410). */
   'davet_gecersiz',
-  /** Davet baska bir telefon numarasina bagli (403 davet_telefon_uyusmuyor, ADR 0012). */
-  'davet_telefon_uyusmuyor',
+  /** Davet baska bir telefon numarasina ya da e-postaya bagli (403 davet_hedef_uyusmuyor, ADR 0012). */
+  'davet_hedef_uyusmuyor',
+  /** E-posta girisinde 403 giris_izinli_degil: adres giris izin listesinde degil (ADR 0004, e-posta kodu). */
+  'giris_izinli_degil_eposta',
+  /** E-posta girisi bu dagitimda kapali (503 eposta_girisi_kapali). */
+  'eposta_girisi_kapali',
   /** Durum cakismasi (409): kapasite_dolu, istek_beklemiyor ...; ayrinti `ayrinti`da. */
   'cakisma',
   /** Islem baglanti gerektirir ve cihaz cevrimdisi (istek gonderilmedi). */

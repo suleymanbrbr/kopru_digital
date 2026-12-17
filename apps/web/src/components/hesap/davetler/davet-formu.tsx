@@ -143,13 +143,24 @@ function DavetFormIcerigi({
     const yeni: Record<string, string> = {};
     const govde: Record<string, unknown> = { kanal, rol };
 
-    // Kapali kayit (ADR 0012): her davet (baglanti dahil) bir telefona baglidir.
-    const tel = telefonSema.safeParse(telefon);
-    if (tel.success) govde.telefon = `+90${tel.data}`;
-    else yeni.telefon = t('hesap.davet.form.telefonHata');
-    if (kanal === 'eposta') {
-      if (z.email().safeParse(eposta.trim()).success) govde.eposta = eposta.trim();
+    // Kapali kayit (ADR 0012): her davet (baglanti dahil) bir telefona ya da e-postaya baglidir; en az biri.
+    const telBos = telefon.trim() === '';
+    const epBos = eposta.trim() === '';
+    if (!telBos) {
+      const tel = telefonSema.safeParse(telefon);
+      if (tel.success) govde.telefon = `+90${tel.data}`;
+      else yeni.telefon = t('hesap.davet.form.telefonHata');
+    }
+    if (!epBos) {
+      if (z.email().safeParse(eposta.trim()).success) govde.eposta = eposta.trim().toLowerCase();
       else yeni.eposta = t('hesap.davet.form.epostaHata');
+    }
+    if (telBos && epBos) {
+      yeni.hedef = t('hesap.davet.form.hedefGerekli');
+    } else if (kanal === 'sms' && telBos) {
+      yeni.telefon = t('hesap.davet.form.smsTelefonGerekli');
+    } else if (kanal === 'eposta' && epBos) {
+      yeni.eposta = t('hesap.davet.form.epostaGerekli');
     }
     if (ad.trim()) govde.hedef_ad = ad.trim();
     if (rol === 'ogrenci' && grupId) govde.grup_id = grupId;
@@ -213,8 +224,8 @@ function DavetFormIcerigi({
       <Alan
         kimlik={`${kimlik}-tel`}
         etiket={t('hesap.davet.form.telefon')}
-        yardim={t('hesap.davet.form.telefonIpucu')}
-        hata={hatalar.telefon}
+        yardim={t('hesap.davet.form.hedefIpucu')}
+        hata={hatalar.telefon ?? hatalar.hedef}
       >
         <Girdi
           id={`${kimlik}-tel`}
@@ -230,22 +241,20 @@ function DavetFormIcerigi({
           }}
         />
       </Alan>
-      {kanal === 'eposta' ? (
-        <Alan kimlik={`${kimlik}-ep`} etiket={t('hesap.davet.form.eposta')} hata={hatalar.eposta}>
-          <Girdi
-            id={`${kimlik}-ep`}
-            type="email"
-            autoComplete="off"
-            value={eposta}
-            placeholder={t('hesap.davet.form.epostaYer')}
-            aria-invalid={hatalar.eposta ? true : undefined}
-            aria-describedby={hatalar.eposta ? `${kimlik}-ep-hata` : undefined}
-            onChange={(e) => {
-              setEposta(e.target.value);
-            }}
-          />
-        </Alan>
-      ) : null}
+      <Alan kimlik={`${kimlik}-ep`} etiket={t('hesap.davet.form.eposta')} hata={hatalar.eposta}>
+        <Girdi
+          id={`${kimlik}-ep`}
+          type="email"
+          autoComplete="off"
+          value={eposta}
+          placeholder={t('hesap.davet.form.epostaYer')}
+          aria-invalid={hatalar.eposta ? true : undefined}
+          aria-describedby={hatalar.eposta ? `${kimlik}-ep-hata` : undefined}
+          onChange={(e) => {
+            setEposta(e.target.value);
+          }}
+        />
+      </Alan>
 
       <Alan kimlik={`${kimlik}-ad`} etiket={t('hesap.davet.form.hedefAd')}>
         <Girdi

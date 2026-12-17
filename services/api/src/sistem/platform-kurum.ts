@@ -109,12 +109,13 @@ export interface UyelikSatiri extends Record<string, unknown> {
   durum: string;
   gorunen_ad: string | null;
   telefon_e164: string | null;
+  eposta: string | null;
   created_at: string;
 }
 
 /**
  * Kurum uyeleri (platform detay ekrani, taklit hedefi secimi). `uyelikler.id` (UUIDv7) azalan imleclidir;
- * `(kurum_id, rol, durum)` indeksi kullanilir. Kurum yoksa `null`. E-posta okunmaz.
+ * `(kurum_id, rol, durum)` indeksi kullanilir. Kurum yoksa `null`. E-posta yalniz maskeli doner (route katmani).
  */
 export async function platformUyelikleriListele(
   sistemDb: Database | null,
@@ -148,7 +149,7 @@ export async function platformUyelikleriListele(
       select u.id as uyelik_id, u.kullanici_id, u.rol, u.durum,
              coalesce(nullif(u.gorunen_ad, ''), nullif(k.gorunen_ad, ''),
                       nullif(btrim(coalesce(k.ad, '') || ' ' || coalesce(k.soyad, '')), '')) as gorunen_ad,
-             k.telefon_e164, ${isoZaman('u.created_at')} as created_at
+             k.telefon_e164, k.eposta::text as eposta, ${isoZaman('u.created_at')} as created_at
       from hesap.uyelikler u join hesap.kullanicilar k on k.id = u.kullanici_id
       where ${sql.join(kosullar, sql` and `)}
       order by u.id desc limit ${girdi.limit + 1}`);

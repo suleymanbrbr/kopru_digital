@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { Alan, Secim } from '../ui/alan';
 import { OnayPenceresi } from '../ui/onay-penceresi';
 import { Uyari } from '../ui/uyari';
+import { hedefGecerli, hedefGovde, KisiHedefiAlani, type HedefTuru } from './kisi-hedefi';
 
 import { platform } from '@/lib/api';
 import type { KurumOlusturGovde, KurumOlusturSonuc } from '@/lib/tipler';
@@ -16,14 +17,15 @@ type Tur = KurumOlusturGovde['tur'];
 type Rol = NonNullable<KurumOlusturGovde['rol']>;
 
 /**
- * "Kurum oluştur" (kapalı kayıt, ADR 0012): kurumu platform yöneticisi açar, atanan kişi telefonuyla girer.
+ * "Kurum oluştur" (kapalı kayıt, ADR 0012): kurumu platform yöneticisi açar, atanan kişi telefonuyla ya da e-postasıyla girer.
  * Bireysel kurumda atanan kişi her zaman sahiptir (yönetici seçeneği kapanır).
  */
 export function KurumOlusturPenceresi({ acik, onKapat }: { acik: boolean; onKapat: () => void }) {
   const istemci = useQueryClient();
   const [ad, setAd] = useState('');
   const [tur, setTur] = useState<Tur>('kurum');
-  const [telefon, setTelefon] = useState('');
+  const [hedefTur, setHedefTur] = useState<HedefTuru>('telefon');
+  const [hedef, setHedef] = useState('');
   const [rol, setRol] = useState<Rol>('sahip');
   const [gorunenAd, setGorunenAd] = useState('');
   const [sonuc, setSonuc] = useState<KurumOlusturSonuc | null>(null);
@@ -34,7 +36,7 @@ export function KurumOlusturPenceresi({ acik, onKapat }: { acik: boolean; onKapa
       const govde: KurumOlusturGovde = {
         ad: ad.trim(),
         tur,
-        telefon: telefon.trim(),
+        ...hedefGovde(hedefTur, hedef),
         rol: etkinRol,
         ...(gorunenAd.trim() ? { sahip_gorunen_ad: gorunenAd.trim() } : {}),
       };
@@ -78,7 +80,7 @@ export function KurumOlusturPenceresi({ acik, onKapat }: { acik: boolean; onKapa
       onayEtiketi={t('yonetim.kurumlar.olusturEtiket')}
       bekliyor={olustur.isPending}
       hata={olustur.error}
-      gecerli={ad.trim().length > 0 && telefon.trim().length >= 7}
+      gecerli={ad.trim().length > 0 && hedefGecerli(hedefTur, hedef)}
       onOnayla={() => {
         olustur.mutate();
       }}
@@ -103,18 +105,13 @@ export function KurumOlusturPenceresi({ acik, onKapat }: { acik: boolean; onKapa
         <option value="ekip">{t('yonetim.tur.ekip')}</option>
         <option value="kurum">{t('yonetim.tur.kurum')}</option>
       </Secim>
-      <Alan
-        etiket={t('yonetim.kurumlar.olusturTelefon')}
-        yardim={t('yonetim.kurumlar.olusturTelefonIpucu')}
-        type="tel"
-        inputMode="tel"
-        autoComplete="off"
-        maxLength={20}
-        value={telefon}
-        onChange={(e) => {
-          setTelefon(e.target.value);
-        }}
-        required
+      <KisiHedefiAlani
+        tur={hedefTur}
+        deger={hedef}
+        turDegisti={setHedefTur}
+        degerDegisti={setHedef}
+        telefonEtiketi={t('yonetim.kurumlar.olusturTelefon')}
+        epostaEtiketi={t('yonetim.kurumlar.olusturEposta')}
       />
       <Secim
         etiket={t('yonetim.kurumlar.olusturRol')}

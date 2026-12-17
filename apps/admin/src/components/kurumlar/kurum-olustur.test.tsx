@@ -66,6 +66,29 @@ describe('KurumOlusturPenceresi', () => {
     );
   });
 
+  it('e-posta yöntemiyle kurum oluşturulur: gövdede yalnız e-posta vardır', async () => {
+    const fetchMock = sahteApi({
+      kurum: { id: '0197c9c0-0000-7000-8000-000000000003', ad: 'Ege Dershanesi' },
+      sahip_yeni_kullanici: true,
+    });
+    ac();
+    await userEvent.type(screen.getByLabelText('Kurum adı'), 'Ege Dershanesi');
+    await userEvent.selectOptions(screen.getByLabelText('Giriş yöntemi'), 'eposta');
+    const dugme = screen.getByRole('button', { name: 'Kurumu oluştur' });
+    await userEvent.type(screen.getByLabelText(/Atanacak kişinin e-postası/), 'bozuk');
+    expect(dugme).toBeDisabled();
+    await userEvent.clear(screen.getByLabelText(/Atanacak kişinin e-postası/));
+    await userEvent.type(screen.getByLabelText(/Atanacak kişinin e-postası/), 'Mudur@Ornek.com');
+    await userEvent.click(dugme);
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+    const init = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1];
+    const govde = JSON.parse(init.body as string) as Record<string, unknown>;
+    expect(govde).toMatchObject({ ad: 'Ege Dershanesi', eposta: 'mudur@ornek.com' });
+    expect(govde).not.toHaveProperty('telefon');
+  });
+
   it('bireysel kurumda rol seçimi kapanır ve sahip gönderilir', async () => {
     const fetchMock = sahteApi({
       kurum: { id: '0197c9c0-0000-7000-8000-000000000002', ad: 'Ayşe Hoca' },

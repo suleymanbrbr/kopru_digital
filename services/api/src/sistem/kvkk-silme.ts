@@ -274,7 +274,7 @@ async function kullaniciyiAnonimlestir(
   await tx.execute(sql`
     update hesap.kullanicilar
        set ad = null, soyad = null, gorunen_ad = null, ad_arama = null,
-           telefon_e164 = null, telefon_dogrulandi_at = null, eposta = null, eposta_dogrulandi_at = null,
+           telefon_e164 = null, telefon_dogrulandi_at = null, eposta = null, eposta_dogrulandi_at = null, eposta_atandi_at = null,
            avatar_dosya_id = null, avatar_url = null, platform_rolu = 'yok',
            durum = 'silindi', anonimlestirildi_at = ${at}::timestamptz
      where id = ${kid}`);

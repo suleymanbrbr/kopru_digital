@@ -3,6 +3,7 @@ import { publishInTx, type Database } from '@kopru/service-kit';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { bearer } from 'better-auth/plugins/bearer';
+import { emailOTP } from 'better-auth/plugins/email-otp';
 import { phoneNumber } from 'better-auth/plugins/phone-number';
 import { eq } from 'drizzle-orm';
 import type { FastifyBaseLogger } from 'fastify';
@@ -32,7 +33,9 @@ export interface BetterAuthGirdisi {
 }
 
 /**
- * Better Auth yapilandirmasi (ADR 0004): yalnizca telefon OTP, bearer (mobil); e-posta/parola ve sosyal giris yoktur (2026-12-04 degisiklik notu).
+ * Better Auth yapilandirmasi (ADR 0004): telefon OTP ve e-posta kodu (OTP, 2026-12-17 notu), bearer (mobil);
+ * e-posta/parola, sihirli baglanti ve sosyal giris yoktur. Better Auth'un kendi HTTP uclari disariya acilmaz
+ * (yalniz `kimlik-yollari.ts`/`eposta-otp-yollari.ts` uclari vardir).
  * Tablolar `hesap` semasindaki Turkce adlara esler. Hiz siniri uygulama katmanindadir (`otp-hiz-siniri.ts`), burada kapali.
  */
 export function createBetterAuth({ env, db, sms, eposta, girisIzni, log }: BetterAuthGirdisi) {
@@ -164,7 +167,8 @@ export function createBetterAuth({ env, db, sms, eposta, girisIzni, log }: Bette
                 ...user,
                 email: eposta.endsWith(`@${GECICI_EPOSTA_ALANI}`) ? undefined : eposta,
                 // gorunen_ad bos birakilir: telefon numarasi ad olarak yazilmasin
-                name: user.name.startsWith('+') ? undefined : user.name,
+                // (e-posta koduyla acilan hesapta Better Auth bos ad verir; o da bos birakilir)
+                name: user.name.startsWith('+') || user.name === '' ? undefined : user.name,
               },
             });
           },
@@ -207,6 +211,34 @@ export function createBetterAuth({ env, db, sms, eposta, girisIzni, log }: Bette
               phoneNumberVerified: 'telefon_dogrulandi_at',
             },
           },
+        },
+      }),
+      emailOTP({
+        otpLength: OTP_UZUNLUK,
+        expiresIn: OTP_GECERLILIK_SN,
+        allowedAttempts: OTP_EN_COK_DENEME,
+        // Kod veritabaninda yalniz ozet olarak tutulur (telefon kodunun aksine: e-posta yolu yeni, ozet ucuz).
+        storeOTP: 'hashed',
+        // `sign-in`: giris/kayit kodu. `email-verification`: yalniz KVKK hesap silme yeniden dogrulamasi (sunucu
+        // tarafindan kullanilir; Better Auth'un HTTP uclari acik degildir). Diger tipler kullanilmaz.
+        sendVerificationOTP: async ({ email, otp, type }) => {
+          if (type === 'email-verification') {
+            await eposta.gonder({
+              alici: email,
+              konu: 'Köprü hesap silme doğrulama kodunuz',
+              metin: `Köprü hesap silme doğrulama kodunuz: ${otp}\n\nKod 5 dakika geçerlidir. Kodu kimseyle paylaşmayın. Bu işlemi siz başlatmadıysanız bu e-postayı yok sayın ve hesabınızın güvenliğini kontrol edin.`,
+              baglamId: 'eposta-silme-kodu',
+            });
+            return;
+          }
+          if (type !== 'sign-in') return;
+          // Kod loga/olaya YAZILMAZ; gonderim hatasi cagirana (rota `502 eposta_gonderilemedi`) iletilir.
+          await eposta.gonder({
+            alici: email,
+            konu: 'Köprü giriş kodunuz',
+            metin: `Köprü giriş kodunuz: ${otp}\n\nKod 5 dakika geçerlidir. Kodu kimseyle paylaşmayın. Bu girişi siz istemediyseniz bu e-postayı yok sayabilirsiniz.`,
+            baglamId: 'eposta-giris-kodu',
+          });
         },
       }),
       bearer(),

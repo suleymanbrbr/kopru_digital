@@ -19,6 +19,7 @@ const liste = {
       durum: 'aktif',
       gorunen_ad: 'Mehmet Hoca',
       telefon_maskeli: '+90 *** *** 45 67',
+      eposta_maskeli: null,
       created_at: '2026-12-01T10:00:00.000Z',
     },
   ],
@@ -58,6 +59,24 @@ describe('UyelerKarti (platform üye yönetimi)', () => {
     expect(screen.queryByRole('button', { name: 'Üye ekle' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Pasifleştir/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Çıkar/ })).not.toBeInTheDocument();
+  });
+
+  it('yönetici e-postayla üye ekler: gövdede telefon yok, e-posta küçük harfle gider', async () => {
+    const cagrilar = kur('yonetici');
+    await userEvent.click(await screen.findByRole('button', { name: 'Üye ekle' }));
+    await userEvent.selectOptions(screen.getByLabelText('Giriş yöntemi'), 'eposta');
+    const ekle = screen.getByRole('button', { name: 'Üyeyi ekle' });
+    await userEvent.type(screen.getByLabelText('E-posta'), 'Hoca@Ornek.com');
+    await userEvent.type(screen.getByLabelText(/Neden/), 'Yeni dönem kadro ataması yapıldı');
+    await userEvent.click(ekle);
+    await waitFor(() => {
+      expect(cagrilar.some((c) => c.init?.method === 'POST')).toBe(true);
+    });
+    const post = cagrilar.find((c) => c.init?.method === 'POST');
+    expect(post?.adres).toBe(`/api/platform/kurumlar/${KURUM}/uyelikler`);
+    const govde = JSON.parse(post?.init?.body as string) as Record<string, unknown>;
+    expect(govde).toMatchObject({ eposta: 'hoca@ornek.com', rol: 'ogretmen' });
+    expect(govde).not.toHaveProperty('telefon');
   });
 
   it('yönetici: pasifleştirme nedenle birlikte PUT .../durum olarak gider', async () => {

@@ -99,6 +99,29 @@ describe('Hesabim', () => {
     expect(metinler(r)).toContain(t('mobil.hesabim.geriAlindi'));
   });
 
+  it('telefon ve e-postasi olan kullanici kodun gidecegi yolu secer; e-posta koduyla talep acilir', async () => {
+    const o = ortamKur();
+    await o.giris('+905551110005', 'uyelik-ogretmen-a');
+    const r = await ac(o, <Hesabim />);
+    await testIDDokun(r, 'silme-baslat');
+    expect(etiketVarMi(r, t('mobil.hesabim.yontemTelefon'))).toBe(true);
+    await dokun(r, t('mobil.hesabim.yontemEposta'));
+    await testIDDokun(r, 'silme-kod-gonder');
+    expect(metinler(r)).toContain(t('mobil.hesabim.kodGonderildiEposta'));
+    await yaz(r, t('mobil.hesabim.kodEtiketi'), '123456');
+    await testIDDokun(r, 'silme-devam');
+    await testIDDokun(r, 'silme-gonder');
+    expect(var_(r, 'silme-bekliyor')).toBe(true);
+  });
+
+  it('yalniz telefonu olan kullaniciya yontem secimi gosterilmez', async () => {
+    const o = ortamKur();
+    await o.giris(...OGRENCI);
+    const r = await ac(o, <Hesabim />);
+    await testIDDokun(r, 'silme-baslat');
+    expect(etiketVarMi(r, t('mobil.hesabim.yontemEposta'))).toBe(false);
+  });
+
   it('bekleyen talep Bugun ekraninda serit gosterir', async () => {
     const o = ortamKur();
     await o.giris(...OGRENCI);

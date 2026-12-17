@@ -106,8 +106,8 @@ interface KurumDurumu {
 interface Depo {
   kurumlar: Record<string, KurumDurumu>;
   oturumlar: Kayit[];
-  /** KVKK silme talebi (tek, bellekte). */
-  silme: Kayit | null;
+  /** KVKK silme talebi (bellekte); anahtar: mock senaryo cerezinin anahtari (senaryosuz istekte bos). */
+  silmeler: Record<string, Kayit | null>;
   /** Profil e-postasi (`POST /ben/eposta`); mock'ta e-posta gitmez, adres dogrulanmamis kalir. */
   eposta: { adres: string | null; dogrulandi: boolean };
 }
@@ -376,7 +376,7 @@ function depo(): Depo {
   kutu.__kopruHesapMock ??= {
     kurumlar: {},
     oturumlar: oturumlariKur(),
-    silme: null,
+    silmeler: {},
     eposta: { adres: null, dogrulandi: false },
   };
   return kutu.__kopruHesapMock;
@@ -447,19 +447,24 @@ function davetOlustur(k: KurumDurumu, g: Kayit): Yanit | { davet: Davet; belirte
   if (!['baglanti', 'sms', 'eposta'].includes(kanal)) return dogrulama();
   if (!['yonetici', 'ogretmen', 'ogrenci'].includes(rol)) return dogrulama();
   if (rol !== 'ogrenci' && !k.yazabilir) return izinYok();
+  // Her davet telefona ya da e-postaya baglidir (ADR 0012); en az biri.
   let telefon: string | null = null;
-  if (kanal === 'sms') {
+  if (typeof g.telefon === 'string') {
     telefon = telefonNormalle(g.telefon);
     if (!telefon) return hata(400, 'gecersiz_telefon', 'Telefon numarası geçersiz.');
   }
-  if (kanal === 'eposta' && typeof g.eposta !== 'string') return dogrulama('E-posta gerekli.');
+  const eposta =
+    typeof g.eposta === 'string' && g.eposta.trim() !== '' ? g.eposta.trim().toLowerCase() : null;
+  if (!telefon && !eposta) return dogrulama('Telefon ya da e-posta gerekli.');
+  if (kanal === 'sms' && !telefon) return dogrulama('SMS için telefon gerekli.');
+  if (kanal === 'eposta' && !eposta) return dogrulama('E-posta gerekli.');
   const davet: Davet = {
     id: uid(),
     kanal,
     rol,
     durum: 'bekliyor',
     hedef_telefon_e164: telefon,
-    hedef_eposta: kanal === 'eposta' ? String(g.eposta) : null,
+    hedef_eposta: eposta,
     hedef_ad: typeof g.hedef_ad === 'string' ? g.hedef_ad : null,
     grup_id: typeof g.grup_id === 'string' ? g.grup_id : null,
     kademe_id: null,
@@ -1024,6 +1029,9 @@ function kvkkMock(parcalar: string[], istek: Istek, d: Depo): Yanit {
   const senaryo = istek.senaryo?.split(':').pop();
   const g = govdeNesnesi(istek.govde);
   const talepYaniti = (t: Kayit) => ({ talep: t });
+  // Senaryo cerezi olan testler kendi talebini tutar (paralel testler birbirinin durumunu gormez).
+  const silmeAnahtari = istek.senaryo?.split(':')[0] ?? '';
+  const silme = (): Kayit | null => d.silmeler[silmeAnahtari] ?? null;
   if (parcalar.length === 1 && istek.yontem === 'GET') {
     return {
       durum: 200,
@@ -1091,28 +1099,34 @@ function kvkkMock(parcalar: string[], istek: Istek, d: Depo): Yanit {
     return {
       durum: 200,
       govde: {
-        talep: d.silme,
+        talep: silme(),
         soguma_gun: SOGUMA_GUN,
         engeller:
           senaryo === 'kvkk-engel'
             ? [{ kurum_id: uid(), kurum_ad: 'Ege Işık Dershanesi', diger_uye_sayisi: 14 }]
             : [],
-        dogrulama_yontemleri: ['otp'],
+        // Senaryolar: `kvkk-eposta` = telefon ve e-posta, `kvkk-yalniz-eposta` = yalniz e-posta.
+        dogrulama_yontemleri:
+          senaryo === 'kvkk-eposta'
+            ? ['otp', 'eposta_otp']
+            : senaryo === 'kvkk-yalniz-eposta'
+              ? ['eposta_otp']
+              : ['otp'],
       },
     };
   }
   if (istek.yontem === 'POST' && parcalar.length === 2) {
     const dg = govdeNesnesi(g.dogrulama);
-    const dogru = dg.yontem === 'otp' && dg.kod === '123456';
+    const dogru = (dg.yontem === 'otp' || dg.yontem === 'eposta_otp') && dg.kod === '123456';
     if (!dogru) return hata(401, 'kod_gecersiz', 'Doğrulama başarısız.');
     if (senaryo === 'kvkk-engel') {
       return hata(409, 'kurum_sahibi_engeli', 'Kurumun tek sahibisiniz.', {
         kurumlar: [{ kurum_id: uid(), kurum_ad: 'Ege Işık Dershanesi', diger_uye_sayisi: 14 }],
       });
     }
-    if (d.silme?.durum === 'beklemede')
+    if (silme()?.durum === 'beklemede')
       return hata(409, 'silme_talebi_var', 'Zaten bekleyen bir talebiniz var.');
-    d.silme = {
+    d.silmeler[silmeAnahtari] = {
       id: uid(),
       durum: 'beklemede',
       talep_at: simdi(),
@@ -1120,12 +1134,14 @@ function kvkkMock(parcalar: string[], istek: Istek, d: Depo): Yanit {
       geri_alindi_at: null,
       tamamlandi_at: null,
     };
-    return { durum: 201, govde: talepYaniti(d.silme) };
+    return { durum: 201, govde: talepYaniti(d.silmeler[silmeAnahtari]) };
   }
   if (istek.yontem === 'DELETE' && parcalar.length === 2) {
-    if (d.silme?.durum !== 'beklemede') return bulunamadi();
-    d.silme = { ...d.silme, durum: 'geri_alindi', geri_alindi_at: simdi() };
-    return { durum: 200, govde: talepYaniti(d.silme) };
+    const mevcut = silme();
+    if (mevcut?.durum !== 'beklemede') return bulunamadi();
+    const geriAlinan = { ...mevcut, durum: 'geri_alindi', geri_alindi_at: simdi() };
+    d.silmeler[silmeAnahtari] = geriAlinan;
+    return { durum: 200, govde: talepYaniti(geriAlinan) };
   }
   return bulunamadi();
 }

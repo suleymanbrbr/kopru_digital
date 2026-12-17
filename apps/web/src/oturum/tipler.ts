@@ -25,7 +25,13 @@ export const oturumSema = z.object({
   erisimBelirteci: z.string(),
   /** ISO zaman damgasi. */
   bitisAt: z.string(),
-  kullanici: z.object({ id: z.string(), ad: z.string(), telefon: z.string() }),
+  kullanici: z.object({
+    id: z.string(),
+    ad: z.string(),
+    telefon: z.string(),
+    /** E-posta koduyla giren kullanicinin adresi (telefonla girenlerde bos olabilir). */
+    eposta: z.string().optional(),
+  }),
   uyelikler: z.array(uyelikSema),
   aktifUyelikId: z.string().nullable(),
   /** true ise guncel KVKK metni kabul edilene kadar kiraci uc noktalari 403 `riza_gerekli` doner. */
@@ -74,8 +80,13 @@ export const telefonSema = z
 
 export const kodSema = z.string().regex(/^\d{6}$/);
 
+/** E-posta adresi: bosluklar kirpilir, kucuk harfe cevrilir (sunucu da ayni kurali uygular). */
+export const epostaSema = z.string().trim().toLowerCase().pipe(z.email().max(254));
+
 export const kodIsteGovdeSema = z.object({ telefon: z.string() });
 export const kodDogrulaGovdeSema = z.object({ telefon: z.string(), kod: z.string() });
+export const epostaKodIsteGovdeSema = z.object({ eposta: z.string() });
+export const epostaKodDogrulaGovdeSema = z.object({ eposta: z.string(), kod: z.string() });
 export const yenileGovdeSema = z.object({
   uyelikId: z.string().optional(),
   kurumId: z.string().optional(),

@@ -18,6 +18,7 @@ import type {
   OturumKaydi,
   RizaMetni,
   SilmeDogrulama,
+  SilmeDogrulamaYontemi,
   SilmeDurumu,
   SilmeTalebi,
   SinifBekleyenleri,
@@ -34,6 +35,12 @@ export interface AuthAdapter {
   otpIste: (telefon: string) => Promise<{ yenidenGondermeSn: number }>;
   /** Kodu dogrular; basariliysa belirtecleri depoya yazar. */
   otpDogrula: (telefon: string, kod: string) => Promise<void>;
+  /** Bu dagitimda hangi giris yontemleri calisir (e-posta yalniz sunucuda SMTP varken). */
+  girisYontemleri: () => Promise<{ eposta: boolean }>;
+  /** E-postaya 6 haneli giris kodu yollar (ADR 0004, e-posta kodu). */
+  epostaOtpIste: (eposta: string) => Promise<{ yenidenGondermeSn: number }>;
+  /** E-posta kodunu dogrular; basariliysa belirtecleri depoya yazar. */
+  epostaOtpDogrula: (eposta: string, kod: string) => Promise<void>;
   /** Mevcut oturumun kullanici, uyelikler ve KVKK durumu. Oturum yoksa `yetkisiz` firlatir. */
   oturumBilgisi: () => Promise<OturumBilgisi>;
   /** Onay bekleyen (kabul edilmemis) guncel metinleri taze okur. */
@@ -96,8 +103,8 @@ export interface HesapAdapter {
 
   /** Hesap silme durumu: bekleyen talep, engeller, dogrulama yontemleri (KVKK, App Store 5.1.1(v)). */
   silmeDurumu: () => Promise<SilmeDurumu>;
-  /** Kendi telefonuna silme dogrulama kodu (OTP) yollar. */
-  silmeKoduGonder: () => Promise<{ gecerlilikSn: number }>;
+  /** Kendi telefonuna (`otp`, varsayilan) ya da dogrulanmis e-postasina (`eposta_otp`) silme dogrulama kodu yollar. */
+  silmeKoduGonder: (yontem?: SilmeDogrulamaYontemi) => Promise<{ gecerlilikSn: number }>;
   /** Yeniden dogrulamayla silme talebi acar (30 gun sonra kalici). Yanlis kod `otp_gecersiz`. */
   silmeTalebiAc: (dogrulama: SilmeDogrulama) => Promise<SilmeTalebi>;
   /** Bekleyen talebi geri alir. */

@@ -8,6 +8,7 @@ import {
   hesapKullaniciDegistiV1,
   SilmeDurumYanitSema,
   SilmeGeriAlYanitSema,
+  SilmeKoduGonderGirdiSema,
   SilmeKoduGonderYanitSema,
   SilmeTalebiGirdiSema,
   SilmeTalebiYanitSema,
@@ -30,6 +31,7 @@ import { kurumEngelleriniBul, type KurumEngeli } from '../../sistem/kvkk-silme.j
 import { OTP_GECERLILIK_SN } from './better-auth.js';
 import { verilerimiTopla } from './kvkk-veri.js';
 import { olayYaz } from './olaylar.js';
+import { otpHizKontrolu } from './otp-hiz.js';
 
 const muaf = { rizaMuaf: true } as const;
 const SAAT_MS = 3_600_000;
@@ -52,6 +54,7 @@ const talepYaniti = (t: Talep) => ({
 export const kvkkYollari: ServicePlugin = (app) => {
   const { kimlik } = app;
   const { db, auth } = kimlik;
+  const epostaAcik = kimlik.env.EPOSTA_SAGLAYICI === 'smtp';
 
   function aktor(request: { auth: AuthContext | null }, yazma: boolean): AuthContext {
     if (!request.auth)
@@ -68,17 +71,38 @@ export const kvkkYollari: ServicePlugin = (app) => {
 
   async function kullaniciBilgisi(kullaniciId: string) {
     const [k] = await db.orm
-      .select({ telefon: kullanicilar.telefon_e164, durum: kullanicilar.durum })
+      .select({
+        telefon: kullanicilar.telefon_e164,
+        eposta: kullanicilar.eposta,
+        epostaDogrulandi: kullanicilar.eposta_dogrulandi_at,
+        durum: kullanicilar.durum,
+      })
       .from(kullanicilar)
       .where(eq(kullanicilar.id, kullaniciId));
     if (!k || k.durum === 'silindi')
       throw new AppError(401, errorCodes.unauthorized, 'Kullanıcı bulunamadı.');
-    return { telefon: k.telefon };
+    return {
+      telefon: k.telefon,
+      // Yalniz dogrulanmis adres yeniden dogrulama icin kullanilir (platformun atadigi, sahibi onaylamamis adres degil).
+      eposta: k.eposta && k.epostaDogrulandi ? k.eposta.toLowerCase() : null,
+    };
   }
 
   async function dogrula(kullaniciId: string, d: SilmeDogrulama): Promise<void> {
     const bilgi = await kullaniciBilgisi(kullaniciId);
     const yanlis = () => new AppError(401, errorCodes.kodGecersiz, 'Doğrulama başarısız.');
+    if (d.yontem === 'eposta_otp') {
+      if (!bilgi.eposta) throw yanlis();
+      try {
+        // Adres istekten degil, oturumdaki kullanicidan gelir. Kod yalniz sinanir; oturum acilmaz.
+        await auth.api.checkVerificationOTP({
+          body: { email: bilgi.eposta, type: 'email-verification', otp: d.kod },
+        });
+      } catch {
+        throw yanlis();
+      }
+      return;
+    }
     if (!bilgi.telefon) throw yanlis();
     try {
       // `disableSession`: kod dogrulanir, yeni oturum acilmaz.
@@ -210,7 +234,7 @@ export const kvkkYollari: ServicePlugin = (app) => {
         try {
           await db.orm
             .update(kullanicilar)
-            .set({ eposta: adres, eposta_dogrulandi_at: false })
+            .set({ eposta: adres, eposta_dogrulandi_at: false, eposta_atandi_at: null })
             .where(eq(kullanicilar.id, kullaniciId));
         } catch (err) {
           const kod = (err as { code?: string; cause?: { code?: string } }).code;
@@ -253,7 +277,10 @@ export const kvkkYollari: ServicePlugin = (app) => {
         talep: talep ? talepYaniti(talep) : null,
         soguma_gun: SILME_SOGUMA_GUN,
         engeller: await engeller(kullaniciId),
-        dogrulama_yontemleri: bilgi.telefon ? ['otp' as const] : [],
+        dogrulama_yontemleri: [
+          ...(bilgi.telefon ? ['otp' as const] : []),
+          ...(bilgi.eposta && epostaAcik ? ['eposta_otp' as const] : []),
+        ],
       };
     },
   );
@@ -264,13 +291,45 @@ export const kvkkYollari: ServicePlugin = (app) => {
       config: muaf,
       schema: {
         tags: ['hesap'],
-        summary: 'Hesap silme için kendi telefonuna doğrulama kodu (OTP) gönder',
+        summary:
+          'Hesap silme için kendi doğrulanmış telefonuna (`otp`, varsayılan) ya da e-postasına (`eposta_otp`) doğrulama kodu gönder',
+        description:
+          'Kod her zaman oturumdaki kullanıcının kendi adresine gider; istekte adres/numara alınmaz. Telefon: numara başına saatte 5. E-posta: adres başına saatte 5, IP başına saatte 20. 409 `conflict`: seçilen yöntem için doğrulanmış adres yok. 503 `eposta_girisi_kapali`: e-posta sağlayıcısı kapalı.',
+        body: SilmeKoduGonderGirdiSema,
         response: { 200: SilmeKoduGonderYanitSema },
       },
     },
     async (request) => {
       const { kullaniciId } = aktor(request, true);
-      const { telefon } = await kullaniciBilgisi(kullaniciId);
+      const { telefon, eposta } = await kullaniciBilgisi(kullaniciId);
+      if (request.body?.yontem === 'eposta_otp') {
+        if (!epostaAcik)
+          throw new AppError(
+            503,
+            errorCodes.epostaGirisiKapali,
+            'E-posta kodu bu ortamda kapalı. Telefonunuza kod gönderin.',
+          );
+        if (!eposta)
+          throw new AppError(409, errorCodes.conflict, 'Hesapta doğrulanmış e-posta yok.');
+        await otpHizKontrolu(db, { tur: 'eposta', tanimlayici: eposta }, request.ip);
+        try {
+          await auth.api.sendVerificationOTP({
+            body: { email: eposta, type: 'email-verification' },
+          });
+        } catch (err) {
+          // Adres ve kod loga yazilmaz.
+          request.log.error(
+            { hata: err instanceof Error ? err.name : 'bilinmiyor' },
+            'silme doğrulama kodu e-postası gönderilemedi',
+          );
+          throw new AppError(
+            502,
+            errorCodes.epostaGonderilemedi,
+            'Kod e-postayla gönderilemedi. Birazdan tekrar deneyin.',
+          );
+        }
+        return { gonderildi: true as const, gecerlilik_sn: OTP_GECERLILIK_SN };
+      }
       if (!telefon)
         throw new AppError(409, errorCodes.conflict, 'Hesapta doğrulanmış telefon yok.');
       const sinir = new Date(Date.now() - SAAT_MS);
@@ -298,7 +357,7 @@ export const kvkkYollari: ServicePlugin = (app) => {
       config: { ...muaf, rateLimit: { max: 10, timeWindow: '1 minute' } },
       schema: {
         tags: ['hesap'],
-        summary: `Hesap silme talebi (yeniden doğrulama: telefon OTP). ${String(SILME_SOGUMA_GUN)} gün içinde geri alınabilir, sonra kalıcı anonimleştirme.`,
+        summary: `Hesap silme talebi (yeniden doğrulama: telefon ya da e-posta OTP). ${String(SILME_SOGUMA_GUN)} gün içinde geri alınabilir, sonra kalıcı anonimleştirme.`,
         body: SilmeTalebiGirdiSema,
         response: { 201: SilmeTalebiYanitSema },
       },

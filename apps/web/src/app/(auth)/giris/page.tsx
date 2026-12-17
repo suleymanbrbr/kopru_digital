@@ -3,10 +3,14 @@ import type { Metadata } from 'next';
 
 import { GirisIstemci } from './giris-istemci';
 
-import { mockModu } from '@/sunucu/kimlik';
+import { kimlik, mockModu } from '@/sunucu/kimlik';
 
 export const metadata: Metadata = { title: t('giris.baslik') };
 
-export default function GirisSayfasi() {
-  return <GirisIstemci denemeIpucu={mockModu()} />;
+/** Giris yontemleri dagitima gore degisir (e-posta yalniz SMTP varken); sayfa her istekte hesaplanir. */
+export const dynamic = 'force-dynamic';
+
+export default async function GirisSayfasi() {
+  const { eposta } = await kimlik().yontemler();
+  return <GirisIstemci denemeIpucu={mockModu()} epostaAcik={eposta} />;
 }

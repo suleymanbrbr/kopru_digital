@@ -36,6 +36,9 @@ export interface OturumBaglami {
   durum: OturumDurumu;
   kodIste: (telefon: string) => Promise<{ yenidenSn: number }>;
   kodDogrula: (telefon: string, kod: string) => Promise<Oturum>;
+  /** E-posta kodu girisi (ADR 0004, 2026-12-17): telefon OTP'nin yanindaki ikinci yontem. */
+  epostaKodIste: (eposta: string) => Promise<{ yenidenSn: number }>;
+  epostaKodDogrula: (eposta: string, kod: string) => Promise<Oturum>;
   /** Etkin uyelik/kurum degistirir ya da belirteci yeniler. */
   yenile: (secim?: { uyelikId?: string; kurumId?: string }) => Promise<Oturum | null>;
   rizaKabul: (kabul: RizaKabul) => Promise<void>;
@@ -135,6 +138,16 @@ export function OturumSaglayici({ children }: { children: ReactNode }) {
       kodDogrula: async (telefon, kod) => {
         const oturum = await bffIstek('/api/oturum/kod-dogrula', {
           govde: { telefon, kod },
+          sema: oturumSema,
+        });
+        oturumKoy(oturum);
+        return oturum;
+      },
+      epostaKodIste: (eposta) =>
+        bffIstek('/api/oturum/eposta-kod-iste', { govde: { eposta }, sema: yenidenSema }),
+      epostaKodDogrula: async (eposta, kod) => {
+        const oturum = await bffIstek('/api/oturum/eposta-kod-dogrula', {
+          govde: { eposta, kod },
           sema: oturumSema,
         });
         oturumKoy(oturum);

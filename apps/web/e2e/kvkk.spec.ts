@@ -40,3 +40,39 @@ test('tek sahip: engel aciklamasi gosterilir, sil dugmesi yok', async ({ page })
   await expect(page.getByTestId('silme-engel')).toContainText('tek sahibisin');
   await expect(page.getByRole('button', { name: /Hesabımı sil/ })).toHaveCount(0);
 });
+
+test('telefon ve e-postası olan kullanıcı silme kodunun gideceği yolu seçer', async ({ page }) => {
+  await abonelikSenaryosu(page, 'kvkk-eposta');
+  await girisYap(page, 'Atlas');
+  await page.goto('/kurum-atlas/ayarlar/hesabim');
+  await page.getByRole('button', { name: /Hesabımı sil/ }).click();
+  const pencere = page.getByRole('dialog');
+  await expect(pencere.getByLabel('SMS kodu')).toBeVisible();
+  await pencere.getByLabel('E-posta adresime').check();
+  await pencere.getByRole('button', { name: 'Kod gönder' }).click();
+  await expect(pencere.getByRole('status')).toContainText('e-posta adresine gönderildi');
+  await pencere.getByLabel('E-posta kodu').fill('000000');
+  await pencere.getByRole('button', { name: 'Silme talebini başlat' }).click();
+  await expect(pencere.getByRole('alert')).toContainText('Doğrulama başarısız');
+  await pencere.getByLabel('E-posta kodu').fill('123456');
+  await pencere.getByRole('button', { name: 'Silme talebini başlat' }).click();
+  await expect(page.getByTestId('silme-bekleyen')).toBeVisible();
+  // Durumlu mock: sonraki testler temiz baslasin.
+  await page.getByRole('button', { name: 'Talebi geri al' }).click();
+  await expect(page.getByTestId('silme-bekleyen')).toBeHidden();
+});
+
+test('yalnız e-postası olan kullanıcıda seçim sorulmaz, e-posta kodu istenir', async ({ page }) => {
+  await abonelikSenaryosu(page, 'kvkk-yalniz-eposta');
+  await girisYap(page, 'Atlas');
+  await page.goto('/kurum-atlas/ayarlar/hesabim');
+  await page.getByRole('button', { name: /Hesabımı sil/ }).click();
+  const pencere = page.getByRole('dialog');
+  await expect(pencere.getByTestId('silme-yontem')).toHaveCount(0);
+  await expect(pencere.getByLabel('E-posta kodu')).toBeVisible();
+  await pencere.getByLabel('E-posta kodu').fill('123456');
+  await pencere.getByRole('button', { name: 'Silme talebini başlat' }).click();
+  await expect(page.getByTestId('silme-bekleyen')).toBeVisible();
+  await page.getByRole('button', { name: 'Talebi geri al' }).click();
+  await expect(page.getByTestId('silme-bekleyen')).toBeHidden();
+});

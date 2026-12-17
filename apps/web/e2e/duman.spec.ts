@@ -24,6 +24,24 @@ test.describe('giris akisi', () => {
     await expect(page).toHaveURL(/\/giris$/);
   });
 
+  test('e-posta sekmesi: adres, kod, KVKK ve kurum secimi', async ({ page }) => {
+    await page.goto('/giris');
+    await page.getByRole('tab', { name: 'E-posta' }).click();
+    await page.getByLabel('E-posta adresin').fill('bozuk');
+    await page.getByRole('button', { name: 'Kod gönder' }).click();
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'Geçerli bir e-posta adresi' }),
+    ).toBeVisible();
+
+    await page.getByLabel('E-posta adresin').fill('hoca@ornek.com');
+    await page.getByRole('button', { name: 'Kod gönder' }).click();
+    await expect(
+      page.getByText('hoca@ornek.com adresine 6 haneli bir kod gönderdik'),
+    ).toBeVisible();
+    await page.getByLabel('E-postana gelen 6 haneli kodu gir').fill('123456');
+    await expect(page).toHaveURL(/\/kvkk$/);
+  });
+
   test('telefon, kod, KVKK, kurum secimi ve bugun ekrani', async ({ page }) => {
     await girisYap(page, 'Ege Işık Dershanesi', { kvkkOnay: false });
 

@@ -21,7 +21,10 @@ import { AppError, type ServicePlugin } from '@kopru/service-kit';
 import { uuidv7 } from 'uuidv7';
 import { z } from 'zod';
 
-import { platformKurumOlusturSistem } from '../../../sistem/platform-kurum-olustur.js';
+import {
+  platformKurumOlusturSistem,
+  type PlatformKisiGirdisi,
+} from '../../../sistem/platform-kurum-olustur.js';
 import {
   platformBetaAyarla,
   platformKurumAra,
@@ -109,19 +112,23 @@ export const platformKurumYollari: ServicePlugin = (app) => {
       config: { platformEylem: 'platform.kurum_olustur', platformRolu: 'yonetici' },
       schema: {
         tags: tag,
-        summary: 'Kurum oluştur (kapalı kayıt, ADR 0012): sahip telefonu sahip olur',
+        summary: 'Kurum oluştur (kapalı kayıt, ADR 0012): atanan telefon ya da e-posta sahip olur',
         description:
-          'Telefon E.164’e normalleştirilir; kullanıcı yoksa oluşturulur (giriş yine OTP ile). Kurum, deneme aboneliği, kademeler ve sahip üyelikleri (bireyselde sahip + öğretmen) tek işlemde açılır. Telefon denetime yazılmaz.',
+          'Telefon ya da e-posta (yalnız biri). Telefon E.164’e normalleştirilir; kullanıcı yoksa oluşturulur (giriş yine kodla: telefon OTP ya da e-posta kodu; e-posta adresi doğrulanmamış açılır, ilk kodla doğrulanır). Kurum, deneme aboneliği, kademeler ve sahip üyelikleri (bireyselde sahip + öğretmen) tek işlemde açılır. Telefon/e-posta denetime yazılmaz.',
         body: PlatformKurumOlusturGirdiSema,
         response: { 201: PlatformKurumOlusturYanitSema },
       },
     },
     async (request, reply) => {
       const girdi = request.body;
-      const telefon = telefonuNormallestir(girdi.telefon);
-      if (!telefon) {
+      const telefon = girdi.telefon !== undefined ? telefonuNormallestir(girdi.telefon) : null;
+      if (girdi.telefon !== undefined && !telefon) {
         throw new AppError(400, errorCodes.gecersizTelefon, 'Geçerli bir telefon numarası girin.');
       }
+      const eposta = girdi.eposta?.trim().toLowerCase();
+      const kisi: PlatformKisiGirdisi = telefon
+        ? { telefonE164: telefon, gorunenAd: girdi.sahip_gorunen_ad ?? null }
+        : { eposta: eposta ?? '', gorunenAd: girdi.sahip_gorunen_ad ?? null };
       const kurumId = uuidv7();
       denetimAlanlari(request, {
         kurumId,
@@ -132,25 +139,20 @@ export const platformKurumYollari: ServicePlugin = (app) => {
       const aktor = request.platform?.kullaniciId;
       if (!aktor) throw new Error('platform kapısı çalışmadan platform işlemi çağrıldı');
       const sonuc = await platformIslem(request, (baglam) =>
-        platformKurumOlusturSistem(
-          sistemDbAl(kimlik),
-          baglam,
-          { telefonE164: telefon, gorunenAd: girdi.sahip_gorunen_ad ?? null },
-          async (tx, sahip) => {
-            const { kurum } = await kurumuKur(tx, {
-              kurumId,
-              ad: girdi.ad,
-              tur: girdi.tur,
-              saatDilimi: girdi.saat_dilimi,
-              sahipKullaniciId: sahip.kullaniciId,
-              sahipRolu: girdi.rol,
-              gorunenAd: girdi.sahip_gorunen_ad ?? sahip.gorunenAd,
-              actor: { tur: 'kullanici', id: aktor },
-              correlationId: request.correlationId,
-            });
-            return { kurum, yeniKullanici: sahip.yeniKullanici, sahipId: sahip.kullaniciId };
-          },
-        ),
+        platformKurumOlusturSistem(sistemDbAl(kimlik), baglam, kisi, async (tx, sahip) => {
+          const { kurum } = await kurumuKur(tx, {
+            kurumId,
+            ad: girdi.ad,
+            tur: girdi.tur,
+            saatDilimi: girdi.saat_dilimi,
+            sahipKullaniciId: sahip.kullaniciId,
+            sahipRolu: girdi.rol,
+            gorunenAd: girdi.sahip_gorunen_ad ?? sahip.gorunenAd,
+            actor: { tur: 'kullanici', id: aktor },
+            correlationId: request.correlationId,
+          });
+          return { kurum, yeniKullanici: sahip.yeniKullanici, sahipId: sahip.kullaniciId };
+        }),
       );
       return reply.status(201).send({
         kurum: {
@@ -163,7 +165,7 @@ export const platformKurumYollari: ServicePlugin = (app) => {
             {
               kullanici_id: sonuc.sahipId,
               telefon_maskeli: telefonuMaskele(telefon),
-              eposta_maskeli: null,
+              eposta_maskeli: epostayiMaskele(eposta ?? null),
             },
           ],
         },
@@ -292,6 +294,7 @@ export const platformKurumYollari: ServicePlugin = (app) => {
           durum: u.durum as 'aktif',
           gorunen_ad: u.gorunen_ad,
           telefon_maskeli: telefonuMaskele(u.telefon_e164),
+          eposta_maskeli: epostayiMaskele(u.eposta),
           created_at: u.created_at,
         })),
         sonraki_imlec: sonuc.sonraki,

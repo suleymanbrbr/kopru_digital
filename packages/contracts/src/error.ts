@@ -43,6 +43,12 @@ export const errorCodes = {
   gecersizTelefon: 'gecersiz_telefon',
   /** 403: `GIRIS_IZIN_LISTESI=zorunlu` iken numara izin listesinde degil (OTP istegi/dogrulamasi). */
   girisIzinliDegil: 'giris_izinli_degil',
+  /** 503: `EPOSTA_SAGLAYICI=smtp` degil; e-posta kodu girisi kapali (`GET /auth/yontemler` -> `eposta: false`). */
+  epostaGirisiKapali: 'eposta_girisi_kapali',
+  /** 502: kod e-postasi saglayiciya iletilemedi. */
+  epostaGonderilemedi: 'eposta_gonderilemedi',
+  /** 400: gecerli bir e-posta adresi degil. */
+  gecersizEposta: 'gecersiz_eposta',
   /** 403: `KURUM_ACMA=platform` iken kullanici kendi kurumunu acamaz (kurumu platform yoneticisi acar). */
   kurumAcmaKapali: 'kurum_acma_kapali',
   /** 409: kurumun son etkin sahibi/yoneticisi cikarilamaz ya da rolu dusurulemez (platform uye yonetimi). */

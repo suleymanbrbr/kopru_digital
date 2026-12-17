@@ -8,6 +8,7 @@ import { buildService } from '../app.js';
 import { loadServiceEnv } from '../config.js';
 import { migrate } from '../db/migrate.js';
 import {
+  YakalayanEpostaGonderici,
   YakalayanSmsGonderici,
   base32Coz,
   sayacHesapla,
@@ -35,12 +36,16 @@ export interface TestServisi {
   sms: YakalayanSmsGonderici;
 }
 
+/** `testServisi` ayrica gonderilen e-postalari yakalar (e-posta kodu girisi testleri). */
+export type EpostaYakalayanTestServisi = TestServisi & { eposta: YakalayanEpostaGonderici };
+
 export function testServisi(
   ekEnv: Record<string, string> = {},
   urls: TestDbUrls | null = testDb(),
-): TestServisi {
+): EpostaYakalayanTestServisi {
   if (!urls) throw new Error('testDb yok');
   const sms = new YakalayanSmsGonderici();
+  const eposta = new YakalayanEpostaGonderici();
   const env = loadServiceEnv({
     NODE_ENV: 'test',
     LOG_LEVEL: 'silent',
@@ -48,7 +53,7 @@ export function testServisi(
     DATABASE_SISTEM_URL: urls.sistemUrl,
     ...ekEnv,
   });
-  return { service: buildService(env, { sms }), sms };
+  return { service: buildService(env, { sms, eposta }), sms, eposta };
 }
 
 let ipSayaci = randomInt(1, 200);

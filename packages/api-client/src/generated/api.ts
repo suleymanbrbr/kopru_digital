@@ -83,6 +83,115 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/eposta-otp/dogrula": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * E-posta kodunu doğrula; oturum aç (hesap yoksa oluşturur, adres doğrulanmış yazılır)
+         * @description En çok 5 yanlış deneme (sonra 429 `rate_limited`). Hesap eşleme kuralları için ADR 0004 (2026-12-17).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description E-posta adresi; sunucu küçük harfe çevirir. */
+                        eposta: string;
+                        kod: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            kullanici: {
+                                dil: string;
+                                eposta: string | null;
+                                gorunen_ad: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                telefon_e164: string | null;
+                            };
+                            /** @description Opak oturum belirteci. `POST /auth/token` için Bearer olarak gönderilir. */
+                            oturum_belirteci: string;
+                            yeni_kullanici: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/eposta-otp/gonder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * E-postaya giriş/kayıt kodu (6 haneli OTP) gönder
+         * @description Kayıtlı/kayıtsız her adres için aynı yanıt (numaralandırma yok). `GIRIS_IZIN_LISTESI=zorunlu` iken izin yoksa 403 `giris_izinli_degil`. `EPOSTA_SAGLAYICI=smtp` değilse 503 `eposta_girisi_kapali`. Adres başına saatte 5, IP başına saatte 20 istek.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description E-posta adresi; sunucu küçük harfe çevirir. */
+                        eposta: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            gecerlilik_sn: number;
+                            /** @enum {boolean} */
+                            gonderildi: true;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/eposta/dogrula": {
         parameters: {
             query?: never;
@@ -409,6 +518,47 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/yontemler": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bu dağıtımda çalışan giriş yöntemleri (telefon her zaman, e-posta yalnız SMTP ile) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description `EPOSTA_SAGLAYICI=smtp` iken true; aksi halde e-posta kodu uçları 503 döner. */
+                            eposta: boolean;
+                            /** @enum {boolean} */
+                            telefon: true;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -869,8 +1019,8 @@ export interface paths {
         };
         put?: never;
         /**
-         * Kurum oluştur (kapalı kayıt, ADR 0012): sahip telefonu sahip olur
-         * @description Telefon E.164’e normalleştirilir; kullanıcı yoksa oluşturulur (giriş yine OTP ile). Kurum, deneme aboneliği, kademeler ve sahip üyelikleri (bireyselde sahip + öğretmen) tek işlemde açılır. Telefon denetime yazılmaz.
+         * Kurum oluştur (kapalı kayıt, ADR 0012): atanan telefon ya da e-posta sahip olur
+         * @description Telefon ya da e-posta (yalnız biri). Telefon E.164’e normalleştirilir; kullanıcı yoksa oluşturulur (giriş yine kodla: telefon OTP ya da e-posta kodu; e-posta adresi doğrulanmamış açılır, ilk kodla doğrulanır). Kurum, deneme aboneliği, kademeler ve sahip üyelikleri (bireyselde sahip + öğretmen) tek işlemde açılır. Telefon/e-posta denetime yazılmaz.
          */
         post: {
             parameters: {
@@ -884,6 +1034,11 @@ export interface paths {
                     "application/json": {
                         ad: string;
                         /**
+                         * Format: email
+                         * @description Atanacak kişinin e-postası. Hesap bu adresle, doğrulanmamış açılır; ilk e-posta kodu girişinde doğrulanır.
+                         */
+                        eposta?: string;
+                        /**
                          * @description `sahip` (varsayılan): abonelik dahil her şey. `yonetici`: kurum sahipsiz açılır (abonelik işlerini platform yürütür); bireysel kurumda verilemez.
                          * @default sahip
                          * @enum {string}
@@ -893,8 +1048,8 @@ export interface paths {
                         saat_dilimi?: string;
                         /** @description Atanan kişinin üyelikte görünen adı (yeni kullanıcıda profil adı da olur). */
                         sahip_gorunen_ad?: string;
-                        /** @description Atanacak kişinin telefonu (+90...). */
-                        telefon: string;
+                        /** @description Atanacak kişinin telefonu (+90...). `telefon` ya da `eposta` (yalnız biri) zorunlu. */
+                        telefon?: string;
                         /** @enum {string} */
                         tur: "bireysel" | "ekip" | "kurum";
                     };
@@ -2184,6 +2339,7 @@ export interface paths {
                                 created_at: string;
                                 /** @enum {string} */
                                 durum: "davetli" | "aktif" | "askida" | "ayrildi";
+                                eposta_maskeli: string | null;
                                 gorunen_ad: string | null;
                                 /**
                                  * Format: uuid
@@ -2203,8 +2359,8 @@ export interface paths {
         };
         put?: never;
         /**
-         * Kuruma telefonla üye ekle (sahip, yönetici, öğretmen, öğrenci)
-         * @description Telefon E.164’e normalleştirilir; kullanıcı yoksa oluşturulur. Aynı rolde askıda/ayrılmış üyelik varsa yeniden etkinleştirilir; etkin ise `409 zaten_uye`. Plan limiti platformdan eklemede uygulanmaz. Telefon denetime yazılmaz.
+         * Kuruma telefon ya da e-postayla üye ekle (sahip, yönetici, öğretmen, öğrenci)
+         * @description Telefon ya da e-posta (yalnız biri). Telefon E.164’e normalleştirilir; kullanıcı yoksa oluşturulur (e-posta adresi doğrulanmamış açılır; ilk e-posta kodu girişinde doğrulanır). Aynı rolde askıda/ayrılmış üyelik varsa yeniden etkinleştirilir; etkin ise `409 zaten_uye`. Plan limiti platformdan eklemede uygulanmaz. Telefon/e-posta denetime yazılmaz.
          */
         post: {
             parameters: {
@@ -2218,11 +2374,17 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
+                        /**
+                         * Format: email
+                         * @description E-posta ile ekleme: yeni kişinin hesabı bu adresle, doğrulanmamış açılır; ilk e-posta kodu girişinde doğrulanır.
+                         */
+                        eposta?: string;
                         gorunen_ad?: string;
                         neden: string;
                         /** @enum {string} */
                         rol: "sahip" | "yonetici" | "ogretmen" | "ogrenci";
-                        telefon: string;
+                        /** @description `telefon` ya da `eposta` (yalnız biri) zorunlu. */
+                        telefon?: string;
                     };
                 };
             };
@@ -2239,6 +2401,7 @@ export interface paths {
                                 created_at: string;
                                 /** @enum {string} */
                                 durum: "davetli" | "aktif" | "askida" | "ayrildi";
+                                eposta_maskeli: string | null;
                                 gorunen_ad: string | null;
                                 /**
                                  * Format: uuid
@@ -2311,6 +2474,7 @@ export interface paths {
                             created_at: string;
                             /** @enum {string} */
                             durum: "davetli" | "aktif" | "askida" | "ayrildi";
+                            eposta_maskeli: string | null;
                             gorunen_ad: string | null;
                             /**
                              * Format: uuid
@@ -2377,6 +2541,7 @@ export interface paths {
                             created_at: string;
                             /** @enum {string} */
                             durum: "davetli" | "aktif" | "askida" | "ayrildi";
+                            eposta_maskeli: string | null;
                             gorunen_ad: string | null;
                             /**
                              * Format: uuid
@@ -9436,7 +9601,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            dogrulama_yontemleri: "otp"[];
+                            dogrulama_yontemleri: ("otp" | "eposta_otp")[];
                             engeller: {
                                 diger_uye_sayisi: number;
                                 kurum_ad: string;
@@ -9464,7 +9629,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Hesap silme talebi (yeniden doğrulama: telefon OTP). 30 gün içinde geri alınabilir, sonra kalıcı anonimleştirme. */
+        /** Hesap silme talebi (yeniden doğrulama: telefon ya da e-posta OTP). 30 gün içinde geri alınabilir, sonra kalıcı anonimleştirme. */
         post: {
             parameters: {
                 query?: never;
@@ -9478,7 +9643,7 @@ export interface paths {
                         dogrulama: {
                             kod: string;
                             /** @enum {string} */
-                            yontem: "otp";
+                            yontem: "otp" | "eposta_otp";
                         };
                         /**
                          * @default web
@@ -9565,7 +9730,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Hesap silme için kendi telefonuna doğrulama kodu (OTP) gönder */
+        /**
+         * Hesap silme için kendi doğrulanmış telefonuna (`otp`, varsayılan) ya da e-postasına (`eposta_otp`) doğrulama kodu gönder
+         * @description Kod her zaman oturumdaki kullanıcının kendi adresine gider; istekte adres/numara alınmaz. Telefon: numara başına saatte 5. E-posta: adres başına saatte 5, IP başına saatte 20. 409 `conflict`: seçilen yöntem için doğrulanmış adres yok. 503 `eposta_girisi_kapali`: e-posta sağlayıcısı kapalı.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -9573,7 +9741,17 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @default otp
+                         * @enum {string}
+                         */
+                        yontem?: "otp" | "eposta_otp";
+                    } | null;
+                };
+            };
             responses: {
                 /** @description Default Response */
                 200: {
@@ -9764,7 +9942,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Davetin hangi kuruma ve hangi rolle yapildigini goster (kabul etmez). Gecersiz/kullanilmis/suresi dolmus: 410 davet_gecersiz. `hedef_ad` yalniz davetin telefonuyla giris yapmis kullaniciya doner. */
+        /** Davetin hangi kuruma ve hangi rolle yapildigini goster (kabul etmez). Gecersiz/kullanilmis/suresi dolmus: 410 davet_gecersiz. `hedef_ad` yalniz davetin telefonuyla ya da e-postasiyla (dogrulanmis) giris yapmis kullaniciya doner. */
         post: {
             parameters: {
                 query?: never;
@@ -10220,7 +10398,7 @@ export interface paths {
                     "application/json": {
                         /**
                          * Format: email
-                         * @description `eposta` kanalında zorunlu.
+                         * @description Davet hedefi (telefon ya da e-posta; en az biri zorunlu, `eposta` kanalında e-posta). Doğrulanmış e-postası bu adres olan kullanıcı kabul edebilir.
                          */
                         eposta?: string;
                         /** @default 7 */
@@ -10239,7 +10417,7 @@ export interface paths {
                         /** @enum {string} */
                         kanal: "baglanti" | "sms" | "eposta";
                         /**
-                         * @description Davet telefona bağlı olduğundan her zaman 1 olmalıdır.
+                         * @description Davet bir telefona ya da e-postaya bağlı olduğundan her zaman 1 olmalıdır.
                          * @default 1
                          */
                         max_kullanim?: number;
@@ -10247,7 +10425,7 @@ export interface paths {
                         rol: "yonetici" | "ogretmen" | "ogrenci";
                         /** Format: uuid */
                         sube_id?: string;
-                        /** @description Zorunlu (her kanalda): davet bu numaraya bağlıdır; yalnız bu numarayla giriş yapan kullanıcı kabul edebilir. */
+                        /** @description Davet hedefi (telefon ya da e-posta; en az biri zorunlu, `sms` kanalında telefon). Yalnız bu numarayla giriş yapan kullanıcı kabul edebilir. */
                         telefon?: string;
                     };
                 };
@@ -10474,7 +10652,7 @@ export interface paths {
                     "application/json": {
                         /** @description En çok 100 satır; her satır tekil davetle aynı kurallara tabidir. */
                         davetler: {
-                            /** @description `eposta` kanalında zorunlu. */
+                            /** @description Telefon ya da e-posta (en az biri) zorunlu. */
                             eposta?: string;
                             /** @default 7 */
                             gecerlilik_gun?: number;
@@ -10492,7 +10670,7 @@ export interface paths {
                             /** @enum {string} */
                             kanal: "baglanti" | "sms" | "eposta";
                             /**
-                             * @description Davet telefona bağlı olduğundan her zaman 1 olmalıdır.
+                             * @description Davet bir telefona ya da e-postaya bağlı olduğundan her zaman 1 olmalıdır.
                              * @default 1
                              */
                             max_kullanim?: number;
@@ -10500,7 +10678,7 @@ export interface paths {
                             rol: "yonetici" | "ogretmen" | "ogrenci";
                             /** Format: uuid */
                             sube_id?: string;
-                            /** @description Zorunlu (her kanalda). */
+                            /** @description Telefon ya da e-posta (en az biri) zorunlu. */
                             telefon?: string;
                         }[];
                     };

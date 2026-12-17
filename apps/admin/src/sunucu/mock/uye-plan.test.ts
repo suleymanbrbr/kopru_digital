@@ -49,7 +49,7 @@ describe('mock kurum üyeleri', () => {
     expect(s2.uyelikler[0]?.uyelik_id).not.toBe(s1.uyelikler[0]?.uyelik_id);
     const ogretmenler = cagri(e, 'GET', url, undefined, 'rol=ogretmen').govde as UyeYanit;
     expect(ogretmenler.uyelikler.every((u) => u.rol === 'ogretmen')).toBe(true);
-    expect(JSON.stringify(ogretmenler)).not.toContain('eposta');
+    expect(JSON.stringify(ogretmenler)).not.toMatch(/"eposta":/);
 
     const hedef = ogretmenler.uyelikler[0];
     const t = cagri(e, 'POST', 'taklit', {

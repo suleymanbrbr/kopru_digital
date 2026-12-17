@@ -13,15 +13,15 @@ import {
   type TokenYanit,
 } from '@kopru/contracts';
 import { AppError, type ServicePlugin } from '@kopru/service-kit';
-import { and, eq, gt, sql, type SQL } from 'drizzle-orm';
-import { uuidv7 } from 'uuidv7';
+import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 
-import { kullanicilar, oturumlar, otpIstekleri } from '../../db/schema.js';
+import { kullanicilar, oturumlar } from '../../db/schema.js';
 import { oturumSonlandirSistem } from '../../sistem/oturum-sonlandir.js';
 import { baYaniti, webBasliklari } from './ba-yardimci.js';
 import { OTP_GECERLILIK_SN } from './better-auth.js';
 import { ERISIM_BELIRTECI_OMRU_SN, erisimBelirteciUret } from './erisim-belirteci.js';
+import { otpHizKontrolu } from './otp-hiz.js';
 import {
   belirteciDonustur,
   bearerBelirteci,
@@ -30,10 +30,6 @@ import {
 } from './oturum-belirteci.js';
 import { telefonuNormallestir } from './telefon.js';
 import { uyelikSec, uyelikleriGetir } from './uyelik-deposu.js';
-
-const TELEFON_SAATLIK = 5;
-const IP_SAATLIK = 20;
-const SAAT_MS = 3_600_000;
 
 const genel = { public: true } as const;
 
@@ -67,49 +63,6 @@ export const kimlikYollari: ServicePlugin = (app) => {
     },
   );
 
-  /** OTP istek sayaci: telefon basina saatte 5, IP basina saatte 20 (ADR 0004). */
-  async function otpHizKontrolu(telefon: string, ip: string): Promise<void> {
-    const sinir = new Date(Date.now() - SAAT_MS);
-    await db.orm.transaction(async (tx) => {
-      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${telefon}))`);
-      const sayi = async (kosul: SQL | undefined): Promise<number> => {
-        const [satir] = await tx
-          .select({ n: sql<string>`count(*)` })
-          .from(otpIstekleri)
-          .where(and(kosul, gt(otpIstekleri.created_at, sinir)));
-        return Number(satir?.n ?? 0);
-      };
-      /** Penceredeki en eski istek dusunce bir hak acilir; istemci bu sureyi gosterebilir. */
-      const beklemeSn = async (kosul: SQL | undefined): Promise<number> => {
-        const [satir] = await tx
-          .select({ en_eski: sql<Date | null>`min(${otpIstekleri.created_at})` })
-          .from(otpIstekleri)
-          .where(and(kosul, gt(otpIstekleri.created_at, sinir)));
-        const enEski = satir?.en_eski ? new Date(satir.en_eski).getTime() : Date.now();
-        return Math.max(1, Math.ceil((enEski + SAAT_MS - Date.now()) / 1000));
-      };
-      const telefonKosulu = eq(otpIstekleri.tanimlayici, telefon);
-      if ((await sayi(telefonKosulu)) >= TELEFON_SAATLIK) {
-        throw new AppError(
-          429,
-          errorCodes.rateLimited,
-          'Bu numara için çok fazla kod istendi. Bir saat sonra tekrar deneyin.',
-          { retry_after_sn: await beklemeSn(telefonKosulu) },
-        );
-      }
-      const ipKosulu = sql`${otpIstekleri.ip} = ${ip}::inet`;
-      if ((await sayi(ipKosulu)) >= IP_SAATLIK) {
-        throw new AppError(
-          429,
-          errorCodes.rateLimited,
-          'Çok fazla kod istediniz. Bir saat sonra tekrar deneyin.',
-          { retry_after_sn: await beklemeSn(ipKosulu) },
-        );
-      }
-      await tx.insert(otpIstekleri).values({ id: uuidv7(), tanimlayici: telefon, ip });
-    });
-  }
-
   const telefonuCoz = (girdi: string) => {
     const telefon = telefonuNormallestir(girdi);
     if (!telefon)
@@ -131,7 +84,7 @@ export const kimlikYollari: ServicePlugin = (app) => {
     async (request) => {
       const telefon = telefonuCoz(request.body.telefon);
       await kimlik.girisIzni.kontrolEt(telefon);
-      await otpHizKontrolu(telefon, request.ip);
+      await otpHizKontrolu(db, { tur: 'telefon', tanimlayici: telefon }, request.ip);
       await auth.api.sendPhoneNumberOTP({ body: { phoneNumber: telefon } });
       return { gonderildi: true as const, gecerlilik_sn: OTP_GECERLILIK_SN };
     },

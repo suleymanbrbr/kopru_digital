@@ -73,6 +73,159 @@
         ]
       }
     },
+    "/auth/eposta-otp/dogrula": {
+      "post": {
+        "description": "En çok 5 yanlış deneme (sonra 429 `rate_limited`). Hesap eşleme kuralları için ADR 0004 (2026-12-17).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "eposta": {
+                    "description": "E-posta adresi; sunucu küçük harfe çevirir.",
+                    "maxLength": 254,
+                    "type": "string"
+                  },
+                  "kod": {
+                    "pattern": "^[0-9]{6}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "eposta",
+                  "kod"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "kullanici": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "dil": {
+                          "type": "string"
+                        },
+                        "eposta": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "gorunen_ad": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        "telefon_e164": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "gorunen_ad",
+                        "telefon_e164",
+                        "eposta",
+                        "dil"
+                      ],
+                      "type": "object"
+                    },
+                    "oturum_belirteci": {
+                      "description": "Opak oturum belirteci. `POST /auth/token` için Bearer olarak gönderilir.",
+                      "type": "string"
+                    },
+                    "yeni_kullanici": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "oturum_belirteci",
+                    "kullanici",
+                    "yeni_kullanici"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "E-posta kodunu doğrula; oturum aç (hesap yoksa oluşturur, adres doğrulanmış yazılır)",
+        "tags": [
+          "kimlik"
+        ]
+      }
+    },
+    "/auth/eposta-otp/gonder": {
+      "post": {
+        "description": "Kayıtlı/kayıtsız her adres için aynı yanıt (numaralandırma yok). `GIRIS_IZIN_LISTESI=zorunlu` iken izin yoksa 403 `giris_izinli_degil`. `EPOSTA_SAGLAYICI=smtp` değilse 503 `eposta_girisi_kapali`. Adres başına saatte 5, IP başına saatte 20 istek.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "eposta": {
+                    "description": "E-posta adresi; sunucu küçük harfe çevirir.",
+                    "maxLength": 254,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "eposta"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "gecerlilik_sn": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
+                    "gonderildi": {
+                      "enum": [
+                        true
+                      ],
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "gonderildi",
+                    "gecerlilik_sn"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "E-postaya giriş/kayıt kodu (6 haneli OTP) gönder",
+        "tags": [
+          "kimlik"
+        ]
+      }
+    },
     "/auth/eposta/dogrula": {
       "get": {
         "parameters": [
@@ -599,6 +752,43 @@
           }
         },
         "summary": "Erisim JWT uret / kurum-uyelik degistir",
+        "tags": [
+          "kimlik"
+        ]
+      }
+    },
+    "/auth/yontemler": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "eposta": {
+                      "description": "`EPOSTA_SAGLAYICI=smtp` iken true; aksi halde e-posta kodu uçları 503 döner.",
+                      "type": "boolean"
+                    },
+                    "telefon": {
+                      "enum": [
+                        true
+                      ],
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "telefon",
+                    "eposta"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Bu dağıtımda çalışan giriş yöntemleri (telefon her zaman, e-posta yalnız SMTP ile)",
         "tags": [
           "kimlik"
         ]
@@ -1360,7 +1550,7 @@
         ]
       },
       "post": {
-        "description": "Telefon E.164’e normalleştirilir; kullanıcı yoksa oluşturulur (giriş yine OTP ile). Kurum, deneme aboneliği, kademeler ve sahip üyelikleri (bireyselde sahip + öğretmen) tek işlemde açılır. Telefon denetime yazılmaz.",
+        "description": "Telefon ya da e-posta (yalnız biri). Telefon E.164’e normalleştirilir; kullanıcı yoksa oluşturulur (giriş yine kodla: telefon OTP ya da e-posta kodu; e-posta adresi doğrulanmamış açılır, ilk kodla doğrulanır). Kurum, deneme aboneliği, kademeler ve sahip üyelikleri (bireyselde sahip + öğretmen) tek işlemde açılır. Telefon/e-posta denetime yazılmaz.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1369,6 +1559,12 @@
                   "ad": {
                     "maxLength": 200,
                     "minLength": 1,
+                    "type": "string"
+                  },
+                  "eposta": {
+                    "description": "Atanacak kişinin e-postası. Hesap bu adresle, doğrulanmamış açılır; ilk e-posta kodu girişinde doğrulanır.",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
                     "type": "string"
                   },
                   "rol": {
@@ -1393,7 +1589,7 @@
                     "type": "string"
                   },
                   "telefon": {
-                    "description": "Atanacak kişinin telefonu (+90...).",
+                    "description": "Atanacak kişinin telefonu (+90...). `telefon` ya da `eposta` (yalnız biri) zorunlu.",
                     "maxLength": 20,
                     "minLength": 7,
                     "type": "string"
@@ -1409,8 +1605,7 @@
                 },
                 "required": [
                   "ad",
-                  "tur",
-                  "telefon"
+                  "tur"
                 ],
                 "type": "object"
               }
@@ -1511,7 +1706,7 @@
             "description": "Default Response"
           }
         },
-        "summary": "Kurum oluştur (kapalı kayıt, ADR 0012): sahip telefonu sahip olur",
+        "summary": "Kurum oluştur (kapalı kayıt, ADR 0012): atanan telefon ya da e-posta sahip olur",
         "tags": [
           "platform"
         ]
@@ -5027,6 +5222,10 @@
                             ],
                             "type": "string"
                           },
+                          "eposta_maskeli": {
+                            "nullable": true,
+                            "type": "string"
+                          },
                           "gorunen_ad": {
                             "nullable": true,
                             "type": "string"
@@ -5064,6 +5263,7 @@
                           "durum",
                           "gorunen_ad",
                           "telefon_maskeli",
+                          "eposta_maskeli",
                           "created_at"
                         ],
                         "type": "object"
@@ -5088,7 +5288,7 @@
         ]
       },
       "post": {
-        "description": "Telefon E.164’e normalleştirilir; kullanıcı yoksa oluşturulur. Aynı rolde askıda/ayrılmış üyelik varsa yeniden etkinleştirilir; etkin ise `409 zaten_uye`. Plan limiti platformdan eklemede uygulanmaz. Telefon denetime yazılmaz.",
+        "description": "Telefon ya da e-posta (yalnız biri). Telefon E.164’e normalleştirilir; kullanıcı yoksa oluşturulur (e-posta adresi doğrulanmamış açılır; ilk e-posta kodu girişinde doğrulanır). Aynı rolde askıda/ayrılmış üyelik varsa yeniden etkinleştirilir; etkin ise `409 zaten_uye`. Plan limiti platformdan eklemede uygulanmaz. Telefon/e-posta denetime yazılmaz.",
         "parameters": [
           {
             "in": "path",
@@ -5106,6 +5306,12 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "eposta": {
+                    "description": "E-posta ile ekleme: yeni kişinin hesabı bu adresle, doğrulanmamış açılır; ilk e-posta kodu girişinde doğrulanır.",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                    "type": "string"
+                  },
                   "gorunen_ad": {
                     "maxLength": 200,
                     "minLength": 1,
@@ -5126,13 +5332,13 @@
                     "type": "string"
                   },
                   "telefon": {
+                    "description": "`telefon` ya da `eposta` (yalnız biri) zorunlu.",
                     "maxLength": 20,
                     "minLength": 7,
                     "type": "string"
                   }
                 },
                 "required": [
-                  "telefon",
                   "rol",
                   "neden"
                 ],
@@ -5164,6 +5370,10 @@
                             "askida",
                             "ayrildi"
                           ],
+                          "type": "string"
+                        },
+                        "eposta_maskeli": {
+                          "nullable": true,
                           "type": "string"
                         },
                         "gorunen_ad": {
@@ -5203,6 +5413,7 @@
                         "durum",
                         "gorunen_ad",
                         "telefon_maskeli",
+                        "eposta_maskeli",
                         "created_at"
                       ],
                       "type": "object"
@@ -5227,7 +5438,7 @@
             "description": "Default Response"
           }
         },
-        "summary": "Kuruma telefonla üye ekle (sahip, yönetici, öğretmen, öğrenci)",
+        "summary": "Kuruma telefon ya da e-postayla üye ekle (sahip, yönetici, öğretmen, öğrenci)",
         "tags": [
           "platform"
         ]
@@ -5309,6 +5520,10 @@
                       ],
                       "type": "string"
                     },
+                    "eposta_maskeli": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "gorunen_ad": {
                       "nullable": true,
                       "type": "string"
@@ -5346,6 +5561,7 @@
                     "durum",
                     "gorunen_ad",
                     "telefon_maskeli",
+                    "eposta_maskeli",
                     "created_at"
                   ],
                   "type": "object"
@@ -5436,6 +5652,10 @@
                       ],
                       "type": "string"
                     },
+                    "eposta_maskeli": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "gorunen_ad": {
                       "nullable": true,
                       "type": "string"
@@ -5473,6 +5693,7 @@
                     "durum",
                     "gorunen_ad",
                     "telefon_maskeli",
+                    "eposta_maskeli",
                     "created_at"
                   ],
                   "type": "object"
@@ -23008,7 +23229,8 @@
                     "dogrulama_yontemleri": {
                       "items": {
                         "enum": [
-                          "otp"
+                          "otp",
+                          "eposta_otp"
                         ],
                         "type": "string"
                       },
@@ -23130,7 +23352,8 @@
                       },
                       "yontem": {
                         "enum": [
-                          "otp"
+                          "otp",
+                          "eposta_otp"
                         ],
                         "type": "string"
                       }
@@ -23228,7 +23451,7 @@
             "description": "Default Response"
           }
         },
-        "summary": "Hesap silme talebi (yeniden doğrulama: telefon OTP). 30 gün içinde geri alınabilir, sonra kalıcı anonimleştirme.",
+        "summary": "Hesap silme talebi (yeniden doğrulama: telefon ya da e-posta OTP). 30 gün içinde geri alınabilir, sonra kalıcı anonimleştirme.",
         "tags": [
           "hesap"
         ]
@@ -23236,6 +23459,28 @@
     },
     "/v1/hesap/ben/silme-talebi/kod-gonder": {
       "post": {
+        "description": "Kod her zaman oturumdaki kullanıcının kendi adresine gider; istekte adres/numara alınmaz. Telefon: numara başına saatte 5. E-posta: adres başına saatte 5, IP başına saatte 20. 409 `conflict`: seçilen yöntem için doğrulanmış adres yok. 503 `eposta_girisi_kapali`: e-posta sağlayıcısı kapalı.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "nullable": true,
+                "properties": {
+                  "yontem": {
+                    "default": "otp",
+                    "enum": [
+                      "otp",
+                      "eposta_otp"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -23266,7 +23511,7 @@
             "description": "Default Response"
           }
         },
-        "summary": "Hesap silme için kendi telefonuna doğrulama kodu (OTP) gönder",
+        "summary": "Hesap silme için kendi doğrulanmış telefonuna (`otp`, varsayılan) ya da e-postasına (`eposta_otp`) doğrulama kodu gönder",
         "tags": [
           "hesap"
         ]
@@ -23570,7 +23815,7 @@
             "description": "Default Response"
           }
         },
-        "summary": "Davetin hangi kuruma ve hangi rolle yapildigini goster (kabul etmez). Gecersiz/kullanilmis/suresi dolmus: 410 davet_gecersiz. `hedef_ad` yalniz davetin telefonuyla giris yapmis kullaniciya doner.",
+        "summary": "Davetin hangi kuruma ve hangi rolle yapildigini goster (kabul etmez). Gecersiz/kullanilmis/suresi dolmus: 410 davet_gecersiz. `hedef_ad` yalniz davetin telefonuyla ya da e-postasiyla (dogrulanmis) giris yapmis kullaniciya doner.",
         "tags": [
           "hesap"
         ]
@@ -24579,7 +24824,7 @@
               "schema": {
                 "properties": {
                   "eposta": {
-                    "description": "`eposta` kanalında zorunlu.",
+                    "description": "Davet hedefi (telefon ya da e-posta; en az biri zorunlu, `eposta` kanalında e-posta). Doğrulanmış e-postası bu adres olan kullanıcı kabul edebilir.",
                     "format": "email",
                     "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
                     "type": "string"
@@ -24617,7 +24862,7 @@
                   },
                   "max_kullanim": {
                     "default": 1,
-                    "description": "Davet telefona bağlı olduğundan her zaman 1 olmalıdır.",
+                    "description": "Davet bir telefona ya da e-postaya bağlı olduğundan her zaman 1 olmalıdır.",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer"
@@ -24636,7 +24881,7 @@
                     "type": "string"
                   },
                   "telefon": {
-                    "description": "Zorunlu (her kanalda): davet bu numaraya bağlıdır; yalnız bu numarayla giriş yapan kullanıcı kabul edebilir.",
+                    "description": "Davet hedefi (telefon ya da e-posta; en az biri zorunlu, `sms` kanalında telefon). Yalnız bu numarayla giriş yapan kullanıcı kabul edebilir.",
                     "maxLength": 20,
                     "minLength": 7,
                     "type": "string"
@@ -24837,7 +25082,7 @@
                     "items": {
                       "properties": {
                         "eposta": {
-                          "description": "`eposta` kanalında zorunlu.",
+                          "description": "Telefon ya da e-posta (en az biri) zorunlu.",
                           "maxLength": 320,
                           "type": "string"
                         },
@@ -24874,7 +25119,7 @@
                         },
                         "max_kullanim": {
                           "default": 1,
-                          "description": "Davet telefona bağlı olduğundan her zaman 1 olmalıdır.",
+                          "description": "Davet bir telefona ya da e-postaya bağlı olduğundan her zaman 1 olmalıdır.",
                           "maximum": 100,
                           "minimum": 1,
                           "type": "integer"
@@ -24893,7 +25138,7 @@
                           "type": "string"
                         },
                         "telefon": {
-                          "description": "Zorunlu (her kanalda).",
+                          "description": "Telefon ya da e-posta (en az biri) zorunlu.",
                           "maxLength": 40,
                           "type": "string"
                         }
