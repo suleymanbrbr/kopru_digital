@@ -262,9 +262,7 @@ test('gercek api: degerlendirme, kaynak onerisi, bildirim ve koçluk gorunumu (i
 
   // Bugun kartinda bu ogrenci artik yok (ikisi de yazti; kart "hepsi tamam" der).
   await page.goto(`/${kok(page)}/bugun`);
-  await expect(
-    page.getByText('Bu hafta tüm öğrenciler için değerlendirme yazdın.'),
-  ).toBeVisible();
+  await expect(page.getByText('Bu hafta tüm öğrenciler için değerlendirme yazdın.')).toBeVisible();
 
   // --- Duzenle ve geri cek --------------------------------------------------------------------------
   await page.goto(`/${kok(page)}/ogrenciler`);
