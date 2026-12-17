@@ -6,20 +6,29 @@ Tarih: 16 Aralık 2026 (proje sahibi kararı). Karar kaydı: [ADR 0005](../adr/0
 
 - **Kapalı kullanıcı grubu** (proje sahibinin kendi aralarında) için **yalnız web** demosu. Mobil uygulama, mağaza ve veli arayüzü yok.
 - **Ücret alınmaz:** `ODEME_IYZICO=kapali`. Üretim denetimi `kapali`'yı kabul eder, yalnız `sahte`'yi reddeder (`dagitim.md` "Üretim yapılandırma denetimi").
-- **SMS gönderilmez.** Giriş yalnız **izin listesindeki** telefon numaralarıyla yapılır ve kod sabittir (`SMS_SAGLAYICI=demo`, `GIRIS_IZIN_LISTESI=zorunlu`, sır `DEMO_GIRIS_KODU`). Bu ayarlar api'de #132 ile geldi (bkz. "Giriş ayarları").
+- **SMS gönderilmez.** Giriş yalnız **giriş izni olan** telefon numaralarıyla (platform listesi, kurum üyeliği ya da bekleyen davet) yapılır ve kod sabittir (`SMS_SAGLAYICI=demo`, `GIRIS_IZIN_LISTESI=zorunlu`, `KURUM_ACMA=platform`, sır `DEMO_GIRIS_KODU`; bkz. "Giriş ayarları").
 - **NODE_ENV=production ve üretim yapılandırma denetimi açıktır.** Yer tutucuya izin: `URETIM_YER_TUTUCU_IZINLI=earsiv,push,eposta` (`eposta`: gerçek SMTP yok; `earsiv`: entegratör yok; `push`: mobil yok). `sms` listede yoktur: `SMS_SAGLAYICI=demo` üretim denetiminde ayrı ele alınır (zayıf kod reddedilir, açılışta `warn`, `/health` `yer_tutucu_saglayicilar` içinde `sms` görünür) ve `sms` izni istemez.
 - **Bilinçli ertelemeler (demo için; genel açılıştan önce ŞARTTIR):** KVKK aydınlatma metni ve silme kararları, VERBİS, dış pentest, gerçek SMS, e-Arşiv, e-posta, push, iyzico, mağaza. Demo yalnızca kapalı grupla ve **gerçek öğrenci/veli verisi girilmeden** kullanılmalıdır; gruba bu söylenir. Ayrıntı: [production-kontrol-listesi.md](production-kontrol-listesi.md) "Demo çıkışı".
 
 ## Giriş ayarları
 
-Api tarafı #132 ile `main`'dedir; bu belgedeki yapılandırma onu kullanır:
+Kapalı kayıt modeli ([ADR 0012](../adr/0012-kapali-kayit-platformdan-kurum-ve-telefona-bagli-davet.md)) geçerlidir: kurumu **platform yöneticisi** açar, kullanıcılar **davetle** girer. Kimse kendi başına kurum kuramaz.
 
-| Ayar                         | Nerede                          | Anlamı                                                                                           |
-| ---------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `GIRIS_IZIN_LISTESI=zorunlu` | `deploy.demo.yml` (düz)         | Yalnız izinli numaralar giriş yapar                                                              |
-| `SMS_SAGLAYICI=demo`         | `deploy.demo.yml` (düz)         | SMS gönderilmez; izinli numaralar için sabit kod                                                 |
-| `GIRIS_IZINLI_TELEFONLAR`    | `.kamal/secrets.demo` (**sır**) | Virgüllü E.164; ilk giriş için tohum (proje sahibinin numarası). Kişisel veri olduğu için sırdır |
-| `DEMO_GIRIS_KODU`            | `.kamal/secrets.demo` (**sır**) | 6 hane sabit kod; zayıf kod (`000000`, `123456` vb.) reddedilir                                  |
+| Ayar                         | Nerede                          | Anlamı                                                                                                                |
+| ---------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `GIRIS_IZIN_LISTESI=zorunlu` | `deploy.demo.yml` (düz)         | Giriş izni gerekir (aşağıdaki üç kaynaktan biri)                                                                      |
+| `KURUM_ACMA=platform`        | `deploy.demo.yml` (düz)         | `POST /v1/hesap/kurumlar` kapalı (`403 kurum_acma_kapali`); web "Kurumunu kur" gizlenir. Üretimde varsayılan da budur |
+| `SMS_SAGLAYICI=demo`         | `deploy.demo.yml` (düz)         | SMS gönderilmez; giriş izni olan numaralar için sabit kod                                                             |
+| `GIRIS_IZINLI_TELEFONLAR`    | `.kamal/secrets.demo` (**sır**) | Virgüllü E.164; **yalnız ilk platform yöneticisi / ekip için tohum**. Kişisel veri olduğu için sırdır                 |
+| `DEMO_GIRIS_KODU`            | `.kamal/secrets.demo` (**sır**) | 6 hane sabit kod; zayıf kod (`000000`, `123456` vb.) reddedilir                                                       |
+
+**Bir numara şu üç kaynaktan biri varsa giriş yapabilir** (`GIRIS_IZIN_LISTESI=zorunlu`; OTP gönderme ve doğrulamada aynı kontrol):
+
+1. **Platform izin listesi** (`GIRIS_IZINLI_TELEFONLAR` tohumu ∪ admin "Giriş izinleri" sayfası): yalnız **istisnalar** içindir (platform ekibi, henüz kurumu olmayan yönetici adayları). Demo kullanıcılarını tek tek bu listeye eklemeyin.
+2. **Herhangi bir kurumda etkin üyelik:** admin panelinde kurum oluştururken atanan kişi ve "Üye ekle" ile eklenenler bu yoldan otomatik giriş izni alır.
+3. **Bekleyen, süresi dolmamış davet:** kurum yöneticisi/öğretmen telefona bağlı davet gönderdiğinde o numara kabul edene kadar giriş yapabilir.
+
+Demo akışı: (1) ilk platform yöneticisini `pnpm --filter @kopru/api platform:yonetici-ekle` ile oluşturun ve numarasını `GIRIS_IZINLI_TELEFONLAR`'a koyun; (2) admin panelinde **Kurumlar > Kurum oluştur** ile kurumu ve sahibini (telefon) açın; (3) sahip girişten sonra öğretmen ve öğrencileri **telefonlu davetle** getirir (bağlantı kanalında da telefon zorunludur; bağlantıyı yalnız o numarayla giriş yapan kişi kabul edebilir); (4) numarası listede, üyeliğinde ya da bekleyen davetinde olmayan biri `403 giris_izinli_degil` alır.
 
 ## Hedefin değişkenleri
 
@@ -185,8 +194,8 @@ KOPRU_SERVIS=api kamal app details -d demo
 ### 8. İlk giriş ve kullanıcı ekleme
 
 1. `https://app.<alan>` adresinde **proje sahibinin numarasını** (`API_GIRIS_IZINLI_TELEFONLAR` tohumundaki) girin; SMS gelmez, kod olarak sırdaki **demo kodunu** (`API_DEMO_GIRIS_KODU`) yazın. Tohum numaralar izin listesinin başlangıç içeriğidir (nasıl yazıldığı api işinin konusudur).
-2. Diğer katılımcıların numaraları **admin panelinden** (`https://admin.<alan>`; erişim `DEMO_PLATFORM_IP` ve yönetici oturumuyla sınırlıdır) izin listesine eklenir. Numara eklemeden o kişi giriş yapamaz. Ekran adı ve alanları api işinin belgesine göredir (bu dal api/admin koduna dokunmaz); eklenen kişi aynı demo kodunu kullanır.
-3. Demo kodunu paylaştığınız herkes kodu bilir: kodu yalnız izinli kişilere, kapalı kanaldan iletin; sızarsa `API_DEMO_GIRIS_KODU`'nu değiştirip yalnız `api`'yi yeniden dağıtın (aşağıda).
+2. Diğer katılımcılar **tek tek izin listesine eklenmez**. Kurumlar admin panelinden (`https://admin.<alan>`; erişim `DEMO_PLATFORM_IP` ve yönetici oturumuyla sınırlıdır) **Kurum oluştur** ile açılır (sahip/yönetici numarası otomatik giriş izni alır); öğretmen ve öğrenciler kurumun sahibi/yöneticisinin gönderdiği **telefonlu davetle** gelir (bkz. "Giriş ayarları"). Platform listesi yalnız istisnalar (platform ekibi) içindir.
+3. Demo kodunu paylaştığınız herkes kodu bilir: kodu yalnız giriş izni olan kişilere, kapalı kanaldan iletin; sızarsa `API_DEMO_GIRIS_KODU`'nu değiştirip yalnız `api`'yi yeniden dağıtın (aşağıda).
 
 ## Güncelleme ve geri alma
 

@@ -2,7 +2,7 @@
 
 import { t } from '@kopru/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, UserCog } from 'lucide-react';
+import { ArrowLeft, Pencil, UserCog } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -126,6 +126,62 @@ function TaklitBaslatPenceresi({
           spellCheck={false}
         />
       ) : null}
+    </OnayPenceresi>
+  );
+}
+
+/** Kurum adi ve saat dilimi duzenleme (durum degisikligi AskiKarti'ndadir). */
+function KurumDuzenlePenceresi({ kurum, onKapat }: { kurum: KurumDetayi; onKapat: () => void }) {
+  const istemci = useQueryClient();
+  const [ad, setAd] = useState(kurum.ad);
+  const [saatDilimi, setSaatDilimi] = useState(kurum.saat_dilimi);
+  const degisti = ad.trim() !== kurum.ad || saatDilimi.trim() !== kurum.saat_dilimi;
+  const kaydet = useMutation({
+    mutationFn: (neden: string) =>
+      platform.koy(`kurumlar/${kurum.id}`, {
+        ...(ad.trim() !== kurum.ad ? { ad: ad.trim() } : {}),
+        ...(saatDilimi.trim() !== kurum.saat_dilimi ? { saat_dilimi: saatDilimi.trim() } : {}),
+        neden,
+      }),
+    onSuccess: async () => {
+      await istemci.invalidateQueries({ queryKey: kurumAnahtari(kurum.id) });
+      await istemci.invalidateQueries({ queryKey: ['kurumlar'] });
+      onKapat();
+    },
+  });
+  return (
+    <OnayPenceresi
+      acik
+      onKapat={onKapat}
+      baslik={t('yonetim.kurum.duzenleBaslik')}
+      neden={{ min: 10 }}
+      onayEtiketi={t('yonetim.kurum.duzenleKaydet')}
+      bekliyor={kaydet.isPending}
+      hata={kaydet.error}
+      gecerli={degisti && ad.trim().length > 0 && saatDilimi.trim().length > 0}
+      onOnayla={(neden) => {
+        kaydet.mutate(neden);
+      }}
+    >
+      <Alan
+        etiket={t('yonetim.kurum.duzenleAd')}
+        maxLength={200}
+        value={ad}
+        onChange={(e) => {
+          setAd(e.target.value);
+        }}
+        required
+      />
+      <Alan
+        etiket={t('yonetim.kurum.duzenleSaatDilimi')}
+        yardim={t('yonetim.kurum.duzenleSaatDilimiYardim')}
+        maxLength={64}
+        value={saatDilimi}
+        onChange={(e) => {
+          setSaatDilimi(e.target.value);
+        }}
+        required
+      />
     </OnayPenceresi>
   );
 }
@@ -388,6 +444,7 @@ export function KurumDetaySayfasi({ id }: { id: string }) {
   const yonetici = useYonetici();
   const [taklitAcik, setTaklitAcik] = useState(false);
   const [taklitUyesi, setTaklitUyesi] = useState<Uyelik | null>(null);
+  const [duzenleAcik, setDuzenleAcik] = useState(false);
   const sorgu = useQuery({
     queryKey: kurumAnahtari(id),
     queryFn: () => platform.al<KurumDetayi>(`kurumlar/${id}`),
@@ -439,16 +496,43 @@ export function KurumDetaySayfasi({ id }: { id: string }) {
             <Rozet ton={DURUM_TONU[k.durum]}>{t(`yonetim.kurumDurum.${k.durum}`)}</Rozet>
           </div>
         </div>
-        <Dugme
-          onClick={() => {
-            setTaklitUyesi(null);
-            setTaklitAcik(true);
-          }}
-        >
-          <UserCog aria-hidden />
-          {t('yonetim.kurum.taklitBaslat')}
-        </Dugme>
+        <div className="flex flex-wrap gap-2">
+          {yonetici ? (
+            <Dugme
+              gorunum="ikincil"
+              onClick={() => {
+                setDuzenleAcik(true);
+              }}
+            >
+              <Pencil aria-hidden />
+              {t('yonetim.kurum.duzenle')}
+            </Dugme>
+          ) : null}
+          <Dugme
+            onClick={() => {
+              setTaklitUyesi(null);
+              setTaklitAcik(true);
+            }}
+          >
+            <UserCog aria-hidden />
+            {t('yonetim.kurum.taklitBaslat')}
+          </Dugme>
+        </div>
       </header>
+
+      {duzenleAcik ? (
+        <KurumDuzenlePenceresi
+          kurum={k}
+          onKapat={() => {
+            setDuzenleAcik(false);
+          }}
+        />
+      ) : null}
+      {k.sahipler.length === 0 ? (
+        <Uyari ton="bilgi" className="mb-4">
+          {t('yonetim.kurum.sahipsizNotu')}
+        </Uyari>
+      ) : null}
 
       {!yonetici ? (
         <Uyari ton="bilgi" className="mb-4">

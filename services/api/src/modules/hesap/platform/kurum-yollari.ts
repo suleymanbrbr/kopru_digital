@@ -7,6 +7,8 @@ import {
   PlatformKurumAramaSorguSema,
   PlatformKurumDetayYanitSema,
   PlatformKurumListeYanitSema,
+  PlatformKurumOlusturGirdiSema,
+  PlatformKurumOlusturYanitSema,
   PlatformModulAyarlaGirdiSema,
   PlatformModulAyarlaYanitSema,
   PlatformUyelikListeSorguSema,
@@ -16,8 +18,10 @@ import {
   type PlatformKurumDetayYanit,
 } from '@kopru/contracts';
 import { AppError, type ServicePlugin } from '@kopru/service-kit';
+import { uuidv7 } from 'uuidv7';
 import { z } from 'zod';
 
+import { platformKurumOlusturSistem } from '../../../sistem/platform-kurum-olustur.js';
 import {
   platformBetaAyarla,
   platformKurumAra,
@@ -28,6 +32,7 @@ import {
   type SahipSatiri,
 } from '../../../sistem/platform-kurum.js';
 import { platformAbonelikOzeti } from '../../abonelik/index.js';
+import { kurumuKur } from '../kurum-deposu.js';
 import { telefonuNormallestir } from '../telefon.js';
 import { epostayiMaskele, telefonuMaskele } from './maskele.js';
 import { denetimAlanlari, platformIslem, sistemDbAl, uuidMi } from './ortak.js';
@@ -95,6 +100,75 @@ export const platformKurumYollari: ServicePlugin = (app) => {
         })),
         sonraki_imlec: sonuc.sonraki,
       };
+    },
+  );
+
+  app.post(
+    '/kurumlar',
+    {
+      config: { platformEylem: 'platform.kurum_olustur', platformRolu: 'yonetici' },
+      schema: {
+        tags: tag,
+        summary: 'Kurum oluştur (kapalı kayıt, ADR 0012): sahip telefonu sahip olur',
+        description:
+          'Telefon E.164’e normalleştirilir; kullanıcı yoksa oluşturulur (giriş yine OTP ile). Kurum, deneme aboneliği, kademeler ve sahip üyelikleri (bireyselde sahip + öğretmen) tek işlemde açılır. Telefon denetime yazılmaz.',
+        body: PlatformKurumOlusturGirdiSema,
+        response: { 201: PlatformKurumOlusturYanitSema },
+      },
+    },
+    async (request, reply) => {
+      const girdi = request.body;
+      const telefon = telefonuNormallestir(girdi.telefon);
+      if (!telefon) {
+        throw new AppError(400, errorCodes.gecersizTelefon, 'Geçerli bir telefon numarası girin.');
+      }
+      const kurumId = uuidv7();
+      denetimAlanlari(request, {
+        kurumId,
+        hedefTuru: 'kurum',
+        hedefId: kurumId,
+        ayrinti: { tur: girdi.tur },
+      });
+      const aktor = request.platform?.kullaniciId;
+      if (!aktor) throw new Error('platform kapısı çalışmadan platform işlemi çağrıldı');
+      const sonuc = await platformIslem(request, (baglam) =>
+        platformKurumOlusturSistem(
+          sistemDbAl(kimlik),
+          baglam,
+          { telefonE164: telefon, gorunenAd: girdi.sahip_gorunen_ad ?? null },
+          async (tx, sahip) => {
+            const { kurum } = await kurumuKur(tx, {
+              kurumId,
+              ad: girdi.ad,
+              tur: girdi.tur,
+              saatDilimi: girdi.saat_dilimi,
+              sahipKullaniciId: sahip.kullaniciId,
+              sahipRolu: girdi.rol,
+              gorunenAd: girdi.sahip_gorunen_ad ?? sahip.gorunenAd,
+              actor: { tur: 'kullanici', id: aktor },
+              correlationId: request.correlationId,
+            });
+            return { kurum, yeniKullanici: sahip.yeniKullanici, sahipId: sahip.kullaniciId };
+          },
+        ),
+      );
+      return reply.status(201).send({
+        kurum: {
+          id: sonuc.kurum.id,
+          ad: sonuc.kurum.ad,
+          tur: girdi.tur,
+          durum: 'aktif' as const,
+          created_at: sonuc.kurum.created_at.toISOString(),
+          sahipler: [
+            {
+              kullanici_id: sonuc.sahipId,
+              telefon_maskeli: telefonuMaskele(telefon),
+              eposta_maskeli: null,
+            },
+          ],
+        },
+        sahip_yeni_kullanici: sonuc.yeniKullanici,
+      });
     },
   );
 

@@ -155,6 +155,7 @@ function oturumKur(icerik: BelirtecIcerigi): Oturum {
     uyelikler: gorunenUyelikler(icerik),
     aktifUyelikId: icerik.a,
     rizaGerekli: icerik.r !== MOCK_RIZA_SURUMU,
+    kurumAcmaAcik: true,
   };
 }
 

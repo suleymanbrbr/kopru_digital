@@ -30,6 +30,8 @@ export const oturumSema = z.object({
   aktifUyelikId: z.string().nullable(),
   /** true ise guncel KVKK metni kabul edilene kadar kiraci uc noktalari 403 `riza_gerekli` doner. */
   rizaGerekli: z.boolean(),
+  /** false (`KURUM_ACMA=platform`): kullanici kendi kurumunu acamaz; "Kurumunu kur" gosterilmez (ADR 0012). */
+  kurumAcmaAcik: z.boolean(),
 });
 export type Oturum = z.infer<typeof oturumSema>;
 

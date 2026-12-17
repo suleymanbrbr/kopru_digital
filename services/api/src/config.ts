@@ -76,6 +76,12 @@ export const envSchema = base.safeExtend({
       `DEMO_GIRIS_KODU ${String(OTP_UZUNLUK)} haneli rakam olmalı`,
     )
     .optional(),
+  /**
+   * Kurumu kim acar (ADR 0012). `platform`: `POST /v1/hesap/kurumlar` 403 `kurum_acma_kapali` verir; kurumu yalniz
+   * platform yoneticisi acar (admin paneli). `herkes`: giris yapmis her kullanici kendi kurumunu kurabilir.
+   * Verilmezse: `NODE_ENV=production` icin `platform`, digerlerinde (gelistirme, test) `herkes`.
+   */
+  KURUM_ACMA: z.enum(['platform', 'herkes']).optional(),
   /** `log`: e-posta gonderilmez, yalnizca iliski kimligi loglanir. `smtp`: SMTP_HOST ile gonderir. */
   EPOSTA_SAGLAYICI: z.enum(['log', 'smtp']).default('log'),
   SMTP_HOST: z.string().min(1).optional(),
@@ -158,7 +164,13 @@ export const envSchema = base.safeExtend({
   PLATFORM_IKINCI_ADIM_OMRU_SN: z.coerce.number().int().min(60).max(86_400).default(28_800),
 });
 
-export type Env = z.output<typeof envSchema> & UretimDurumu;
+/**
+ * `KURUM_ACMA` cozulmus hali (ADR 0012). Sema alani verilmeyebilir (varsayilan ortama baglidir), bu yuzden
+ * `Env` tipinde zorunlu ve cozulmus olarak yeniden tanimlanir.
+ */
+export type KurumAcma = 'platform' | 'herkes';
+export type Env = Omit<z.output<typeof envSchema>, 'KURUM_ACMA'> &
+  UretimDurumu & { KURUM_ACMA: KurumAcma };
 
 /**
  * Uretim kurallari (`NODE_ENV=production`). Guvenlik kurallari izin listesiyle atlanamaz; `yerTutucu` dolu olanlar
@@ -297,5 +309,7 @@ export function loadServiceEnv(source?: Record<string, string | undefined>): Env
     yerTutucular.push('sms');
     yerTutucular.sort();
   }
-  return { ...env, yerTutucular };
+  const kurumAcma: KurumAcma =
+    env.KURUM_ACMA ?? (env.NODE_ENV === 'production' ? 'platform' : 'herkes');
+  return { ...env, KURUM_ACMA: kurumAcma, yerTutucular };
 }

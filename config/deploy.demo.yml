@@ -94,6 +94,8 @@
       'PLATFORM_IP_IZINLI' => ortam.('DEMO_PLATFORM_IP'),
       # Ucret alinmaz: iyzico kapali (uretim denetimi `kapali`'yi kabul eder, yalniz `sahte`'yi reddeder).
       'ODEME_IYZICO' => 'kapali',
+      # Kapali kayit (ADR 0012): kurumu yalniz platform acar; POST /v1/hesap/kurumlar 403 kurum_acma_kapali.
+      'KURUM_ACMA' => 'platform',
       # Giris izin listesi (kod: api, ayri is): yalniz izinli telefonlar giris yapar. Ilk tohum telefonlar
       # (GIRIS_IZINLI_TELEFONLAR) ve sabit demo kodu (DEMO_GIRIS_KODU) asagidaki env.secret'tedir.
       'GIRIS_IZIN_LISTESI' => 'zorunlu',

@@ -55,6 +55,8 @@
       'EPOSTA_GONDEREN' => 'Köprü <no-reply@<ALAN_ADI>>',
       'PLATFORM_IP_IZINLI' => '<PLATFORM_YONETIM_IP_ARALIGI>',
       'ODEME_IYZICO' => 'gercek',
+      # Kapali kayit (ADR 0012): kurumu yalniz platform acar; POST /v1/hesap/kurumlar 403 kurum_acma_kapali.
+      'KURUM_ACMA' => 'platform',
       'IYZICO_BASE_URL' => 'https://api.iyzipay.com',   # sandbox adresiyle gercek kanal acilmaz (uretim denetimi)
     },
     'motivasyon' => { 'AUTH_ENABLED' => 'true', 'PLATFORM_IP_IZINLI' => '<PLATFORM_YONETIM_IP_ARALIGI>' },

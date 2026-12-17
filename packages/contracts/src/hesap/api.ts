@@ -137,6 +137,11 @@ export const BenYanitSema = z.object({
   kullanici: BenKullaniciSema,
   onay_gerekli: z.boolean(),
   uyelikler: z.array(UyelikOzetSema),
+  kurum_acma_acik: z
+    .boolean()
+    .describe(
+      'Kullanici kendi kurumunu acabilir mi? `false` (KURUM_ACMA=platform): kurumu platform yoneticisi acar; istemci "Kurumunu kur" akisini gostermez.',
+    ),
 });
 
 // --- Kurum ---------------------------------------------------------------------------------

@@ -109,7 +109,6 @@ function DavetFormIcerigi({
   const [eposta, setEposta] = useState('');
   const [ad, setAd] = useState('');
   const [grupId, setGrupId] = useState('');
-  const [azami, setAzami] = useState('1');
   const [gun, setGun] = useState('7');
   const [hatalar, setHatalar] = useState<Record<string, string>>({});
   const [genel, setGenel] = useState<string | null>(null);
@@ -144,22 +143,16 @@ function DavetFormIcerigi({
     const yeni: Record<string, string> = {};
     const govde: Record<string, unknown> = { kanal, rol };
 
-    if (kanal === 'sms') {
-      const tel = telefonSema.safeParse(telefon);
-      if (tel.success) govde.telefon = `+90${tel.data}`;
-      else yeni.telefon = t('hesap.davet.form.telefonHata');
-    }
+    // Kapali kayit (ADR 0012): her davet (baglanti dahil) bir telefona baglidir.
+    const tel = telefonSema.safeParse(telefon);
+    if (tel.success) govde.telefon = `+90${tel.data}`;
+    else yeni.telefon = t('hesap.davet.form.telefonHata');
     if (kanal === 'eposta') {
       if (z.email().safeParse(eposta.trim()).success) govde.eposta = eposta.trim();
       else yeni.eposta = t('hesap.davet.form.epostaHata');
     }
     if (ad.trim()) govde.hedef_ad = ad.trim();
     if (rol === 'ogrenci' && grupId) govde.grup_id = grupId;
-    if (kanal === 'baglanti') {
-      const a = Number(azami);
-      if (!Number.isInteger(a) || a < 1 || a > 100) yeni.azami = t('hesap.davet.form.sayiHata');
-      else govde.max_kullanim = a;
-    }
     const g = Number(gun);
     if (!Number.isInteger(g) || g < 1 || g > 30) yeni.gun = t('hesap.davet.form.sayiHata');
     else govde.gecerlilik_gun = g;
@@ -217,27 +210,26 @@ function DavetFormIcerigi({
         </div>
       ) : null}
 
-      {kanal === 'sms' ? (
-        <Alan
-          kimlik={`${kimlik}-tel`}
-          etiket={t('hesap.davet.form.telefon')}
-          hata={hatalar.telefon}
-        >
-          <Girdi
-            id={`${kimlik}-tel`}
-            type="tel"
-            inputMode="tel"
-            autoComplete="off"
-            value={telefon}
-            placeholder={t('hesap.davet.form.telefonYer')}
-            aria-invalid={hatalar.telefon ? true : undefined}
-            aria-describedby={hatalar.telefon ? `${kimlik}-tel-hata` : undefined}
-            onChange={(e) => {
-              setTelefon(e.target.value);
-            }}
-          />
-        </Alan>
-      ) : null}
+      <Alan
+        kimlik={`${kimlik}-tel`}
+        etiket={t('hesap.davet.form.telefon')}
+        yardim={t('hesap.davet.form.telefonIpucu')}
+        hata={hatalar.telefon}
+      >
+        <Girdi
+          id={`${kimlik}-tel`}
+          type="tel"
+          inputMode="tel"
+          autoComplete="off"
+          value={telefon}
+          placeholder={t('hesap.davet.form.telefonYer')}
+          aria-invalid={hatalar.telefon ? true : undefined}
+          aria-describedby={hatalar.telefon ? `${kimlik}-tel-hata` : undefined}
+          onChange={(e) => {
+            setTelefon(e.target.value);
+          }}
+        />
+      </Alan>
       {kanal === 'eposta' ? (
         <Alan kimlik={`${kimlik}-ep`} etiket={t('hesap.davet.form.eposta')} hata={hatalar.eposta}>
           <Girdi
@@ -287,27 +279,6 @@ function DavetFormIcerigi({
       ) : null}
 
       <div className="grid grid-cols-2 gap-3">
-        {kanal === 'baglanti' ? (
-          <Alan
-            kimlik={`${kimlik}-az`}
-            etiket={t('hesap.davet.form.maxKullanim')}
-            hata={hatalar.azami}
-          >
-            <Girdi
-              id={`${kimlik}-az`}
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={100}
-              value={azami}
-              aria-invalid={hatalar.azami ? true : undefined}
-              aria-describedby={hatalar.azami ? `${kimlik}-az-hata` : undefined}
-              onChange={(e) => {
-                setAzami(e.target.value);
-              }}
-            />
-          </Alan>
-        ) : null}
         <Alan kimlik={`${kimlik}-gun`} etiket={t('hesap.davet.form.gecerlilik')} hata={hatalar.gun}>
           <Girdi
             id={`${kimlik}-gun`}
@@ -346,11 +317,13 @@ function DavetFormIcerigi({
 function Alan({
   kimlik,
   etiket,
+  yardim,
   hata,
   children,
 }: {
   kimlik: string;
   etiket: string;
+  yardim?: string | undefined;
   hata?: string | undefined;
   children: React.ReactNode;
 }) {
@@ -358,6 +331,7 @@ function Alan({
     <div className="flex flex-col gap-1.5">
       <Etiket htmlFor={kimlik}>{etiket}</Etiket>
       {children}
+      {yardim ? <p className="text-sm text-metin-ikincil">{yardim}</p> : null}
       {hata ? (
         <p id={`${kimlik}-hata`} className="text-sm text-hata">
           {hata}

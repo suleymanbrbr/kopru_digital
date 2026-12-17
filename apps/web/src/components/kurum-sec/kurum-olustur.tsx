@@ -99,6 +99,25 @@ export function KurumOlustur() {
     }
   }
 
+  // Kapali kayit (ADR 0012): kurumu platform acar; dogrudan adresle gelinse de form gosterilmez.
+  if (durum.tur === 'hazir' && !durum.oturum.kurumAcmaAcik) {
+    return (
+      <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-5 py-10 sm:py-16">
+        <header className="mb-6">
+          <h1 className="text-3xl font-semibold tracking-tight">
+            {t('hesap.kurumOlustur.kapaliBaslik')}
+          </h1>
+          <p className="mt-2 text-base text-metin-ikincil">
+            {t('hesap.kurumOlustur.kapaliAciklama')}
+          </p>
+        </header>
+        <Link href="/kurum-sec" className={dugmeStili({ className: 'self-start' })}>
+          {t('hesap.kurumOlustur.kurumlaraDon')}
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-5 py-10 sm:py-16">
       <Link

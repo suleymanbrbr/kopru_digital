@@ -158,6 +158,23 @@ export const tr = {
       tablo: 'Kurum listesi',
       kisaArama: 'Aramak için en az 2 karakter yazın.',
       ac: '{ad} ayrıntıları',
+      olustur: 'Kurum oluştur',
+      olusturBaslik: 'Yeni kurum oluştur',
+      olusturAciklama:
+        'Kapalı kayıt: kurumu siz açarsınız, atadığınız kişi telefonuyla giriş yapar. Kişi daha önce kayıtlı değilse hesabı oluşturulur.',
+      olusturAd: 'Kurum adı',
+      olusturTur: 'Kurum türü',
+      olusturTelefon: 'Atanacak kişinin telefonu',
+      olusturTelefonIpucu: '+90 5xx xxx xx xx biçiminde.',
+      olusturRol: 'Atanacak kişinin rolü',
+      olusturRolSahip: 'Kurum sahibi (abonelik dahil her şey)',
+      olusturRolYonetici: 'Yönetici (kurum sahipsiz açılır; abonelik işlerini platform yürütür)',
+      olusturGorunenAd: 'Görünen ad (isteğe bağlı)',
+      olusturEtiket: 'Kurumu oluştur',
+      olusturuldu: 'Kurum oluşturuldu.',
+      olusturYeniKullanici:
+        'Bu telefon için yeni bir hesap açıldı; kişi ilk girişte kodla oturum açar.',
+      olusturYonetimeGit: 'Kurum sayfasını aç',
     },
     tur: { bireysel: 'Bireysel', ekip: 'Ekip', kurum: 'Kurum' },
     kurumDurum: { aktif: 'Aktif', askida: 'Askıda', kapali: 'Kapalı' },
@@ -208,6 +225,15 @@ export const tr = {
         'Abonelik özeti bu sürümde platform API’sinde yok; kurumun aboneliği sahip uçlarından izlenir.',
       taklitBaslat: 'Taklit başlat',
       yazmaYok: 'Destek rolü yalnızca okuyabilir; değişiklik için yönetici rolü gerekir.',
+      duzenle: 'Düzenle',
+      duzenleBaslik: 'Kurum bilgilerini düzenle',
+      duzenleAd: 'Kurum adı',
+      duzenleSaatDilimi: 'Saat dilimi',
+      duzenleSaatDilimiYardim: 'IANA biçimi, örn. Europe/Istanbul.',
+      duzenleKaydet: 'Kaydet',
+      duzenleKaydedildi: 'Kurum bilgileri güncellendi.',
+      sahipsizNotu:
+        'Bu kurumun sahibi yok: abonelik ve ödeme işlerini platform yürütür. Gerekirse üye listesinden bir sahip ekleyin.',
     },
     uyelik: {
       baslik: 'Üye listesi',
@@ -230,6 +256,33 @@ export const tr = {
       taklitEt: 'Taklit et: {ad}',
       taklitEtKisa: 'Taklit et',
       taklitHedefi: 'Taklit edilecek üye: {ad} ({rol})',
+      ekle: 'Üye ekle',
+      ekleBaslik: 'Kuruma üye ekle',
+      ekleAciklama:
+        'Telefonla eklenir; kişi kayıtlı değilse hesabı oluşturulur ve bu telefonla giriş yapabilir.',
+      ekleTelefon: 'Telefon',
+      ekleRol: 'Rol',
+      ekleGorunenAd: 'Görünen ad (isteğe bağlı)',
+      ekleEtiket: 'Üyeyi ekle',
+      eklendi: 'Üye eklendi.',
+      yenidenEtkinlesti: 'Üyelik yeniden etkinleştirildi.',
+      yeniHesap: 'Bu telefon için yeni bir hesap açıldı.',
+      islemler: 'İşlemler',
+      rolDegistir: 'Rolü değiştir',
+      rolDegistirBaslik: 'Rolü değiştir: {ad}',
+      yeniRol: 'Yeni rol',
+      rolDegistirEtiket: 'Rolü değiştir',
+      rolDegisti: 'Rol değiştirildi.',
+      pasiflestir: 'Pasifleştir',
+      pasiflestirBaslik: 'Üyeliği pasifleştir: {ad}',
+      pasiflestirAciklama: 'Üye girişte bu kurumu göremez; kayıtlar korunur ve geri açılabilir.',
+      etkinlestir: 'Etkinleştir',
+      etkinlestirBaslik: 'Üyeliği etkinleştir: {ad}',
+      cikar: 'Çıkar',
+      cikarBaslik: 'Üyeyi kurumdan çıkar: {ad}',
+      cikarAciklama:
+        'Üyelik “ayrıldı” olur; veriler silinmez, arşivde kalır. Kurumun son sahibi/yöneticisi çıkarılamaz.',
+      durumDegisti: 'Üyelik durumu güncellendi.',
       durum: {
         davetli: 'Davetli',
         aktif: 'Aktif',
@@ -680,7 +733,13 @@ export const tr = {
       giris_basarisiz: 'Giriş yapılamadı. Bilgilerinizi kontrol edin.',
       otp_gecersiz: 'Kod hatalı veya süresi dolmuş.',
       telefon_gecersiz: 'Telefon numarası geçersiz.',
+      gecersiz_telefon: 'Telefon numarası geçersiz.',
       giris_izinli_degil: 'Bu numara şu an giriş için tanımlı değil.',
+      son_yonetici_engeli:
+        'Kurumun son etkin sahibi ya da yöneticisi çıkarılamaz veya rolü düşürülemez. Önce başka bir sahip/yönetici ekleyin.',
+      rol_degistirilemez:
+        'Bu üyeliğin rolü değiştirilemez (öğrenci/veli, kurumdan ayrılmış ya da etkin ataması olan öğretmen).',
+      zaten_uye: 'Bu kişi kurumda zaten bu role sahip.',
       ikinci_adim_gerekli: 'Bu işlem için önce iki adımlı doğrulamayı tamamlayın.',
       ikinci_adim_kurulu:
         'İki adımlı doğrulama zaten kurulu. Sıfırlama yalnızca platform sorumlusundan istenebilir.',
@@ -776,6 +835,9 @@ export const tr = {
     bos: 'Henüz hiçbir kurumda üyeliğin yok',
     bosAciklama:
       'Öğretmen ya da kurum yöneticisiysen kendi kurumunu kurabilirsin. Öğrenciysen öğretmeninin verdiği sınıf koduyla katıl ya da davet bağlantısına dokun.',
+    bosKapaliBaslik: 'Henüz bir kuruma eklenmedin',
+    bosKapaliAciklama:
+      'Kurumunun yöneticisinden davet iste. Davet bağlantısı yalnız davetin gönderildiği telefon numarasıyla açılır. Sınıf kodun varsa kodla da katılabilirsin.',
     erisimYok: 'Bu kuruma erişimin yok',
     erisimYokAciklama: 'Bu bağlantıdaki kurumda üyeliğin görünmüyor. Kurum listesinden birini seç.',
     kurumListesi: 'Kurum listesine dön',
@@ -1288,6 +1350,10 @@ export const tr = {
     ag: 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.',
     bulunamadi: 'Aradığın kayıt bulunamadı. Silinmiş ya da erişim yetkin kalkmış olabilir.',
     davet_gecersiz: 'Bu davet geçersiz, süresi dolmuş ya da kullanılmış.',
+    davet_telefon_uyusmuyor:
+      'Bu davet başka bir telefon numarasına gönderilmiş. Davetin gönderildiği numarayla giriş yapıp tekrar dene.',
+    kurum_acma_kapali:
+      'Kurumlar platform ekibi tarafından açılıyor. Kurumunun yöneticisinden davet iste.',
     davet_beklemiyor: 'Bu davet artık bekleyen durumda değil. Listeyi yenile.',
     yeniden_gonderilemez: 'Bağlantı davetleri yeniden gönderilemez; bağlantıyı kendin paylaş.',
     gonderim_siniri_asildi: 'Bu davet için en fazla 3 gönderim yapılabilir.',
@@ -1531,13 +1597,13 @@ export const tr = {
         rol: 'Rol',
         telefon: 'Telefon',
         telefonYer: '5XX XXX XX XX',
+        telefonIpucu:
+          'Davet bu numaraya bağlıdır: bağlantıyı yalnız bu numarayla giriş yapan kişi kabul edebilir.',
         eposta: 'E-posta',
         epostaYer: 'ad@ornek.com',
         hedefAd: 'Ad (isteğe bağlı)',
         grup: 'Grup (isteğe bağlı)',
         grupYok: 'Gruba ekleme',
-        maxKullanim: 'En çok kullanım',
-        maxKullanimYardim: 'Bağlantıyı birden çok kişi kullanabilir.',
         gecerlilik: 'Geçerlilik (gün)',
         olustur: 'Daveti oluştur',
         olusturuluyor: 'Oluşturuluyor…',
@@ -1728,6 +1794,9 @@ export const tr = {
       katilAciklama: 'Öğretmeninin verdiği kodu varsa kurumuna buradan katılabilirsin.',
     },
     kurumOlustur: {
+      kapaliBaslik: 'Kurumunu kendin kuramazsın',
+      kapaliAciklama:
+        'Kurumlar platform ekibi tarafından açılır. Kurumunun yöneticisinden davet iste; kurumunu açtırmak için bizimle iletişime geç.',
       link: 'Kendi kurumunu oluştur',
       linkAciklama: 'Öğretmen ya da kurum yöneticisiysen kendi çalışma alanını birkaç adımda kur.',
       baslik: 'Kurumunu kur',
@@ -4691,6 +4760,8 @@ export const tr = {
       kapat: 'Kapat',
     },
     davet: {
+      telefonUyusmuyor:
+        'Bu davet başka bir telefon numarasına gönderilmiş. Davetin gönderildiği numarayla giriş yapıp bağlantıyı yeniden aç.',
       saklandi: 'Davet bağlantın saklandı. Giriş yaptıktan sonra otomatik kabul edilecek.',
       isleniyor: 'Davetin kabul ediliyor…',
       basariliBaslik: 'Davet kabul edildi',

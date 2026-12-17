@@ -4,9 +4,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
   bearer,
+  davetOlusturTest,
+  davetliGirisi,
   dbYok,
   kurumluKullanici,
   otpIleGiris,
+  rastgeleTelefon,
   rizaKabulEt,
   testDb,
   testServisi,
@@ -24,7 +27,7 @@ interface TopluSonuc {
     durum: 'basarili' | 'hata';
     belirtec: string | null;
     hata_kodu: string | null;
-    davet: { id: string } | null;
+    davet: { id: string; hedef_telefon_e164: string | null } | null;
   }[];
   basarili_sayisi: number;
   hata_sayisi: number;
@@ -236,7 +239,10 @@ describe.skipIf(dbYok())('hesap: oturum yonetimi, toplu davet, toplu modul', () 
         method: 'POST',
         url: `/v1/hesap/kurumlar/${kurumId}/davetler/toplu`,
         headers: bearer(token),
-        payload: { davetler },
+        // Her satir telefonlu olmak zorunda (ADR 0012): verilmeyen satira benzersiz numara eklenir.
+        payload: {
+          davetler: davetler.map((d) => ({ telefon: rastgeleTelefon(), ...(d as object) })),
+        },
       });
 
     async function grupAc(k: KurumluKullanici, ad: string) {
@@ -260,7 +266,7 @@ describe.skipIf(dbYok())('hesap: oturum yonetimi, toplu davet, toplu modul', () 
         { kanal: 'sms', rol: 'ogrenci', telefon: 'abc' },
         { kanal: 'eposta', rol: 'ogretmen', eposta: 'hoca@ornek.com' },
         { kanal: 'baglanti', rol: 'ogrenci', grup_id: grup },
-        { kanal: 'sms', rol: 'ogrenci' },
+        { kanal: 'sms', rol: 'ogrenci', telefon: '' },
         { kanal: 'baglanti', rol: 'ogrenci', grup_id: '0197c9c0-0000-7000-8000-000000000000' },
       ]);
       expect(res.statusCode).toBe(200);
@@ -275,7 +281,7 @@ describe.skipIf(dbYok())('hesap: oturum yonetimi, toplu davet, toplu modul', () 
       ]);
       expect(g.sonuclar.map((s) => s.sira)).toEqual([0, 1, 2, 3, 4, 5]);
       expect(g.sonuclar[1]?.hata_kodu).toBe('gecersiz_telefon');
-      expect(g.sonuclar[4]?.hata_kodu).toBe('dogrulama_hatasi');
+      expect(g.sonuclar[4]?.hata_kodu).toBe('gecersiz_telefon');
       expect(g.sonuclar[5]?.hata_kodu).toBe('bulunamadi');
       expect(g.basarili_sayisi).toBe(3);
       expect(g.hata_sayisi).toBe(3);
@@ -290,7 +296,7 @@ describe.skipIf(dbYok())('hesap: oturum yonetimi, toplu davet, toplu modul', () 
         `Köprü daveti: https://web.test/davet/${g.sonuclar[0]?.belirtec ?? ''}`,
       );
       // belirtec gecerli: ayni kodla kabul edilebilir
-      const yeni = await otpIleGiris(t);
+      const yeni = await otpIleGiris(t, g.sonuclar[3]?.davet?.hedef_telefon_e164 ?? undefined);
       const tk = await tokenAl(t, yeni.oturum);
       await rizaKabulEt(t, tk.accessToken);
       const kabul = await app.inject({
@@ -328,14 +334,12 @@ describe.skipIf(dbYok())('hesap: oturum yonetimi, toplu davet, toplu modul', () 
       const gB = await grupAc(k, 'B');
       // ogretmen: baglanti daveti, kabul, atama
       const d = (
-        await app.inject({
-          method: 'POST',
-          url: `/v1/hesap/kurumlar/${k.kurumId}/davetler`,
-          headers: bearer(k.token),
-          payload: { kanal: 'baglanti', rol: 'ogretmen' },
+        await davetOlusturTest(t, `/v1/hesap/kurumlar/${k.kurumId}/davetler`, k.token, {
+          kanal: 'baglanti',
+          rol: 'ogretmen',
         })
       ).json<{ belirtec: string }>();
-      const hoca = await otpIleGiris(t);
+      const hoca = await davetliGirisi(t, d.belirtec);
       const ilk = await tokenAl(t, hoca.oturum);
       await rizaKabulEt(t, ilk.accessToken);
       const kabul = await app.inject({
@@ -385,14 +389,12 @@ describe.skipIf(dbYok())('hesap: oturum yonetimi, toplu davet, toplu modul', () 
     it('ogrenci toplu davet gonderemez (403)', async () => {
       const k = await kurumluKullanici(t);
       const d = (
-        await app.inject({
-          method: 'POST',
-          url: `/v1/hesap/kurumlar/${k.kurumId}/davetler`,
-          headers: bearer(k.token),
-          payload: { kanal: 'baglanti', rol: 'ogrenci' },
+        await davetOlusturTest(t, `/v1/hesap/kurumlar/${k.kurumId}/davetler`, k.token, {
+          kanal: 'baglanti',
+          rol: 'ogrenci',
         })
       ).json<{ belirtec: string }>();
-      const ogr = await otpIleGiris(t);
+      const ogr = await davetliGirisi(t, d.belirtec);
       const ilk = await tokenAl(t, ogr.oturum);
       await rizaKabulEt(t, ilk.accessToken);
       await app.inject({

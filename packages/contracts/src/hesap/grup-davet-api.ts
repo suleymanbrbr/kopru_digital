@@ -22,6 +22,8 @@ export const hesapHataKodlari = {
   kodKullanimDoldu: 'kod_kullanim_doldu',
   grupSinifDegil: 'grup_sinif_degil',
   istekBeklemiyor: 'istek_beklemiyor',
+  /** 403: davet baska bir telefon numarasina verilmis (ya da numarasiz eski davet); kabul reddedilir. */
+  davetTelefonUyusmuyor: 'davet_telefon_uyusmuyor',
 } as const;
 
 const tarih = z.iso.date();
@@ -191,7 +193,15 @@ export const DavetSema = z.object({
 const DavetOlusturTemelSema = z.object({
   kanal: DavetKanalSema,
   rol: DavetRolSema,
-  telefon: z.string().trim().min(7).max(20).optional().describe('`sms` kanalında zorunlu.'),
+  telefon: z
+    .string()
+    .trim()
+    .min(7)
+    .max(20)
+    .optional()
+    .describe(
+      'Zorunlu (her kanalda): davet bu numaraya bağlıdır; yalnız bu numarayla giriş yapan kullanıcı kabul edebilir.',
+    ),
   eposta: z.email().optional().describe('`eposta` kanalında zorunlu.'),
   hedef_ad: z.string().trim().min(1).max(200).optional(),
   grup_id: z.uuid().optional().describe('Yalnız `ogrenci` daveti için: kabulde gruba eklenir.'),
@@ -203,7 +213,7 @@ const DavetOlusturTemelSema = z.object({
     .min(1)
     .max(100)
     .default(1)
-    .describe('Çok kullanımlı olabilmesi için kanal `baglanti` olmalı.'),
+    .describe('Davet telefona bağlı olduğundan her zaman 1 olmalıdır.'),
   gecerlilik_gun: z.number().int().min(1).max(30).default(7),
 });
 
@@ -212,11 +222,11 @@ type DavetTemel = z.infer<typeof DavetOlusturTemelSema>;
 /** Tekil davet girdisi: alanlar + kanal/rol tutarlilik kurallari. */
 export const DavetOlusturGirdiSema = DavetOlusturTemelSema.superRefine(
   (v: DavetTemel, ctx: z.RefinementCtx) => {
-    if (v.kanal === 'sms' && !v.telefon) {
+    if (!v.telefon) {
       ctx.addIssue({
         code: 'custom',
         path: ['telefon'],
-        message: 'SMS daveti için telefon gerekli.',
+        message: 'Davet için telefon gerekli.',
       });
     }
     if (v.kanal === 'eposta' && !v.eposta) {
@@ -226,11 +236,11 @@ export const DavetOlusturGirdiSema = DavetOlusturTemelSema.superRefine(
         message: 'E-posta daveti için eposta gerekli.',
       });
     }
-    if (v.kanal !== 'baglanti' && v.max_kullanim !== 1) {
+    if (v.max_kullanim !== 1) {
       ctx.addIssue({
         code: 'custom',
         path: ['max_kullanim'],
-        message: 'Yalnızca bağlantı davetleri çok kullanımlı olabilir.',
+        message: 'Davet bir telefon numarasına bağlıdır; yalnız tek kullanımlık olabilir.',
       });
     }
     if (v.rol !== 'ogrenci' && (v.grup_id !== undefined || v.kademe_id !== undefined)) {
@@ -252,7 +262,7 @@ export const DAVET_TOPLU_AZAMI = 100;
  * satir bazinda denetlenir (hatali satir tum istegi dusurmez).
  */
 export const DavetTopluSatirSema = DavetOlusturTemelSema.extend({
-  telefon: z.string().max(40).optional().describe('`sms` kanalında zorunlu.'),
+  telefon: z.string().max(40).optional().describe('Zorunlu (her kanalda).'),
   eposta: z.string().max(320).optional().describe('`eposta` kanalında zorunlu.'),
 });
 export const DavetTopluGirdiSema = z.object({

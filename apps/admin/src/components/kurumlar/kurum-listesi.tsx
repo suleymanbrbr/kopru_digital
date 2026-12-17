@@ -2,6 +2,7 @@
 
 import { t } from '@kopru/i18n';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import { Building2 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 
@@ -11,9 +12,11 @@ import { BosDurum, SorguHatasi, Yukleniyor } from '../ui/durum-gosterimi';
 import { SayfaBasligi } from '../ui/kart';
 import { Rozet, type RozetTonu } from '../ui/rozet';
 import { Tablo, Td, Th } from '../ui/tablo';
+import { KurumOlusturPenceresi } from './kurum-olustur';
 
 import { platform } from '@/lib/api';
 import { sahipMetni, tarih } from '@/lib/bicim';
+import { useYonetici } from '@/lib/oturum';
 import type { KurumDurumu, KurumListesi } from '@/lib/tipler';
 
 export const DURUM_TONU: Record<KurumDurumu, RozetTonu> = {
@@ -26,6 +29,9 @@ export function KurumListesiSayfasi() {
   const [girdi, setGirdi] = useState('');
   const [durumF, setDurumF] = useState<'' | KurumDurumu>('');
   const [sorgu, setSorgu] = useState({ q: '', durum: '' });
+  const yonetici = useYonetici();
+  // Her acilista yeni bilesen: onceki oluşturmanın sonucu/alanları taşınmaz.
+  const [olusturAcik, setOlusturAcik] = useState(0);
 
   const q = sorgu.q.trim();
   const kisa = girdi.trim().length === 1;
@@ -55,7 +61,28 @@ export function KurumListesiSayfasi() {
       <SayfaBasligi
         baslik={t('yonetim.kurumlar.baslik')}
         aciklama={t('yonetim.kurumlar.aciklama')}
+        sag={
+          yonetici ? (
+            <Dugme
+              onClick={() => {
+                setOlusturAcik((n) => Math.abs(n) + 1);
+              }}
+            >
+              <Building2 aria-hidden />
+              {t('yonetim.kurumlar.olustur')}
+            </Dugme>
+          ) : null
+        }
       />
+      {olusturAcik > 0 ? (
+        <KurumOlusturPenceresi
+          key={olusturAcik}
+          acik
+          onKapat={() => {
+            setOlusturAcik((n) => -n);
+          }}
+        />
+      ) : null}
 
       <form onSubmit={ara} role="search" className="mb-5 flex flex-wrap items-end gap-3">
         <Alan
