@@ -43,6 +43,13 @@ export const tr = {
   },
   /** Platform yonetim paneli (`apps/admin`): yalniz platform personeli gorur. */
   yonetim: {
+    kisiHedefi: {
+      tur: 'Giriş yöntemi',
+      telefon: 'Telefon',
+      eposta: 'E-posta',
+      epostaIpucu:
+        'Kişi bu adrese gelen kodla giriş yapar. E-posta girişi için sistemde e-posta gönderimi açık olmalıdır.',
+    },
     marka: 'Köprü · Platform yönetimi',
     sayfaBasligi: 'Platform yönetimi · Köprü',
     ortak: {
@@ -161,10 +168,11 @@ export const tr = {
       olustur: 'Kurum oluştur',
       olusturBaslik: 'Yeni kurum oluştur',
       olusturAciklama:
-        'Kapalı kayıt: kurumu siz açarsınız, atadığınız kişi telefonuyla giriş yapar. Kişi daha önce kayıtlı değilse hesabı oluşturulur.',
+        'Kapalı kayıt: kurumu siz açarsınız, atadığınız kişi telefonuyla ya da e-postasıyla giriş yapar. Kişi daha önce kayıtlı değilse hesabı oluşturulur.',
       olusturAd: 'Kurum adı',
       olusturTur: 'Kurum türü',
       olusturTelefon: 'Atanacak kişinin telefonu',
+      olusturEposta: 'Atanacak kişinin e-postası',
       olusturTelefonIpucu: '+90 5xx xxx xx xx biçiminde.',
       olusturRol: 'Atanacak kişinin rolü',
       olusturRolSahip: 'Kurum sahibi (abonelik dahil her şey)',
@@ -173,7 +181,7 @@ export const tr = {
       olusturEtiket: 'Kurumu oluştur',
       olusturuldu: 'Kurum oluşturuldu.',
       olusturYeniKullanici:
-        'Bu telefon için yeni bir hesap açıldı; kişi ilk girişte kodla oturum açar.',
+        'Bu telefon ya da e-posta için yeni bir hesap açıldı; kişi ilk girişte kodla oturum açar.',
       olusturYonetimeGit: 'Kurum sayfasını aç',
     },
     tur: { bireysel: 'Bireysel', ekip: 'Ekip', kurum: 'Kurum' },
@@ -259,14 +267,15 @@ export const tr = {
       ekle: 'Üye ekle',
       ekleBaslik: 'Kuruma üye ekle',
       ekleAciklama:
-        'Telefonla eklenir; kişi kayıtlı değilse hesabı oluşturulur ve bu telefonla giriş yapabilir.',
+        'Telefon ya da e-postayla eklenir; kişi kayıtlı değilse hesabı oluşturulur ve bu telefonla ya da e-postayla giriş yapabilir.',
       ekleTelefon: 'Telefon',
+      ekleEposta: 'E-posta',
       ekleRol: 'Rol',
       ekleGorunenAd: 'Görünen ad (isteğe bağlı)',
       ekleEtiket: 'Üyeyi ekle',
       eklendi: 'Üye eklendi.',
       yenidenEtkinlesti: 'Üyelik yeniden etkinleştirildi.',
-      yeniHesap: 'Bu telefon için yeni bir hesap açıldı.',
+      yeniHesap: 'Bu telefon ya da e-posta için yeni bir hesap açıldı.',
       islemler: 'İşlemler',
       rolDegistir: 'Rolü değiştir',
       rolDegistirBaslik: 'Rolü değiştir: {ad}',

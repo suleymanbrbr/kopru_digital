@@ -13,9 +13,10 @@ import { OnayPenceresi } from '../ui/onay-penceresi';
 import { Rozet, type RozetTonu } from '../ui/rozet';
 import { Tablo, Td, Th } from '../ui/tablo';
 import { Uyari } from '../ui/uyari';
+import { hedefGecerli, hedefGovde, KisiHedefiAlani, type HedefTuru } from './kisi-hedefi';
 
 import { platform } from '@/lib/api';
-import { tarih } from '@/lib/bicim';
+import { sahipMetni, tarih } from '@/lib/bicim';
 import { useYonetici } from '@/lib/oturum';
 import type { UyeEkleGovde, UyeEkleSonuc, Uyelik, UyelikListesi } from '@/lib/tipler';
 
@@ -39,17 +40,18 @@ type Islem =
 
 const uyeAdi = (u: Uyelik) => u.gorunen_ad ?? t('yonetim.uyelik.adsiz');
 
-/** Telefonla uye ekleme (kapali kayit, ADR 0012). Kullanici yoksa api olusturur. */
+/** Telefonla ya da e-postayla uye ekleme (kapali kayit, ADR 0012). Kullanici yoksa api olusturur. */
 function UyeEklePenceresi({ kurumId, onKapat }: { kurumId: string; onKapat: () => void }) {
   const istemci = useQueryClient();
-  const [telefon, setTelefon] = useState('');
+  const [hedefTur, setHedefTur] = useState<HedefTuru>('telefon');
+  const [hedef, setHedef] = useState('');
   const [rol, setRol] = useState<UyeEkleGovde['rol']>('ogretmen');
   const [gorunenAd, setGorunenAd] = useState('');
   const [sonuc, setSonuc] = useState<UyeEkleSonuc | null>(null);
   const ekle = useMutation({
     mutationFn: (neden: string) => {
       const govde: UyeEkleGovde = {
-        telefon: telefon.trim(),
+        ...hedefGovde(hedefTur, hedef),
         rol,
         neden,
         ...(gorunenAd.trim() ? { gorunen_ad: gorunenAd.trim() } : {}),
@@ -87,23 +89,18 @@ function UyeEklePenceresi({ kurumId, onKapat }: { kurumId: string; onKapat: () =
       onayEtiketi={t('yonetim.uyelik.ekleEtiket')}
       bekliyor={ekle.isPending}
       hata={ekle.error}
-      gecerli={telefon.trim().length >= 7}
+      gecerli={hedefGecerli(hedefTur, hedef)}
       onOnayla={(neden) => {
         ekle.mutate(neden);
       }}
     >
-      <Alan
-        etiket={t('yonetim.uyelik.ekleTelefon')}
-        yardim={t('yonetim.kurumlar.olusturTelefonIpucu')}
-        type="tel"
-        inputMode="tel"
-        autoComplete="off"
-        maxLength={20}
-        value={telefon}
-        onChange={(e) => {
-          setTelefon(e.target.value);
-        }}
-        required
+      <KisiHedefiAlani
+        tur={hedefTur}
+        deger={hedef}
+        turDegisti={setHedefTur}
+        degerDegisti={setHedef}
+        telefonEtiketi={t('yonetim.uyelik.ekleTelefon')}
+        epostaEtiketi={t('yonetim.uyelik.ekleEposta')}
       />
       <Secim
         etiket={t('yonetim.uyelik.ekleRol')}
@@ -350,9 +347,7 @@ export function UyelerKarti({
                         {t(`yonetim.uyelik.durum.${u.durum}`)}
                       </Rozet>
                     </Td>
-                    <Td className="whitespace-nowrap text-metin-ikincil">
-                      {u.telefon_maskeli ?? ''}
-                    </Td>
+                    <Td className="whitespace-nowrap text-metin-ikincil">{sahipMetni(u)}</Td>
                     <Td className="whitespace-nowrap">{tarih(u.created_at)}</Td>
                     <Td className="text-right">
                       <div className="flex flex-wrap justify-end gap-1.5">

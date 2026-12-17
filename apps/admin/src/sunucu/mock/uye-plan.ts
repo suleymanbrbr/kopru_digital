@@ -19,7 +19,8 @@ interface MockUye {
   rol: string;
   durum: string;
   gorunen_ad: string;
-  telefon_maskeli: string;
+  telefon_maskeli: string | null;
+  eposta_maskeli: string | null;
   created_at: string;
 }
 
@@ -37,6 +38,7 @@ function uyeleriUret(k: MockKurum): MockUye[] {
       durum: uyeDurum,
       gorunen_ad: ad,
       telefon_maskeli: `+90 5${String(30 + (n % 9))}*** ** ${String(10 + (n % 80))}`,
+      eposta_maskeli: null,
       created_at: new Date(Date.UTC(2026, 0, 6 + n, 10, 0)).toISOString(),
     });
   };
