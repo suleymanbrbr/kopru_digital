@@ -228,7 +228,7 @@ function GonderimOzeti({
   sorularimaGit: (() => void) | undefined;
 }) {
   const { tahmini_cevap: tahmin, kota } = sonuc;
-  const sure = tahmin.sure_sn === null ? null : sureMetni(tahmin.sure_sn);
+  const sure = sureMetni(tahmin.sure_sn);
   return (
     <section
       aria-label={t('soruSor.gonderildi.baslik')}
@@ -241,11 +241,12 @@ function GonderimOzeti({
           <p className="mt-1 text-sm text-metin-ikincil" data-testid="tahmini-sure">
             {tahmin.hedef_musait === false
               ? t('soruSor.gonderildi.musaitDegil')
-              : sure
-                ? t('soruSor.gonderildi.tahmin', {
-                    sure: t(`soruSor.sure.${sure.birim}`, { n: sure.n }),
-                  })
-                : t('soruSor.gonderildi.tahminYok')}
+              : t(
+                  tahmin.kaynak === 'olcum'
+                    ? 'soruSor.gonderildi.tahmin'
+                    : 'soruSor.gonderildi.tahminVarsayilan',
+                  { sure: t(`soruSor.sure.${sure.birim}`, { n: sure.n }) },
+                )}
           </p>
           {kota.gunluk_kalan !== null ? (
             <p className="mt-1 text-sm text-metin-ikincil">

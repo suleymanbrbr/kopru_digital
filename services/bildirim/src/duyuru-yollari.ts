@@ -34,8 +34,8 @@ import {
   duyuruKilitle,
   duyuruModuluAcikMi,
   duyuruYayinla,
-  hedefYetkisi,
-  hedefiDogrula,
+  ekGruplariYaz,
+  hedefleriDenetle,
   kurumBugunu,
   kutuGecerliligiAyarla,
   okunduIsaretle,
@@ -152,8 +152,13 @@ export function duyuruYollari(secenek: { simdi: () => Date }): ServicePlugin {
         const hedefId = b.hedef_turu === 'kurum' ? (b.hedef_id ?? k.kurumId) : (b.hedef_id ?? '');
         const an = secenek.simdi();
         const satir = await withTenant(db, baglam(k), async (tx) => {
-          await hedefiDogrula(tx, k.kurumId, b.hedef_turu, hedefId);
-          await hedefYetkisi(tx, k, b.hedef_turu, hedefId, await kurumBugunu(tx, k.kurumId, an));
+          await hedefleriDenetle(
+            tx,
+            k,
+            b.hedef_turu,
+            [hedefId, ...b.ek_grup_idleri],
+            await kurumBugunu(tx, k.kurumId, an),
+          );
           const [d] = await tx.execute<{ id: string }>(sql`
             insert into bildirim.duyurular
               (id, kurum_id, baslik, govde, hedef_turu, hedef_id, hedef_roller, yazar_id, bitis_at, sabit,
@@ -163,6 +168,7 @@ export function duyuruYollari(secenek: { simdi: () => Date }): ServicePlugin {
                     ${b.push_gonderildi}, ${k.kullaniciId})
             returning id`);
           if (!d) throw new Error('duyuru yazilamadi');
+          await ekGruplariYaz(tx, k, d.id, b.ek_grup_idleri);
           if (b.ekler.length > 0) {
             await ekleriEsitle(tx, ekBaglami(k, request.correlationId), d.id, b.ekler);
           }
@@ -241,7 +247,11 @@ export function duyuruYollari(secenek: { simdi: () => Date }): ServicePlugin {
           if (b.bitis_at && new Date(b.bitis_at).getTime() <= an.getTime()) {
             throw new AppError(400, errorCodes.validation, 'Bitiş zamanı geçmişte olamaz.');
           }
-          if (b.hedef_turu !== undefined || b.hedef_id !== undefined) {
+          if (
+            b.hedef_turu !== undefined ||
+            b.hedef_id !== undefined ||
+            b.ek_grup_idleri !== undefined
+          ) {
             const turu = b.hedef_turu ?? d.hedef_turu;
             const hedefId = turu === 'kurum' ? k.kurumId : (b.hedef_id ?? d.hedef_id);
             if (turu !== 'kurum' && b.hedef_turu !== undefined && b.hedef_id === undefined) {
@@ -251,10 +261,27 @@ export function duyuruYollari(secenek: { simdi: () => Date }): ServicePlugin {
                 'Hedef türü değişince hedef_id verilmeli.',
               );
             }
-            await hedefiDogrula(tx, k.kurumId, turu, hedefId);
-            await hedefYetkisi(tx, k, turu, hedefId, await kurumBugunu(tx, k.kurumId, an));
+            const ekGruplar = turu === 'grup' ? (b.ek_grup_idleri ?? d.ek_grup_idleri) : [];
+            if (b.ek_grup_idleri !== undefined && b.ek_grup_idleri.length > 0 && turu !== 'grup') {
+              throw new AppError(
+                400,
+                errorCodes.validation,
+                'ek_grup_idleri yalnız grup hedefinde verilebilir.',
+              );
+            }
+            if (ekGruplar.includes(hedefId)) {
+              throw new AppError(400, errorCodes.validation, 'ek_grup_idleri hedef_id içermemeli.');
+            }
+            await hedefleriDenetle(
+              tx,
+              k,
+              turu,
+              [hedefId, ...ekGruplar],
+              await kurumBugunu(tx, k.kurumId, an),
+            );
             b.hedef_turu = turu;
             b.hedef_id = hedefId;
+            await ekGruplariYaz(tx, k, d.id, ekGruplar);
           }
           if (b.ekler !== undefined) {
             await ekleriEsitle(tx, ekBaglami(k, request.correlationId), d.id, b.ekler);
@@ -524,14 +551,14 @@ export function duyuruYollari(secenek: { simdi: () => Date }): ServicePlugin {
         const hedefId = b.hedef_turu === 'kurum' ? (b.hedef_id ?? k.kurumId) : (b.hedef_id ?? '');
         const an = secenek.simdi();
         return withTenant(db, baglam(k), async (tx) => {
-          await hedefiDogrula(tx, k.kurumId, b.hedef_turu, hedefId);
           const bugun = await kurumBugunu(tx, k.kurumId, an);
-          await hedefYetkisi(tx, k, b.hedef_turu, hedefId, bugun);
+          await hedefleriDenetle(tx, k, b.hedef_turu, [hedefId, ...b.ek_grup_idleri], bugun);
           const alicilar = await aliciCoz(
             tx,
             {
               hedef_turu: b.hedef_turu,
               hedef_id: hedefId,
+              ek_grup_idleri: b.ek_grup_idleri,
               hedef_roller: b.hedef_roller,
               yazar_id: k.uyelikId,
             },
@@ -540,7 +567,13 @@ export function duyuruYollari(secenek: { simdi: () => Date }): ServicePlugin {
           );
           return {
             alici_sayisi: alicilar.length,
-            modul_acik: await duyuruModuluAcikMi(tx, k.kurumId, b.hedef_turu, hedefId),
+            modul_acik: (
+              await Promise.all(
+                [hedefId, ...b.ek_grup_idleri].map((g) =>
+                  duyuruModuluAcikMi(tx, k.kurumId, b.hedef_turu, g),
+                ),
+              )
+            ).every(Boolean),
           };
         });
       },

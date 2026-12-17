@@ -1296,6 +1296,10 @@ Kısıtlar: `CHECK (hedef_turu <> 'kurum' OR hedef_id = kurum_id)`, `CHECK (duru
 **Fan-out kuralı.** Yayın (`durum: taslak -> yayinda`) tek işlemde `fan_out_durum='bekliyor'` yazar. Hedefteki etkin öğrenciler çözülür: `ogrenci` -> tek öğrenci; `grup` -> `grup_uyeleri` etkin üyeleri; `kademe` -> `uyelikler.kademe_id` eşleşen etkin öğrenciler; `kurum` -> tüm etkin öğrenciler. Öğrenci satırları `INSERT INTO ogrenci_odevleri ... ON CONFLICT (odev_id, ogrenci_id) DO NOTHING` ile 500'lük gruplar halinde açılır; ≤ 500 öğrencilik hedefler yayın işleminde, daha büyükleri pg-boss işinde (`odev.fan_out`). İş yeniden çalışsa çoğaltmaz (tekillik). Bittiğinde `fan_out_durum='tamamlandi'`, `atanan_sayisi` yazılır ve `ogrenme.odev.yayinlandi.v1` (öğrenci listesi 200'lük parçalar) yayımlanır. Yayından sonra gruba katılan öğrenci için `grup_uyesi` işleyicisi, açık (`yayinda`, `son_teslim_at` geçmemiş veya NULL) ödevlerin satırını aynı `ON CONFLICT` ile açar. Gruptan/kademeden ayrılan öğrencinin `atandi` durumundaki satırı `iptal` olur; teslim edilmiş satır korunur.
 Olaylar: `ogrenme.odev.yayinlandi.v1`.
 
+#### `ogrenme.odev_teslim_fotograflari`
+
+Öğrencinin teslime eklediği isteğe bağlı fotoğraflar (göç `0031`). `ogrenci_odev_id` (`(kurum_id, ogrenci_odev_id)` bileşik FK), `medya_dosya_id` (tekil; medya türü `odev_teslim_fotografi`, yalnız JPEG/PNG/WebP, 10 MB), `sira` 0..4 (`(ogrenci_odev_id, sira)` tekil). RLS ve izolasyon testi (`ek-rls.test.ts`) vardır. `POST /ogrenci-odevleri/:id/teslim` gövdesinde `fotograf_idleri` (en çok 5) tam kümeyi eşitler; `odev.fotograf_gerekli` ise fotoğrafsız teslim `422 teslim_fotografi_gerekli`. `GET /ogrenci-odevleri/:id/teslim-fotograflari`: öğrenci kendi satırı, personel kapsamındaki ödev için okuma adresleriyle liste. Yanıtlarda `teslim_foto_sayisi`. Bağlama/bırakma `ortak.dosya.baglandi.v1` / `birakildi.v1` ile bildirilir.
+
 #### `ogrenme.ogrenci_odevleri`
 
 Öğrenci başına ödev satırı (fan-out çıktısı). Teslim ve inceleme burada.
@@ -2159,7 +2163,7 @@ Hepsi `/v1/hesap` altında; kurum yolu belirteçteki `kurum_id` ile eşleşmelid
 | GET | `/kurumlar/:kurum_id/kademeler` | `grup.oku` | Kurumun arşivlenmemiş kademeleri (`sira`, `ad`); kademe hedefli ödev/duyuru seçimi için |
 | POST | `/kurumlar/:kurum_id/uyelikler/adlar` | `duyuru.yaz` | Toplu ad çözme: `uyelik_idleri` (en çok 500) -> `gorunen_ad`; kapsam üye listesiyle aynı (öğretmen: kendisi, atandığı grupların öğrencileri ve öğretmenleri); duyuru okuyanları için, N+1 yok |
 | GET | `/kurumlar/:kurum_id/duyurular/:duyuru_id/ek-adresleri` | `duyuru.oku` | Duyuru eklerinin 10 dk geçerli okuma adresleri. Yetki bildirim iç ucundan (`/ic/duyuru-ekleri/yetki`), adresler medya iç ucundan alınır; ulaşılamazsa `adresler_alinamadi` |
-| GET | `/v1/hesap/bransler` | yalnız kimlik | `ortak.bransler` aktif satırları (`sira`, `kod`); global referans, kişisel veri yok |
+| GET | `/v1/hesap/bransler` (`?atandigim=true`: öğretmen için yalnız kendi etkin atamalarının branşları) | yalnız kimlik | `ortak.bransler` aktif satırları (`sira`, `kod`); global referans, kişisel veri yok |
 | GET / PATCH | `/kurumlar/:kurum_id/gruplar/:grup_id` | `grup.oku` / `grup.yaz` | Tekil / güncelle (`tur` değişmez) |
 | POST | `.../gruplar/:grup_id/arsivle` | `grup.yaz` | Arşivle |
 | GET / POST | `.../gruplar/:grup_id/uyeler` | `grup.oku` / `grup.yaz` | Etkin öğrenciler / çoklu ekleme (kapasite `FOR UPDATE`, `409 kapasite_dolu`) |

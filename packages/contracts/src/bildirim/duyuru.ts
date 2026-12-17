@@ -72,6 +72,16 @@ export const DuyuruEkSema = z.object({
 });
 export type DuyuruEk = z.infer<typeof DuyuruEkSema>;
 
+/** Birincil grup (`hedef_id`) dışında aynı duyurunun gideceği ek gruplar (yalnız `grup` hedefi). */
+export const DUYURU_EK_GRUP_EN_FAZLA = 19;
+const ekGruplar = z
+  .array(z.uuid())
+  .max(DUYURU_EK_GRUP_EN_FAZLA)
+  .refine((g) => new Set(g).size === g.length, 'Gruplar yinelenemez')
+  .describe(
+    'Ek hedef gruplar; yalnız `hedef_turu=grup` ile. Öğretmen yalnız etkin ataması olan gruplara yazar. `hedef_id` ile yinelenemez.',
+  );
+
 export const DuyuruOlusturSema = z
   .object({
     baslik,
@@ -79,6 +89,7 @@ export const DuyuruOlusturSema = z
     hedef_turu: DuyuruHedefTuruSema,
     /** `grup` ve `kademe` icin zorunlu; `kurum` icin verilmezse kurum kimligi, verilirse ona esit olmali. */
     hedef_id: z.uuid().optional(),
+    ek_grup_idleri: ekGruplar.default([]),
     hedef_roller: roller.default(['ogrenci']),
     sabit: z.boolean().default(false),
     bitis_at: zaman.nullable().optional(),
@@ -89,6 +100,14 @@ export const DuyuruOlusturSema = z
   .refine((v) => v.hedef_turu === 'kurum' || v.hedef_id !== undefined, {
     message: 'hedef_id grup ve kademe hedeflerinde zorunlu',
     path: ['hedef_id'],
+  })
+  .refine((v) => v.ek_grup_idleri.length === 0 || v.hedef_turu === 'grup', {
+    message: 'ek_grup_idleri yalnız grup hedefinde verilebilir',
+    path: ['ek_grup_idleri'],
+  })
+  .refine((v) => v.hedef_id === undefined || !v.ek_grup_idleri.includes(v.hedef_id), {
+    message: 'ek_grup_idleri hedef_id içermemeli',
+    path: ['ek_grup_idleri'],
   });
 export type DuyuruOlustur = z.input<typeof DuyuruOlusturSema>;
 
@@ -99,6 +118,7 @@ export const DuyuruGuncelleSema = z
     govde: govde.optional(),
     hedef_turu: DuyuruHedefTuruSema.optional(),
     hedef_id: z.uuid().optional(),
+    ek_grup_idleri: ekGruplar.optional(),
     hedef_roller: roller.optional(),
     sabit: z.boolean().optional(),
     bitis_at: zaman.nullable().optional(),
@@ -115,6 +135,7 @@ export const DuyuruSema = z.object({
   govde: z.string(),
   hedef_turu: DuyuruHedefTuruSema,
   hedef_id: z.uuid(),
+  ek_grup_idleri: z.array(z.uuid()).describe('Birincil grup dışındaki ek hedef gruplar.'),
   hedef_roller: z.array(DuyuruAliciRolSema),
   yazar_id: z.uuid(),
   durum: DuyuruDurumSema,
@@ -208,11 +229,16 @@ export const DuyuruAliciSayisiIstegiSema = z
   .object({
     hedef_turu: DuyuruHedefTuruSema,
     hedef_id: z.uuid().optional(),
+    ek_grup_idleri: ekGruplar.default([]),
     hedef_roller: roller.default(['ogrenci']),
   })
   .refine((v) => v.hedef_turu === 'kurum' || v.hedef_id !== undefined, {
     message: 'hedef_id grup ve kademe hedeflerinde zorunlu',
     path: ['hedef_id'],
+  })
+  .refine((v) => v.ek_grup_idleri.length === 0 || v.hedef_turu === 'grup', {
+    message: 'ek_grup_idleri yalnız grup hedefinde verilebilir',
+    path: ['ek_grup_idleri'],
   });
 export type DuyuruAliciSayisiIstegi = z.input<typeof DuyuruAliciSayisiIstegiSema>;
 

@@ -859,6 +859,7 @@ export function soruMock(istek: MockIstek): MockYanit | null {
 function tahmin(s: MSoru) {
   return {
     sure_sn: 1500,
+    kaynak: 'olcum',
     ornek_sayisi: 8,
     hedef_musait: s.masa_id ? true : depo().musait || s.brans_kodu === 'fizik',
   };

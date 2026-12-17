@@ -44,6 +44,8 @@ export interface DuyuruSatiri extends Record<string, unknown> {
   govde: string;
   hedef_turu: DuyuruHedefTuru;
   hedef_id: string;
+  /** Birincil grup disindaki ek hedef gruplar (`duyuru_ek_gruplari`). */
+  ek_grup_idleri: string[];
   hedef_roller: DuyuruAliciRol[];
   yazar_id: string;
   durum: DuyuruDurum;
@@ -61,7 +63,10 @@ export interface DuyuruSatiri extends Record<string, unknown> {
 
 /** Tek tablo (alias'siz) secimi. */
 export const DUYURU_KOLONLARI = sql`
-  id, baslik, govde, hedef_turu, hedef_id, hedef_roller, yazar_id, durum,
+  id, baslik, govde, hedef_turu, hedef_id,
+  coalesce((select array_agg(g.grup_id::text order by g.grup_id) from bildirim.duyuru_ek_gruplari g
+     where g.kurum_id = duyurular.kurum_id and g.duyuru_id = duyurular.id), '{}'::text[]) as ek_grup_idleri,
+  hedef_roller, yazar_id, durum,
   ${iso('yayin_at')} as yayin_at, ${iso('bitis_at')} as bitis_at, sabit, push_gonderildi,
   alici_sayisi, okunan_sayisi, (dagitim_tamam_at is not null) as dagitim_tamam,
   (select count(*)::int from bildirim.duyuru_ekleri e
@@ -80,6 +85,45 @@ const metinListesi = (d: readonly string[]) =>
   );
 
 const bulunamadi = () => new AppError(404, errorCodes.notFound, 'Duyuru bulunamadı.');
+
+/** Duyurunun tüm hedef grupları: birincil + ekler. */
+export const hedefGruplari = (d: Pick<DuyuruSatiri, 'hedef_id' | 'ek_grup_idleri'>): string[] => [
+  d.hedef_id,
+  ...d.ek_grup_idleri,
+];
+
+/** Ek grup kümesini yazar (taslak): eskiyi siler, yenileri ekler; tüm gruplar etkin ve kurumda olmalı. */
+export async function ekGruplariYaz(
+  tx: Islem,
+  k: DuyuruKimligi,
+  duyuruId: string,
+  gruplar: readonly string[],
+): Promise<void> {
+  await tx.execute(
+    sql`delete from bildirim.duyuru_ek_gruplari where kurum_id = ${k.kurumId} and duyuru_id = ${duyuruId}`,
+  );
+  if (gruplar.length === 0) return;
+  await tx.execute(sql`
+    insert into bildirim.duyuru_ek_gruplari (id, kurum_id, duyuru_id, grup_id)
+    values ${sql.join(
+      gruplar.map((g) => sql`(${yeniId()}, ${k.kurumId}, ${duyuruId}, ${g})`),
+      sql`, `,
+    )}`);
+}
+
+/** Tüm hedef gruplar için hedef + yetki denetimi (tek grupta eskisiyle aynı). */
+export async function hedefleriDenetle(
+  tx: Islem,
+  k: DuyuruKimligi,
+  hedefTuru: DuyuruHedefTuru,
+  hedefIdleri: readonly string[],
+  bugun: string,
+): Promise<void> {
+  for (const id of hedefIdleri) {
+    await hedefiDogrula(tx, k.kurumId, hedefTuru, id);
+    await hedefYetkisi(tx, k, hedefTuru, id, bugun);
+  }
+}
 
 // --- Yetki ve hedef -----------------------------------------------------------------------------
 
@@ -210,11 +254,14 @@ export function yonetebilirMi(k: DuyuruKimligi, d: Pick<DuyuruSatiri, 'yazar_id'
  */
 export async function aliciCoz(
   tx: Islem,
-  d: Pick<DuyuruSatiri, 'hedef_turu' | 'hedef_id' | 'hedef_roller' | 'yazar_id'>,
+  d: Pick<DuyuruSatiri, 'hedef_turu' | 'hedef_id' | 'hedef_roller' | 'yazar_id'> & {
+    ek_grup_idleri?: string[];
+  },
   kurumId: string,
   bugun: string,
 ): Promise<string[]> {
   const roller = metinListesi(d.hedef_roller);
+  const gruplar = metinListesi([d.hedef_id, ...(d.ek_grup_idleri ?? [])]);
   let satirlar: { id: string }[];
   if (d.hedef_turu === 'grup') {
     const parcalar: SQL[] = [];
@@ -223,7 +270,7 @@ export async function aliciCoz(
         select u.uyelik_id as id
           from bildirim.grup_uyesi_kopyalari m
           join bildirim.uyelik_kopyalari u on u.uyelik_id = m.ogrenci_id and u.kurum_id = m.kurum_id
-         where m.kurum_id = ${kurumId} and m.grup_id = ${d.hedef_id}
+         where m.kurum_id = ${kurumId} and m.grup_id in (${gruplar})
            and m.baslangic_tarihi <= ${bugun}::date and (m.bitis_tarihi is null or m.bitis_tarihi >= ${bugun}::date)
            and u.durum = 'aktif' and u.rol = 'ogrenci'`);
     }
@@ -232,7 +279,7 @@ export async function aliciCoz(
         select u.uyelik_id as id
           from bildirim.atama_kopyalari a
           join bildirim.uyelik_kopyalari u on u.uyelik_id = a.ogretmen_id and u.kurum_id = a.kurum_id
-         where a.kurum_id = ${kurumId} and a.grup_id = ${d.hedef_id}
+         where a.kurum_id = ${kurumId} and a.grup_id in (${gruplar})
            and a.baslangic_tarihi <= ${bugun}::date and (a.bitis_tarihi is null or a.bitis_tarihi >= ${bugun}::date)
            and u.durum = 'aktif' and u.rol = 'ogretmen'`);
     }
@@ -284,10 +331,11 @@ export async function duyuruYayinla(
     throw new AppError(400, errorCodes.validation, 'Bitiş zamanı geçmişte olamaz.');
   }
   const bugun = await kurumBugunu(tx, k.kurumId, simdi);
-  await hedefYetkisi(tx, k, d.hedef_turu, d.hedef_id, bugun);
-  await hedefiDogrula(tx, k.kurumId, d.hedef_turu, d.hedef_id);
-  if (!(await duyuruModuluAcikMi(tx, k.kurumId, d.hedef_turu, d.hedef_id))) {
-    throw new AppError(403, errorCodes.modulKapali, 'Duyuru özelliği bu hedefte kapalı.');
+  await hedefleriDenetle(tx, k, d.hedef_turu, hedefGruplari(d), bugun);
+  for (const g of hedefGruplari(d)) {
+    if (!(await duyuruModuluAcikMi(tx, k.kurumId, d.hedef_turu, g))) {
+      throw new AppError(403, errorCodes.modulKapali, 'Duyuru özelliği bu hedefte kapalı.');
+    }
   }
 
   const baslangic = performance.now();
@@ -491,7 +539,9 @@ export async function sonradanKatilanaDagit(
   const pencere = new Date(simdi.getTime() - SONRADAN_KATILAN_GUN * 86_400_000).toISOString();
   const adaylar = await tx.execute<DuyuruSatiri>(sql`
     select ${DUYURU_KOLONLARI} from bildirim.duyurular
-     where kurum_id = ${b.kurumId} and hedef_turu = 'grup' and hedef_id = ${b.grupId}
+     where kurum_id = ${b.kurumId} and hedef_turu = 'grup'
+       and (hedef_id = ${b.grupId} or exists (select 1 from bildirim.duyuru_ek_gruplari g
+             where g.kurum_id = duyurular.kurum_id and g.duyuru_id = duyurular.id and g.grup_id = ${b.grupId}))
        and durum = 'yayinda' and silindi_at is null and 'ogrenci' = any(hedef_roller)
        and (bitis_at is null or bitis_at > ${simdi.toISOString()}::timestamptz)
        and (sabit or yayin_at > ${pencere}::timestamptz)

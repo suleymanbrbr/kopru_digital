@@ -17,6 +17,8 @@ export interface OdevFormDegeri {
   /** `YYYY-MM-DD`; bos = teslim tarihi yok. */
   sonTeslim: string;
   hedefSayi: string;
+  /** Ogrenci teslimde en az bir fotograf eklemek zorunda mi. */
+  fotografGerekli?: boolean;
 }
 
 /** Odev formunu dogrular; mesajlar `ogrenme.odev.hata.*`. Bos nesne = gecerli. */

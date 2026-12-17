@@ -8,6 +8,7 @@ import { requirePermission } from '../hesap/index.js';
 import {
   ODEV_EK_KAYNAGI,
   PLAN_EK_KAYNAGI,
+  TESLIM_FOTO_KAYNAGI,
   ekListesiYaniti,
   ekSatirlari,
   ekleriEsitle,
@@ -146,6 +147,44 @@ export const ekYollari: ServicePlugin = (app) => {
           );
         if (!r) throw odevBulunamadi();
         return ekSatirlari(tx, ODEV_EK_KAYNAGI, r.odev_id);
+      });
+      return ekListesiYaniti(app, y.kurumId, satirlar);
+    },
+  );
+
+  // --- Odev teslim fotograflari (ogrenci kendi satiri; ogretmen/yonetici kapsamindaki odevin satiri) ---
+
+  app.get(
+    '/kurumlar/:kurum_id/ogrenci-odevleri/:id/teslim-fotograflari',
+    {
+      preHandler: requirePermission('odev.oku', { scope: 'kendi' }),
+      schema: {
+        tags: ['ogrenme'],
+        summary:
+          'Teslime eklenen fotograflar (sirali) ve kisa omurlu okuma adresleri (10 dk). Ogrenci yalniz kendi satirini, ogretmen/yonetici kapsamindaki odevin satirini gorur (kapsam disi ve baskasinin satiri 404). Yukleme `odev_teslim_fotografi` turuyle medya hattindandir; baglama `POST .../teslim` govdesindeki `fotograf_idleri` ile yapilir.',
+        params: satirParam,
+        response: { 200: EkListesiSema },
+      },
+    },
+    async (request) => {
+      const y = yetkiAl(request);
+      if (y.rol === 'veli') {
+        throw new AppError(403, errorCodes.izinYok, 'Bu uç veliler için değildir.');
+      }
+      const satirlar = await withTenant(db, kiraci(y), async (tx) => {
+        const kosullar = [
+          eq(ogrenciOdevleri.id, request.params.id),
+          eq(ogrenciOdevleri.kurum_id, y.kurumId),
+          y.rol === 'ogrenci' ? eq(ogrenciOdevleri.ogrenci_id, y.uyelikId) : undefined,
+        ];
+        const [r] = await tx
+          .select({ id: ogrenciOdevleri.id, odev_id: ogrenciOdevleri.odev_id })
+          .from(ogrenciOdevleri)
+          .where(and(...kosullar));
+        if (!r) throw odevBulunamadi();
+        // Personel icin odev kapsami (grup/kurum) ve ogretmenin yalniz kendi odevi denetlenir; yoksa 404/403.
+        if (y.rol !== 'ogrenci') await odevBul(tx, y, r.odev_id);
+        return ekSatirlari(tx, TESLIM_FOTO_KAYNAGI, r.id);
       });
       return ekListesiYaniti(app, y.kurumId, satirlar);
     },

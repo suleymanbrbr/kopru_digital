@@ -31,6 +31,7 @@ interface MockDuyuru {
   govde: string;
   hedef_turu: (typeof HEDEFLER)[number];
   hedef_id: string;
+  ek_grup_idleri: string[];
   hedef_roller: string[];
   yazar_id: string;
   durum: 'taslak' | 'yayinda' | 'arsiv';
@@ -82,6 +83,7 @@ function yap(
     id: mockDuyuruKimligi(n),
     hedef_turu: 'kurum',
     hedef_id: '',
+    ek_grup_idleri: [],
     hedef_roller: ['ogrenci'],
     yazar_id: BASKA_YAZAR_ID,
     durum: 'yayinda',
@@ -260,6 +262,10 @@ function yonetimGorunumu({
   return { ...d, ek_sayisi: ekSayisi(d.id) };
 }
 
+function ekGruplariCoz(ham: unknown): string[] {
+  return Array.isArray(ham) ? ham.filter((x): x is string => typeof x === 'string') : [];
+}
+
 function aliciGorunumu(d: MockDuyuru) {
   return {
     id: d.id,
@@ -281,11 +287,14 @@ function aliciSayisiniHesapla(kurumId: string, d: MockDuyuru): number {
   const roller = d.hedef_roller;
   let adaylar = v.uyeler.filter((u) => roller.includes(u.rol));
   if (d.hedef_turu === 'grup') {
+    const gruplar = [d.hedef_id, ...d.ek_grup_idleri];
     const ogrenciIdleri = new Set(
-      (v.grupUyeleri[d.hedef_id] ?? []).map((u) => String(u.ogrenci_id)),
+      gruplar.flatMap((g) => (v.grupUyeleri[g] ?? []).map((u) => String(u.ogrenci_id))),
     );
     const ogretmenIdleri = new Set(
-      v.atamalar.filter((a) => a.grup_id === d.hedef_id).map((a) => String(a.ogretmen_id)),
+      v.atamalar
+        .filter((a) => gruplar.includes(String(a.grup_id)))
+        .map((a) => String(a.ogretmen_id)),
     );
     adaylar = adaylar.filter(
       (u) => ogrenciIdleri.has(u.uyelik_id) || ogretmenIdleri.has(u.uyelik_id),
@@ -348,6 +357,7 @@ export function duyuruMock(kurumId: string, parcalar: string[], istek: MockIstek
         govde,
         hedef_turu: hedefTuru,
         hedef_id: hedefTuru === 'kurum' ? KURUM_HEDEF_ID : String(g.hedef_id),
+        ek_grup_idleri: hedefTuru === 'grup' ? ekGruplariCoz(g.ek_grup_idleri) : [],
         hedef_roller: roller,
         yazar_id: BEN_UYELIK_ID,
         durum: 'taslak',
@@ -388,6 +398,7 @@ export function duyuruMock(kurumId: string, parcalar: string[], istek: MockIstek
     const sayi = aliciSayisiniHesapla(kurumId, {
       hedef_turu: hedefTuru,
       hedef_id: hedefId,
+      ek_grup_idleri: hedefTuru === 'grup' ? ekGruplariCoz(g.ek_grup_idleri) : [],
       hedef_roller: roller,
     } as MockDuyuru);
     return ok({ alici_sayisi: sayi, modul_acik: true });
@@ -445,6 +456,7 @@ export function duyuruMock(kurumId: string, parcalar: string[], istek: MockIstek
               ? g.hedef_id
               : d.hedef_id;
       } else if (typeof g.hedef_id === 'string') d.hedef_id = g.hedef_id;
+      if (Array.isArray(g.ek_grup_idleri)) d.ek_grup_idleri = ekGruplariCoz(g.ek_grup_idleri);
       if (typeof g.sabit === 'boolean') d.sabit = g.sabit;
       if (g.bitis_at === null || typeof g.bitis_at === 'string') d.bitis_at = g.bitis_at;
       if (typeof g.push_gonderildi === 'boolean') d.push_gonderildi = g.push_gonderildi;

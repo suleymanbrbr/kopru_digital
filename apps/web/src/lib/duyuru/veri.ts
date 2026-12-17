@@ -23,6 +23,7 @@ import { hataMesaji, UygulamaHatasi } from '@/lib/api';
 import { bildirimAnahtari } from '@/lib/bildirim/veri';
 import { bildirimIstek, hesapIstek, sorguDizgesi } from '@/lib/hesap-istek';
 import { yenidenDene } from '@/lib/sayfali-sorgu';
+import { bekleMs, dosyaHazirDegilDene } from '@/lib/soru/yukleme';
 
 /** Tum duyuru onbellegi bu anahtarin altindadir (kurum basina). */
 export const duyuruAnahtari = (kurumId: string) => ['duyuru', kurumId] as const;
@@ -130,15 +131,25 @@ function useYazma<V, R>(kurumId: string, istek: (v: V) => Promise<R>) {
   });
 }
 
+/**
+ * Ek dosyali taslak yazimi: medya `hazir` olsa da bildirim servisinin dosya kopyasi olay gecikmesiyle
+ * henuz gelmemis olabilir (409 `dosya_hazir_degil`); kullaniciya hata gostermeden kisa aralikla yeniden denenir.
+ */
 export function useDuyuruOlustur(kurumId: string) {
   return useYazma(kurumId, (govde: DuyuruOlustur) =>
-    bildirimIstek(yol(kurumId), { yontem: 'POST', govde, sema: DuyuruSema }),
+    dosyaHazirDegilDene(
+      () => bildirimIstek(yol(kurumId), { yontem: 'POST', govde, sema: DuyuruSema }),
+      bekleMs,
+    ),
   );
 }
 
 export function useDuyuruGuncelle(kurumId: string) {
   return useYazma(kurumId, ({ id, govde }: { id: string; govde: DuyuruGuncelle }) =>
-    bildirimIstek(yol(kurumId, `/${id}`), { yontem: 'PATCH', govde, sema: DuyuruSema }),
+    dosyaHazirDegilDene(
+      () => bildirimIstek(yol(kurumId, `/${id}`), { yontem: 'PATCH', govde, sema: DuyuruSema }),
+      bekleMs,
+    ),
   );
 }
 

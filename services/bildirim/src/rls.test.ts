@@ -27,6 +27,7 @@ describe.skipIf(dbYok())('bildirim veritabani: roller, sema ve RLS (bildirim_app
     'bildirimler',
     'ders_planlari',
     'duyuru_alicilari',
+    'duyuru_ek_gruplari',
     'duyuru_ekleri',
     'duyurular',
     'gonderimler',
@@ -81,6 +82,8 @@ describe.skipIf(dbYok())('bildirim veritabani: roller, sema ve RLS (bildirim_app
                      values (${medyaId}, ${kurum}, ${kull}, 'duyuru_eki', 'hazir', 'application/pdf', 10, ${uuidv7()})`;
       await o.sistem`insert into bildirim.duyuru_ekleri (id, kurum_id, duyuru_id, medya_dosya_id, sira, ad)
                      values (${uuidv7()}, ${kurum}, ${duyuru}, ${medyaId}, 0, 'ek.pdf')`;
+      await o.sistem`insert into bildirim.duyuru_ek_gruplari (id, kurum_id, duyuru_id, grup_id)
+                     values (${uuidv7()}, ${kurum}, ${duyuru}, ${uuidv7()})`;
       await o.sistem`insert into bildirim.sms_kullanimlari (kurum_id, donem, adet) values (${kurum}, '2026-11-01', 1)`;
       await o.sistem`insert into bildirim.tercihler (kullanici_id, kurum_id, kategori, kanal, acik)
                      values (${kull}, ${kurum}, 'odev', 'push', false)`;

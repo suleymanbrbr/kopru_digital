@@ -1,6 +1,6 @@
 'use client';
 
-import type { DenemeTipi } from '@kopru/contracts';
+import type { DenemeKuraliTipi, DenemeTipi } from '@kopru/contracts';
 import { t } from '@kopru/i18n';
 import { useMutation } from '@tanstack/react-query';
 import { CircleCheck } from 'lucide-react';
@@ -18,10 +18,24 @@ import {
 import { Dugme } from '@/components/ui/button';
 import { OnayPenceresi } from '@/components/ui/pencere';
 import { hataMesaji } from '@/lib/api';
+import { bransAdi } from '@/lib/bransler';
 import { ogrenmeIstek } from '@/lib/hesap-istek';
 import { netMetni } from '@/lib/ogrenme/net';
-import { useDenemeler, useOgrenmeYenile } from '@/lib/ogrenme/veri';
+import { useDenemeKurallari, useDenemeler, useOgrenmeYenile } from '@/lib/ogrenme/veri';
 import { gunEtiketi } from '@/lib/saat';
+
+/** Bolum adi: kuraldaki okunur ad; kural yuklenmediyse (ya da bolum kuralda yoksa) brans adi. */
+function bolumAdi(
+  kurallar: readonly DenemeKuraliTipi[] | undefined,
+  kuralKodu: string,
+  bolumKodu: string,
+  bransKodu: string,
+): string {
+  return (
+    kurallar?.find((k) => k.kod === kuralKodu)?.bolumler.find((b) => b.bolum_kodu === bolumKodu)
+      ?.ad ?? bransAdi(bransKodu)
+  );
+}
 
 /** Ogrencinin girdigi, onay bekleyen denemeler: onayla ya da neden belirterek reddet. */
 export function OnayKuyrugu({
@@ -32,6 +46,7 @@ export function OnayKuyrugu({
   bildirim: (b: Bildirim) => void;
 }) {
   const veri = useDenemeler(kurumId, { onay: 'bekliyor' });
+  const kurallar = useDenemeKurallari(kurumId);
   const yenile = useOgrenmeYenile(kurumId);
   const [reddedilen, setReddedilen] = useState<DenemeTipi | null>(null);
   const [neden, setNeden] = useState('');
@@ -132,7 +147,19 @@ export function OnayKuyrugu({
               </div>
               <p className="text-sm text-metin-ikincil">
                 {d.bolumler
-                  .map((b) => `${b.bolum_kodu}: ${b.dogru}/${b.yanlis}/${b.bos}`)
+                  .map((b) =>
+                    t('ogrenme.deneme.onayBolumSatiri', {
+                      ad: bolumAdi(
+                        kurallar.data?.kurallar,
+                        d.kural_kodu,
+                        b.bolum_kodu,
+                        b.brans_kodu,
+                      ),
+                      dogru: b.dogru,
+                      yanlis: b.yanlis,
+                      bos: b.bos,
+                    }),
+                  )
                   .join(' · ')}
               </p>
             </li>

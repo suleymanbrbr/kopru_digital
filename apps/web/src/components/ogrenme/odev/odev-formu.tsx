@@ -22,6 +22,7 @@ import { odevFormunuDogrula, type OdevFormDegeri, type OdevHedefTuru } from '@/l
 import { useOdevSablonlari, useOgrenciler, useOgrenmeYenile } from '@/lib/ogrenme/veri';
 import { useGruplar, useKademeler, useSaatDilimi } from '@/lib/operasyon-verisi';
 import { bugunYerel, tarihEkle, yerelUtc } from '@/lib/saat';
+import { bekleMs, dosyaHazirDegilDene } from '@/lib/soru/yukleme';
 
 const TURLER = ['soru', 'sayfa', 'serbest'] as const;
 
@@ -64,6 +65,7 @@ export function OdevFormu({
     kaynak: '',
     sonTeslim: tarihEkle(bugun, 7),
     hedefSayi: '20',
+    fotografGerekli: false,
     ...baslangic,
   });
   const [hatalar, setHatalar] = useState<Record<string, string>>({});
@@ -98,6 +100,7 @@ export function OdevFormu({
       ...(f.kaynak.trim() ? { kaynak: f.kaynak.trim() } : {}),
       ...(f.sonTeslim ? { son_teslim_at: yerelUtc(f.sonTeslim, '23:59', saatDilimi) } : {}),
       ...(f.tur === 'soru' && f.hedefSayi ? { hedef_soru_sayisi: Number(f.hedefSayi) } : {}),
+      ...(f.fotografGerekli ? { fotograf_gerekli: true } : {}),
       ...(ekler.hazirIdler.length > 0 ? { ek_dosya_idleri: ekler.hazirIdler } : {}),
     }),
     [baslik, f, hedefId, saatDilimi, ekler.hazirIdler],
@@ -105,10 +108,16 @@ export function OdevFormu({
 
   const kaydet = useMutation({
     mutationFn: async (yayinla: boolean) => {
-      const odev = await ogrenmeIstek(`kurumlar/${kurumId}/odevler`, {
-        govde: gonderim,
-        sema: OdevSema,
-      });
+      // Medya `hazir` olsa da api'nin dosya kopyasi olay gecikmesiyle henuz gelmemis olabilir (409
+      // `dosya_hazir_degil`): kullaniciya hata gostermeden kisa aralikla yeniden denenir.
+      const odev = await dosyaHazirDegilDene(
+        () =>
+          ogrenmeIstek(`kurumlar/${kurumId}/odevler`, {
+            govde: gonderim,
+            sema: OdevSema,
+          }),
+        bekleMs,
+      );
       if (yayinla) {
         await ogrenmeIstek(`kurumlar/${kurumId}/odevler/${odev.id}/yayinla`, { yontem: 'POST' });
       }
@@ -393,6 +402,23 @@ export function OdevFormu({
             />
           )}
         </Alan>
+
+        <label className="flex min-h-11 cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            checked={f.fotografGerekli === true}
+            onChange={(e) => {
+              guncelle({ fotografGerekli: e.target.checked });
+            }}
+            className="mt-0.5 size-5 accent-[var(--birincil)]"
+          />
+          <span>
+            <span className="block text-sm font-medium">{t('ogrenme.odev.fotografGerekli')}</span>
+            <span className="block text-sm text-metin-ikincil">
+              {t('ogrenme.odev.fotografGerekliYardim')}
+            </span>
+          </span>
+        </label>
 
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-sm font-medium">{t('ogrenme.ek.baslik')}</legend>

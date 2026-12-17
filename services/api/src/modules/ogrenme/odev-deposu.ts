@@ -21,6 +21,7 @@ import {
   kademeler,
   odevEkleri,
   odevler,
+  odevTeslimFotograflari,
   ogrenciOdevleri,
   uyelikler,
 } from '../../db/schema.js';
@@ -106,10 +107,25 @@ export async function ekSayilari(
   return new Map(satirlar.map((r) => [r.odev_id, r.n]));
 }
 
+/** Teslim satirlarinin (`ogrenci_odevleri.id`) fotograf sayilari (fotograf yoksa girdi de yoktur). Tek sorgu. */
+export async function teslimFotoSayilari(
+  tx: Tx,
+  satirIdleri: readonly string[],
+): Promise<Map<string, number>> {
+  if (satirIdleri.length === 0) return new Map();
+  const satirlar = await tx
+    .select({ id: odevTeslimFotograflari.ogrenci_odev_id, n: sql<number>`count(*)::int` })
+    .from(odevTeslimFotograflari)
+    .where(inArray(odevTeslimFotograflari.ogrenci_odev_id, [...satirIdleri]))
+    .groupBy(odevTeslimFotograflari.ogrenci_odev_id);
+  return new Map(satirlar.map((r) => [r.id, r.n]));
+}
+
 export function ogrenciOdeviYaniti(
   s: OgrenciOdevSatiri,
   o: OdevSatiri,
   ekSayisi: number,
+  teslimFotoSayisi: number,
 ): OgrenciOdeviTipi {
   return {
     id: s.id,
@@ -136,6 +152,7 @@ export function ogrenciOdeviYaniti(
     inceleme_notu: s.inceleme_notu,
     incelendi_at: s.incelendi_at?.toISOString() ?? null,
     ek_sayisi: ekSayisi,
+    teslim_foto_sayisi: teslimFotoSayisi,
   };
 }
 

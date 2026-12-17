@@ -23123,6 +23123,19 @@
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
               "type": "string"
             }
+          },
+          {
+            "description": "`true` ve çağıran öğretmense: yalnız kendisine atanmış (etkin atama) branşlar döner. Diğer rollerde yok sayılır; `kurum_id` ile birlikte kullanılır.",
+            "in": "query",
+            "name": "atandigim",
+            "required": false,
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -42699,6 +42712,12 @@
                             "description": "Bir kez de olsa teslim edilmiş mi.",
                             "type": "boolean"
                           },
+                          "teslim_foto_sayisi": {
+                            "description": "Teslime eklenen fotoğraf sayısı.",
+                            "maximum": 9007199254740991,
+                            "minimum": -9007199254740991,
+                            "type": "integer"
+                          },
                           "yanlis_sayisi": {
                             "maximum": 9007199254740991,
                             "minimum": -9007199254740991,
@@ -42728,7 +42747,8 @@
                           "dogru_orani",
                           "ogrenci_notu",
                           "inceleme_sonucu",
-                          "inceleme_notu"
+                          "inceleme_notu",
+                          "teslim_foto_sayisi"
                         ],
                         "type": "object"
                       },
@@ -43153,6 +43173,12 @@
                             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
                             "type": "string"
                           },
+                          "teslim_foto_sayisi": {
+                            "description": "Öğrencinin teslimine eklediği fotoğraf sayısı (`GET /ogrenci-odevleri/:id/teslim-fotograflari`).",
+                            "maximum": 9007199254740991,
+                            "minimum": -9007199254740991,
+                            "type": "integer"
+                          },
                           "tur": {
                             "enum": [
                               "soru",
@@ -43198,7 +43224,8 @@
                           "inceleme_sonucu",
                           "inceleme_notu",
                           "incelendi_at",
-                          "ek_sayisi"
+                          "ek_sayisi",
+                          "teslim_foto_sayisi"
                         ],
                         "type": "object"
                       },
@@ -43548,6 +43575,12 @@
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
                       "type": "string"
                     },
+                    "teslim_foto_sayisi": {
+                      "description": "Öğrencinin teslimine eklediği fotoğraf sayısı (`GET /ogrenci-odevleri/:id/teslim-fotograflari`).",
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
                     "tur": {
                       "enum": [
                         "soru",
@@ -43593,7 +43626,8 @@
                     "inceleme_sonucu",
                     "inceleme_notu",
                     "incelendi_at",
-                    "ek_sayisi"
+                    "ek_sayisi",
+                    "teslim_foto_sayisi"
                   ],
                   "type": "object"
                 }
@@ -43646,6 +43680,16 @@
                     "maximum": 100000,
                     "minimum": 0,
                     "type": "integer"
+                  },
+                  "fotograf_idleri": {
+                    "description": "Hazır `odev_teslim_fotografi` dosyaları (çağıranın kendi yüklemeleri), sıralı. Yeniden teslimde önceki küme bunlarla değişir; verilmezse teslimde fotoğraf kalmaz.",
+                    "items": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "maxItems": 5,
+                    "type": "array"
                   },
                   "ogrenci_notu": {
                     "maxLength": 1000,
@@ -43793,6 +43837,12 @@
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
                       "type": "string"
                     },
+                    "teslim_foto_sayisi": {
+                      "description": "Öğrencinin teslimine eklediği fotoğraf sayısı (`GET /ogrenci-odevleri/:id/teslim-fotograflari`).",
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
                     "tur": {
                       "enum": [
                         "soru",
@@ -43838,7 +43888,8 @@
                     "inceleme_sonucu",
                     "inceleme_notu",
                     "incelendi_at",
-                    "ek_sayisi"
+                    "ek_sayisi",
+                    "teslim_foto_sayisi"
                   ],
                   "type": "object"
                 }
@@ -43848,6 +43899,155 @@
           }
         },
         "summary": "Odevi teslim et (yalniz `atandi`/`tekrar_istendi`; yeniden teslimde onceki inceleme temizlenir). `gec_teslim` sunucuda hesaplanir. Fotograf baglama medya blogundadir.",
+        "tags": [
+          "ogrenme"
+        ]
+      }
+    },
+    "/v1/ogrenme/kurumlar/{kurum_id}/ogrenci-odevleri/{id}/teslim-fotograflari": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kurum_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "adresler_alinamadi": {
+                      "type": "boolean"
+                    },
+                    "ekler": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "adres": {
+                            "additionalProperties": false,
+                            "nullable": true,
+                            "properties": {
+                              "asil_url": {
+                                "format": "uri",
+                                "type": "string"
+                              },
+                              "dosya_id": {
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                "type": "string"
+                              },
+                              "gecerlilik_bitis_at": {
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                                "type": "string"
+                              },
+                              "genislik": {
+                                "maximum": 9007199254740991,
+                                "minimum": -9007199254740991,
+                                "nullable": true,
+                                "type": "integer"
+                              },
+                              "kucuk_url": {
+                                "format": "uri",
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "mime_tipi": {
+                                "type": "string"
+                              },
+                              "orta_url": {
+                                "format": "uri",
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "sure_sn": {
+                                "maximum": 9007199254740991,
+                                "minimum": -9007199254740991,
+                                "nullable": true,
+                                "type": "integer"
+                              },
+                              "yukseklik": {
+                                "maximum": 9007199254740991,
+                                "minimum": -9007199254740991,
+                                "nullable": true,
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "dosya_id",
+                              "mime_tipi",
+                              "asil_url",
+                              "kucuk_url",
+                              "orta_url",
+                              "genislik",
+                              "yukseklik",
+                              "sure_sn",
+                              "gecerlilik_bitis_at"
+                            ],
+                            "type": "object"
+                          },
+                          "boyut_bayt": {
+                            "maximum": 9007199254740991,
+                            "minimum": -9007199254740991,
+                            "type": "integer"
+                          },
+                          "medya_dosya_id": {
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "type": "string"
+                          },
+                          "mime_tipi": {
+                            "type": "string"
+                          },
+                          "sira": {
+                            "maximum": 9007199254740991,
+                            "minimum": -9007199254740991,
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "medya_dosya_id",
+                          "sira",
+                          "mime_tipi",
+                          "boyut_bayt",
+                          "adres"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "ekler",
+                    "adresler_alinamadi"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Teslime eklenen fotograflar (sirali) ve kisa omurlu okuma adresleri (10 dk). Ogrenci yalniz kendi satirini, ogretmen/yonetici kapsamindaki odevin satirini gorur (kapsam disi ve baskasinin satiri 404). Yukleme `odev_teslim_fotografi` turuyle medya hattindandir; baglama `POST .../teslim` govdesindeki `fotograf_idleri` ile yapilir.",
         "tags": [
           "ogrenme"
         ]
@@ -54430,21 +54630,29 @@
                           "nullable": true,
                           "type": "boolean"
                         },
+                        "kaynak": {
+                          "description": "`olcum`: gerçek medyan; `varsayilan`: yeterli örnek yok, sabit varsayılan.",
+                          "enum": [
+                            "olcum",
+                            "varsayilan"
+                          ],
+                          "type": "string"
+                        },
                         "ornek_sayisi": {
                           "maximum": 9007199254740991,
                           "minimum": -9007199254740991,
                           "type": "integer"
                         },
                         "sure_sn": {
-                          "description": "Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa `null`.",
+                          "description": "Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa varsayılan süre (24 saat).",
                           "maximum": 9007199254740991,
                           "minimum": -9007199254740991,
-                          "nullable": true,
                           "type": "integer"
                         }
                       },
                       "required": [
                         "sure_sn",
+                        "kaynak",
                         "ornek_sayisi",
                         "hedef_musait"
                       ],
@@ -54947,21 +55155,29 @@
                           "nullable": true,
                           "type": "boolean"
                         },
+                        "kaynak": {
+                          "description": "`olcum`: gerçek medyan; `varsayilan`: yeterli örnek yok, sabit varsayılan.",
+                          "enum": [
+                            "olcum",
+                            "varsayilan"
+                          ],
+                          "type": "string"
+                        },
                         "ornek_sayisi": {
                           "maximum": 9007199254740991,
                           "minimum": -9007199254740991,
                           "type": "integer"
                         },
                         "sure_sn": {
-                          "description": "Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa `null`.",
+                          "description": "Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa varsayılan süre (24 saat).",
                           "maximum": 9007199254740991,
                           "minimum": -9007199254740991,
-                          "nullable": true,
                           "type": "integer"
                         }
                       },
                       "required": [
                         "sure_sn",
+                        "kaynak",
                         "ornek_sayisi",
                         "hedef_musait"
                       ],
@@ -57571,6 +57787,11 @@
                             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
                             "type": "string"
                           },
+                          "teslim_foto_sayisi": {
+                            "maximum": 9007199254740991,
+                            "minimum": -9007199254740991,
+                            "type": "integer"
+                          },
                           "yanlis_sayisi": {
                             "maximum": 9007199254740991,
                             "minimum": -9007199254740991,
@@ -57599,7 +57820,8 @@
                           "dogru_sayisi",
                           "yanlis_sayisi",
                           "bos_sayisi",
-                          "dogru_orani"
+                          "dogru_orani",
+                          "teslim_foto_sayisi"
                         ],
                         "type": "object"
                       },

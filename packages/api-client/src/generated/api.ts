@@ -9498,6 +9498,8 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description `true` ve çağıran öğretmense: yalnız kendisine atanmış (etkin atama) branşlar döner. Diğer rollerde yok sayılır; `kurum_id` ile birlikte kullanılır. */
+                    atandigim?: "true" | "false";
                     /** @description Etkin kurumun kimliği: yalnız o kurumda kullanılabilen (atanmış ya da soru masası olan; bireysel kurumda tümü) branşlar döner. */
                     kurum_id?: string;
                 };
@@ -17330,6 +17332,8 @@ export interface paths {
                                 teslim_at: string | null;
                                 /** @description Bir kez de olsa teslim edilmiş mi. */
                                 teslim_edildi: boolean;
+                                /** @description Teslime eklenen fotoğraf sayısı. */
+                                teslim_foto_sayisi: number;
                                 yanlis_sayisi: number | null;
                                 yapilan_soru_sayisi: number | null;
                             }[];
@@ -17492,6 +17496,8 @@ export interface paths {
                                 son_teslim_at: string | null;
                                 /** Format: date-time */
                                 teslim_at: string | null;
+                                /** @description Öğrencinin teslimine eklediği fotoğraf sayısı (`GET /ogrenci-odevleri/:id/teslim-fotograflari`). */
+                                teslim_foto_sayisi: number;
                                 /** @enum {string} */
                                 tur: "soru" | "sayfa" | "serbest";
                                 yanlis_sayisi: number | null;
@@ -17646,6 +17652,8 @@ export interface paths {
                             son_teslim_at: string | null;
                             /** Format: date-time */
                             teslim_at: string | null;
+                            /** @description Öğrencinin teslimine eklediği fotoğraf sayısı (`GET /ogrenci-odevleri/:id/teslim-fotograflari`). */
+                            teslim_foto_sayisi: number;
                             /** @enum {string} */
                             tur: "soru" | "sayfa" | "serbest";
                             yanlis_sayisi: number | null;
@@ -17686,6 +17694,8 @@ export interface paths {
                     "application/json": {
                         bos_sayisi?: number;
                         dogru_sayisi?: number;
+                        /** @description Hazır `odev_teslim_fotografi` dosyaları (çağıranın kendi yüklemeleri), sıralı. Yeniden teslimde önceki küme bunlarla değişir; verilmezse teslimde fotoğraf kalmaz. */
+                        fotograf_idleri?: string[];
                         ogrenci_notu?: string;
                         yanlis_sayisi?: number;
                         yapilan_soru_sayisi: number;
@@ -17734,6 +17744,8 @@ export interface paths {
                             son_teslim_at: string | null;
                             /** Format: date-time */
                             teslim_at: string | null;
+                            /** @description Öğrencinin teslimine eklediği fotoğraf sayısı (`GET /ogrenci-odevleri/:id/teslim-fotograflari`). */
+                            teslim_foto_sayisi: number;
                             /** @enum {string} */
                             tur: "soru" | "sayfa" | "serbest";
                             yanlis_sayisi: number | null;
@@ -17743,6 +17755,70 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ogrenme/kurumlar/{kurum_id}/ogrenci-odevleri/{id}/teslim-fotograflari": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Teslime eklenen fotograflar (sirali) ve kisa omurlu okuma adresleri (10 dk). Ogrenci yalniz kendi satirini, ogretmen/yonetici kapsamindaki odevin satirini gorur (kapsam disi ve baskasinin satiri 404). Yukleme `odev_teslim_fotografi` turuyle medya hattindandir; baglama `POST .../teslim` govdesindeki `fotograf_idleri` ile yapilir. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    kurum_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            adresler_alinamadi: boolean;
+                            ekler: {
+                                adres: {
+                                    /** Format: uri */
+                                    asil_url: string;
+                                    /** Format: uuid */
+                                    dosya_id: string;
+                                    /** Format: date-time */
+                                    gecerlilik_bitis_at: string;
+                                    genislik: number | null;
+                                    /** Format: uri */
+                                    kucuk_url: string | null;
+                                    mime_tipi: string;
+                                    /** Format: uri */
+                                    orta_url: string | null;
+                                    sure_sn: number | null;
+                                    yukseklik: number | null;
+                                } | null;
+                                boyut_bayt: number;
+                                /** Format: uuid */
+                                medya_dosya_id: string;
+                                mime_tipi: string;
+                                sira: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -21553,9 +21629,14 @@ export interface paths {
                             tahmini_cevap: {
                                 /** @description `false`: hedef öğretmen(ler) bugün cevap veremiyorum dedi. Yönetici kuyruğunda `null`. */
                                 hedef_musait: boolean | null;
+                                /**
+                                 * @description `olcum`: gerçek medyan; `varsayilan`: yeterli örnek yok, sabit varsayılan.
+                                 * @enum {string}
+                                 */
+                                kaynak: "olcum" | "varsayilan";
                                 ornek_sayisi: number;
-                                /** @description Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa `null`. */
-                                sure_sn: number | null;
+                                /** @description Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa varsayılan süre (24 saat). */
+                                sure_sn: number;
                             };
                             /** @description `true`: aynı `istek_id` önceki istekle işlendi, kota tüketilmedi. */
                             tekrar: boolean;
@@ -21682,9 +21763,14 @@ export interface paths {
                             tahmini_cevap: {
                                 /** @description `false`: hedef öğretmen(ler) bugün cevap veremiyorum dedi. Yönetici kuyruğunda `null`. */
                                 hedef_musait: boolean | null;
+                                /**
+                                 * @description `olcum`: gerçek medyan; `varsayilan`: yeterli örnek yok, sabit varsayılan.
+                                 * @enum {string}
+                                 */
+                                kaynak: "olcum" | "varsayilan";
                                 ornek_sayisi: number;
-                                /** @description Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa `null`. */
-                                sure_sn: number | null;
+                                /** @description Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa varsayılan süre (24 saat). */
+                                sure_sn: number;
                             };
                             /** @description `true`: aynı `istek_id` önceki istekle işlendi, kota tüketilmedi. */
                             tekrar: boolean;
@@ -22511,6 +22597,7 @@ export interface paths {
                                 son_teslim_at: string | null;
                                 /** Format: date-time */
                                 teslim_at: string | null;
+                                teslim_foto_sayisi: number;
                                 yanlis_sayisi: number | null;
                                 yapilan_soru_sayisi: number | null;
                             }[];

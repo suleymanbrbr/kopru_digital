@@ -32,6 +32,7 @@ import {
 import {
   aktifGrupBul,
   bransCoz,
+  ogretmenBransKisiti,
   cakismaHatasi,
   cakismaKorumali,
   dersParam,
@@ -96,6 +97,7 @@ export const dersYollari: ServicePlugin = (app) => {
           const grup = await aktifGrupBul(tx, y, g.grup_id);
           const ogretmenId = await ogretmenCoz(tx, y, g.ogretmen_id);
           const brans = await bransCoz(tx, grup.id, ogretmenId, g.brans_kodu);
+          await ogretmenBransKisiti(tx, y, brans, g.brans_kodu !== undefined);
           const saatDilimi = await kurumSaatDilimi(tx, y.kurumId);
           if (g.telafi_kaynak_ders_id !== undefined) {
             const [kaynak] = await tx
@@ -192,6 +194,7 @@ export const dersYollari: ServicePlugin = (app) => {
         const grup = await aktifGrupBul(tx, y, g.grup_id);
         const ogretmenId = await ogretmenCoz(tx, y, g.ogretmen_id);
         const brans = await bransCoz(tx, grup.id, ogretmenId, g.brans_kodu);
+        await ogretmenBransKisiti(tx, y, brans, g.brans_kodu !== undefined);
         const saatDilimi = await kurumSaatDilimi(tx, y.kurumId);
         const bugun = bugunYerel(saatDilimi);
         const ufuk = tarihEkle(

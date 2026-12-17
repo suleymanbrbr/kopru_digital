@@ -171,7 +171,7 @@ export const hesapYollari: ServicePlugin = (app) => {
     async (request) => {
       const a = request.auth;
       if (!a) throw new AppError(401, errorCodes.unauthorized, 'Oturum açmanız gerekiyor.');
-      const { kurum_id: kurumId } = request.query;
+      const { kurum_id: kurumId, atandigim } = request.query;
       if (kurumId === undefined) {
         const satirlar = await db.orm
           .select({ kod: bransler.kod, ad: bransler.ad, sira: bransler.sira })
@@ -191,10 +191,23 @@ export const hesapYollari: ServicePlugin = (app) => {
             .select({ tur: kurumlar.tur })
             .from(kurumlar)
             .where(eq(kurumlar.id, kurumId));
+          // `atandigim=true` ve cagiran ogretmense yalniz kendi etkin atamalari (ders formu: ogretmen kendi
+          // bransi disinda ders acamaz); diger rollerde yok sayilir.
+          const yalnizKendi = atandigim === 'true' && a.rol === 'ogretmen' && a.uyelikId !== null;
           const atanmis = tx
             .select({ kod: atamalar.brans_kodu })
             .from(atamalar)
-            .where(eq(atamalar.kurum_id, kurumId));
+            .where(
+              and(
+                eq(atamalar.kurum_id, kurumId),
+                yalnizKendi && a.uyelikId !== null
+                  ? eq(atamalar.ogretmen_id, a.uyelikId)
+                  : undefined,
+                yalnizKendi
+                  ? or(isNull(atamalar.bitis_tarihi), gt(atamalar.bitis_tarihi, sql`current_date`))
+                  : undefined,
+              ),
+            );
           const masali = tx
             .select({ kod: soruMasalari.brans_kodu })
             .from(soruMasalari)
@@ -212,9 +225,11 @@ export const hesapYollari: ServicePlugin = (app) => {
             .where(
               and(
                 eq(bransler.aktif, true),
-                tumu
+                tumu && !yalnizKendi
                   ? undefined
-                  : or(inArray(bransler.kod, atanmis), inArray(bransler.kod, masali)),
+                  : yalnizKendi
+                    ? inArray(bransler.kod, atanmis)
+                    : or(inArray(bransler.kod, atanmis), inArray(bransler.kod, masali)),
               ),
             )
             .orderBy(asc(bransler.sira), asc(bransler.kod));

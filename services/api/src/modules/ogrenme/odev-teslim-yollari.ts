@@ -4,7 +4,14 @@ import { and, eq, sql } from 'drizzle-orm';
 
 import { odevler, ogrenciOdevleri } from '../../db/schema.js';
 import { gorunenAdlar, modulAcikMi, requirePermission } from '../hesap/index.js';
-import { dogruOrani, kiraci, kurumParam, odevKapsami, yetkiAl } from './odev-deposu.js';
+import {
+  dogruOrani,
+  kiraci,
+  kurumParam,
+  odevKapsami,
+  teslimFotoSayilari,
+  yetkiAl,
+} from './odev-deposu.js';
 
 /** Imlec: `<teslim_at (PostgreSQL metni, mikrosaniye korunur)>|<satir kimligi>`, base64url. */
 function imlecCoz(imlec: string | undefined): { ts: string; id: string } | undefined {
@@ -69,6 +76,10 @@ export const odevTeslimYollari: ServicePlugin = (app) => {
           tx,
           sayfa.map((r) => r.s.ogrenci_id),
         );
+        const fotolar = await teslimFotoSayilari(
+          tx,
+          sayfa.map((r) => r.s.id),
+        );
         const sonSatir = sayfa.at(-1);
         return {
           teslimler: sayfa.map(({ s, o }) => ({
@@ -87,6 +98,7 @@ export const odevTeslimYollari: ServicePlugin = (app) => {
             yanlis_sayisi: s.yanlis_sayisi,
             bos_sayisi: s.bos_sayisi,
             dogru_orani: dogruOrani(s.dogru_sayisi, s.yapilan_soru_sayisi),
+            teslim_foto_sayisi: fotolar.get(s.id) ?? 0,
           })),
           sonraki_imlec:
             satirlar.length > limit && sonSatir ? imlecYaz(sonSatir.ts, sonSatir.s.id) : null,

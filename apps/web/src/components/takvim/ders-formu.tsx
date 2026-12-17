@@ -115,6 +115,8 @@ function FormIcerigi({
   });
   const [ogretmenId, setOgretmenId] = useState(telafi?.ogretmenId ?? '');
   const [baslik, setBaslik] = useState('');
+  // Telafi isareti: bir onceki dersin yerine gecen tekil ders (iptalden telafi akisinda zaten isaretlidir).
+  const [telafiIsareti, setTelafiIsareti] = useState(false);
   const [hatalar, setHatalar] = useState<DersFormHatalari>({});
   const [cakisma, setCakisma] = useState<CakisanDers[] | null>(null);
   const guncelle = <K extends keyof FormDurumu>(k: K, v: FormDurumu[K]) => {
@@ -135,7 +137,7 @@ function FormIcerigi({
         ...(f.yer.trim() ? { yer: f.yer.trim() } : {}),
         cakisma_onayli: onayli,
       };
-      if (f.tekrarla && !telafi) {
+      if (f.tekrarla && !telafi && !telafiIsareti) {
         const sonuc = await dersIstek(`kurumlar/${kurumId}/seriler`, {
           yontem: 'POST',
           sema: SeriOlusturYanitSema,
@@ -159,6 +161,7 @@ function FormIcerigi({
           ...ortakGovde,
           tarih: f.tarih,
           ...(telafi ? { telafi: true, telafi_kaynak_ders_id: telafi.dersId } : {}),
+          ...(!telafi && telafiIsareti ? { telafi: true } : {}),
         },
       });
       return {
@@ -302,7 +305,7 @@ function FormIcerigi({
               }}
             >
               <option value="">{t('operasyon.takvim.form.bransAtamadan')}</option>
-              <BransSecenekleri kurumId={kurumId} />
+              <BransSecenekleri kurumId={kurumId} yalnizAtandigim={!ogretmenSecilebilir} />
             </Secim>
           )}
         </Alan>
@@ -312,7 +315,23 @@ function FormIcerigi({
         <div className="flex flex-col gap-3 rounded-orta border border-kenar p-3">
           <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium">
             <OnayKutusu
+              checked={telafiIsareti}
+              disabled={f.tekrarla}
+              onCheckedChange={(v) => {
+                setTelafiIsareti(v === true);
+              }}
+            />
+            <span>
+              {t('operasyon.takvim.form.telafi')}
+              <span className="block text-sm font-normal text-metin-ikincil">
+                {t('operasyon.takvim.form.telafiYardim')}
+              </span>
+            </span>
+          </label>
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium">
+            <OnayKutusu
               checked={f.tekrarla}
+              disabled={telafiIsareti}
               onCheckedChange={(v) => {
                 guncelle('tekrarla', v === true);
               }}
