@@ -32,7 +32,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Docker Hub yerine Google'in Docker Hub aynasi (buildkit imaji ve FROM node:... cekimleri):
+      # GitHub runner'lari Docker Hub'dan anonim cekimde zaman zaman kimlik hatasi aliyor.
       - uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
 
       # Katman onbellegi (GitHub Actions onbellegi): bagimlilik katmani yalniz pnpm-lock.yaml degisince yenilenir.
       - name: İmajı derle
@@ -52,4 +59,6 @@ jobs:
       # HTTP sureci (NODE_ENV=production, AUTH_ENABLED=true) saglik ucunu, worker ise kendi NATS konteyneriyle
       # BAGLI olarak canlilik dosyasini denemeli. Ayni betik yerelde de calisir: infra/scripts/imaj-denemesi.sh
       - name: İmajı üretim ayarıyla çalıştır ve sağlık uçlarını dene
+        env:
+          NATS_IMAJ: mirror.gcr.io/library/nats:2
         run: infra/scripts/imaj-denemesi.sh ${{ matrix.ad }} ${{ matrix.port }} ${{ matrix.yol }}
