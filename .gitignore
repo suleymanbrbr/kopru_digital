@@ -17,3 +17,6 @@ coverage/
 .kamal/secrets-*
 .kamal/secrets.*
 !.kamal/secrets.example
+
+# Gercek yigin rol yolculugu e2e ekran goruntuleri (her kosuda yeniden uretilir)
+docs/ekranlar/rol-yolculugu/

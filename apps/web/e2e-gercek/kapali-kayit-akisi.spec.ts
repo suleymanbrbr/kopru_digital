@@ -53,9 +53,11 @@ async function davetEt(page: Page, kurumId: string, sayfa: string, telefon: stri
   await page.goto(`/${kurumId}/${sayfa}`);
   await page.getByRole('button', { name: 'Davet oluştur' }).click();
   const pencere = page.getByRole('dialog');
-  // Telefonsuz gonderilemez (baglanti kanali dahil).
+  // Telefonsuz ve e-postasiz gonderilemez (baglanti kanali dahil).
   await pencere.getByRole('button', { name: 'Daveti oluştur' }).click();
-  await expect(pencere.getByText(/Geçerli bir cep telefonu/)).toBeVisible();
+  await expect(
+    pencere.getByText(/Telefon ya da e-postadan en az birini yaz/).first(),
+  ).toBeVisible();
   await pencere.getByLabel('Telefon').fill(yerel(telefon));
   await ekran(page, `davet-formu-${sayfa}`);
   await pencere.getByRole('button', { name: 'Daveti oluştur' }).click();
