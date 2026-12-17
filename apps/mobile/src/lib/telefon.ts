@@ -29,3 +29,9 @@ export function telefonBicimle(girdi: string): string {
   const parcalar = [r.slice(0, 3), r.slice(3, 6), r.slice(6, 8), r.slice(8, 10)];
   return parcalar.filter(Boolean).join(' ');
 }
+
+/** E-posta adresi: bosluklar kirpilir, kucuk harfe cevrilir; gecersizse null (sunucu ayni kurali uygular). */
+export function epostaDuzenle(girdi: string): string | null {
+  const e = girdi.trim().toLowerCase();
+  return e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) ? e : null;
+}

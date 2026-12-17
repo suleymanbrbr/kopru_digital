@@ -15,6 +15,9 @@ function baglanmamisAdaptorler(): Adaptorler {
     auth: {
       otpIste: hata,
       otpDogrula: hata,
+      girisYontemleri: () => Promise.resolve({ eposta: false }),
+      epostaOtpIste: hata,
+      epostaOtpDogrula: hata,
       oturumBilgisi: hata,
       kvkkMetinleri: hata,
       kvkkKabulEt: hata,

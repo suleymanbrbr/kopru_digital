@@ -15,7 +15,12 @@ const HANE = 6;
 export default function Kod() {
   const router = useRouter();
   const { adaptorler, oturum } = useServisler();
-  const { telefon, sn } = useLocalSearchParams<{ telefon: string; sn: string }>();
+  const { telefon, eposta, sn } = useLocalSearchParams<{
+    telefon?: string;
+    eposta?: string;
+    sn: string;
+  }>();
+  const epostaIle = eposta !== undefined && eposta !== '';
   const [kod, setKod] = useState('');
   const [hata, setHata] = useState<string | null>(null);
   const [yukleniyor, setYukleniyor] = useState(false);
@@ -37,7 +42,8 @@ export default function Kod() {
     setYukleniyor(true);
     setHata(null);
     try {
-      await adaptorler.auth.otpDogrula(telefon, deger);
+      if (epostaIle) await adaptorler.auth.epostaOtpDogrula(eposta, deger);
+      else await adaptorler.auth.otpDogrula(telefon ?? '', deger);
       await oturum.girisTamamlandi();
     } catch (e) {
       setHata(hataMesaji(e));
@@ -50,7 +56,9 @@ export default function Kod() {
 
   async function yenidenGonder() {
     try {
-      const r = await adaptorler.auth.otpIste(telefon);
+      const r = epostaIle
+        ? await adaptorler.auth.epostaOtpIste(eposta)
+        : await adaptorler.auth.otpIste(telefon ?? '');
       setKalan(r.yenidenGondermeSn);
       setHata(null);
     } catch (e) {
@@ -64,7 +72,11 @@ export default function Kod() {
         <Metin varyant="baslik" accessibilityRole="header">
           {t('giris.kodGir')}
         </Metin>
-        <Metin varyant="ikincil">{t('mobil.giris.kodAciklama', { telefon })}</Metin>
+        <Metin varyant="ikincil">
+          {epostaIle
+            ? t('mobil.giris.epostaKodAciklama', { eposta })
+            : t('mobil.giris.kodAciklama', { telefon: telefon ?? '' })}
+        </Metin>
       </View>
 
       <View>
@@ -146,7 +158,7 @@ export default function Kod() {
       />
       <Dugme
         varyant="hayalet"
-        etiket={t('mobil.giris.numaraDegistir')}
+        etiket={epostaIle ? t('mobil.giris.epostaDegistir') : t('mobil.giris.numaraDegistir')}
         onPress={() => {
           router.back();
         }}

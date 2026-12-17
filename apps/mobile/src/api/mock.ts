@@ -363,6 +363,27 @@ export function mockAdaptorler(
           erisimBitis: Date.now() + 15 * 60_000,
         });
       },
+      girisYontemleri() {
+        return Promise.resolve({ eposta: true });
+      },
+      async epostaOtpIste(eposta) {
+        await bekle(gecikmeMs);
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(eposta)) {
+          throw new ApiHata('dogrulama', undefined, { durum: 400 });
+        }
+        return { yenidenGondermeSn: 30 };
+      },
+      async epostaOtpDogrula(eposta, kod) {
+        await bekle(gecikmeMs);
+        if (kod !== MOCK_OTP) throw new ApiHata('otp_gecersiz', undefined, { durum: 400 });
+        // Mock: e-postayla giren kullanici ogretmen uyeligi gorur (telefon son hanesi `1`).
+        telefon = '5550000001';
+        await depo.yaz({
+          erisim: `mock-erisim-${telefon}`,
+          yenileme: `mock-yenileme-${eposta}`,
+          erisimBitis: Date.now() + 15 * 60_000,
+        });
+      },
       async oturumBilgisi(): Promise<OturumBilgisi> {
         await bekle(gecikmeMs / 2);
         await oturumGerekli();

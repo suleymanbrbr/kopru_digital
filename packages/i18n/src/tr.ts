@@ -4925,6 +4925,17 @@ export const tr = {
       kodGecersiz: 'Kod hatalı ya da süresi dolmuş. Tekrar dene.',
       kodCokDeneme: 'Çok fazla yanlış deneme. Biraz bekleyip yeni kod iste.',
       izinliDegil: 'Bu numara şu an giriş için tanımlı değil.',
+      izinliDegilEposta: 'Bu e-posta adresi şu an giriş için tanımlı değil.',
+      epostaKapali: 'E-posta ile giriş şu an kapalı. Telefon numaranla giriş yap.',
+      yontemEtiketi: 'Giriş yöntemi',
+      yontemTelefon: 'Telefon',
+      yontemEposta: 'E-posta',
+      epostaAltBaslik: 'E-posta adresinle giriş yap. Sana bir doğrulama kodu göndereceğiz.',
+      epostaEtiketi: 'E-posta adresin',
+      epostaIpucu: 'ad@ornek.com',
+      epostaGecersiz: 'Geçerli bir e-posta adresi gir (ad@ornek.com).',
+      epostaKodAciklama: '{eposta} adresine 6 haneli bir kod gönderdik.',
+      epostaDegistir: 'Adresi değiştir',
       kodGonderimSiniri: 'Çok fazla kod istedin. {sure} sonra yeniden dene.',
       kodGonderimSiniriGenel: 'Çok fazla kod istedin. Biraz bekleyip yeniden dene.',
       sureDakika: '{n} dakika',
@@ -4985,8 +4996,8 @@ export const tr = {
       kapat: 'Kapat',
     },
     davet: {
-      telefonUyusmuyor:
-        'Bu davet başka bir telefon numarasına gönderilmiş. Davetin gönderildiği numarayla giriş yapıp bağlantıyı yeniden aç.',
+      hedefUyusmuyor:
+        'Bu davet başka bir telefon numarası ya da e-posta adresi için gönderilmiş. Davetin gönderildiği telefon ya da e-postayla giriş yapıp bağlantıyı yeniden aç.',
       saklandi: 'Davet bağlantın saklandı. Giriş yaptıktan sonra otomatik kabul edilecek.',
       isleniyor: 'Davetin kabul ediliyor…',
       basariliBaslik: 'Davet kabul edildi',

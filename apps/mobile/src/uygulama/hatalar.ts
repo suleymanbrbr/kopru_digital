@@ -146,8 +146,12 @@ export function hataMesaji(e: unknown): string {
       return t('mobil.hata.sinifKoduGecersiz');
     case 'davet_gecersiz':
       return t('mobil.davet.gecersiz');
-    case 'davet_telefon_uyusmuyor':
-      return t('mobil.davet.telefonUyusmuyor');
+    case 'davet_hedef_uyusmuyor':
+      return t('mobil.davet.hedefUyusmuyor');
+    case 'giris_izinli_degil_eposta':
+      return t('mobil.giris.izinliDegilEposta');
+    case 'eposta_girisi_kapali':
+      return t('mobil.giris.epostaKapali');
     case 'cakisma':
       return cakismaMesaji(e.ayrinti);
     default:

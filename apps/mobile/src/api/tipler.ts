@@ -220,8 +220,12 @@ export const HATA_KODLARI = [
   'zaten_uye',
   /** Davet gecersiz/kullanilmis/suresi dolmus (410). */
   'davet_gecersiz',
-  /** Davet baska bir telefon numarasina bagli (403 davet_telefon_uyusmuyor, ADR 0012). */
-  'davet_telefon_uyusmuyor',
+  /** Davet baska bir telefon numarasina ya da e-postaya bagli (403 davet_hedef_uyusmuyor, ADR 0012). */
+  'davet_hedef_uyusmuyor',
+  /** E-posta girisinde 403 giris_izinli_degil: adres giris izin listesinde degil (ADR 0004, e-posta kodu). */
+  'giris_izinli_degil_eposta',
+  /** E-posta girisi bu dagitimda kapali (503 eposta_girisi_kapali). */
+  'eposta_girisi_kapali',
   /** Durum cakismasi (409): kapasite_dolu, istek_beklemiyor ...; ayrinti `ayrinti`da. */
   'cakisma',
   /** Islem baglanti gerektirir ve cihaz cevrimdisi (istek gonderilmedi). */

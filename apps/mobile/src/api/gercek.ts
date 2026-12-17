@@ -162,8 +162,8 @@ export function apiHatasiOlustur(durum: number, govde: unknown): ApiHata {
   if (durum === 403) {
     if (kod === 'giris_izinli_degil') return new ApiHata('giris_izinli_degil', mesaj, sec);
     if (kod === 'kurum_askida') return new ApiHata('kurum_askida', mesaj, sec);
-    if (kod === 'davet_telefon_uyusmuyor') {
-      return new ApiHata('davet_telefon_uyusmuyor', mesaj, sec);
+    if (kod === 'davet_hedef_uyusmuyor') {
+      return new ApiHata('davet_hedef_uyusmuyor', mesaj, sec);
     }
     if (kod === 'riza_gerekli') return new ApiHata('riza_gerekli', mesaj, sec);
     if (kod === 'modul_kapali') return new ApiHata('modul_kapali', mesaj, sec);
@@ -182,6 +182,7 @@ export function apiHatasiOlustur(durum: number, govde: unknown): ApiHata {
   if (kod === 'kod_gecersiz') return new ApiHata('otp_gecersiz', mesaj, sec);
   if (durum === 429) return new ApiHata('cok_istek', mesaj, sec);
   if (durum === 404) return new ApiHata('bulunamadi', mesaj, sec);
+  if (kod === 'eposta_girisi_kapali') return new ApiHata('eposta_girisi_kapali', mesaj, sec);
   if (durum >= 500) return new ApiHata('sunucu', mesaj, sec);
   return new ApiHata('dogrulama', mesaj, sec);
 }
@@ -369,6 +370,16 @@ export function gercekAdaptorler(sec: GercekAdaptorSecenekleri): Adaptorler {
     }
   }
 
+  /** E-posta yoluna ozgu hata: izin listesi mesaji telefon numarasindan soz etmemeli. */
+  function epostaHatasi(e: unknown): unknown {
+    if (e instanceof ApiHata && e.kod === 'giris_izinli_degil') {
+      return new ApiHata('giris_izinli_degil_eposta', e.message, {
+        ...(e.durum !== undefined ? { durum: e.durum } : {}),
+      });
+    }
+    return e;
+  }
+
   /** Etkin kurum: ogretmen/yonetici uclari yolda `kurum_id` ister. */
   function etkinKurum(): string {
     if (!aktif) throw new ApiHata('bulunamadi', undefined, { durum: 404 });
@@ -437,6 +448,37 @@ export function gercekAdaptorler(sec: GercekAdaptorSecenekleri): Adaptorler {
         aktif = null;
         uyelikOnbellek = [];
         // Erisim belirteci tembel alinir (`erisimBitis: 0` -> ilk istekte `/auth/token`).
+        await depo.yaz({ erisim: '', yenileme: d.oturum_belirteci, erisimBitis: 0 });
+      },
+
+      async girisYontemleri() {
+        // Ulasilamazsa e-posta secenegi gosterilmez; telefon girisi her zaman vardir.
+        try {
+          const d = veriAl(await ham.GET('/auth/yontemler'));
+          return { eposta: d.eposta };
+        } catch {
+          return { eposta: false };
+        }
+      },
+
+      async epostaOtpIste(eposta) {
+        try {
+          otpGonderAl(await ham.POST('/auth/eposta-otp/gonder', { body: { eposta } }));
+        } catch (e) {
+          throw epostaHatasi(e);
+        }
+        return { yenidenGondermeSn: 30 };
+      },
+
+      async epostaOtpDogrula(eposta, kod) {
+        let d;
+        try {
+          d = otpAl(await ham.POST('/auth/eposta-otp/dogrula', { body: { eposta, kod } }));
+        } catch (e) {
+          throw epostaHatasi(e);
+        }
+        aktif = null;
+        uyelikOnbellek = [];
         await depo.yaz({ erisim: '', yenileme: d.oturum_belirteci, erisimBitis: 0 });
       },
 

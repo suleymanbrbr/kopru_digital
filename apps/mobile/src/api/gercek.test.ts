@@ -447,7 +447,7 @@ describe('hata esleme (ADR 0004)', () => {
     [403, 'riza_gerekli', 'riza_gerekli'],
     [403, 'modul_kapali', 'modul_kapali'],
     [403, 'izin_yok', 'izin_yok'],
-    [403, 'davet_telefon_uyusmuyor', 'davet_telefon_uyusmuyor'],
+    [403, 'davet_hedef_uyusmuyor', 'davet_hedef_uyusmuyor'],
     [403, 'taklit_salt_okunur', 'izin_yok'],
     [400, 'kod_gecersiz', 'otp_gecersiz'],
     [429, 'cok_fazla_istek', 'cok_istek'],
@@ -477,6 +477,44 @@ describe('hata esleme (ADR 0004)', () => {
     const { adaptorler, zaman } = kur(() => hata(402, 'abonelik_gerekli'), depo);
     await depo.yaz({ erisim: 'e', yenileme: 'o', erisimBitis: zaman.t + 600_000 });
     expect((await hatayiYakala(adaptorler.auth.oturumBilgisi())).kod).toBe('abonelik_gerekli');
+  });
+
+  it('e-posta OTP: yontemler, gonder ve dogrula gercek yollara gider; belirtec saklanir', async () => {
+    const { adaptorler, depo, cagrilar } = kur((c) => {
+      if (c.yol === '/auth/yontemler') return json({ telefon: true, eposta: true });
+      if (c.yol === '/auth/eposta-otp/gonder')
+        return json({ gonderildi: true, gecerlilik_sn: 300 });
+      if (c.yol === '/auth/eposta-otp/dogrula') {
+        return json({
+          oturum_belirteci: 'oturum-eposta',
+          kullanici: benYaniti.kullanici,
+          yeni_kullanici: false,
+        });
+      }
+      return hata(404, 'bulunamadi');
+    });
+    await expect(adaptorler.auth.girisYontemleri()).resolves.toEqual({ eposta: true });
+    await expect(adaptorler.auth.epostaOtpIste('hoca@ornek.com')).resolves.toEqual({
+      yenidenGondermeSn: 30,
+    });
+    await adaptorler.auth.epostaOtpDogrula('hoca@ornek.com', '123456');
+    expect((await depo.oku())?.yenileme).toBe('oturum-eposta');
+    expect(cagrilar.map((c) => c.govde).filter(Boolean)).toEqual([
+      { eposta: 'hoca@ornek.com' },
+      { eposta: 'hoca@ornek.com', kod: '123456' },
+    ]);
+  });
+
+  it('e-posta girisinde izin listesi hatasi e-postaya ozgu koda, yontemler hatasi kapali sayilmaya cevrilir', async () => {
+    const { adaptorler } = kur((c) =>
+      c.yol === '/auth/eposta-otp/gonder'
+        ? hata(403, 'giris_izinli_degil')
+        : hata(500, 'sunucu_hatasi'),
+    );
+    expect((await hatayiYakala(adaptorler.auth.epostaOtpIste('x@ornek.com'))).kod).toBe(
+      'giris_izinli_degil_eposta',
+    );
+    await expect(adaptorler.auth.girisYontemleri()).resolves.toEqual({ eposta: false });
   });
 
   it('yanlis OTP kodu otp_gecersiz olur', async () => {
