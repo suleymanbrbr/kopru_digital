@@ -2,9 +2,9 @@
 
 import { UyeListeYanitSema } from '@kopru/contracts';
 import { t } from '@kopru/i18n';
-import { Users } from 'lucide-react';
+import { Search, Users, Wallet } from 'lucide-react';
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { DavetBolumu } from '../davetler/davet-bolumu';
 import { Bolum, DahaFazla, ListeIskeleti, tarihYaz } from '../ortak';
@@ -13,7 +13,8 @@ import { BosDurum } from '@/components/bos-durum';
 import { HataDurumu } from '@/components/hata-durumu';
 import { BolumKapisi } from '@/components/kabuk/bolum-yer-tutucu';
 import { SayfaBasligi } from '@/components/kabuk/sayfa-basligi';
-import { dugmeStili } from '@/components/ui/button';
+import { Dugme, dugmeStili } from '@/components/ui/button';
+import { Girdi } from '@/components/ui/input';
 import { Rozet } from '@/components/ui/rozet';
 import { useKurum } from '@/kurum/baglam';
 import { hataMesaji } from '@/lib/api';
@@ -36,12 +37,30 @@ function UyeIcerigi({ rolu }: { rolu: 'ogrenci' | 'ogretmen' }) {
   const kurumId = uyelik.kurumId;
   const kopya = rolu === 'ogrenci' ? 'ogrenciler' : 'ogretmenler';
   const davetEdebilir = izinli(rol, 'davet.yaz');
+  const finansAcik = acikModuller.includes('finans') && izinli(rol, 'finans.oku');
+  // Her liste aranabilir; ogrenci listesi ayrica aktif/arsiv ayrilir.
+  const [arama, setArama] = useState('');
+  const [q, setQ] = useState('');
+  const [arsiv, setArsiv] = useState(false);
+  useEffect(() => {
+    const z = setTimeout(() => {
+      setQ(arama.trim());
+    }, 300);
+    return () => {
+      clearTimeout(z);
+    };
+  }, [arama]);
+  const suzulmus = q !== '' || arsiv;
 
   const sorgu = useSayfaliSorgu({
     anahtar: ['hesap', kurumId, 'uyelikler'],
     yol: `kurumlar/${kurumId}/uyelikler`,
     sema: UyeListeYanitSema,
-    sorgu: { rol: rolu },
+    sorgu: {
+      rol: rolu,
+      ...(q ? { q } : {}),
+      ...(rolu === 'ogrenci' ? { durum: arsiv ? 'ayrildi' : 'aktif' } : {}),
+    },
   });
   const uyeler = useMemo(
     () => trSirala(sorgu.data?.pages.flatMap((s) => s.uyeler) ?? [], (u) => u.gorunen_ad),
@@ -61,6 +80,49 @@ function UyeIcerigi({ rolu }: { rolu: 'ogrenci' | 'ogretmen' }) {
       <SayfaBasligi baslik={t(`hesap.${kopya}.baslik`)} aciklama={t(`hesap.${kopya}.aciklama`)} />
       <div className="flex flex-col gap-6">
         <Bolum baslik={t(`hesap.${kopya}.uyeler`)}>
+          <div className="flex flex-col gap-3 border-b border-kenar p-4 sm:flex-row sm:items-center">
+            <div className="relative flex-1">
+              <label htmlFor="uye-ara" className="sr-only">
+                {t('hesap.ogrenciler.araEtiketi')}
+              </label>
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-metin-ikincil"
+                aria-hidden
+              />
+              <Girdi
+                id="uye-ara"
+                type="search"
+                className="pl-9"
+                placeholder={t(`hesap.${kopya}.ara`)}
+                value={arama}
+                onChange={(e) => {
+                  setArama(e.target.value);
+                }}
+              />
+            </div>
+            {rolu === 'ogrenci' ? (
+              <div
+                role="group"
+                aria-label={t('hesap.ogrenciler.durumEtiketi')}
+                className="flex gap-2"
+              >
+                {([false, true] as const).map((a) => (
+                  <Dugme
+                    key={String(a)}
+                    boyut="sm"
+                    gorunum="ikincil"
+                    className={arsiv === a ? 'border-birincil bg-birincil-yumusak' : undefined}
+                    aria-pressed={arsiv === a}
+                    onClick={() => {
+                      setArsiv(a);
+                    }}
+                  >
+                    {t(a ? 'hesap.ogrenciler.durum.ayrildi' : 'hesap.ogrenciler.durum.aktif')}
+                  </Dugme>
+                ))}
+              </div>
+            ) : null}
+          </div>
           {sorgu.isPending ? (
             <ListeIskeleti />
           ) : sorgu.isError ? (
@@ -74,8 +136,22 @@ function UyeIcerigi({ rolu }: { rolu: 'ogrenci' | 'ogretmen' }) {
             <BosDurum
               className="py-10"
               ikon={Users}
-              baslik={t(`hesap.${kopya}.uyelerBos`)}
-              aciklama={t(`hesap.${kopya}.uyelerBosAciklama`)}
+              baslik={
+                q !== ''
+                  ? t('hesap.ogrenciler.aramaSonucuYok')
+                  : arsiv
+                    ? t('hesap.ogrenciler.arsivBos')
+                    : t(`hesap.${kopya}.uyelerBos`)
+              }
+              aciklama={
+                q !== ''
+                  ? t('hesap.ogrenciler.aramaSonucuYokAciklama')
+                  : arsiv
+                    ? t('hesap.ogrenciler.arsivBosAciklama')
+                    : suzulmus
+                      ? undefined
+                      : t(`hesap.${kopya}.uyelerBosAciklama`)
+              }
             />
           ) : (
             <>
@@ -83,13 +159,39 @@ function UyeIcerigi({ rolu }: { rolu: 'ogrenci' | 'ogretmen' }) {
                 {uyeler.map((u) => (
                   <li key={u.uyelik_id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium">{u.gorunen_ad ?? t('hesap.uye.adsiz')}</p>
+                      {rolu === 'ogrenci' ? (
+                        <Link
+                          href={`/${kurumId}/ogrenciler/${u.uyelik_id}?sekme=profil`}
+                          className="block truncate font-medium hover:underline"
+                          aria-label={t('hesap.ogrenciler.profilEtiketi', {
+                            ad: u.gorunen_ad ?? t('hesap.uye.adsiz'),
+                          })}
+                        >
+                          {u.gorunen_ad ?? t('hesap.uye.adsiz')}
+                        </Link>
+                      ) : (
+                        <p className="truncate font-medium">
+                          {u.gorunen_ad ?? t('hesap.uye.adsiz')}
+                        </p>
+                      )}
                       {u.katildi_at ? (
                         <p className="text-sm text-metin-ikincil">
                           {t('hesap.uye.katildi', { tarih: tarihYaz(u.katildi_at) })}
                         </p>
                       ) : null}
                     </div>
+                    {rolu === 'ogrenci' && finansAcik && u.durum === 'aktif' ? (
+                      <Link
+                        href={`/${kurumId}/finans/ogrenci/${u.uyelik_id}`}
+                        className={dugmeStili({ gorunum: 'ikincil', boyut: 'sm' })}
+                        aria-label={t('hesap.ogrenciler.finansEtiketi', {
+                          ad: u.gorunen_ad ?? t('hesap.uye.adsiz'),
+                        })}
+                      >
+                        <Wallet aria-hidden />
+                        {t('hesap.ogrenciler.finansBaglanti')}
+                      </Link>
+                    ) : null}
                     {rolu === 'ogrenci' ? (
                       <Link
                         href={`/${kurumId}/ogrenciler/${u.uyelik_id}?sekme=kocluk`}

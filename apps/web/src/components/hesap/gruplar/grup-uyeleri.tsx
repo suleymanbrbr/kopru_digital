@@ -199,6 +199,21 @@ export function GrupUyeleri({
                   {t(`hesap.gruplar.uyeler.yol.${u.katilim_yolu}`)}
                 </p>
               </div>
+              {yazabilir && !arsivde ? (
+                <Dugme
+                  gorunum="ikincil"
+                  boyut="sm"
+                  aria-label={t('hesap.gruplar.uyeler.cikarEtiket', {
+                    ad: u.gorunen_ad ?? t('hesap.uye.adsiz'),
+                  })}
+                  onClick={() => {
+                    setSecili(new Set([u.ogrenci_id]));
+                    setCikarOnay(true);
+                  }}
+                >
+                  {t('hesap.gruplar.uyeler.cikarSatir')}
+                </Dugme>
+              ) : null}
             </li>
           ))}
         </ul>
