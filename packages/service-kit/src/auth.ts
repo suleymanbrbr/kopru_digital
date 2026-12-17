@@ -26,8 +26,12 @@ declare module 'fastify' {
   interface FastifyContextConfig {
     /** true ise JWT istenmez (health, ready, openapi). */
     public?: boolean;
+    /** Taklit belirteciyle cagrilabilen tek yazma ucu (api `POST /v1/hesap/taklit/cikis`; ADR 0013). */
+    taklitCikis?: boolean;
   }
 }
+
+const TAKLIT_OKUMA = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 export type VerifyJwt = (token: string) => Promise<AuthContext>;
 
@@ -85,11 +89,17 @@ export function createJwtVerifier(options: JwtVerifierOptions): VerifyJwt {
  */
 export function installAuth(
   app: FastifyInstance,
-  options: { enabled: boolean; verify?: VerifyJwt; iptal?: IptalDeposu },
+  options: {
+    enabled: boolean;
+    verify?: VerifyJwt;
+    iptal?: IptalDeposu;
+    taklitYazmaKapisi?: boolean;
+  },
 ): void {
   app.decorateRequest('auth', null);
   if (!options.enabled) return;
   const { verify, iptal } = options;
+  const taklitYazmaKapisi = options.taklitYazmaKapisi ?? true;
   if (!verify) throw new Error('AUTH_ENABLED iken verifyJwt sağlanmalı');
 
   app.addHook('onRequest', async (request) => {
@@ -103,6 +113,20 @@ export function installAuth(
     // Kontrol sirasi 1 (ADR 0004/0008): imza/exp/aud'dan sonra `sid` iptal listesinde mi.
     if (iptal && auth.sessionId && (await iptal.iptalEdildiMi(auth.sessionId))) {
       throw unauthorized();
+    }
+    // Taklit (ADR 0004 adim 8, ADR 0013): taklit belirteciyle her serviste yalniz okuma. Web BFF de keser;
+    // bu, belirtecin baska bir yoldan servise ulastigi durum icin son guvencedir.
+    if (
+      taklitYazmaKapisi &&
+      auth.claims.imp !== undefined &&
+      !TAKLIT_OKUMA.has(request.method) &&
+      config.taklitCikis !== true
+    ) {
+      throw new AppError(
+        403,
+        errorCodes.taklitSaltOkunur,
+        'Taklit oturumunda değişiklik yapılamaz.',
+      );
     }
     request.auth = auth;
     request.log = request.log.child({ kurumId: request.auth.kurumId ?? undefined });

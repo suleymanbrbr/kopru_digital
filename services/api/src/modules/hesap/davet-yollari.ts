@@ -4,6 +4,8 @@ import {
   DavetKabulGirdiSema,
   DavetKabulYanitSema,
   DavetListeSorguSema,
+  DavetOnizleGirdiSema,
+  DavetOnizleYanitSema,
   DavetListeYanitSema,
   DavetOlusturGirdiSema,
   DavetOlusturYanitSema,
@@ -40,6 +42,7 @@ import { birebirGrupOlustur, grubaOgrenciEkle } from './grup-deposu.js';
 import { atananGruplar } from './kapsam.js';
 import type { YetkiBaglami } from './kimlik.js';
 import { olayYaz, type OlayBaglami } from './olaylar.js';
+import { profilAdiniDoldur } from './profil-ad.js';
 import { telefonuNormallestir } from './telefon.js';
 import { requirePermission } from './yetki.js';
 
@@ -501,6 +504,61 @@ export const davetYollari = (eposta?: EpostaGonderici): ServicePlugin =>
       },
     );
 
+    // --- Onizleme (kabulden once) ---------------------------------------------------------
+
+    app.post(
+      '/davetler/onizle',
+      {
+        config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
+        schema: {
+          tags: ['hesap'],
+          summary:
+            'Davetin hangi kuruma ve hangi rolle yapildigini goster (kabul etmez). Gecersiz/kullanilmis/suresi dolmus: 410 davet_gecersiz. `hedef_ad` yalniz davetin telefonuyla giris yapmis kullaniciya doner.',
+          body: DavetOnizleGirdiSema,
+          response: { 200: DavetOnizleYanitSema },
+        },
+      },
+      async (request) => {
+        const auth = request.auth;
+        if (!auth) throw new AppError(401, errorCodes.unauthorized, 'Oturum açmanız gerekiyor.');
+        const kullaniciId = auth.kullaniciId;
+        const hash = hashle(request.body.belirtec);
+        const cozum = await db.orm.execute<{
+          kurum_id: string;
+          davet_id: string;
+          durum: string;
+          expires_at: Date;
+        }>(sql`select * from hesap.davet_coz(${hash})`);
+        const c = cozum[0];
+        if (c?.durum !== 'bekliyor' || new Date(c.expires_at).getTime() <= Date.now()) {
+          throw davetGecersiz();
+        }
+        return withTenant(db, { kurumId: c.kurum_id, kullaniciId, roller: [] }, async (tx) => {
+          const [d] = await tx
+            .select({
+              rol: davetler.rol,
+              hedefTelefon: davetler.hedef_telefon_e164,
+              hedefAd: davetler.hedef_ad,
+              kurumAd: kurumlar.ad,
+            })
+            .from(davetler)
+            .innerJoin(kurumlar, eq(kurumlar.id, davetler.kurum_id))
+            .where(eq(davetler.id, c.davet_id));
+          if (!d) throw davetGecersiz();
+          const [ben] = await tx
+            .select({ telefon: kullanicilar.telefon_e164 })
+            .from(kullanicilar)
+            .where(eq(kullanicilar.id, kullaniciId));
+          const esles = !!d.hedefTelefon && !!ben?.telefon && d.hedefTelefon === ben.telefon;
+          return {
+            kurum_ad: d.kurumAd,
+            rol: d.rol as Rol,
+            hedef_ad: esles ? d.hedefAd : null,
+          };
+        });
+      },
+    );
+
     // --- Kabul ---------------------------------------------------------------------------
 
     app.post(
@@ -591,6 +649,7 @@ export const davetYollari = (eposta?: EpostaGonderici): ServicePlugin =>
             .from(kullanicilar)
             .where(eq(kullanicilar.id, kullaniciId));
           const gorunenAd = d.hedef_ad ?? kullanici?.gorunen_ad ?? null;
+          await profilAdiniDoldur(tx, kullaniciId, d.hedef_ad);
 
           const [mevcut] = await tx
             .select()

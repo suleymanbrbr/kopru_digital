@@ -1,7 +1,7 @@
 'use client';
 
 import { t } from '@kopru/i18n';
-import { ArrowLeft, Award, Flame, Puzzle, Star, Zap } from 'lucide-react';
+import { ArrowLeft, Award, Flame, Puzzle, Star, Wallet, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -13,6 +13,10 @@ import { BosDurum } from '@/components/bos-durum';
 import { PersonelKonuAnalizi } from '@/components/gunluk-soru/personel-analizi';
 import { HataDurumu } from '@/components/hata-durumu';
 import { tarihYaz } from '@/components/hesap/ortak';
+import {
+  OgrenciProfilSekmesi,
+  useOgrenciProfili,
+} from '@/components/hesap/uyeler/ogrenci-profil-sekmesi';
 import { SayfaBasligi } from '@/components/kabuk/sayfa-basligi';
 import { KoclukSekmesi } from '@/components/kocluk/kocluk-sekmesi';
 import { Sekmeler } from '@/components/ogrenme/ortak';
@@ -22,20 +26,27 @@ import { useKurum } from '@/kurum/baglam';
 import { UygulamaHatasi, hataMesaji } from '@/lib/api';
 import { modulKapaliMi, useAldigiYildizlar, useOgrenciOzeti } from '@/lib/motivasyon/veri';
 import { useOgrenciler } from '@/lib/ogrenme/veri';
+import { izinli } from '@/lib/yetki';
 
 /** Ogretmen/yonetici: bir ogrencinin motivasyon ozeti (seviye, beceri radari, seri, rozet sayisi). */
 export function OgrenciProfili() {
   const { ogrenciId } = useParams<{ ogrenciId: string }>();
-  const { uyelik, acikModuller } = useKurum();
+  const { uyelik, rol, acikModuller } = useKurum();
   const kurumId = uyelik.kurumId;
   const kapali = !acikModuller.includes('oyunlastirma');
+  const finansAcik = acikModuller.includes('finans') && izinli(rol, 'finans.oku');
   const ogrenciler = useOgrenciler(kurumId);
-  const ad = ogrenciler.liste.find((o) => o.id === ogrenciId)?.ad;
+  const profil = useOgrenciProfili(kurumId, ogrenciId);
+  // Arsivdeki ogrenci ogrenme listesinde olmayabilir: ad profilden de okunur.
+  const ad =
+    ogrenciler.liste.find((o) => o.id === ogrenciId)?.ad ?? profil.data?.gorunen_ad ?? undefined;
   const params = useSearchParams();
   // Varsayilan sekme "Koçluk"; Bugun kartindan `?sekme=kocluk&yaz=1` ile gelinirse yazma penceresi acilir.
   const ilkSekme = params.get('sekme');
   const [sekme, setSekme] = useState(
-    ilkSekme === 'konu-analizi' || ilkSekme === 'ozet' ? ilkSekme : 'kocluk',
+    ilkSekme === 'konu-analizi' || ilkSekme === 'ozet' || ilkSekme === 'profil'
+      ? ilkSekme
+      : 'kocluk',
   );
   const geri = (
     <Link
@@ -52,12 +63,27 @@ export function OgrenciProfili() {
       <SayfaBasligi
         baslik={ad ?? t('motivasyon.ozet.baslik')}
         aciklama={t('motivasyon.ozet.aciklama')}
-      />
+      >
+        {finansAcik ? (
+          <Link
+            href={`/${kurumId}/finans/ogrenci/${ogrenciId}`}
+            className={dugmeStili({ gorunum: 'birincil' })}
+          >
+            <Wallet aria-hidden />
+            {t('hesap.ogrenciProfil.finans.baglanti')}
+          </Link>
+        ) : null}
+      </SayfaBasligi>
       <Sekmeler
         deger={sekme}
         degisti={setSekme}
         etiket={t('motivasyon.ozet.sekmeler')}
         sekmeler={[
+          {
+            anahtar: 'profil',
+            etiket: t('hesap.ogrenciProfil.sekme'),
+            icerik: <OgrenciProfilSekmesi kurumId={kurumId} ogrenciId={ogrenciId} />,
+          },
           {
             anahtar: 'kocluk',
             etiket: t('kocluk.sekme'),

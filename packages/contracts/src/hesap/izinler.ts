@@ -8,7 +8,7 @@ import type { ModulKodu } from './moduller.js';
  *  - servisler izin kararini bu sabitten verir (veritabani sorgusu yapmaz).
  * Degisiklik `IZIN_SOZLUGU_SURUMU` (JWT `pv` claim'i) degerini artirir.
  */
-export const IZIN_SOZLUGU_SURUMU = 14;
+export const IZIN_SOZLUGU_SURUMU = 15;
 
 export const ROLLER = ['sahip', 'yonetici', 'ogretmen', 'ogrenci', 'veli'] as const;
 export const RolSema = z.enum(ROLLER);
@@ -26,6 +26,14 @@ export const IZINLER = {
   'kurum.kapat': { modul: null, aciklama: 'Kurumu kapatma' },
   'uyelik.oku': { modul: null, aciklama: 'Üyeleri listeleme' },
   'uyelik.yaz': { modul: null, aciklama: 'Üyelik ekleme, rol ve durum değiştirme' },
+  'ogrenci.profil.oku': {
+    modul: null,
+    aciklama: 'Öğrenci profilini (hedef sınav, notlar, 18 yaş altı bayrağı, maskeli telefon) görme',
+  },
+  'ogrenci.profil.yaz': {
+    modul: null,
+    aciklama: 'Öğrenci profilini (hedef sınav, notlar, 18 yaş altı bayrağı) düzenleme',
+  },
   'rol.yonet': { modul: null, aciklama: 'Sahip ve yönetici atama' },
   'kademe.oku': { modul: null, aciklama: 'Kademeleri görme' },
   'kademe.yaz': { modul: null, aciklama: 'Kademe ekleme ve düzenleme' },
@@ -160,6 +168,9 @@ export const ROL_IZINLERI: Record<Rol, Esleme> = {
   ogretmen: {
     'kurum.oku': 'kurum',
     'uyelik.oku': 'grup',
+    // Ogretmen atandigi gruplardaki ogrencinin profilini gorur ve duzenler (kapsam sunucuda zorlanir).
+    'ogrenci.profil.oku': 'grup',
+    'ogrenci.profil.yaz': 'grup',
     'kademe.oku': 'kurum',
     'grup.oku': 'grup',
     // Ogretmen yalniz atandigi gruba ogrenci davet eder (kapsam sunucuda zorlanir).

@@ -55,6 +55,13 @@ export interface DuzKonu {
   sinif_seviyesi: number | null;
 }
 
+/**
+ * Kok anahtar: ayni branş farkli sinif seviyelerinde ayri bolum olabilir (okul katalogu: 5-12. sinif), bu yuzden
+ * sinif seviyesi anahtara girer. Sinifsiz bolum (TYT/AYT/YDT soru turleri) yalniz brans kodudur.
+ */
+export const bransAnahtari = (brans: string, sinif: number | null): string =>
+  sinif === null ? brans : `${brans}@${String(sinif)}`;
+
 const normalize = (s: string) => s.trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr-TR');
 
 export function mufredatDosyasiOku(yol: string | URL): MufredatDosyasi {
@@ -73,7 +80,7 @@ export function duzlestir(d: MufredatDosyasi): DuzKonu[] {
       ustAnahtar: string | null,
       sira: number,
     ) => {
-      const anahtar = `${ustAnahtar ?? b.brans_kodu}/${normalize(n.ad)}`;
+      const anahtar = `${ustAnahtar ?? bransAnahtari(b.brans_kodu, sinif)}/${normalize(n.ad)}`;
       cikti.push({
         anahtar,
         ust_anahtar: ustAnahtar,
@@ -108,8 +115,9 @@ export function mufredatDosyasiDenetle(
   const hatalar: string[] = [];
   const bransKodlari = new Set<string>();
   for (const b of d.branslar) {
-    if (bransKodlari.has(b.brans_kodu)) hatalar.push(`Branş iki kez geçiyor: ${b.brans_kodu}`);
-    bransKodlari.add(b.brans_kodu);
+    const bolum = bransAnahtari(b.brans_kodu, b.sinif_seviyesi ?? null);
+    if (bransKodlari.has(bolum)) hatalar.push(`Branş (ve sınıf) iki kez geçiyor: ${bolum}`);
+    bransKodlari.add(bolum);
     if (gecerliBranslar && !gecerliBranslar.has(b.brans_kodu)) {
       hatalar.push(`Branş kodu ortak.bransler'de yok: ${b.brans_kodu}`);
     }
@@ -120,7 +128,7 @@ export function mufredatDosyasiDenetle(
     if (gorulen.has(k.anahtar)) hatalar.push(`Aynı üst altında aynı ad iki kez: ${k.anahtar}`);
     gorulen.add(k.anahtar);
     if (k.kazanim_kodu) {
-      const a = `${k.brans_kodu}:${k.kazanim_kodu}`;
+      const a = `${k.brans_kodu}@${String(k.sinif_seviyesi ?? '')}:${k.kazanim_kodu}`;
       if (kazanimlar.has(a)) hatalar.push(`Kazanım kodu tekrar ediyor: ${a}`);
       kazanimlar.add(a);
     }
@@ -128,7 +136,7 @@ export function mufredatDosyasiDenetle(
   return hatalar;
 }
 
-export const MUFREDAT_KATALOGLARI: readonly KatalogKodu[] = ['lgs', 'tyt', 'ayt'];
+export const MUFREDAT_KATALOGLARI: readonly KatalogKodu[] = ['lgs', 'tyt', 'ayt', 'ydt', 'okul'];
 
 /** `services/api/mufredat/` (src ve dist altindan ayni goreli yol). */
 export const MUFREDAT_DIZINI = new URL('../mufredat/', import.meta.url);

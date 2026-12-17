@@ -767,6 +767,17 @@
                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
                     "type": "string"
                   },
+                  "ek_grup_idleri": {
+                    "default": [],
+                    "description": "Ek hedef gruplar; yalnız `hedef_turu=grup` ile. Öğretmen yalnız etkin ataması olan gruplara yazar. `hedef_id` ile yinelenemez.",
+                    "items": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "maxItems": 19,
+                    "type": "array"
+                  },
                   "ekler": {
                     "default": [],
                     "description": "Hazır `duyuru_eki` dosyaları (çağıranın kendi yüklemeleri), sıralı. Yalnız taslakta.",
@@ -882,6 +893,15 @@
                       ],
                       "type": "string"
                     },
+                    "ek_grup_idleri": {
+                      "description": "Birincil grup dışındaki ek hedef gruplar.",
+                      "items": {
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
                     "ek_sayisi": {
                       "maximum": 9007199254740991,
                       "minimum": 0,
@@ -952,6 +972,7 @@
                     "govde",
                     "hedef_turu",
                     "hedef_id",
+                    "ek_grup_idleri",
                     "hedef_roller",
                     "yazar_id",
                     "durum",
@@ -998,6 +1019,17 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "ek_grup_idleri": {
+                    "default": [],
+                    "description": "Ek hedef gruplar; yalnız `hedef_turu=grup` ile. Öğretmen yalnız etkin ataması olan gruplara yazar. `hedef_id` ile yinelenemez.",
+                    "items": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "maxItems": 19,
+                    "type": "array"
+                  },
                   "hedef_id": {
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
@@ -1157,6 +1189,15 @@
                             ],
                             "type": "string"
                           },
+                          "ek_grup_idleri": {
+                            "description": "Birincil grup dışındaki ek hedef gruplar.",
+                            "items": {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
                           "ek_sayisi": {
                             "maximum": 9007199254740991,
                             "minimum": 0,
@@ -1227,6 +1268,7 @@
                           "govde",
                           "hedef_turu",
                           "hedef_id",
+                          "ek_grup_idleri",
                           "hedef_roller",
                           "yazar_id",
                           "durum",
@@ -1483,6 +1525,15 @@
                           ],
                           "type": "string"
                         },
+                        "ek_grup_idleri": {
+                          "description": "Birincil grup dışındaki ek hedef gruplar.",
+                          "items": {
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
                         "ek_sayisi": {
                           "maximum": 9007199254740991,
                           "minimum": 0,
@@ -1553,6 +1604,7 @@
                         "govde",
                         "hedef_turu",
                         "hedef_id",
+                        "ek_grup_idleri",
                         "hedef_roller",
                         "yazar_id",
                         "durum",
@@ -1635,6 +1687,16 @@
                     "nullable": true,
                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
                     "type": "string"
+                  },
+                  "ek_grup_idleri": {
+                    "description": "Ek hedef gruplar; yalnız `hedef_turu=grup` ile. Öğretmen yalnız etkin ataması olan gruplara yazar. `hedef_id` ile yinelenemez.",
+                    "items": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "maxItems": 19,
+                    "type": "array"
                   },
                   "ekler": {
                     "description": "Hazır `duyuru_eki` dosyaları (çağıranın kendi yüklemeleri), sıralı. Yalnız taslakta.",
@@ -1740,6 +1802,15 @@
                       ],
                       "type": "string"
                     },
+                    "ek_grup_idleri": {
+                      "description": "Birincil grup dışındaki ek hedef gruplar.",
+                      "items": {
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
                     "ek_sayisi": {
                       "maximum": 9007199254740991,
                       "minimum": 0,
@@ -1810,6 +1881,7 @@
                     "govde",
                     "hedef_turu",
                     "hedef_id",
+                    "ek_grup_idleri",
                     "hedef_roller",
                     "yazar_id",
                     "durum",
@@ -1898,6 +1970,15 @@
                       ],
                       "type": "string"
                     },
+                    "ek_grup_idleri": {
+                      "description": "Birincil grup dışındaki ek hedef gruplar.",
+                      "items": {
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
                     "ek_sayisi": {
                       "maximum": 9007199254740991,
                       "minimum": 0,
@@ -1968,6 +2049,7 @@
                     "govde",
                     "hedef_turu",
                     "hedef_id",
+                    "ek_grup_idleri",
                     "hedef_roller",
                     "yazar_id",
                     "durum",
@@ -2218,6 +2300,15 @@
                       ],
                       "type": "string"
                     },
+                    "ek_grup_idleri": {
+                      "description": "Birincil grup dışındaki ek hedef gruplar.",
+                      "items": {
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
                     "ek_sayisi": {
                       "maximum": 9007199254740991,
                       "minimum": 0,
@@ -2288,6 +2379,7 @@
                     "govde",
                     "hedef_turu",
                     "hedef_id",
+                    "ek_grup_idleri",
                     "hedef_roller",
                     "yazar_id",
                     "durum",

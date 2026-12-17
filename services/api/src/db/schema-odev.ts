@@ -132,3 +132,22 @@ export const odevEkleri = ogrenme.table(
     index('odev_ekleri_kurum_id_odev_id_idx').on(t.kurum_id, t.odev_id),
   ],
 );
+
+/** Odev teslim fotograflari (migrations/0031): medya `odev_teslim_fotografi`, en cok 5, bir dosya tek teslim satirina baglanir. */
+export const odevTeslimFotograflari = ogrenme.table(
+  'odev_teslim_fotograflari',
+  {
+    ...kiraci(),
+    ogrenci_odev_id: uuid('ogrenci_odev_id').notNull(),
+    medya_dosya_id: uuid('medya_dosya_id').notNull(),
+    sira: smallint('sira').notNull().default(0),
+  },
+  (t) => [
+    unique('odev_teslim_fotograflari_medya_dosya_id_uniq').on(t.medya_dosya_id),
+    unique('odev_teslim_fotograflari_ogrenci_odev_id_sira_uniq').on(t.ogrenci_odev_id, t.sira),
+    index('odev_teslim_fotograflari_kurum_id_ogrenci_odev_id_idx').on(
+      t.kurum_id,
+      t.ogrenci_odev_id,
+    ),
+  ],
+);

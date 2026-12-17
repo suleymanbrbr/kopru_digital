@@ -14,6 +14,7 @@ export const dersHataKodlari = {
   ogretmenGerekli: 'ogretmen_gerekli',
   ogretmenGecersiz: 'ogretmen_gecersiz',
   bransGerekli: 'brans_gerekli',
+  bransAtamasiYok: 'brans_atamasi_yok',
   iptalKaynagiGecersiz: 'iptal_kaynagi_gecersiz',
   dersPlanliDegil: 'ders_planli_degil',
   dersSeridedeDegil: 'ders_seride_degil',

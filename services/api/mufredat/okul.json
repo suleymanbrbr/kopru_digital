@@ -1,0 +1,4660 @@
+{
+  "katalog_kodu": "okul",
+  "surum_adi": "2026-2027 Okul müfredatı (MEB, 5-12. sınıf) taslağı",
+  "aciklama": "MEB TTKB Türkiye Yüzyılı Maarif Modeli öğretim programlarından (tymm.meb.gov.tr/ogretim-programlari) derlenen ünite/tema ve içerik çerçevesi taslağı. 2026-2027 itibarıyla Maarif programları 5, 6, 7, 9, 10 ve 11. sınıflarda uygulanır; 8. ve 12. sınıf programları yayımlanmıştır ancak 2027-2028 öğretim yılında yürürlüğe girer (bu yıl 8. sınıf için lgs katalogu esas alınır). Türkçe/Türk Dili ve Edebiyatı temaları konu düzeyine ayrılmamıştır. Kazanım kodları bilerek boştur. Yayından önce branş öğretmeni kontrolü gerekir.",
+  "branslar": [
+    {
+      "brans_kodu": "turkce",
+      "sinif_seviyesi": 5,
+      "uniteler": [
+        {
+          "ad": "Oyun Dünyası"
+        },
+        {
+          "ad": "Atatürk’ü Tanımak"
+        },
+        {
+          "ad": "Duygularımı Tanıyorum"
+        },
+        {
+          "ad": "Geleneklerimiz"
+        },
+        {
+          "ad": "İletişim ve Sosyal İlişkiler"
+        },
+        {
+          "ad": "Sağlıklı Yaşıyorum"
+        }
+      ]
+    },
+    {
+      "brans_kodu": "turkce",
+      "sinif_seviyesi": 6,
+      "uniteler": [
+        {
+          "ad": "Dilimizin Zenginliği"
+        },
+        {
+          "ad": "Bağımsızlık Yolu"
+        },
+        {
+          "ad": "Farklı Dünyalar"
+        },
+        {
+          "ad": "İletişim ve Sosyal İlişkiler"
+        },
+        {
+          "ad": "Bilim ve Teknoloji"
+        },
+        {
+          "ad": "Lider Ruhlar"
+        }
+      ]
+    },
+    {
+      "brans_kodu": "turkce",
+      "sinif_seviyesi": 7,
+      "uniteler": [
+        {
+          "ad": "Hayat Boyu Gelişim"
+        },
+        {
+          "ad": "Bir Hilal Uğruna"
+        },
+        {
+          "ad": "İletişim ve Sosyal İlişkiler"
+        },
+        {
+          "ad": "Türk Sanatı"
+        },
+        {
+          "ad": "Okuma Kültürü"
+        },
+        {
+          "ad": "Hak ve Sorumluluklar"
+        }
+      ]
+    },
+    {
+      "brans_kodu": "turkce",
+      "sinif_seviyesi": 8,
+      "uniteler": [
+        {
+          "ad": "İletişim ve Sosyal İlişkiler"
+        },
+        {
+          "ad": "Vatan Sevgisi"
+        },
+        {
+          "ad": "Doğa ve İnsan"
+        },
+        {
+          "ad": "Türk Hikâye Geleneği ve Destanları"
+        },
+        {
+          "ad": "Sanat ve Estetik"
+        },
+        {
+          "ad": "Akademik Düşünme Dünyası"
+        }
+      ]
+    },
+    {
+      "brans_kodu": "matematik",
+      "sinif_seviyesi": 5,
+      "uniteler": [
+        {
+          "ad": "Sayılar ve Nicelikler (1)",
+          "konular": [
+            {
+              "ad": "Doğal Sayılar ve İşlemler",
+              "alt_konular": [
+                {
+                  "ad": "Çok Basamaklı Sayıları Okuma ve Yazma"
+                },
+                {
+                  "ad": "Basamak Değerlerini Çözümleme"
+                },
+                {
+                  "ad": "Doğal Sayılarla Dört İşlem İçeren Problem Çözme"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ad": "Sayılar ve Nicelikler (2)",
+          "konular": [
+            {
+              "ad": "Kesirler",
+              "alt_konular": [
+                {
+                  "ad": "Kesirlerin Farklı Gösterimleri"
+                },
+                {
+                  "ad": "Kesirlerin Karşılaştırılması"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ad": "İşlemlerle Cebirsel Düşünme",
+          "konular": [
+            {
+              "ad": "Cebirsel Düşünme",
+              "alt_konular": [
+                {
+                  "ad": "Eşitliğin Korunumu, Değişme-Birleşme ve Dağılma Özellikleri, İşlem Önceliği, Örüntüler, Temel Aritmetik İşlemler ve Algoritma"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ad": "Geometrik Şekiller",
+          "konular": [
+            {
+              "ad": "Temel Geometrik Çizimler ve İnşalar, Açı Ölçme, Çokgenler ve Çember"
+            }
+          ]
+        },
+        {
+          "ad": "Geometrik Nicelikler",
+          "konular": [
+            {
+              "ad": "Dikdörtgenin Çevre Uzunluğu ve Alanı"
+            }
+          ]
+        },
+        {
+          "ad": "İstatistiksel Araştırma Süreci",
+          "konular": [
+            {
+              "ad": "Kategorik Veri Dağılımları"
+            }
+          ]
+        },
+        {
+          "ad": "Veriden Olasılığa",
+          "konular": [
+            {
+              "ad": "Öznel Olasılık"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "matematik",
+      "sinif_seviyesi": 6,
+      "uniteler": [
+        {
+          "ad": "Sayılar ve Nicelikler (1)",
+          "konular": [
+            {
+              "ad": "Doğal Sayıların Çarpanları ve Katları",
+              "alt_konular": [
+                {
+                  "ad": "Bir Doğal Sayının Çarpanları ve Katları"
+                },
+                {
+                  "ad": "Bölünebilme Kriterleri"
+                },
+                {
+                  "ad": "Asal Sayılar ve Asal Çarpanlar"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ad": "Sayılar ve Nicelikler (2)",
+          "konular": [
+            {
+              "ad": "Kesirlerle İşlemler",
+              "alt_konular": [
+                {
+                  "ad": "Ondalık Gösterimleri Çözümleme"
+                },
+                {
+                  "ad": "Kesir-Bölme İlişkisi"
+                },
+                {
+                  "ad": "Kesirlerle Dört İşlem İçeren Problem Çözme"
+                },
+                {
+                  "ad": "Uzunluk Ölçme"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ad": "İşlemlerle Cebirsel Düşünme ve Değişimler",
+          "konular": [
+            {
+              "ad": "Cebirsel İfadeler",
+              "alt_konular": [
+                {
+                  "ad": "Bilinmeyen Nicelikler"
+                },
+                {
+                  "ad": "Örüntü"
+                },
+                {
+                  "ad": "Cebirsel İfadeler ve Algoritma"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ad": "Geometrik Şekiller",
+          "konular": [
+            {
+              "ad": "İki Paralel Doğrunun Bir Kesen ile Oluşturduğu Açılar"
+            },
+            {
+              "ad": "Üçgenin Açıları"
+            },
+            {
+              "ad": "Yamuk, Paralelkenar, Eşkenar Dörtgen, Dikdörtgen ve Karenin Kenar, Açı ve Köşegen Özellikleri"
+            }
+          ]
+        },
+        {
+          "ad": "Geometrik Nicelikler",
+          "konular": [
+            {
+              "ad": "Uzunluk ve Alan Ölçme Birimleri Arasındaki İlişki"
+            },
+            {
+              "ad": "Paralelkenar ve Üçgenin Alanı"
+            },
+            {
+              "ad": "Çemberin ve Çapın Uzunlukları Arasındaki İlişki"
+            },
+            {
+              "ad": "Çemberde Merkez Açı ve Gördüğü Yay Uzunluğu"
+            }
+          ]
+        },
+        {
+          "ad": "İstatistiksel Araştırma Süreci",
+          "konular": [
+            {
+              "ad": "Kategorik ve Nicel Veri Dağılımları"
+            }
+          ]
+        },
+        {
+          "ad": "Veriden Olasılığa",
+          "konular": [
+            {
+              "ad": "Deneysel Olasılık"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "matematik",
+      "sinif_seviyesi": 7,
+      "uniteler": [
+        {
+          "ad": "Sayılar ve Nicelikler (1)",
+          "konular": [
+            {
+              "ad": "Rasyonel Sayılar ve Rasyonel Sayılarla İşlemler",
+              "alt_konular": [
+                {
+                  "ad": "Tam Sayılar"
+                },
+                {
+                  "ad": "Rasyonel Sayılar ve Farklı Temsilleri"
+                },
+                {
+                  "ad": "Rasyonel Sayılarda Karşılaştırma ve Sıralama"
+                },
+                {
+                  "ad": "Rasyonel Sayılarla İşlemler ve Problem Çözme"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ad": "Sayılar ve Nicelikler (2)",
+          "konular": [
+            {
+              "ad": "Oran ve Orantı",
+              "alt_konular": [
+                {
+                  "ad": "Oran"
+                },
+                {
+                  "ad": "Orantılı Durumlar"
+                },
+                {
+                  "ad": "Doğru Orantılı Durumlara İlişkin Problem Çözme"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ad": "İşlemlerle Cebirsel Düşünme ve Değişimler",
+          "konular": [
+            {
+              "ad": "Cebirsel İfadelerle İşlemler"
+            },
+            {
+              "ad": "Denklem ve Eşitsizlikler"
+            },
+            {
+              "ad": "İspat"
+            },
+            {
+              "ad": "Cebirsel İfadelerle İşlemler ve Algoritma"
+            }
+          ]
+        },
+        {
+          "ad": "Dönüşüm",
+          "konular": [
+            {
+              "ad": "Yansıma Dönüşümü"
+            },
+            {
+              "ad": "Orta Dikme ve Açıortay İnşası"
+            }
+          ]
+        },
+        {
+          "ad": "Geometrik Nicelikler (1)",
+          "konular": [
+            {
+              "ad": "Cisimlerin Farklı Yönlerden Görünümleri"
+            },
+            {
+              "ad": "Dikdörtgenler Prizmasının Hacmi ve Yüzey Alanı"
+            },
+            {
+              "ad": "Hacim Ölçme Birimleri"
+            }
+          ]
+        },
+        {
+          "ad": "Geometrik Nicelikler (2)",
+          "konular": [
+            {
+              "ad": "Eşkenar Dörtgen ve Yamuk"
+            },
+            {
+              "ad": "Daire ve Daire Diliminin Alanı"
+            }
+          ]
+        },
+        {
+          "ad": "Geometrik Şekiller",
+          "konular": [
+            {
+              "ad": "Üçgenlerde Kenarortay ve İnşası, Açıortay, Yükseklik"
+            }
+          ]
+        },
+        {
+          "ad": "İstatistiksel Araştırma Süreci",
+          "konular": [
+            {
+              "ad": "Kategorik ve Nicel Veri Dağılımları"
+            }
+          ]
+        },
+        {
+          "ad": "Veriden Olasılığa",
+          "konular": [
+            {
+              "ad": "Teorik Olasılık"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "matematik",
+      "sinif_seviyesi": 8,
+      "uniteler": [
+        {
+          "ad": "Sayılar ve Nicelikler",
+          "konular": [
+            {
+              "ad": "Gerçek Sayılar",
+              "alt_konular": [
+                {
+                  "ad": "Üslü İfadeler, Özellikleri ve İşlemler"
+                },
+                {
+                  "ad": "Kareköklü İfadeler"
+                },
+                {
+                  "ad": "İrrasyonel Sayılar"
+                },
+                {
+                  "ad": "Gerçek Sayılar ve Sayı Aralıkları"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ad": "Cebirsel Düşünme ve Değişimler",
+          "konular": [
+            {
+              "ad": "Doğrusal Fonksiyonlar",
+              "alt_konular": [
+                {
+                  "ad": "Dik Koordinat Sistemi"
+                },
+                {
+                  "ad": "Doğrusal İlişkiden Doğrusal Fonksiyonlara"
+                },
+                {
+                  "ad": "Doğrusal Fonksiyonların Grafikleri"
+                },
+                {
+                  "ad": "Doğrusal Fonksiyonlar ve Algoritma"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ad": "Geometrik Şekiller",
+          "konular": [
+            {
+              "ad": "Üçgende Açı-Kenar İlişkisi"
+            },
+            {
+              "ad": "Üçgen Eşitsizliği"
+            },
+            {
+              "ad": "Üçgenlerde Eşlik ve Benzerlik"
+            },
+            {
+              "ad": "Pisagor Bağıntısı"
+            }
+          ]
+        },
+        {
+          "ad": "Geometrik Nicelikler",
+          "konular": [
+            {
+              "ad": "Dik Prizmalar, Dikdörtgen Dik Piramit, Dik Dairesel Silindir ve Dik Dairesel Koninin Yüzey Açınımları, Dik Dairesel Silindirin Yüzey Alanı ve Hacmi"
+            }
+          ]
+        },
+        {
+          "ad": "Dönüşüm",
+          "konular": [
+            {
+              "ad": "Dik Koordinat Sisteminde Öteleme ve Yansıma Dönüşümü"
+            }
+          ]
+        },
+        {
+          "ad": "İstatistiksel Araştırma Süreci",
+          "konular": [
+            {
+              "ad": "Kategorik ve Nicel Veri Dağılımları"
+            }
+          ]
+        },
+        {
+          "ad": "Veriden Olasılığa",
+          "konular": [
+            {
+              "ad": "Öznel, Deneysel ve Teorik Olasılık İlişkisi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "matematik",
+      "sinif_seviyesi": 9,
+      "uniteler": [
+        {
+          "ad": "Sayılar",
+          "konular": [
+            {
+              "ad": "Gerçek Sayıların Üslü ve Köklü Gösterimleri ile Yapılan İşlemler"
+            },
+            {
+              "ad": "Gerçek Sayı Aralıklarının Gösterimi ve Aralıklarla İlgili İşlemlerde Küme Sembollerinin Kullanımı"
+            },
+            {
+              "ad": "Sayı Kümeleri ve İşlem Özellikleri"
+            },
+            {
+              "ad": "Gerçek Sayıların İşlem Özelliklerini Cebirsel Olarak İfade Etme"
+            }
+          ]
+        },
+        {
+          "ad": "Nicelikler ve Değişimler",
+          "konular": [
+            {
+              "ad": "Doğrusal Fonksiyonlar ve Nitel Özellikleri"
+            },
+            {
+              "ad": "Mutlak Değer Fonksiyonu ve Nitel Özellikleri"
+            },
+            {
+              "ad": "Doğrusal Fonksiyonlarla İfade Edilebilen Denklem ve Eşitsizlikler İçeren Problemler"
+            }
+          ]
+        },
+        {
+          "ad": "Geometrik Şekiller",
+          "konular": [
+            {
+              "ad": "Üçgende Açı ve Kenarla İlgili Özellikler ve Bu Özellikler Arasındaki İlişkiler"
+            }
+          ]
+        },
+        {
+          "ad": "Eşlik ve Benzerlik",
+          "konular": [
+            {
+              "ad": "Geometrik Dönüşümler"
+            },
+            {
+              "ad": "Eşlik ve Benzerlik Koşulları"
+            },
+            {
+              "ad": "Benzer Üçgenler Oluşturma"
+            },
+            {
+              "ad": "Tales, Öklid ve Pisagor Teoremleri"
+            },
+            {
+              "ad": "Eşlik ve Benzerlik Problemleri"
+            }
+          ]
+        },
+        {
+          "ad": "Algoritma ve Bilişim",
+          "konular": [
+            {
+              "ad": "Algoritma Temelli Problemler"
+            },
+            {
+              "ad": "Mantık Bağlaçları ve Niceleyiciler"
+            },
+            {
+              "ad": "Mantık Bağlaçları ve Niceleyicilerin Algoritmik Problemlerde Kullanımı"
+            }
+          ]
+        },
+        {
+          "ad": "İstatistiksel Araştırma Süreci",
+          "konular": [
+            {
+              "ad": "Tek Nicel Değişkenli Veri Dağılımları"
+            },
+            {
+              "ad": "Başkaları Tarafından Oluşturulan Tek Nicel Değişkenli Veri Dağılımlarını İnceleme"
+            }
+          ]
+        },
+        {
+          "ad": "Veriden Olasılığa",
+          "konular": [
+            {
+              "ad": "Deneysel Olasılık"
+            },
+            {
+              "ad": "Teorik Olasılık"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "matematik",
+      "sinif_seviyesi": 10,
+      "uniteler": [
+        {
+          "ad": "Geometrik Şekiller",
+          "konular": [
+            {
+              "ad": "Dik Üçgende Trigonometrik Oranlar ve Trigonometrik Özdeşlikler"
+            },
+            {
+              "ad": "Üçgende Yardımcı Elemanlar"
+            },
+            {
+              "ad": "Üçgenin Alanı"
+            },
+            {
+              "ad": "Sinüs ve Kosinüs Teoremleri"
+            }
+          ]
+        },
+        {
+          "ad": "İstatistiksel Araştırma Süreci",
+          "konular": [
+            {
+              "ad": "İki Kategorik Değişkenli Veriler"
+            },
+            {
+              "ad": "Başkaları Tarafından Oluşturulan İki Kategorik Değişkenli Verileri İnceleme"
+            }
+          ]
+        },
+        {
+          "ad": "Sayılar",
+          "konular": [
+            {
+              "ad": "Bir Doğal Sayının Asal Çarpanları, Bölenleri"
+            },
+            {
+              "ad": "En Büyük Ortak Bölen, En Küçük Ortak Kat"
+            },
+            {
+              "ad": "Bölünebilme"
+            }
+          ]
+        },
+        {
+          "ad": "Nicelikler ve Değişimler",
+          "konular": [
+            {
+              "ad": "Gerçek Sayılarda Fonksiyon Olma Şartları"
+            },
+            {
+              "ad": "Karesel Fonksiyon ve Nitel Özellikleri"
+            },
+            {
+              "ad": "Karekök Fonksiyonu ve Nitel Özellikleri"
+            },
+            {
+              "ad": "Rasyonel Fonksiyon ve Nitel Özellikleri"
+            },
+            {
+              "ad": "Doğrusal, Karesel, Karekök ve Rasyonel Fonksiyonların Ters Fonksiyonları"
+            },
+            {
+              "ad": "Gerçek Sayılarda Tanımlı Fonksiyonlarla İfade Edilebilen Denklem ve Eşitsizlikler İçeren Problemler"
+            }
+          ]
+        },
+        {
+          "ad": "Sayma, Algoritma ve Bilişim",
+          "konular": [
+            {
+              "ad": "Sayma Stratejileri"
+            },
+            {
+              "ad": "Cebirsel ve Fonksiyonel İşlemlerin Algoritmik Yapısı"
+            }
+          ]
+        },
+        {
+          "ad": "Analitik İnceleme",
+          "konular": [
+            {
+              "ad": "Dik Koordinat Sisteminde Noktanın Analitik İncelenmesi"
+            },
+            {
+              "ad": "Dik Koordinat Sisteminde Doğrunun Analitik İncelenmesi"
+            }
+          ]
+        },
+        {
+          "ad": "Veriden Olasılığa",
+          "konular": [
+            {
+              "ad": "Koşullu Olasılık"
+            },
+            {
+              "ad": "Bayes Teoremi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "matematik",
+      "sinif_seviyesi": 11,
+      "uniteler": [
+        {
+          "ad": "İstatistiksel Araştırma Süreci",
+          "konular": [
+            {
+              "ad": "İki Nicel Değişkenli Veriler"
+            },
+            {
+              "ad": "Başkaları Tarafından Oluşturulan İki Nicel Değişkenli Verileri İnceleme"
+            }
+          ]
+        },
+        {
+          "ad": "Geometrik Şekiller",
+          "konular": [
+            {
+              "ad": "Dörtgenlerin Özellikleri"
+            },
+            {
+              "ad": "Özel Dörtgenler Arasındaki İlişkiler"
+            },
+            {
+              "ad": "Çokgenlerin Sınıflandırılması"
+            },
+            {
+              "ad": "Dışbükey Çokgenlerin Özellikleri"
+            },
+            {
+              "ad": "Çokgenlerle İlgili Problemler"
+            }
+          ]
+        },
+        {
+          "ad": "Nicelikler ve Değişimler (1)",
+          "konular": [
+            {
+              "ad": "Trigonometrik Fonksiyonlar ve Nitel Özellikleri"
+            },
+            {
+              "ad": "Trigonometrik Fonksiyonlarla İfade Edilebilen Denklemler İçeren Problemler"
+            }
+          ]
+        },
+        {
+          "ad": "Nicelikler ve Değişimler (2)",
+          "konular": [
+            {
+              "ad": "Üstel Fonksiyonlar ve Nitel Özellikleri"
+            },
+            {
+              "ad": "Üstel Fonksiyonların Ters Fonksiyonları"
+            },
+            {
+              "ad": "Logaritmik Fonksiyonlar ve Nitel Özellikleri"
+            },
+            {
+              "ad": "Üstel ve Logaritmik Fonksiyonlarla İfade Edilebilen Denklem ve Eşitsizlikler İçeren Problemler"
+            }
+          ]
+        },
+        {
+          "ad": "Nicelikler ve Değişimler (3)",
+          "konular": [
+            {
+              "ad": "Fonksiyonların Bileşkesi"
+            },
+            {
+              "ad": "Fonksiyonlarda Dört İşlem"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "matematik",
+      "sinif_seviyesi": 12,
+      "uniteler": [
+        {
+          "ad": "Nicelikler ve Değişimler (1)",
+          "konular": [
+            {
+              "ad": "Aritmetik ve Geometrik Diziler"
+            },
+            {
+              "ad": "Gerçek Sayı Dizileri"
+            }
+          ]
+        },
+        {
+          "ad": "Nicelikler ve Değişimler (2)",
+          "konular": [
+            {
+              "ad": "Doğrusal ve Karesel Fonksiyonlar ile Polinom Fonksiyonlar Arasındaki İlişki"
+            },
+            {
+              "ad": "Polinom Fonksiyonlar ve Nitel Özellikleri"
+            },
+            {
+              "ad": "Polinom ve Rasyonel Fonksiyonlarla İfade Edilebilen Denklem ve Eşitsizlikler İçeren Problemler"
+            }
+          ]
+        },
+        {
+          "ad": "Geometrik Şekiller",
+          "konular": [
+            {
+              "ad": "Çemberin Elemanları"
+            },
+            {
+              "ad": "Çemberin Açı, Kiriş ve Teğet Özellikleri"
+            },
+            {
+              "ad": "Çember ve Daire ile İlgili Problemler"
+            }
+          ]
+        },
+        {
+          "ad": "Geometrik Cisimler",
+          "konular": [
+            {
+              "ad": "Dik Prizma ve Dik Dairesel Silindir"
+            },
+            {
+              "ad": "Dik Piramit, Dik Dairesel Koni ve Küre"
+            },
+            {
+              "ad": "Geometrik Cisimlerle İlgili Problemler"
+            }
+          ]
+        },
+        {
+          "ad": "Değişimin Matematiği (1)",
+          "konular": [
+            {
+              "ad": "Grafik Temsili Verilen Fonksiyonların Limiti"
+            },
+            {
+              "ad": "Cebirsel Temsili Verilen Fonksiyonların Limiti"
+            },
+            {
+              "ad": "Fonksiyonların Limitinde Belirsizlik Durumları"
+            },
+            {
+              "ad": "Fonksiyonların Sürekliliği"
+            }
+          ]
+        },
+        {
+          "ad": "Değişimin Matematiği (2)",
+          "konular": [
+            {
+              "ad": "Fonksiyonların Türevi"
+            },
+            {
+              "ad": "Fonksiyonun Türevinin Olmadığı Noktalar"
+            },
+            {
+              "ad": "Fonksiyonel İşlemlerin Türevi"
+            }
+          ]
+        },
+        {
+          "ad": "Değişimin Matematiği (3)",
+          "konular": [
+            {
+              "ad": "Türevin Geometrik Yorumu"
+            },
+            {
+              "ad": "Türev Uygulamaları"
+            }
+          ]
+        },
+        {
+          "ad": "Hazır Veriler Üzerinde Çalışma",
+          "konular": [
+            {
+              "ad": "Toplumsal ve Bilimsel Durumlara İlişkin Hazır Veriler"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "fen_bilimleri",
+      "sinif_seviyesi": 5,
+      "uniteler": [
+        {
+          "ad": "Gökyüzündeki Komşularımız ve Biz",
+          "konular": [
+            {
+              "ad": "Gökyüzündeki Komşumuz: Güneş"
+            },
+            {
+              "ad": "Gökyüzündeki Komşumuz: Ay"
+            },
+            {
+              "ad": "Dünyamız ve Gökyüzündeki Komşularımız"
+            }
+          ]
+        },
+        {
+          "ad": "Kuvveti Tanıyalım",
+          "konular": [
+            {
+              "ad": "Kuvvet ve Kuvvetin Ölçülmesi"
+            },
+            {
+              "ad": "Kütle ve Ağırlık İlişkisi"
+            },
+            {
+              "ad": "Sürtünme Kuvveti"
+            }
+          ]
+        },
+        {
+          "ad": "Canlıların Yapısına Yolculuk",
+          "konular": [
+            {
+              "ad": "Hücre ve Organelleri"
+            },
+            {
+              "ad": "Destek ve Hareket Sistemi"
+            }
+          ]
+        },
+        {
+          "ad": "Işığın Dünyası",
+          "konular": [
+            {
+              "ad": "Işığın Yayılması"
+            },
+            {
+              "ad": "Maddenin Işık Geçirgenliği"
+            },
+            {
+              "ad": "Tam Gölgenin Oluşumu"
+            }
+          ]
+        },
+        {
+          "ad": "Maddenin Doğası",
+          "konular": [
+            {
+              "ad": "Maddenin Tanecikli Yapısı"
+            },
+            {
+              "ad": "Isı ve Sıcaklık"
+            },
+            {
+              "ad": "Maddenin Hâl Değişimi"
+            },
+            {
+              "ad": "Madde ve Isı"
+            }
+          ]
+        },
+        {
+          "ad": "Yaşamımızdaki Elektrik",
+          "konular": [
+            {
+              "ad": "Devre Elemanlarının Sembolleri ve Devre Şeması"
+            },
+            {
+              "ad": "Basit Bir Elektrik Devresinde Ampul Parlaklığını Etkileyen Değişkenler"
+            }
+          ]
+        },
+        {
+          "ad": "Sürdürülebilir Yaşam ve Geri Dönüşüm",
+          "konular": [
+            {
+              "ad": "Evsel Atıklar ve Geri Dönüşüm"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "fen_bilimleri",
+      "sinif_seviyesi": 6,
+      "uniteler": [
+        {
+          "ad": "Güneş Sistemi ve Tutulmalar",
+          "konular": [
+            {
+              "ad": "Güneş Sistemi"
+            },
+            {
+              "ad": "Güneş ve Ay Tutulmaları"
+            }
+          ]
+        },
+        {
+          "ad": "Kuvvetin Etkisinde Hareket",
+          "konular": [
+            {
+              "ad": "Bileşke Kuvvet"
+            },
+            {
+              "ad": "Sabit Süratli ve Sabit Hızlı Hareket"
+            }
+          ]
+        },
+        {
+          "ad": "Canlılarda Sistemler",
+          "konular": [
+            {
+              "ad": "Bitki ve Hayvanlarda Üreme, Büyüme ve Gelişme"
+            },
+            {
+              "ad": "Denetleyici ve Düzenleyici Sistemler"
+            }
+          ]
+        },
+        {
+          "ad": "Işığın Yansıması ve Renkler",
+          "konular": [
+            {
+              "ad": "Işığın Yansıması"
+            },
+            {
+              "ad": "Aynalar"
+            },
+            {
+              "ad": "Işığın Soğurulması"
+            }
+          ]
+        },
+        {
+          "ad": "Maddenin Ayırt Edici Özellikleri",
+          "konular": [
+            {
+              "ad": "Genleşme ve Büzülme"
+            },
+            {
+              "ad": "Maddenin Hâl Değişim Noktaları"
+            },
+            {
+              "ad": "Yoğunluk"
+            }
+          ]
+        },
+        {
+          "ad": "Elektriğin İletimi ve Direnç",
+          "konular": [
+            {
+              "ad": "Elektriğin İletimi"
+            },
+            {
+              "ad": "Elektriksel Direnç ve Bağlı Olduğu Faktörler"
+            }
+          ]
+        },
+        {
+          "ad": "Sürdürülebilir Yaşam ve Etkileşim",
+          "konular": [
+            {
+              "ad": "Biyoçeşitlilik"
+            },
+            {
+              "ad": "İnsan ve Çevre Etkileşimi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "fen_bilimleri",
+      "sinif_seviyesi": 7,
+      "uniteler": [
+        {
+          "ad": "Uzay Çağı",
+          "konular": [
+            {
+              "ad": "Türkiye ve Uzay Araştırmaları"
+            },
+            {
+              "ad": "Uzayda Neler Var?"
+            }
+          ]
+        },
+        {
+          "ad": "Kuvvet ve Enerjiyi Keşfedelim",
+          "konular": [
+            {
+              "ad": "Kuvvet, İş ve Enerji İlişkisi"
+            },
+            {
+              "ad": "Enerji Dönüşümleri"
+            }
+          ]
+        },
+        {
+          "ad": "Vücudumuzdaki Sistemler",
+          "konular": [
+            {
+              "ad": "Sindirim Sistemi"
+            },
+            {
+              "ad": "Dolaşım Sistemi"
+            },
+            {
+              "ad": "Solunum Sistemi"
+            },
+            {
+              "ad": "Boşaltım Sistemi"
+            }
+          ]
+        },
+        {
+          "ad": "Işığın Kırılması ve Mercekler",
+          "konular": [
+            {
+              "ad": "Işığın Kırılması"
+            },
+            {
+              "ad": "Mercekler"
+            }
+          ]
+        },
+        {
+          "ad": "Maddenin Doğasına Yolculuk",
+          "konular": [
+            {
+              "ad": "Maddenin Tanecikli Yapısı"
+            },
+            {
+              "ad": "Saf Maddeler"
+            },
+            {
+              "ad": "Karışımlar"
+            },
+            {
+              "ad": "Karışımların Ayrılması"
+            }
+          ]
+        },
+        {
+          "ad": "Elektriklenme",
+          "konular": [
+            {
+              "ad": "Elektrik Yükleri ve Elektriklenme"
+            }
+          ]
+        },
+        {
+          "ad": "Sürdürülebilir Yaşam ve Enerji",
+          "konular": [
+            {
+              "ad": "Besin Zinciri ve Enerji Akışı"
+            },
+            {
+              "ad": "Sürdürülebilir Yaşam"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "fen_bilimleri",
+      "sinif_seviyesi": 8,
+      "uniteler": [
+        {
+          "ad": "Mevsimler ve İklim",
+          "konular": [
+            {
+              "ad": "Mevsimlerin Oluşumu"
+            },
+            {
+              "ad": "İklim ve Hava Olayları"
+            }
+          ]
+        },
+        {
+          "ad": "Yaşamı Kolaylaştıran Kuvvet",
+          "konular": [
+            {
+              "ad": "Basit Makineler"
+            }
+          ]
+        },
+        {
+          "ad": "Yaşamın Gizemi",
+          "konular": [
+            {
+              "ad": "DNA ve Genetik Kod"
+            },
+            {
+              "ad": "Mitoz ve Mayoz"
+            },
+            {
+              "ad": "Kalıtım"
+            },
+            {
+              "ad": "Mutasyon ve Adaptasyon"
+            }
+          ]
+        },
+        {
+          "ad": "Sesin Dünyası",
+          "konular": [
+            {
+              "ad": "Sesin Oluşumu ve Yayılması"
+            },
+            {
+              "ad": "Sesin Madde İle Etkileşimi"
+            }
+          ]
+        },
+        {
+          "ad": "Periyodik Tablo ve Maddenin Etkileşimi",
+          "konular": [
+            {
+              "ad": "Periyodik Tablo"
+            },
+            {
+              "ad": "Fiziksel ve Kimyasal Değişimler"
+            },
+            {
+              "ad": "Kimyasal Tepkimeler"
+            },
+            {
+              "ad": "Asitler ve Bazlar"
+            }
+          ]
+        },
+        {
+          "ad": "Elektriğin Yolculuğu",
+          "konular": [
+            {
+              "ad": "Ampullerin Bağlanma Şekli"
+            },
+            {
+              "ad": "Elektrik Enerjisinin Dönüşmesi"
+            }
+          ]
+        },
+        {
+          "ad": "Sürdürülebilir Yaşam ve Madde Döngüleri",
+          "konular": [
+            {
+              "ad": "Enerji Dönüşümleri"
+            },
+            {
+              "ad": "Madde Döngüleri ve Çevre Sorunları"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "sosyal_bilgiler",
+      "sinif_seviyesi": 5,
+      "uniteler": [
+        {
+          "ad": "Birlikte Yaşamak",
+          "konular": [
+            {
+              "ad": "Gruplar ve Roller"
+            },
+            {
+              "ad": "Kültürel Özelliklere Saygı ve Birlikte Yaşama Kültürü"
+            },
+            {
+              "ad": "Yardımlaşma ve Dayanışma Faaliyetlerinin Toplumsal Birliğe Etkisi"
+            }
+          ]
+        },
+        {
+          "ad": "Evimiz Dünya",
+          "konular": [
+            {
+              "ad": "Yaşadığı İlin Göreceli Konumu"
+            },
+            {
+              "ad": "Yaşadığı İlde Doğal ve Beşerî Çevredeki Değişim"
+            },
+            {
+              "ad": "Yaşadığı İlde Meydana Gelebilecek Afetlerin Etkileri"
+            },
+            {
+              "ad": "Ülkemize Kara Sınırı Olan Komşu Devletler"
+            }
+          ]
+        },
+        {
+          "ad": "Ortak Mirasımız",
+          "konular": [
+            {
+              "ad": "Ortak Miras Ögeleri"
+            },
+            {
+              "ad": "Anadolu’nun İlk Yerleşim Yerlerinde Sosyal Hayat"
+            },
+            {
+              "ad": "Mezopotamya ve Anadolu Medeniyetlerinin Ortak Mirasa Katkıları"
+            }
+          ]
+        },
+        {
+          "ad": "Yaşayan Demokrasimiz",
+          "konular": [
+            {
+              "ad": "Demokrasi ve Cumhuriyet Kavramının Temel Nitelikleri"
+            },
+            {
+              "ad": "Etkin Vatandaşın Özellikleri ve Önemi"
+            },
+            {
+              "ad": "Temel Haklar ve Sorumlulukların Önemi"
+            },
+            {
+              "ad": "İhtiyaç Durumunda veya Sorunların Çözümünde Başvurulabilecek Kurumlar"
+            }
+          ]
+        },
+        {
+          "ad": "Hayatımızdaki Ekonomi",
+          "konular": [
+            {
+              "ad": "Kaynakların Verimli Kullanımı"
+            },
+            {
+              "ad": "Bütçe Oluşturma"
+            },
+            {
+              "ad": "Yaşadığım İldeki Ekonomik Faaliyetler"
+            }
+          ]
+        },
+        {
+          "ad": "Teknoloji ve Sosyal Bilimler",
+          "konular": [
+            {
+              "ad": "Teknolojik Gelişmelerin Toplum Hayatına Etkileri"
+            },
+            {
+              "ad": "Teknolojik Ürünlerin Bilinçli Kullanımı"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "sosyal_bilgiler",
+      "sinif_seviyesi": 6,
+      "uniteler": [
+        {
+          "ad": "Birlikte Yaşamak",
+          "konular": [
+            {
+              "ad": "Zaman İçinde Değişen Gruplar ve Roller"
+            },
+            {
+              "ad": "Kültürel Bağlarımızın ve Millî Değerlerimizin Toplumsal Birlikteliğe Etkisi"
+            },
+            {
+              "ad": "Toplumsal Sorunlar ve Çözüm Önerileri"
+            }
+          ]
+        },
+        {
+          "ad": "Evimiz Dünya",
+          "konular": [
+            {
+              "ad": "Ülkemizin, Kıtaların ve Okyanusların Konum Özellikleri"
+            },
+            {
+              "ad": "Doğal ve Beşerî Çevre Özellikleri Arasındaki İlişki"
+            },
+            {
+              "ad": "Ülkemizin Türk Dünyasıyla Kültürel İş birlikleri"
+            }
+          ]
+        },
+        {
+          "ad": "Ortak Mirasımız",
+          "konular": [
+            {
+              "ad": "Türkistan’da Kurulan İlk Türk Devletlerinin Medeniyetimize Katkıları"
+            },
+            {
+              "ad": "VII-XIII. Yüzyıllar Arasında İslam Medeniyetinin İnsanlığın Ortak Mirasına Katkıları"
+            },
+            {
+              "ad": "İslamiyet’in Kabulüyle Türklerin Sosyal ve Kültürel Hayatlarında Meydana Gelen Değişimler"
+            },
+            {
+              "ad": "XI-XIII. Yüzyıllar Arasında Meydana Gelen Askerî Mücadelelerin Anadolu’nun Türkleşmesi ve İslamlaşmasına Katkıları"
+            }
+          ]
+        },
+        {
+          "ad": "Yaşayan Demokrasimiz",
+          "konular": [
+            {
+              "ad": "Yönetimin Karar Alma Sürecini Etkileyen Unsurlar"
+            },
+            {
+              "ad": "Temel Hak ve Sorumlulukların Toplumsal Düzenin Sürdürülmesindeki Önemi"
+            },
+            {
+              "ad": "Dijitalleşme ve Teknolojik Gelişmelerin Vatandaşlık Hak ve Sorumluluklarına Etkileri"
+            }
+          ]
+        },
+        {
+          "ad": "Hayatımızdaki Ekonomi",
+          "konular": [
+            {
+              "ad": "Ülkemizin Kaynakları ve Ekonomik Faaliyetler"
+            },
+            {
+              "ad": "Ekonomik Faaliyetler ve Meslekler"
+            },
+            {
+              "ad": "Tasarlanan Bir Ürünün Yatırım ve Pazarlama Süreci"
+            }
+          ]
+        },
+        {
+          "ad": "Teknoloji ve Sosyal Bilimler",
+          "konular": [
+            {
+              "ad": "Ulaşım ve İletişim Teknolojilerinin Kültürel Etkileşimdeki Rolü"
+            },
+            {
+              "ad": "Telif ve Patent Süreci"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "sosyal_bilgiler",
+      "sinif_seviyesi": 7,
+      "uniteler": [
+        {
+          "ad": "Birlikte Yaşamak",
+          "konular": [
+            {
+              "ad": "Gruplarda ve Sosyal Hayatta İletişimin Önemi"
+            },
+            {
+              "ad": "Özel Gereksinimli Bireyler İçin Fırsat Eşitliği"
+            },
+            {
+              "ad": "Millî Meseleler Karşısında Türk Toplumunun Tutum ve Davranışları"
+            }
+          ]
+        },
+        {
+          "ad": "Evimiz Dünya",
+          "konular": [
+            {
+              "ad": "Küreselleşmenin İnsan ve Toplum Hayatına Etkisi"
+            },
+            {
+              "ad": "Bölgesel ve Küresel Sorunların Çözümünde Ülkemizin Rolü"
+            }
+          ]
+        },
+        {
+          "ad": "Ortak Mirasımız",
+          "konular": [
+            {
+              "ad": "Osmanlı Devleti’nin Cihan Devleti Hâline Gelmesini Sağlayan Politikalar"
+            },
+            {
+              "ad": "Osmanlı Devleti’nin Uygulamaya Koyduğu Yenilikler"
+            },
+            {
+              "ad": "Osmanlı Kültür ve Medeniyeti"
+            }
+          ]
+        },
+        {
+          "ad": "Yaşayan Demokrasimiz",
+          "konular": [
+            {
+              "ad": "Türkiye Cumhuriyeti’nin Nitelikleri"
+            },
+            {
+              "ad": "Türkiye Cumhuriyeti’nin Yönetim Yapısı"
+            },
+            {
+              "ad": "Ülkemizde Demokrasinin Gelişimi"
+            },
+            {
+              "ad": "Demokrasinin Uygulanma Sürecinde Karşılaşılan Sorunlar"
+            }
+          ]
+        },
+        {
+          "ad": "Hayatımızdaki Ekonomi",
+          "konular": [
+            {
+              "ad": "Millî Kalkınma Hamleleri"
+            },
+            {
+              "ad": "Ekonomik Gelişmişlik ile Üretim, Dağıtım ve Tüketim Arasındaki Döngü"
+            }
+          ]
+        },
+        {
+          "ad": "Teknoloji ve Sosyal Bilimler",
+          "konular": [
+            {
+              "ad": "Bilimsel ve Teknolojik Gelişmelerin Gelecekteki Hayata Etkisi"
+            },
+            {
+              "ad": "Sosyal Bilimlerin Çalışma Alanları"
+            },
+            {
+              "ad": "Toplumsal Hayatta Karşılaşılabilecek Problemlere Çözüm Üretme"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "inkilap_tarihi",
+      "sinif_seviyesi": 8,
+      "uniteler": [
+        {
+          "ad": "Mustafa Kemal’in Hayatı",
+          "konular": [
+            {
+              "ad": "XIX. Yüzyıl Sonu ve XX. Yüzyıl Başlarında Osmanlı Devleti ve Dünya"
+            },
+            {
+              "ad": "Mustafa Kemal’in Hayatı"
+            },
+            {
+              "ad": "Mustafa Kemal’in Kişilik Özellikleri"
+            }
+          ]
+        },
+        {
+          "ad": "Birinci Dünya Savaşı",
+          "konular": [
+            {
+              "ad": "Birinci Dünya Savaşı’nın Nedenleri"
+            },
+            {
+              "ad": "Osmanlı Devleti’nin Savaşa Katılması"
+            },
+            {
+              "ad": "Osmanlı Devleti’nin Savaştığı Cepheler"
+            },
+            {
+              "ad": "Birinci Dünya Savaşı’nın Sonuçları"
+            },
+            {
+              "ad": "Birinci Dünya Savaşı’nın Türk Toplumuna Etkileri"
+            }
+          ]
+        },
+        {
+          "ad": "Millî Mücadele",
+          "konular": [
+            {
+              "ad": "Mondros Mütarekesi’ne Karşı Tepkiler"
+            },
+            {
+              "ad": "Millî Mücadele Hazırlık Süreci"
+            },
+            {
+              "ad": "Millî Mücadele Döneminde Siyasi ve Askerî Gelişmeler"
+            },
+            {
+              "ad": "Türk Milletinin Millî Mücadele Sürecindeki Rolü"
+            }
+          ]
+        },
+        {
+          "ad": "Türkiye Cumhuriyeti’nin Kuruluşu ve İnkılaplar",
+          "konular": [
+            {
+              "ad": "Cumhuriyet’in İlanına Kadar Yaşanan Siyasi ve Diplomatik Gelişmeler"
+            },
+            {
+              "ad": "Türk Modernleşmesi ve Atatürk İnkılapları"
+            },
+            {
+              "ad": "Atatürk İlke ve İnkılapları Arasındaki İlişki"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "inkilap_tarihi",
+      "sinif_seviyesi": 12,
+      "uniteler": [
+        {
+          "ad": "Modern Türk Devletinin Doğuşu",
+          "konular": [
+            {
+              "ad": "Mustafa Kemal Paşa’nın Kişilik Özelliklerinin Oluşumunda Etkili Olan Unsurlar"
+            },
+            {
+              "ad": "Millî Mücadele’nin Hazırlık Sürecinde Yaşanan Olaylar"
+            },
+            {
+              "ad": "Millî Mücadele Muharebeleri ve Diplomatik Zaferler"
+            },
+            {
+              "ad": "Atatürk Dönemi’ndeki İç Siyasi Gelişmeler"
+            },
+            {
+              "ad": "Atatürk Dönemi’ndeki Dış Siyasi Gelişmeler"
+            }
+          ]
+        },
+        {
+          "ad": "Türk İnkılabı ve Atatürkçülük",
+          "konular": [
+            {
+              "ad": "Türk Modernleşmesi Çerçevesinde Atatürk Dönemi’nde Siyasi Alanda Yapılan İnkılaplar"
+            },
+            {
+              "ad": "Türk Modernleşmesi Çerçevesinde Atatürk Dönemi’nde Toplumsal Alan ile Hukuk ve Sağlıkta Yapılan İnkılaplar"
+            },
+            {
+              "ad": "Türk Modernleşmesi Çerçevesinde Atatürk Dönemi’nde Ekonomi Alanında Yapılan İnkılaplar"
+            },
+            {
+              "ad": "Türk Modernleşmesi Çerçevesinde Atatürk Dönemi’nde Eğitim, Bilim ve Kültür Alanlarında Yapılan İnkılaplar"
+            },
+            {
+              "ad": "Türk Modernleşmesinin Atatürk İlkelerinin Oluşumuna Etkisi"
+            }
+          ]
+        },
+        {
+          "ad": "II. Dünya Savaşı’ndan Küreselleşme Sürecine Türkiye",
+          "konular": [
+            {
+              "ad": "II. Dünya Savaşı’nın Neden ve Sonuçları"
+            },
+            {
+              "ad": "II. Dünya Savaşı Sürecinde Türkiye’nin İç ve Dış Siyasetinde Yaşanan Gelişmeler"
+            },
+            {
+              "ad": "Soğuk Savaş Dönemi’nin Başlangıcından İtibaren Türkiye’nin Dış Politikası"
+            },
+            {
+              "ad": "Soğuk Savaş Dönemi’nin Başlangıcından İtibaren Türkiye’de Yaşanan Siyasi Gelişmelerin Demokratikleşme Sürecine Etkileri"
+            },
+            {
+              "ad": "Soğuk Savaş Dönemi’nin Başlangıcından İtibaren Türkiye’deki Sosyal ve Ekonomik Gelişmeler"
+            },
+            {
+              "ad": "Soğuk Savaş Dönemi’nin Başlangıcından İtibaren Türkiye’de Bilim, Teknoloji, Kültür, Eğitim ve Spor Alanlarında Yaşanan Gelişmeler"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "din_kulturu",
+      "sinif_seviyesi": 5,
+      "uniteler": [
+        {
+          "ad": "Allah İnancı",
+          "konular": [
+            {
+              "ad": "Evrendeki Mükemmel Düzen"
+            },
+            {
+              "ad": "Allah’ın Varlığı ve Birliği"
+            },
+            {
+              "ad": "Allah’ın Güzel İsimleri"
+            },
+            {
+              "ad": "Bir Sure Öğreniyorum: İhlas Suresi"
+            }
+          ]
+        },
+        {
+          "ad": "Namaz",
+          "konular": [
+            {
+              "ad": "Allah’ın Huzurunda Olmak: Namaz"
+            },
+            {
+              "ad": "Namazın Kılınışı"
+            },
+            {
+              "ad": "Namazın İnsana Kazandırdıkları"
+            },
+            {
+              "ad": "Bir Dua Öğreniyorum: Tahiyyat Duası"
+            }
+          ]
+        },
+        {
+          "ad": "Kur’an-ı Kerim",
+          "konular": [
+            {
+              "ad": "Kur’an-ı Kerim’in İç Düzeni"
+            },
+            {
+              "ad": "Kur’an-ı Kerim’in Temel Özellikleri"
+            },
+            {
+              "ad": "Kur’an-ı Kerim’in Ana Konuları"
+            },
+            {
+              "ad": "Bir Sure Öğreniyorum: Kevser Suresi"
+            }
+          ]
+        },
+        {
+          "ad": "Peygamber Kıssaları",
+          "konular": [
+            {
+              "ad": "Allah’ın Elçileri: Peygamberler"
+            },
+            {
+              "ad": "Kur’an-ı Kerim’den Öğütler: Peygamber Kıssaları"
+            },
+            {
+              "ad": "Bir Sure Öğreniyorum: Kureyş Suresi"
+            }
+          ]
+        },
+        {
+          "ad": "Mimarimizde Dinî Motifler",
+          "konular": [
+            {
+              "ad": "Dinin Mimarimize Etkisi"
+            },
+            {
+              "ad": "Camileri Tanıyalım"
+            },
+            {
+              "ad": "Kültürümüzden Cami Örnekleri"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "din_kulturu",
+      "sinif_seviyesi": 6,
+      "uniteler": [
+        {
+          "ad": "Peygamber ve İlahi Kitap İnancı",
+          "konular": [
+            {
+              "ad": "İnsanlara Rehber: Peygamber"
+            },
+            {
+              "ad": "Peygamberlerin İlettiği Mesaj: Vahiy"
+            },
+            {
+              "ad": "İlahi Kitaplar"
+            },
+            {
+              "ad": "Bir Sure Öğreniyorum: Felak Suresi"
+            }
+          ]
+        },
+        {
+          "ad": "Ramazan ve Oruç",
+          "konular": [
+            {
+              "ad": "Oruç ve Kur’an Ayı Ramazan"
+            },
+            {
+              "ad": "Oruç İbadeti"
+            },
+            {
+              "ad": "Orucun İnsana Kazandırdıkları"
+            },
+            {
+              "ad": "Bir Dua Öğreniyorum: İftar Duası"
+            }
+          ]
+        },
+        {
+          "ad": "Ahlaki Davranışlar",
+          "konular": [
+            {
+              "ad": "Doğru Sözlü Olmak"
+            },
+            {
+              "ad": "Merhametli Olmak"
+            },
+            {
+              "ad": "Adap ve Nezaket Kurallarına Uymak"
+            },
+            {
+              "ad": "Vatanımızı Sevmek"
+            },
+            {
+              "ad": "Bir Dua Öğreniyorum: Kunut Duaları"
+            }
+          ]
+        },
+        {
+          "ad": "Peygamberliğinden Önce Hz. Muhammed",
+          "konular": [
+            {
+              "ad": "Hz. Muhammed’in Doğduğu Çevre"
+            },
+            {
+              "ad": "Hz. Muhammed’in Ailesi ve Çocukluğu"
+            },
+            {
+              "ad": "Hz. Muhammed’in Gençlik Yılları"
+            },
+            {
+              "ad": "Bir Sure Öğreniyorum: Fil Suresi"
+            }
+          ]
+        },
+        {
+          "ad": "Kültürümüzdeki Dinî Motifler",
+          "konular": [
+            {
+              "ad": "Geleneğimizde Dinin İzleri"
+            },
+            {
+              "ad": "Edebiyatımızda Dinin İzleri"
+            },
+            {
+              "ad": "Musikimizde Dinin İzleri"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "din_kulturu",
+      "sinif_seviyesi": 7,
+      "uniteler": [
+        {
+          "ad": "Melek ve Ahiret İnancı",
+          "konular": [
+            {
+              "ad": "Varlıklar Âlemi"
+            },
+            {
+              "ad": "Dünya ve Ahiret Hayatı"
+            },
+            {
+              "ad": "Melek ve Ahiret İnancının İnsana Kazandırdıkları"
+            },
+            {
+              "ad": "Bir Sure Öğreniyorum: Nâs Suresi"
+            }
+          ]
+        },
+        {
+          "ad": "Hac, Umre ve Kurban",
+          "konular": [
+            {
+              "ad": "Hac ve Umre İbadeti"
+            },
+            {
+              "ad": "Kurban İbadeti"
+            },
+            {
+              "ad": "Hac ve Kurban İbadetinin Kültürümüze Yansımaları"
+            },
+            {
+              "ad": "Bir Sure Öğreniyorum: Kâfirun Suresi"
+            }
+          ]
+        },
+        {
+          "ad": "İslam Düşüncesinde Yorumlar",
+          "konular": [
+            {
+              "ad": "Din Anlayışındaki Yorum Farklılıkları"
+            },
+            {
+              "ad": "İslam Düşüncesinde Yorum Biçimleri"
+            },
+            {
+              "ad": "Kültürümüzdeki Tasavvufi Yorumlar"
+            },
+            {
+              "ad": "Alevilik Bektaşilik ile İlgili Temel Kavramlar ve Cem Erkânları"
+            }
+          ]
+        },
+        {
+          "ad": "Peygamber Olarak Hz. Muhammed",
+          "konular": [
+            {
+              "ad": "Hz. Muhammed’in Daveti: Mekke Dönemi"
+            },
+            {
+              "ad": "Hicret"
+            },
+            {
+              "ad": "Hz. Muhammed’in Daveti: Medine Dönemi"
+            },
+            {
+              "ad": "Bir Sure Öğreniyorum: Nasr Suresi"
+            }
+          ]
+        },
+        {
+          "ad": "Yaşayan Dünya Dinleri",
+          "konular": [
+            {
+              "ad": "Yahudilik"
+            },
+            {
+              "ad": "Hristiyanlık"
+            },
+            {
+              "ad": "Hinduizm"
+            },
+            {
+              "ad": "Budizm"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "din_kulturu",
+      "sinif_seviyesi": 8,
+      "uniteler": [
+        {
+          "ad": "Kader İnancı",
+          "konular": [
+            {
+              "ad": "Allah’ın Ölçüsü: Kader ve Kaza"
+            },
+            {
+              "ad": "Kaderle İlgili Kavramlar"
+            },
+            {
+              "ad": "Kader İnancının İnsana Kazandırdıkları"
+            },
+            {
+              "ad": "Bir Sure Öğreniyorum: Tebbet Suresi"
+            }
+          ]
+        },
+        {
+          "ad": "Zekât ve Sadaka",
+          "konular": [
+            {
+              "ad": "Paylaşma ve Yardımlaşma İbadeti: Zekât"
+            },
+            {
+              "ad": "Allah’ın Sevgisini ve Hoşnutluğunu Kazanmanın Yolu: Sadaka"
+            },
+            {
+              "ad": "Zekât ve Sadaka İbadetinin Kültürümüze Yansımaları"
+            },
+            {
+              "ad": "Bir Sure Öğreniyorum: Maun Suresi"
+            }
+          ]
+        },
+        {
+          "ad": "Din ve Sosyal Hayat",
+          "konular": [
+            {
+              "ad": "Dinin Korunmasını Amaçladığı Temel Haklar"
+            },
+            {
+              "ad": "Dinin Sosyal Hayattaki İşlevi"
+            },
+            {
+              "ad": "Bir Sure Öğreniyorum: Asr Suresi"
+            }
+          ]
+        },
+        {
+          "ad": "Kur’an ve İnsan",
+          "konular": [
+            {
+              "ad": "Kur’an-ı Kerim’de İnsanın Özellikleri"
+            },
+            {
+              "ad": "Kur’an-ı Kerim’in Rehberliği"
+            },
+            {
+              "ad": "Kur’an’ın Örnek Gösterdiği İnsan: Hz. Muhammed"
+            },
+            {
+              "ad": "Hz. Lokman’dan Öğütler"
+            },
+            {
+              "ad": "Bir Ayet Öğreniyorum: Ayetelkürsi"
+            }
+          ]
+        },
+        {
+          "ad": "Müslümanların Bilim ve Kültüre Katkısı",
+          "konular": [
+            {
+              "ad": "İslam Kültür ve Medeniyetinin Esasları"
+            },
+            {
+              "ad": "İslam’da Bilimin Önemi"
+            },
+            {
+              "ad": "Müslüman Bilim İnsanları"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "din_kulturu",
+      "sinif_seviyesi": 9,
+      "uniteler": [
+        {
+          "ad": "Allah-insan İlişkisi",
+          "konular": [
+            {
+              "ad": "İnsan ve İnsanın Yaratılışı"
+            },
+            {
+              "ad": "Doğruyu Arayan Bir Varlık Olarak İnsan"
+            },
+            {
+              "ad": "İbadet ve Dua Eden Bir Varlık Olarak İnsan"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar"
+            }
+          ]
+        },
+        {
+          "ad": "İslam’da İnanç Esasları",
+          "konular": [
+            {
+              "ad": "İman ve İmanın mahiyeti"
+            },
+            {
+              "ad": "İslam’da İman Esasları"
+            },
+            {
+              "ad": "İmanın Bireye ve Topluma Kazandırdıkları"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar"
+            }
+          ]
+        },
+        {
+          "ad": "İslam’da İbadetler",
+          "konular": [
+            {
+              "ad": "İslam’da İbadetin Kapsamı"
+            },
+            {
+              "ad": "İslam’da Temel İbadetler"
+            },
+            {
+              "ad": "İnsan ve İbadet"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar"
+            }
+          ]
+        },
+        {
+          "ad": "İslam’da Ahlak İlkeleri",
+          "konular": [
+            {
+              "ad": "İslam’da Ahlakın Mahiyeti"
+            },
+            {
+              "ad": "Ahlakın Temel Unsurları"
+            },
+            {
+              "ad": "Ahlaki Tutum ve Davranışlar"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar"
+            }
+          ]
+        },
+        {
+          "ad": "Kur’an’a Göre Hz. Muhammed",
+          "konular": [
+            {
+              "ad": "Hz. Muhammed’in Beşerî ve Peygamberlik Yönü"
+            },
+            {
+              "ad": "Hz. Muhammed’in Örnekliği"
+            },
+            {
+              "ad": "Kültürümüzde Hz. Muhammed ve Ehlibeyt Sevgisi"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "din_kulturu",
+      "sinif_seviyesi": 10,
+      "uniteler": [
+        {
+          "ad": "İslam’da Varlık ve Bilgi",
+          "konular": [
+            {
+              "ad": "İslam’da Bilgi ve Bilginin Kaynakları"
+            },
+            {
+              "ad": "Allah-Âlem İlişkisi"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar"
+            }
+          ]
+        },
+        {
+          "ad": "Allah’ı Tanımak",
+          "konular": [
+            {
+              "ad": "Allah’ın Varlığının Delilleri"
+            },
+            {
+              "ad": "Allah’ı İsim ve Sıfatlarıyla Tanımak"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar"
+            }
+          ]
+        },
+        {
+          "ad": "İslam’ın Evrensel Mesajları",
+          "konular": [
+            {
+              "ad": "İslam’ın Tevhit İlkesi"
+            },
+            {
+              "ad": "İslam’da Adalet ve Eşitlik"
+            },
+            {
+              "ad": "İslam ve Barış"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar"
+            }
+          ]
+        },
+        {
+          "ad": "Din, Çevre ve Teknoloji",
+          "konular": [
+            {
+              "ad": "İnsan, Çevre ve Ahlak"
+            },
+            {
+              "ad": "Teknoloji ve Ahlak"
+            },
+            {
+              "ad": "Çevre ve Teknoloji"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar"
+            }
+          ]
+        },
+        {
+          "ad": "İslam Düşüncesinde İtikadi-siyasi ve Fıkhi Yorumlar",
+          "konular": [
+            {
+              "ad": "Dinî Yorum Farklılıklarının Sebepleri"
+            },
+            {
+              "ad": "İslam Düşüncesinde İtikadi-Siyasi ve Fıkhi Yorumlar"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "din_kulturu",
+      "sinif_seviyesi": 11,
+      "uniteler": [
+        {
+          "ad": "Kader, İrade ve Sorumluluk",
+          "konular": [
+            {
+              "ad": "İnsan ve Kader"
+            },
+            {
+              "ad": "Akıl, İrade ve Sorumluluk Sahibi Bir Varlık Olarak İnsan"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar"
+            }
+          ]
+        },
+        {
+          "ad": "Din, Felsefe, Bilim ve Sanat",
+          "konular": [
+            {
+              "ad": "Din"
+            },
+            {
+              "ad": "Din, Felsefe ve Bilim"
+            },
+            {
+              "ad": "Din ve Sanat"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar"
+            }
+          ]
+        },
+        {
+          "ad": "İslam Medeniyeti ve Gönül Coğrafyamız",
+          "konular": [
+            {
+              "ad": "Medeniyetin Oluşumu"
+            },
+            {
+              "ad": "İslam Medeniyetinin İzleri"
+            },
+            {
+              "ad": "İslam Medeniyetinin Bugünü ve Geleceği"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar"
+            }
+          ]
+        },
+        {
+          "ad": "İnançla İlgili Meseleler",
+          "konular": [
+            {
+              "ad": "İnançla İlgili Felsefi Yaklaşımlar"
+            },
+            {
+              "ad": "Kötülük Problemi"
+            },
+            {
+              "ad": "Yeni Dinî Hareketler ve Din İstismarı"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar"
+            }
+          ]
+        },
+        {
+          "ad": "Yahudilik ve Hristiyanlık",
+          "konular": [
+            {
+              "ad": "Yahudilik"
+            },
+            {
+              "ad": "Hristiyanlık"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "din_kulturu",
+      "sinif_seviyesi": 12,
+      "uniteler": [
+        {
+          "ad": "Kur’an-ı Kerim",
+          "konular": [
+            {
+              "ad": "Kur’an-ı Kerim’in Tarihi"
+            },
+            {
+              "ad": "Kur’an-ı Kerim’in Ana Konuları ve Temel Özellikleri"
+            },
+            {
+              "ad": "Kur’an-ı Kerim’in Anlaşılmasında Temel İlkeler"
+            },
+            {
+              "ad": "Kur’an-ı Kerim ve Kültürümüz"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar"
+            }
+          ]
+        },
+        {
+          "ad": "Din ve Aile",
+          "konular": [
+            {
+              "ad": "İslam’da Aile"
+            },
+            {
+              "ad": "Aile İçi İletişim"
+            },
+            {
+              "ad": "Aile ve Ahlaki Değerler"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar"
+            }
+          ]
+        },
+        {
+          "ad": "Güncel Dinî Meseleler",
+          "konular": [
+            {
+              "ad": "Dinî Meselelerin Çözümünde Temel İlke ve Yöntemler"
+            },
+            {
+              "ad": "Gıda Maddeleriyle İlgili Meseleler"
+            },
+            {
+              "ad": "Bağımlılıkla İlgili Meseleler"
+            },
+            {
+              "ad": "Günlük Hayatla İlgili Meseleler"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar"
+            }
+          ]
+        },
+        {
+          "ad": "İslam Düşüncesinde Tasavvufi Yorumlar",
+          "konular": [
+            {
+              "ad": "Tasavvufi Düşüncenin Oluşumu"
+            },
+            {
+              "ad": "Tasavvufi Düşüncenin Ahlaki Boyutu"
+            },
+            {
+              "ad": "Kültürümüzde Etkin Olan Tasavvufi Yorumlar"
+            },
+            {
+              "ad": "Alevilik Bektaşilikte Temel Kavramlar ve Cem Erkânı"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar"
+            }
+          ]
+        },
+        {
+          "ad": "Hint ve Çin Dinleri",
+          "konular": [
+            {
+              "ad": "Hinduizm"
+            },
+            {
+              "ad": "Budizm"
+            },
+            {
+              "ad": "Sihizm"
+            },
+            {
+              "ad": "Konfüçyanizm"
+            },
+            {
+              "ad": "Taoizm"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "ingilizce",
+      "sinif_seviyesi": 5,
+      "uniteler": [
+        {
+          "ad": "School Life",
+          "konular": [
+            {
+              "ad": "People, places and rules at school"
+            },
+            {
+              "ad": "School clubs"
+            },
+            {
+              "ad": "Countries"
+            },
+            {
+              "ad": "National days and celebrations"
+            }
+          ]
+        },
+        {
+          "ad": "Classroom Life",
+          "konular": [
+            {
+              "ad": "Classroom rules and language"
+            },
+            {
+              "ad": "School subjects"
+            },
+            {
+              "ad": "Timetables"
+            },
+            {
+              "ad": "Classroom objects"
+            },
+            {
+              "ad": "Days of the week"
+            },
+            {
+              "ad": "Time"
+            }
+          ]
+        },
+        {
+          "ad": "Personal Life",
+          "konular": [
+            {
+              "ad": "Basic body parts and physical features"
+            },
+            {
+              "ad": "Clothes"
+            },
+            {
+              "ad": "Daily routines and activities"
+            }
+          ]
+        },
+        {
+          "ad": "Family Life",
+          "konular": [
+            {
+              "ad": "Family members’ routines"
+            },
+            {
+              "ad": "Family members’ hobbies and activities"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the Neighbourhood & City",
+          "konular": [
+            {
+              "ad": "Places for recreation and attractions in the neighbourhood and city"
+            },
+            {
+              "ad": "Different types of houses"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the World",
+          "konular": [
+            {
+              "ad": "Basic food types"
+            },
+            {
+              "ad": "Ordering in a restaurant"
+            },
+            {
+              "ad": "Food events in the city"
+            }
+          ]
+        },
+        {
+          "ad": "Life in Nature",
+          "konular": [
+            {
+              "ad": "Types of animals in nature"
+            },
+            {
+              "ad": "Wild animals in nature"
+            },
+            {
+              "ad": "Their habitats"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the Universe & Future",
+          "konular": [
+            {
+              "ad": "Planet Earth"
+            },
+            {
+              "ad": "Holidays"
+            },
+            {
+              "ad": "School holidays, places, activities, and plans for holidays"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "ingilizce",
+      "sinif_seviyesi": 6,
+      "uniteler": [
+        {
+          "ad": "School Life",
+          "konular": [
+            {
+              "ad": "Roles, and responsibilities at school"
+            },
+            {
+              "ad": "School routines"
+            },
+            {
+              "ad": "National days and celebrations"
+            }
+          ]
+        },
+        {
+          "ad": "Classroom Life",
+          "konular": [
+            {
+              "ad": "Daily and study routines"
+            },
+            {
+              "ad": "Learning activities in the classroom"
+            },
+            {
+              "ad": "Cardinal numbers 100-500"
+            },
+            {
+              "ad": "Ordinal numbers 1-50"
+            }
+          ]
+        },
+        {
+          "ad": "Personal Life",
+          "konular": [
+            {
+              "ad": "Body parts, physical appearance and clothes"
+            },
+            {
+              "ad": "Personality and character"
+            }
+          ]
+        },
+        {
+          "ad": "Family Life",
+          "konular": [
+            {
+              "ad": "Family members’ jobs, working places, and job routines"
+            },
+            {
+              "ad": "Different types of family homes and houses"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the Neighbourhood & City",
+          "konular": [
+            {
+              "ad": "Festivals and events in the neighbourhood and city"
+            },
+            {
+              "ad": "Transportation in the neighbourhood and the city"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the World & Culture",
+          "konular": [
+            {
+              "ad": "Countries, nationalities, and languages in the world"
+            },
+            {
+              "ad": "Food types and events from different parts of the world"
+            }
+          ]
+        },
+        {
+          "ad": "Life in Nature & Global Problems",
+          "konular": [
+            {
+              "ad": "Activities in nature"
+            },
+            {
+              "ad": "Environmental problems in the world and solutions"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the Universe & Future",
+          "konular": [
+            {
+              "ad": "Planets and the Earth as a planet"
+            },
+            {
+              "ad": "Life on Earth in the future"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "ingilizce",
+      "sinif_seviyesi": 7,
+      "uniteler": [
+        {
+          "ad": "School Life & Education",
+          "konular": [
+            {
+              "ad": "Extra-curricular activities at school"
+            },
+            {
+              "ad": "Competitions and celebrations at school"
+            },
+            {
+              "ad": "National days and celebrations"
+            }
+          ]
+        },
+        {
+          "ad": "Classroom Life & Learning",
+          "konular": [
+            {
+              "ad": "Technological tools for learning"
+            },
+            {
+              "ad": "Learning activities in the classroom"
+            },
+            {
+              "ad": "Cardinal numbers (500- 1000)"
+            },
+            {
+              "ad": "Ordinal numbers (50-100)"
+            }
+          ]
+        },
+        {
+          "ad": "Personal Life & Well-being",
+          "konular": [
+            {
+              "ad": "Body parts, illnesses, and keeping good health"
+            },
+            {
+              "ad": "The place of technology in people’s lives"
+            }
+          ]
+        },
+        {
+          "ad": "Family Life & Home",
+          "konular": [
+            {
+              "ad": "Family members’ hobbies (sports, books, films, music, cooking)"
+            },
+            {
+              "ad": "Generation gap in the family: problems and solutions"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the Neighbourhood & City and Social Life",
+          "konular": [
+            {
+              "ad": "Public services in the neighbourhood and city"
+            },
+            {
+              "ad": "Life in different kinds of cities"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the World & Culture",
+          "konular": [
+            {
+              "ad": "Capitals, landmarks, famous places, and activities in capitals"
+            },
+            {
+              "ad": "Sports events in different parts of the world"
+            }
+          ]
+        },
+        {
+          "ad": "Life in Nature",
+          "konular": [
+            {
+              "ad": "Animals and natural resources in nature"
+            },
+            {
+              "ad": "Protecting animals and nature"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the Universe & Future",
+          "konular": [
+            {
+              "ad": "Space technology"
+            },
+            {
+              "ad": "Life in the future with robots"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "ingilizce",
+      "sinif_seviyesi": 8,
+      "uniteler": [
+        {
+          "ad": "School Life & Education",
+          "konular": [
+            {
+              "ad": "School events and celebrations (sports, music, drama)"
+            },
+            {
+              "ad": "Developing the environment"
+            },
+            {
+              "ad": "National days and celebrations"
+            }
+          ]
+        },
+        {
+          "ad": "Classroom Life & Learning",
+          "konular": [
+            {
+              "ad": "Preferences for different learning activities"
+            },
+            {
+              "ad": "Preferences for different learning technologies"
+            }
+          ]
+        },
+        {
+          "ad": "Personal Life & Well-being",
+          "konular": [
+            {
+              "ad": "Mobile phones and their impact on health and social life"
+            },
+            {
+              "ad": "Personal preferences for films and visual arts"
+            }
+          ]
+        },
+        {
+          "ad": "Family Life & Home",
+          "konular": [
+            {
+              "ad": "Relationships, problems and solutions in the family"
+            },
+            {
+              "ad": "Different houses and living styles"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the Neighbourhood & City & Social Life",
+          "konular": [
+            {
+              "ad": "Sports events in the city and rural areas"
+            },
+            {
+              "ad": "Pros and cons of living in rural areas and in the city"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the World and Culture",
+          "konular": [
+            {
+              "ad": "Different cooking styles and preferences in the world"
+            },
+            {
+              "ad": "Different food cultures in the world"
+            }
+          ]
+        },
+        {
+          "ad": "Life in Nature & Global Problems",
+          "konular": [
+            {
+              "ad": "Natural disasters and their damage on animals and nature"
+            },
+            {
+              "ad": "Natural disasters and their damage on people’s lives"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the Universe & Future",
+          "konular": [
+            {
+              "ad": "Transport in the future"
+            },
+            {
+              "ad": "Self-driving cars"
+            },
+            {
+              "ad": "Flying vehicles in the future"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "ingilizce",
+      "sinif_seviyesi": 9,
+      "uniteler": [
+        {
+          "ad": "School Life",
+          "konular": [
+            {
+              "ad": "Students of different countries, nationalities, and languages"
+            },
+            {
+              "ad": "Capitals of their countries, and tourist attractions"
+            },
+            {
+              "ad": "Activities in their capitals and countries"
+            },
+            {
+              "ad": "National days and celebrations"
+            }
+          ]
+        },
+        {
+          "ad": "Classroom Life",
+          "konular": [
+            {
+              "ad": "Classmates, friendships, daily and study routines, habits, and activities"
+            }
+          ]
+        },
+        {
+          "ad": "Personal Life: Physical Appearance & Personality",
+          "konular": [
+            {
+              "ad": "Physical appearance in terms of physical features and personality in terms of personal traits and character"
+            }
+          ]
+        },
+        {
+          "ad": "Family Life",
+          "konular": [
+            {
+              "ad": "Family members’ jobs, work routines, work activities, and workplaces"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the House & Neighbourhood",
+          "konular": [
+            {
+              "ad": "Types of houses, rooms, furniture and activities in the house"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the City & Country",
+          "konular": [
+            {
+              "ad": "Local and international food culture and food festivals in the city"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the World & Nature",
+          "konular": [
+            {
+              "ad": "Nature, endangered animals and their natural living conditions and habitats, protection of them"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the Universe & Future",
+          "konular": [
+            {
+              "ad": "Films, film genres, futuristic films with futuristic ideas, and technology"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "ingilizce",
+      "sinif_seviyesi": 10,
+      "uniteler": [
+        {
+          "ad": "School Life & Education",
+          "konular": [
+            {
+              "ad": "Different types of schools in the world"
+            },
+            {
+              "ad": "Regular and extracurricular activities at different types of schools"
+            },
+            {
+              "ad": "School anxiety and stress"
+            },
+            {
+              "ad": "National days and celebrations"
+            }
+          ]
+        },
+        {
+          "ad": "Classroom Life & Learning",
+          "konular": [
+            {
+              "ad": "Learning activities in the classroom"
+            },
+            {
+              "ad": "Personal learning styles"
+            },
+            {
+              "ad": "Learning with technology in the classroom"
+            }
+          ]
+        },
+        {
+          "ad": "Personal Life & Well-being",
+          "konular": [
+            {
+              "ad": "Body parts, human illnesses and diseases"
+            },
+            {
+              "ad": "Human nature and human well-being today and in the future"
+            },
+            {
+              "ad": "Fashion and personal fashion preferences"
+            }
+          ]
+        },
+        {
+          "ad": "Family Life & Home",
+          "konular": [
+            {
+              "ad": "Family members and their daily routines today and in the past"
+            },
+            {
+              "ad": "Hobbies and interests of family members (sports & films)"
+            },
+            {
+              "ad": "Different types of houses and families from the world"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the Neighbourhood, City & Social Life",
+          "konular": [
+            {
+              "ad": "Activities to do in attractions (cafes, cinemas"
+            },
+            {
+              "ad": "Gyms, sports clubs)"
+            },
+            {
+              "ad": "Getting help from services (pharmacies, hospitals, etc.)"
+            },
+            {
+              "ad": "Pros and cons of different types of transportation in the neighbourhood and city"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the World & Culture",
+          "konular": [
+            {
+              "ad": "Continents, countries, and nationalities"
+            },
+            {
+              "ad": "Shopping for food and personal food preferences"
+            },
+            {
+              "ad": "Food and food culture from different parts of the world"
+            }
+          ]
+        },
+        {
+          "ad": "Life in Nature & Global Problems",
+          "konular": [
+            {
+              "ad": "Natural resources"
+            },
+            {
+              "ad": "Global problems related to natural resources"
+            },
+            {
+              "ad": "Protecting natural resources"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the Universe & the Future",
+          "konular": [
+            {
+              "ad": "Planets and space"
+            },
+            {
+              "ad": "Life in the universe"
+            },
+            {
+              "ad": "Space explorations"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "ingilizce",
+      "sinif_seviyesi": 11,
+      "uniteler": [
+        {
+          "ad": "School Life & Education",
+          "konular": [
+            {
+              "ad": "Comparing different types of schools"
+            },
+            {
+              "ad": "Comparing different education systems"
+            },
+            {
+              "ad": "National days and celebrations"
+            }
+          ]
+        },
+        {
+          "ad": "Classroom Life & Learning",
+          "konular": [
+            {
+              "ad": "Comparing different learning activities and styles"
+            },
+            {
+              "ad": "Comparing traditional education and modern education with technology"
+            }
+          ]
+        },
+        {
+          "ad": "Personal Life & Well-being",
+          "konular": [
+            {
+              "ad": "Providing well-being with physical health (body and illnesses)"
+            },
+            {
+              "ad": "Providing well-being with mental and emotional health"
+            }
+          ]
+        },
+        {
+          "ad": "Family Life & Home",
+          "konular": [
+            {
+              "ad": "Family traditions, values, and customs, family problems related to sharing a house and solutions"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the Neighbourhood, City & Social Life",
+          "konular": [
+            {
+              "ad": "Types of cities, social life in the rural areas and cities"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the World & Culture",
+          "konular": [
+            {
+              "ad": "Cultural (music and art) celebrations in the world"
+            },
+            {
+              "ad": "Sports and sports cultures and competitions"
+            }
+          ]
+        },
+        {
+          "ad": "Life in Nature & Global Problems",
+          "konular": [
+            {
+              "ad": "Globalisation, problems and solutions"
+            },
+            {
+              "ad": "Environmental issues and solutions"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the Universe & Future",
+          "konular": [
+            {
+              "ad": "Future lifestyles, future technologies and inventions"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "ingilizce",
+      "sinif_seviyesi": 12,
+      "uniteler": [
+        {
+          "ad": "School Life, Classroom Life & Education",
+          "konular": [
+            {
+              "ad": "Challenges and coping with challenges for success"
+            },
+            {
+              "ad": "Graduation and future plans after school"
+            },
+            {
+              "ad": "National days and celebrations"
+            }
+          ]
+        },
+        {
+          "ad": "Personal Life & Well-being",
+          "konular": [
+            {
+              "ad": "Providing personal well-being through social health"
+            },
+            {
+              "ad": "Providing personal well-being with economic stability (fashion addicts, shopaholics)"
+            }
+          ]
+        },
+        {
+          "ad": "Family Life & Home",
+          "konular": [
+            {
+              "ad": "The impact of technology on family life"
+            },
+            {
+              "ad": "The relationships between the family and community"
+            }
+          ]
+        },
+        {
+          "ad": "City & Social Life",
+          "konular": [
+            {
+              "ad": "Different communities and lifestyles in the rural areas and cities"
+            },
+            {
+              "ad": "Problems related to infrastructure and planning in the city and solutions"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the Cultural and Natural World",
+          "konular": [
+            {
+              "ad": "Stereotypes and cultural diversity in the world"
+            },
+            {
+              "ad": "Gaining awareness on climate change"
+            }
+          ]
+        },
+        {
+          "ad": "Life in the Universe & Future",
+          "konular": [
+            {
+              "ad": "Space organisations"
+            },
+            {
+              "ad": "Plans and aspirations for the future"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "fizik",
+      "sinif_seviyesi": 9,
+      "uniteler": [
+        {
+          "ad": "Fizik Bilimi ve Kariyer Keşfi",
+          "konular": [
+            {
+              "ad": "Fizik Bilimi"
+            },
+            {
+              "ad": "Fizik Biliminin Alt Dalları"
+            },
+            {
+              "ad": "Fizik Bilimine Yön Verenler"
+            },
+            {
+              "ad": "Fizik Bilimi İle İlgili Kariyer Keşfi"
+            }
+          ]
+        },
+        {
+          "ad": "Kuvvet ve Hareket",
+          "konular": [
+            {
+              "ad": "Temel ve Türetilmiş Nicelikler"
+            },
+            {
+              "ad": "Skaler ve Vektörel Nicelikler"
+            },
+            {
+              "ad": "Vektörler"
+            },
+            {
+              "ad": "Doğadaki Temel Kuvvetler"
+            },
+            {
+              "ad": "Hareket ve Hareket Türleri"
+            }
+          ]
+        },
+        {
+          "ad": "Akışkanlar",
+          "konular": [
+            {
+              "ad": "Basınç"
+            },
+            {
+              "ad": "Sıvılarda Basınç"
+            },
+            {
+              "ad": "Açık Hava Basıncı"
+            },
+            {
+              "ad": "Kaldırma Kuvveti"
+            },
+            {
+              "ad": "Bernoulli İlkesi"
+            },
+            {
+              "ad": "İlkeler Bernoulli İlkesi"
+            }
+          ]
+        },
+        {
+          "ad": "Enerji",
+          "konular": [
+            {
+              "ad": "İç Enerji, Isı ve Sıcaklık Arasındaki İlişki"
+            },
+            {
+              "ad": "Isı, Öz Isı, Isı Sığası ve Sıcaklık Farkı Arasındaki İlişki"
+            },
+            {
+              "ad": "Hâl Değişimi"
+            },
+            {
+              "ad": "Isıl Denge"
+            },
+            {
+              "ad": "Isı Aktarım Yolları"
+            },
+            {
+              "ad": "Isı İletim Hızı"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "fizik",
+      "sinif_seviyesi": 10,
+      "uniteler": [
+        {
+          "ad": "Kuvvet ve Hareket",
+          "konular": [
+            {
+              "ad": "Sabit Hızlı Hareket"
+            },
+            {
+              "ad": "Bir Boyutta Sabit İvmeli Hareket"
+            }
+          ]
+        },
+        {
+          "ad": "Enerji",
+          "konular": [
+            {
+              "ad": "İş, Enerji ve Güç"
+            },
+            {
+              "ad": "Enerji Biçimleri"
+            },
+            {
+              "ad": "Mekanik Enerji"
+            },
+            {
+              "ad": "Enerji Kaynakları"
+            }
+          ]
+        },
+        {
+          "ad": "Elektrik",
+          "konular": [
+            {
+              "ad": "Basit Elektrik Devreleri"
+            },
+            {
+              "ad": "Elektrik Akımı"
+            },
+            {
+              "ad": "Ohm Yasası"
+            },
+            {
+              "ad": "Dirençlerin Bağlanması"
+            },
+            {
+              "ad": "Üreteçlerin Bağlanması"
+            },
+            {
+              "ad": "Elektrik Akımının Oluşturabileceği Tehlikelere Karşı Alınması Gereken Önlemler"
+            },
+            {
+              "ad": "Topraklamanın Önemi"
+            }
+          ]
+        },
+        {
+          "ad": "Dalgalar",
+          "konular": [
+            {
+              "ad": "Periyodik Hareketler"
+            },
+            {
+              "ad": "Dalgaların Temel Kavramları"
+            },
+            {
+              "ad": "Dalgaların Sınıflandırılması"
+            },
+            {
+              "ad": "Dalgaların Yayılma Süratini Etkileyen Etmenler"
+            },
+            {
+              "ad": "Su Dalgalarında Yansıma ve Kırılma"
+            },
+            {
+              "ad": "Rezonans ve Deprem"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "fizik",
+      "sinif_seviyesi": 11,
+      "uniteler": [
+        {
+          "ad": "Kuvvet ve Hareket",
+          "konular": [
+            {
+              "ad": "Serbest Düşme"
+            },
+            {
+              "ad": "İki Boyutta Sabit İvmeli Hareket"
+            },
+            {
+              "ad": "Newton'ın Hareket Yasaları"
+            },
+            {
+              "ad": "Sürtünme Kuvveti"
+            },
+            {
+              "ad": "Limit Hız"
+            },
+            {
+              "ad": "Düzgün Çembersel Hareket"
+            }
+          ]
+        },
+        {
+          "ad": "Elektrik ve Manyetizma",
+          "konular": [
+            {
+              "ad": "Elektriksel Kuvvet ve Elektriksel Alan"
+            },
+            {
+              "ad": "Manyetik Alan ve Manyetik Kuvvet"
+            },
+            {
+              "ad": "İndüksiyon Akımı"
+            },
+            {
+              "ad": "Transformatörler"
+            }
+          ]
+        },
+        {
+          "ad": "Optik",
+          "konular": [
+            {
+              "ad": "Işık Şiddeti, Işık Akısı ve Aydınlanma"
+            },
+            {
+              "ad": "Düzlem Aynalar"
+            },
+            {
+              "ad": "Küresel Aynalar"
+            },
+            {
+              "ad": "Kırılma"
+            },
+            {
+              "ad": "Görünür Derinlik"
+            },
+            {
+              "ad": "Fiber Optik"
+            },
+            {
+              "ad": "Prizmalar"
+            },
+            {
+              "ad": "Mercekler"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "fizik",
+      "sinif_seviyesi": 12,
+      "uniteler": [
+        {
+          "ad": "Kuvvet ve Hareket",
+          "konular": [
+            {
+              "ad": "Tork"
+            },
+            {
+              "ad": "Denge"
+            },
+            {
+              "ad": "İtme ve Momentum"
+            },
+            {
+              "ad": "Momentumun Korunumu"
+            },
+            {
+              "ad": "Eylemsizlik Momenti"
+            },
+            {
+              "ad": "Açısal Momentum"
+            }
+          ]
+        },
+        {
+          "ad": "Enerji",
+          "konular": [
+            {
+              "ad": "Yay Sabiti"
+            },
+            {
+              "ad": "Yayın Esneklik Potansiyel Enerjisi"
+            },
+            {
+              "ad": "Sürtünme Kuvvetinin Yaptığı İş"
+            },
+            {
+              "ad": "Enerjinin Korunumu"
+            },
+            {
+              "ad": "Verim"
+            }
+          ]
+        },
+        {
+          "ad": "Dalgalar",
+          "konular": [
+            {
+              "ad": "Su Dalgalarında Kırınım"
+            },
+            {
+              "ad": "Işıkta Kırınım"
+            },
+            {
+              "ad": "Su Dalgalarında Girişim"
+            },
+            {
+              "ad": "Işıkta Girişim"
+            },
+            {
+              "ad": "Elektromanyetik Dalgalar"
+            },
+            {
+              "ad": "Işık Renkleri"
+            },
+            {
+              "ad": "Mekanik veya Elektromanyetik Dalgaların Kullanıldığı Cihazlar"
+            }
+          ]
+        },
+        {
+          "ad": "Madde ve Doğası",
+          "konular": [
+            {
+              "ad": "Siyah Cisim Işıması"
+            },
+            {
+              "ad": "Fotoelektrik Etki"
+            },
+            {
+              "ad": "Yarı İletkenlik"
+            },
+            {
+              "ad": "Süper İletkenlik"
+            },
+            {
+              "ad": "Standart Model"
+            },
+            {
+              "ad": "Modern Atom Teorisi"
+            },
+            {
+              "ad": "Nükleer Enerji"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "kimya",
+      "sinif_seviyesi": 9,
+      "uniteler": [
+        {
+          "ad": "Etkileşim",
+          "konular": [
+            {
+              "ad": "Kimya Hayattır"
+            },
+            {
+              "ad": "Atomdan Periyodik Tabloya"
+            }
+          ]
+        },
+        {
+          "ad": "Çeşitlilik",
+          "konular": [
+            {
+              "ad": "Etkileşimler"
+            },
+            {
+              "ad": "Etkileşimden Maddeye"
+            }
+          ]
+        },
+        {
+          "ad": "Sürdürülebilirlik",
+          "konular": [
+            {
+              "ad": "Nanoparçacıklar ve Ekolojik Sürdürülebilirlik"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "kimya",
+      "sinif_seviyesi": 10,
+      "uniteler": [
+        {
+          "ad": "Etkileşim",
+          "konular": [
+            {
+              "ad": "Kimyasal Tepkimeler"
+            },
+            {
+              "ad": "Gazlar"
+            }
+          ]
+        },
+        {
+          "ad": "Çeşitlilik",
+          "konular": [
+            {
+              "ad": "Çözeltiler"
+            }
+          ]
+        },
+        {
+          "ad": "Sürdürülebilirlik",
+          "konular": [
+            {
+              "ad": "Yeşil Kimya, Çevresel ve Ekolojik Sürdürülebilirlik"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "kimya",
+      "sinif_seviyesi": 11,
+      "uniteler": [
+        {
+          "ad": "Etkileşim",
+          "konular": [
+            {
+              "ad": "Enerji"
+            },
+            {
+              "ad": "Kimyasal Tepkimelerde Hız"
+            }
+          ]
+        },
+        {
+          "ad": "Çeşitlilik",
+          "konular": [
+            {
+              "ad": "Denge"
+            },
+            {
+              "ad": "Asit ve Baz Çözeltilerinde Denge"
+            },
+            {
+              "ad": "Çözünürlük Dengesi"
+            }
+          ]
+        },
+        {
+          "ad": "Sürdürülebilirlik",
+          "konular": [
+            {
+              "ad": "Nanoteknoloji ve Sürdürülebilirlik"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "kimya",
+      "sinif_seviyesi": 12,
+      "uniteler": [
+        {
+          "ad": "Etkileşim",
+          "konular": [
+            {
+              "ad": "İndirgenme-Yükseltgenme Tepkimeleri"
+            },
+            {
+              "ad": "Elektrokimyasal Hücreler"
+            }
+          ]
+        },
+        {
+          "ad": "Çeşitlilik",
+          "konular": [
+            {
+              "ad": "Organik Kimyaya Giriş"
+            },
+            {
+              "ad": "Organik Bileşikler"
+            }
+          ]
+        },
+        {
+          "ad": "Sürdürülebilirlik",
+          "konular": [
+            {
+              "ad": "Nanobilim, Yeşil Kimya ve Sürdürülebilirlik"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "biyoloji",
+      "sinif_seviyesi": 9,
+      "uniteler": [
+        {
+          "ad": "Yaşam",
+          "konular": [
+            {
+              "ad": "Yaşam Bilimi: Biyoloji"
+            },
+            {
+              "ad": "Temel Bileşenler"
+            }
+          ]
+        },
+        {
+          "ad": "Organizasyon",
+          "konular": [
+            {
+              "ad": "Hücrenin Organizasyonu"
+            },
+            {
+              "ad": "Sınıflandırma ve Biyoçeşitlilik"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "biyoloji",
+      "sinif_seviyesi": 10,
+      "uniteler": [
+        {
+          "ad": "Enerji",
+          "konular": [
+            {
+              "ad": "Güneşten Besinlere"
+            },
+            {
+              "ad": "Besinlerden Enerjiye"
+            }
+          ]
+        },
+        {
+          "ad": "Ekoloji",
+          "konular": [
+            {
+              "ad": "Ekosistemler"
+            },
+            {
+              "ad": "Ekolojik Sürdürülebilirlik"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "biyoloji",
+      "sinif_seviyesi": 11,
+      "uniteler": [
+        {
+          "ad": "Tepki",
+          "konular": [
+            {
+              "ad": "Canlılık ve Tepki"
+            },
+            {
+              "ad": "Farklı Canlıların Uyaranlara Karşı Oluşturduğu Tepkiler"
+            },
+            {
+              "ad": "Bitkilerde Tepki"
+            },
+            {
+              "ad": "Hayvanlarda Tepki"
+            },
+            {
+              "ad": "Uyartıya Mekanik Tepki"
+            },
+            {
+              "ad": "Bağışıklık"
+            }
+          ]
+        },
+        {
+          "ad": "Homeostazi",
+          "konular": [
+            {
+              "ad": "Homeostazi ve Canlılar İçin Önemi"
+            },
+            {
+              "ad": "Homeostatik Süreçlerin Bozulması"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "biyoloji",
+      "sinif_seviyesi": 12,
+      "uniteler": [
+        {
+          "ad": "Üreme",
+          "konular": [
+            {
+              "ad": "Hücre Bölünmeleri ve Üreme"
+            },
+            {
+              "ad": "Üreme Çeşitleri"
+            },
+            {
+              "ad": "Üreme ve Gelişme"
+            }
+          ]
+        },
+        {
+          "ad": "Gen",
+          "konular": [
+            {
+              "ad": "Nükleik Asitler ve Gen İfadesi"
+            },
+            {
+              "ad": "Kalıtım"
+            },
+            {
+              "ad": "Biyoteknoloji"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "edebiyat",
+      "sinif_seviyesi": 9,
+      "uniteler": [
+        {
+          "ad": "Sözün İnceliği"
+        },
+        {
+          "ad": "Anlam Arayışı"
+        },
+        {
+          "ad": "Anlamın Yapı Taşları"
+        },
+        {
+          "ad": "Dilin Zenginliği"
+        }
+      ]
+    },
+    {
+      "brans_kodu": "edebiyat",
+      "sinif_seviyesi": 10,
+      "uniteler": [
+        {
+          "ad": "Sözün Ezgisi"
+        },
+        {
+          "ad": "Kelimelerin Ritmi"
+        },
+        {
+          "ad": "Dünden Bugüne"
+        },
+        {
+          "ad": "Nesillerin Mirası"
+        }
+      ]
+    },
+    {
+      "brans_kodu": "edebiyat",
+      "sinif_seviyesi": 11,
+      "uniteler": [
+        {
+          "ad": "Bir Diyeceğim Var!"
+        },
+        {
+          "ad": "Kültür Yolculuğu"
+        },
+        {
+          "ad": "Yaşamın İzinde"
+        },
+        {
+          "ad": "Hayatın Aynası"
+        }
+      ]
+    },
+    {
+      "brans_kodu": "edebiyat",
+      "sinif_seviyesi": 12,
+      "uniteler": [
+        {
+          "ad": "Benim Yolculuğum"
+        },
+        {
+          "ad": "Toplumun Ahengi"
+        },
+        {
+          "ad": "Hayatın Dengesi"
+        },
+        {
+          "ad": "Hayalimdeki Yarın"
+        }
+      ]
+    },
+    {
+      "brans_kodu": "tarih",
+      "sinif_seviyesi": 9,
+      "uniteler": [
+        {
+          "ad": "Geçmişin İnşa Sürecinde Tarih",
+          "konular": [
+            {
+              "ad": "Tarih Öğrenmenin Faydaları"
+            },
+            {
+              "ad": "Tarihin Doğası"
+            },
+            {
+              "ad": "Tarihsel Bilginin Üretim Süreci"
+            },
+            {
+              "ad": "Tarih Araştırma ve Yazımında Dijitalleşme"
+            }
+          ]
+        },
+        {
+          "ad": "Eski Çağ Medeniyetleri",
+          "konular": [
+            {
+              "ad": "Tarım Devrimi’nin Eski Çağ Medeniyetlerindeki Yerleşmeye ve Ekonomiye Etkisi"
+            },
+            {
+              "ad": "Eski Çağ Medeniyetlerinde Yönetim ve Ordu"
+            },
+            {
+              "ad": "Eski Çağ Medeniyetlerinde Hukuk"
+            },
+            {
+              "ad": "Eski Çağ’da İnançlar ile Bilim ve Sanat Anlayışları"
+            },
+            {
+              "ad": "Türklerde Konargöçer Yaşam"
+            }
+          ]
+        },
+        {
+          "ad": "Orta Çağ Medeniyetleri",
+          "konular": [
+            {
+              "ad": "Orta Çağ’da Yaşanan Kitlesel Göçler"
+            },
+            {
+              "ad": "Orta Çağ’daki Başlıca Devletlerin Yönetim ve Ordu Yapıları"
+            },
+            {
+              "ad": "Orta Çağ’daki Ticaret Yolları"
+            },
+            {
+              "ad": "Orta Çağ’daki Başlıca Medeniyet Havzalarında Bilim, Kültür ve Sanat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "tarih",
+      "sinif_seviyesi": 10,
+      "uniteler": [
+        {
+          "ad": "Türkistan’dan Türkiye’ye (1040-1299)",
+          "konular": [
+            {
+              "ad": "Türkistan’dan Türkiye’ye Uzanan Süreçte Meydana Gelen Önemli Askerî Mücadeleler"
+            },
+            {
+              "ad": "Türkistan’dan Türkiye’ye Uzanan Süreçte Türk Devlet ve Ordu Teşkilatında Meydana Gelen Değişim"
+            },
+            {
+              "ad": "Türkistan’dan Türkiye’ye Uzanan Süreçte Türklerin Sosyal Yaşamları ve Ekonomik Faaliyetleri"
+            },
+            {
+              "ad": "Türk-İslam Medeniyetinin Bilim, Kültür, Eğitim ve Sanat Alanlarında Ortaya Çıkardığı Etkiler"
+            }
+          ]
+        },
+        {
+          "ad": "Beylikten Devlete Osmanlı (1299-1453)",
+          "konular": [
+            {
+              "ad": "Osmanlı Devleti’nin Kuruluşuna Dair Farklı Görüşler"
+            },
+            {
+              "ad": "Osmanlı Devleti’nin Anadolu ve Rumeli’deki Siyasi ve Askerî Mücadeleleri"
+            },
+            {
+              "ad": "Osmanlı Devleti’nin Devletleşme Süreci ile Ordu, Hukuk ve Toprak Sistemleri Arasındaki İlişkiler"
+            },
+            {
+              "ad": "Osmanlı Devleti’nin Fethettiği Topraklarda Kalıcı Olabilmek İçin İzlediği Politikalar"
+            },
+            {
+              "ad": "Osmanlı Devleti’nin İlim ve İrfan Geleneğinin Oluşmasında Mekânların ve Kişilerin Etkisi"
+            }
+          ]
+        },
+        {
+          "ad": "Cihan Devleti Osmanlı (1453-1683)",
+          "konular": [
+            {
+              "ad": "1453-1683 Yılları Arasındaki Siyasi ve Askerî Mücadeleler"
+            },
+            {
+              "ad": "Osmanlı Devleti’nin Yönetim ve Ordu Yapısında Meydana Gelen Değişim"
+            },
+            {
+              "ad": "Avrupa’nın Sömürgeci Politikalarının Etkileri"
+            },
+            {
+              "ad": "Osmanlı Devleti’ndeki Önemli İsyanların Neden ve Sonuçları"
+            },
+            {
+              "ad": "1453-1683 Yılları Arasında Osmanlı Devleti’nde Bilim, Kültür, Eğitim ve Sanat Alanında Yaşanan Gelişmeler"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "tarih",
+      "sinif_seviyesi": 11,
+      "uniteler": [
+        {
+          "ad": "Değişen Dünyada Osmanlı (1683-1789)",
+          "konular": [
+            {
+              "ad": "Osmanlı Devleti’nin 1683-1789 Yılları Arasındaki Siyasi ve Askerî Mücadeleleri"
+            },
+            {
+              "ad": "Lale Devri’nin Devlet ve Toplum Hayatına Etkileri"
+            },
+            {
+              "ad": "1755 Lizbon ve 1766 İstanbul Depremlerinin Etkileri"
+            },
+            {
+              "ad": "Sanayi Devrimi’nin Meydana Getirdiği Siyasi, Sosyal ve Ekonomik Değişim"
+            }
+          ]
+        },
+        {
+          "ad": "Dönüşüm Sürecinde Osmanlı (1789-1908)",
+          "konular": [
+            {
+              "ad": "Fransız İhtilali’nin Devlet ve Toplum Hayatında Meydana Getirdiği Değişim"
+            },
+            {
+              "ad": "1789-1908 Yılları Arasında Osmanlı Devleti’nde Meydana Gelen Siyasi, Askerî ve İdari Gelişmeler"
+            },
+            {
+              "ad": "1789-1908 Yılları Arasında Osmanlı Devleti’nde Bilim, Sanat ve Teknoloji Alanlarında Meydana Gelen Gelişmeler"
+            },
+            {
+              "ad": "Osmanlı Devleti’nde Sanayileşme Çabaları"
+            }
+          ]
+        },
+        {
+          "ad": "Savaşlar Sarmalında Osmanlı (1908-1918)",
+          "konular": [
+            {
+              "ad": "1908-1918 Yılları Arasında Osmanlı Devleti’nde Meydana Gelen Siyasi ve Askerî Gelişmeler"
+            },
+            {
+              "ad": "1908-1918 Yılları Arasında Gerçekleşen Kitlesel Göç ve Salgınlar"
+            },
+            {
+              "ad": "Osmanlı Devleti’nin İnsanlık Tarihine Katkıları"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "cografya",
+      "sinif_seviyesi": 9,
+      "uniteler": [
+        {
+          "ad": "Coğrafyanın Doğası",
+          "konular": [
+            {
+              "ad": "Coğrafya Biliminin Konusu ve Bölümleri"
+            },
+            {
+              "ad": "Niçin Coğrafya Öğrenmeliyiz?"
+            },
+            {
+              "ad": "Coğrafya Biliminin Gelişimi"
+            }
+          ]
+        },
+        {
+          "ad": "Mekânsal Bilgi Teknolojileri",
+          "konular": [
+            {
+              "ad": "Mekânın Aynası Haritalar"
+            },
+            {
+              "ad": "Türkiye’nin Coğrafi Konumu"
+            },
+            {
+              "ad": "Mekânsal Bilgi Teknolojilerinin Bileşenleri"
+            }
+          ]
+        },
+        {
+          "ad": "Doğal Sistemler ve Süreçler",
+          "konular": [
+            {
+              "ad": "Hava Olayları ve Günlük Hayata Etkileri"
+            },
+            {
+              "ad": "İklim Sisteminin Bileşen ve Değişkenleri"
+            },
+            {
+              "ad": "İklim Türleri"
+            },
+            {
+              "ad": "İklim Sisteminde Yaşanan Değişiklikler"
+            }
+          ]
+        },
+        {
+          "ad": "Beşerî Sistemler ve Süreçler",
+          "konular": [
+            {
+              "ad": "Nüfusun Tarihsel Değişimi ve Geleceği"
+            },
+            {
+              "ad": "Nüfusun Dağılışı ve Hareketleri"
+            },
+            {
+              "ad": "Demografik Dönüşüm ve Nüfus Piramitleri"
+            },
+            {
+              "ad": "Nüfusla İlgili Fırsat, Sorun ve Politikalar"
+            }
+          ]
+        },
+        {
+          "ad": "Ekonomik Faaliyetler ve Etkileri",
+          "konular": [
+            {
+              "ad": "Ekonomik Faaliyetleri Etkileyen Coğrafi Faktörler"
+            }
+          ]
+        },
+        {
+          "ad": "Afetler ve Sürdürülebilir Çevre",
+          "konular": [
+            {
+              "ad": "Tehlike, Risk ve Afet"
+            },
+            {
+              "ad": "Afet Türleri"
+            },
+            {
+              "ad": "Bütüncül Afet Yönetimi"
+            }
+          ]
+        },
+        {
+          "ad": "Bölgeler, Ülkeler ve Küresel Bağlantılar",
+          "konular": [
+            {
+              "ad": "Bölge ve Bölge Sınırı"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "cografya",
+      "sinif_seviyesi": 10,
+      "uniteler": [
+        {
+          "ad": "Coğrafyanın Doğası",
+          "konular": [
+            {
+              "ad": "Coğrafi Bakış"
+            }
+          ]
+        },
+        {
+          "ad": "Mekânsal Bilgi Teknolojileri",
+          "konular": [
+            {
+              "ad": "CBS ve Uzaktan Algılamanın Uygulama Alanları"
+            },
+            {
+              "ad": "Mekânsal Verilerin Haritalara Aktarılması"
+            }
+          ]
+        },
+        {
+          "ad": "Doğal Sistemler ve Süreçler",
+          "konular": [
+            {
+              "ad": "Tektonik Süreçler"
+            },
+            {
+              "ad": "İklim ve Kayaç Yapısının Aşınma ve Çözünme Süreçlerine Etkisi"
+            },
+            {
+              "ad": "Aşınım ve Birikim Süreçlerinin Yeryüzü Şekillerinin Oluşumuna Etkisi"
+            },
+            {
+              "ad": "Yeryüzü Şekilleri ile İlgili Gözlem ve Saha Çalışması"
+            },
+            {
+              "ad": "Yeryüzü Şekilleri ile Beşerî Faaliyetler Arasındaki Etkileşim"
+            }
+          ]
+        },
+        {
+          "ad": "Beşerî Sistemler ve Süreçler",
+          "konular": [
+            {
+              "ad": "Yerleşmelerin Kuruluşu ve Gelişimi"
+            },
+            {
+              "ad": "Yerleşmelerin Fonksiyonları"
+            }
+          ]
+        },
+        {
+          "ad": "Ekonomik Faaliyetler ve Etkileri",
+          "konular": [
+            {
+              "ad": "Ekonomik Faaliyetlerin Özellikleri"
+            },
+            {
+              "ad": "Ekonomik Sektörler ve Gelişmişlik"
+            },
+            {
+              "ad": "Türkiye Ekonomisinin Sektörel Dağılımı"
+            }
+          ]
+        },
+        {
+          "ad": "Afetler ve Sürdürülebilir Çevre",
+          "konular": [
+            {
+              "ad": "Afetlerle Mücadelede İyi Uygulama Örnekleri"
+            },
+            {
+              "ad": "Afetlere Karşı Dirençli Yaşam Alanları"
+            },
+            {
+              "ad": "Afetlerden Korunma"
+            },
+            {
+              "ad": "Afet Bilinci"
+            }
+          ]
+        },
+        {
+          "ad": "Bölgeler, Ülkeler ve Küresel Bağlantılar",
+          "konular": [
+            {
+              "ad": "Türk Kültürünün Mekânsal Özellikleri"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "cografya",
+      "sinif_seviyesi": 11,
+      "uniteler": [
+        {
+          "ad": "Coğrafyanın Doğası",
+          "konular": [
+            {
+              "ad": "Mekânsal Sorunlar Karşısında Coğrafya Bilimi"
+            }
+          ]
+        },
+        {
+          "ad": "Mekânsal Bilgi Teknolojileri",
+          "konular": [
+            {
+              "ad": "Web Tabanlı CBS Uygulamaları"
+            }
+          ]
+        },
+        {
+          "ad": "Doğal Sistemler ve Süreçler",
+          "konular": [
+            {
+              "ad": "Su Kaynakları"
+            },
+            {
+              "ad": "Türkiye’deki Su Kaynaklarının Etkileri"
+            }
+          ]
+        },
+        {
+          "ad": "Beşerî Sistemler ve Süreçler",
+          "konular": [
+            {
+              "ad": "Yerleşmelerin Mekânsal Organizasyonları"
+            },
+            {
+              "ad": "Yerleşmelerin Etki Alanları"
+            }
+          ]
+        },
+        {
+          "ad": "Ekonomik Faaliyetler ve Etkileri",
+          "konular": [
+            {
+              "ad": "Tarımsal Faaliyetler ve Gıda Güvencesi"
+            },
+            {
+              "ad": "Tarım Uygulamalarında Sürdürülebilirlik"
+            },
+            {
+              "ad": "Stratejik ve Kritik Madenler"
+            },
+            {
+              "ad": "Enerji Kaynakları"
+            },
+            {
+              "ad": "Sanayileşmenin Mekânsal Etkileri"
+            }
+          ]
+        },
+        {
+          "ad": "Afetler ve Sürdürülebilir Çevre",
+          "konular": [
+            {
+              "ad": "Gezegen Sınırı"
+            },
+            {
+              "ad": "Küresel İklim Değişikliği"
+            },
+            {
+              "ad": "Türkiye’de Suyun Sürdürülebilir Kullanımı"
+            }
+          ]
+        },
+        {
+          "ad": "Bölgeler, Ülkeler ve Küresel Bağlantılar",
+          "konular": [
+            {
+              "ad": "Türkiye’nin Kültürel Hinterlandı"
+            },
+            {
+              "ad": "Tarımsal Üretim: Örnek Ülke"
+            },
+            {
+              "ad": "Sanayileşme Süreci: Örnek Ülkeler"
+            },
+            {
+              "ad": "Madencilik Faaliyetleri: Örnek Ülke"
+            },
+            {
+              "ad": "Enerji Kaynakları: Örnek Ülkeler"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "cografya",
+      "sinif_seviyesi": 12,
+      "uniteler": [
+        {
+          "ad": "Coğrafyanın Doğası",
+          "konular": [
+            {
+              "ad": "Geleceğin Dünyasında Coğrafya Bilimi"
+            }
+          ]
+        },
+        {
+          "ad": "Mekânsal Bilgi Teknolojileri",
+          "konular": [
+            {
+              "ad": "Web Tabanlı CBS Uygulamaları ve Tematik Haritalar"
+            }
+          ]
+        },
+        {
+          "ad": "Doğal Sistemler ve Süreçler",
+          "konular": [
+            {
+              "ad": "Toprak Oluşumu"
+            },
+            {
+              "ad": "Türkiye’de Toprakların Kullanımı"
+            },
+            {
+              "ad": "Coğrafi Faktörlerin Bitki Türlerinin Çeşitliliği ve Dağılışına Etkisi"
+            }
+          ]
+        },
+        {
+          "ad": "Beşerî Sistemler ve Süreçler",
+          "konular": [
+            {
+              "ad": "Kültür-Mekân Etkileşimi"
+            },
+            {
+              "ad": "Kültürel Peyzaj ve Sürdürülebilirlik"
+            }
+          ]
+        },
+        {
+          "ad": "Ekonomik Faaliyetler ve Etkileri",
+          "konular": [
+            {
+              "ad": "Ulaşım Sistemleri"
+            },
+            {
+              "ad": "Küresel Ticaret"
+            },
+            {
+              "ad": "Turizm Faaliyetleri"
+            }
+          ]
+        },
+        {
+          "ad": "Afetler ve Sürdürülebilir Çevre",
+          "konular": [
+            {
+              "ad": "Türkiye’de Toprağın Sürdürülebilir Kullanımı"
+            },
+            {
+              "ad": "Türkiye’de Bitki Türlerinin Değişim ve Sürekliliği"
+            },
+            {
+              "ad": "Çevre Sorunlarının Önlenmesine Yönelik Politika ve Uygulamalar"
+            },
+            {
+              "ad": "Çevresel Organizasyonlar ve Anlaşmalar"
+            },
+            {
+              "ad": "Çevre Sorunlarına Çözümler"
+            },
+            {
+              "ad": "Ortak Doğal ve Kültürel Miras"
+            }
+          ]
+        },
+        {
+          "ad": "Bölgeler, Ülkeler ve Küresel Bağlantılar",
+          "konular": [
+            {
+              "ad": "Uluslararası Birliktelik ve Anlaşmazlıklar"
+            },
+            {
+              "ad": "Ulaşım Sistemleri: Örnek Ülkeler"
+            },
+            {
+              "ad": "Ticari Faaliyetler: Örnek Ülke"
+            },
+            {
+              "ad": "Turizm Faaliyetleri: Örnek Ülkeler"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "felsefe",
+      "sinif_seviyesi": 10,
+      "uniteler": [
+        {
+          "ad": "Felsefenin Doğası",
+          "konular": [
+            {
+              "ad": "Felsefenin Anlamı"
+            },
+            {
+              "ad": "Felsefi Düşüncenin Özellikleri"
+            },
+            {
+              "ad": "Felsefi Düşüncenin Gelişimi"
+            },
+            {
+              "ad": "Felsefi Sorunun Temel Özellikleri"
+            },
+            {
+              "ad": "Felsefenin Diğer Alanlarla İlişkisi"
+            },
+            {
+              "ad": "Felsefenin Bireysel ve Toplumsal İşlevi"
+            }
+          ]
+        },
+        {
+          "ad": "Felsefe, Mantık ve Argümantasyon",
+          "konular": [
+            {
+              "ad": "Düşünme ve Dil İlişkisi"
+            },
+            {
+              "ad": "Mantık ve Argümantasyonun Temel Kavramları"
+            },
+            {
+              "ad": "Argümantasyonun Yapısı"
+            }
+          ]
+        },
+        {
+          "ad": "Varlık Felsefesi",
+          "konular": [
+            {
+              "ad": "Varlık Felsefesinin Konusu ve Temel Kavramları"
+            },
+            {
+              "ad": "Varlık Felsefesinin Temel Problemleri"
+            }
+          ]
+        },
+        {
+          "ad": "Bilgi Felsefesi",
+          "konular": [
+            {
+              "ad": "Bilgi Felsefesinin Konusu ve Temel Kavramları"
+            },
+            {
+              "ad": "Bilgi Felsefesinin Temel Problemleri"
+            }
+          ]
+        },
+        {
+          "ad": "Ahlak Felsefesi",
+          "konular": [
+            {
+              "ad": "Ahlak Felsefesinin Konusu ve Temel Kavramları"
+            },
+            {
+              "ad": "Ahlak Felsefesinin Temel Problemleri"
+            }
+          ]
+        },
+        {
+          "ad": "Estetik ve Sanat Felsefesi",
+          "konular": [
+            {
+              "ad": "Estetik ve Sanat Felsefesinin Konusu ve Temel Kavramları"
+            },
+            {
+              "ad": "Estetik ve Sanat Felsefesinin Temel Problemleri"
+            }
+          ]
+        },
+        {
+          "ad": "Siyaset Felsefesi",
+          "konular": [
+            {
+              "ad": "Siyaset Felsefesinin Konusu ve Temel Kavramları"
+            },
+            {
+              "ad": "Siyaset Felsefesinin Temel Problemleri"
+            }
+          ]
+        },
+        {
+          "ad": "Din Felsefesi",
+          "konular": [
+            {
+              "ad": "Din Felsefesinin Konusu ve Temel Kavramları"
+            },
+            {
+              "ad": "Din Felsefesinin Temel Problemleri"
+            }
+          ]
+        },
+        {
+          "ad": "Bilim Felsefesi",
+          "konular": [
+            {
+              "ad": "Bilim Felsefesinin Konusu ve Temel Kavramları"
+            },
+            {
+              "ad": "Bilim Felsefesinin Temel Problemleri"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "felsefe",
+      "sinif_seviyesi": 11,
+      "uniteler": [
+        {
+          "ad": "Çevre Sorunları ve Felsefe",
+          "konular": [
+            {
+              "ad": "Çevre ve İnsan İlişkisi"
+            },
+            {
+              "ad": "Çevre Etiği"
+            }
+          ]
+        },
+        {
+          "ad": "Teknoloji ve Hayat",
+          "konular": [
+            {
+              "ad": "Teknoloji ve İnsan Hayatı"
+            },
+            {
+              "ad": "Teknoloji Bağlamında Ontolojik Problemler"
+            },
+            {
+              "ad": "Teknoloji Bağlamında Aksiyolojik Problemler"
+            }
+          ]
+        },
+        {
+          "ad": "Akıl ve İnanç",
+          "konular": [
+            {
+              "ad": "Akıl-İnanç İlişkisine Yönelik Felsefi Sorular ve Problemler"
+            },
+            {
+              "ad": "Akıl-İnanç İlişkisine Yönelik Felsefi Görüş ve Argümanlar"
+            }
+          ]
+        },
+        {
+          "ad": "Edebiyat ve Felsefe",
+          "konular": [
+            {
+              "ad": "Edebiyat Felsefe İlişkisi"
+            },
+            {
+              "ad": "Edebiyat Felsefe İlişkisi Problemleri"
+            }
+          ]
+        },
+        {
+          "ad": "Hayatın Anlamı",
+          "konular": [
+            {
+              "ad": "Hayatın Anlamına Yönelik Felsefi Sorular ve Problemler"
+            },
+            {
+              "ad": "Hayatın Anlamına Yönelik Felsefi Görüş ve Argümanlar"
+            }
+          ]
+        },
+        {
+          "ad": "Hukuk ve Felsefe",
+          "konular": [
+            {
+              "ad": "Hukuk ve İnsan"
+            },
+            {
+              "ad": "Hukukun Doğasına Yönelik Felsefi Problemler"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

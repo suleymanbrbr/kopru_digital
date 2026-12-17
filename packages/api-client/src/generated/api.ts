@@ -277,6 +277,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/taklit/degistir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Taklit aktarım kodunu salt okunur taklit belirtecine çevir (kod tek kullanımlık)
+         * @description Kod 256 bit rastgele, 60 sn geçerli ve tek kullanımlıktır; ikinci denemede, süre dolunca ya da taklit sona erince 401. Taklit belirteci yenilenemez, 15 dk kalan süreyi aşmaz. IP izin listesi geçerlidir.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        kod: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            access_token: string;
+                            /** Format: date-time */
+                            bitis_at: string;
+                            expires_in: number;
+                            /** Format: uuid */
+                            hedef_kullanici_id: string;
+                            /** Format: uuid */
+                            kurum_id: string;
+                            /** @enum {string} */
+                            rol: "sahip" | "yonetici" | "ogretmen" | "ogrenci" | "veli";
+                            /** Format: uuid */
+                            taklit_id: string;
+                            /** @enum {string} */
+                            token_type: "Bearer";
+                            /** Format: uuid */
+                            uyelik_id: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/token": {
         parameters: {
             query?: never;
@@ -3694,6 +3756,10 @@ export interface paths {
                     content: {
                         "application/json": {
                             access_token: string;
+                            /** @description Web uygulamasında taklidi açan adres (`/api/taklit/gecis?kod=...`). Kod 60 sn geçerli ve tek kullanımlıktır; erişim belirteci değildir. */
+                            aktarim_adresi: string;
+                            /** Format: date-time */
+                            aktarim_bitis_at: string;
                             /** Format: date-time */
                             bitis_at: string;
                             expires_in: number;
@@ -3707,6 +3773,53 @@ export interface paths {
                             taklit_id: string;
                             /** @enum {string} */
                             token_type: "Bearer";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/taklit/{taklit_id}/aktarim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Etkin taklidi web uygulamasında (yeniden) açmak için tek kullanımlık kod üret
+         * @description Önceki kodu geçersiz kılar. Kod 60 sn geçerlidir ve yalnız bir kez kullanılır. Yalnız taklidi başlatan veya platform yöneticisi.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    taklit_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            aktarim_adresi: string;
+                            /** Format: date-time */
+                            aktarim_bitis_at: string;
+                            /** Format: uuid */
+                            taklit_id: string;
                         };
                     };
                 };
@@ -9173,6 +9286,8 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            /** @description E-posta gercekten gonderiliyor mu (`EPOSTA_SAGLAYICI=smtp`)? `false` iken dogrulama e-postasi kimseye ulasmaz; istemci e-posta ekleme kartini gostermez. */
+                            eposta_acik: boolean;
                             kullanici: {
                                 dil: string;
                                 eposta: string | null;
@@ -9244,6 +9359,57 @@ export interface paths {
                 };
             };
         };
+        trace?: never;
+    };
+    "/v1/hesap/ben/eposta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Profile e-posta adresi ekle/degistir ve dogrulama baglantisi gonder (ayni dogrulanmamis adres icin yeniden gonderir)
+         * @description Adres baska bir hesapta kayitliysa kayit yapilmaz ve yanit yine ayni doner (adres numaralandirmasi onlenir). Adres degisince dogrulama sifirlanir. Giris yontemi degildir; fatura/davet e-postalari icindir.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: email */
+                        eposta: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            eposta: string;
+                            eposta_dogrulandi: boolean;
+                            /** @enum {boolean} */
+                            gonderildi: true;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/hesap/ben/silme-talebi": {
@@ -9498,6 +9664,8 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description `true` ve çağıran öğretmense: yalnız kendisine atanmış (etkin atama) branşlar döner. Diğer rollerde yok sayılır; `kurum_id` ile birlikte kullanılır. */
+                    atandigim?: "true" | "false";
                     /** @description Etkin kurumun kimliği: yalnız o kurumda kullanılabilen (atanmış ya da soru masası olan; bireysel kurumda tümü) branşlar döner. */
                     kurum_id?: string;
                 };
@@ -9576,6 +9744,53 @@ export interface paths {
                             rol: "sahip" | "yonetici" | "ogretmen" | "ogrenci" | "veli";
                             /** Format: uuid */
                             uyelik_id: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/hesap/davetler/onizle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Davetin hangi kuruma ve hangi rolle yapildigini goster (kabul etmez). Gecersiz/kullanilmis/suresi dolmus: 410 davet_gecersiz. `hedef_ad` yalniz davetin telefonuyla giris yapmis kullaniciya doner. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        belirtec: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            hedef_ad: string | null;
+                            kurum_ad: string;
+                            /** @enum {string} */
+                            rol: "sahip" | "yonetici" | "ogretmen" | "ogrenci" | "veli";
                         };
                     };
                 };
@@ -11042,7 +11257,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Grubun etkin katilim kodu (yoksa 404). */
+        /** Grubun etkin katilim kodu (etkin kod yoksa 200 ve null; "kod yok" hata degildir). */
         get: {
             parameters: {
                 query?: never;
@@ -11076,7 +11291,7 @@ export interface paths {
                             kod: string;
                             kullanim_sayisi: number;
                             max_kullanim: number | null;
-                        };
+                        } | null;
                     };
                 };
             };
@@ -11498,6 +11713,236 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/hesap/kurumlar/{kurum_id}/ogrenciler/{uyelik_id}/arsivden-cikar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Arsivlenmis ogrenciyi yeniden etkinlestir (gruplara yeniden eklenmesi gerekir). Tekrari etkisizdir. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kurum_id: string;
+                    uyelik_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            ayrildi_at: string | null;
+                            /** @enum {string} */
+                            durum: "davetli" | "aktif" | "askida" | "ayrildi";
+                            gorunen_ad: string | null;
+                            /** @enum {string|null} */
+                            hedef_sinav: "lgs" | "tyt" | "ayt" | "ydt" | "diger" | null;
+                            kademe_ad: string | null;
+                            /** Format: uuid */
+                            kademe_id: string | null;
+                            /** Format: date-time */
+                            katildi_at: string | null;
+                            notlar: string | null;
+                            telefon_maskeli: string | null;
+                            /** Format: uuid */
+                            uyelik_id: string;
+                            yapi_duzenlenebilir: boolean;
+                            yas_alti_18: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/hesap/kurumlar/{kurum_id}/ogrenciler/{uyelik_id}/arsivle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ogrenciyi arsivle (uyelik `ayrildi`): etkin grup uyelikleri biter, gecmis ve finans kayitlari korunur. Tekrari etkisizdir. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kurum_id: string;
+                    uyelik_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            ayrildi_at: string | null;
+                            /** @enum {string} */
+                            durum: "davetli" | "aktif" | "askida" | "ayrildi";
+                            gorunen_ad: string | null;
+                            /** @enum {string|null} */
+                            hedef_sinav: "lgs" | "tyt" | "ayt" | "ydt" | "diger" | null;
+                            kademe_ad: string | null;
+                            /** Format: uuid */
+                            kademe_id: string | null;
+                            /** Format: date-time */
+                            katildi_at: string | null;
+                            notlar: string | null;
+                            telefon_maskeli: string | null;
+                            /** Format: uuid */
+                            uyelik_id: string;
+                            yapi_duzenlenebilir: boolean;
+                            yas_alti_18: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/hesap/kurumlar/{kurum_id}/ogrenciler/{uyelik_id}/profil": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ogrenci profili (yalniz personel): hedef sinav, ogretmen notlari, 18 yas alti bayragi, kademe ve maskeli telefon. Kapsam disi ogrenci 404. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kurum_id: string;
+                    uyelik_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            ayrildi_at: string | null;
+                            /** @enum {string} */
+                            durum: "davetli" | "aktif" | "askida" | "ayrildi";
+                            gorunen_ad: string | null;
+                            /** @enum {string|null} */
+                            hedef_sinav: "lgs" | "tyt" | "ayt" | "ydt" | "diger" | null;
+                            kademe_ad: string | null;
+                            /** Format: uuid */
+                            kademe_id: string | null;
+                            /** Format: date-time */
+                            katildi_at: string | null;
+                            notlar: string | null;
+                            telefon_maskeli: string | null;
+                            /** Format: uuid */
+                            uyelik_id: string;
+                            yapi_duzenlenebilir: boolean;
+                            yas_alti_18: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Ogrenci profilini guncelle. `kademe_id` (elle sinif/kademe degistirme) ayrica `uyelik.yaz` izni ister. */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kurum_id: string;
+                    uyelik_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        hedef_sinav?: "lgs" | "tyt" | "ayt" | "ydt" | "diger" | null;
+                        /**
+                         * Format: uuid
+                         * @description Elle sınıf/kademe değiştirme (`uyelik.yaz`).
+                         */
+                        kademe_id?: string | null;
+                        notlar?: string | null;
+                        yas_alti_18?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            ayrildi_at: string | null;
+                            /** @enum {string} */
+                            durum: "davetli" | "aktif" | "askida" | "ayrildi";
+                            gorunen_ad: string | null;
+                            /** @enum {string|null} */
+                            hedef_sinav: "lgs" | "tyt" | "ayt" | "ydt" | "diger" | null;
+                            kademe_ad: string | null;
+                            /** Format: uuid */
+                            kademe_id: string | null;
+                            /** Format: date-time */
+                            katildi_at: string | null;
+                            notlar: string | null;
+                            telefon_maskeli: string | null;
+                            /** Format: uuid */
+                            uyelik_id: string;
+                            yapi_duzenlenebilir: boolean;
+                            yas_alti_18: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
     "/v1/hesap/kurumlar/{kurum_id}/rapor/ogrenciler": {
         parameters: {
             query?: never;
@@ -11639,9 +12084,13 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description Üyelik durumuna göre süz (arşiv = `ayrildi`). */
+                    durum?: "davetli" | "aktif" | "askida" | "ayrildi";
                     /** @description Önceki sayfanın `sonraki_imlec` değeri. */
                     imlec?: string;
                     limit?: number;
+                    /** @description Görünen ada göre arama. */
+                    q?: string;
                     rol?: "sahip" | "yonetici" | "ogretmen" | "ogrenci" | "veli";
                 };
                 header?: never;
@@ -12261,6 +12710,47 @@ export interface paths {
                             kurum_ad: string | null;
                             /** Format: uuid */
                             kurum_id: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/hesap/taklit/cikis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Taklit oturumundan çık (yalnız taklit belirteciyle; belirteç hemen 401 olur) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            sonlandirildi: true;
+                            /** Format: uuid */
+                            taklit_id: string;
                         };
                     };
                 };
@@ -17096,6 +17586,8 @@ export interface paths {
                                 teslim_at: string | null;
                                 /** @description Bir kez de olsa teslim edilmiş mi. */
                                 teslim_edildi: boolean;
+                                /** @description Teslime eklenen fotoğraf sayısı. */
+                                teslim_foto_sayisi: number;
                                 yanlis_sayisi: number | null;
                                 yapilan_soru_sayisi: number | null;
                             }[];
@@ -17258,6 +17750,8 @@ export interface paths {
                                 son_teslim_at: string | null;
                                 /** Format: date-time */
                                 teslim_at: string | null;
+                                /** @description Öğrencinin teslimine eklediği fotoğraf sayısı (`GET /ogrenci-odevleri/:id/teslim-fotograflari`). */
+                                teslim_foto_sayisi: number;
                                 /** @enum {string} */
                                 tur: "soru" | "sayfa" | "serbest";
                                 yanlis_sayisi: number | null;
@@ -17412,6 +17906,8 @@ export interface paths {
                             son_teslim_at: string | null;
                             /** Format: date-time */
                             teslim_at: string | null;
+                            /** @description Öğrencinin teslimine eklediği fotoğraf sayısı (`GET /ogrenci-odevleri/:id/teslim-fotograflari`). */
+                            teslim_foto_sayisi: number;
                             /** @enum {string} */
                             tur: "soru" | "sayfa" | "serbest";
                             yanlis_sayisi: number | null;
@@ -17452,6 +17948,8 @@ export interface paths {
                     "application/json": {
                         bos_sayisi?: number;
                         dogru_sayisi?: number;
+                        /** @description Hazır `odev_teslim_fotografi` dosyaları (çağıranın kendi yüklemeleri), sıralı. Yeniden teslimde önceki küme bunlarla değişir; verilmezse teslimde fotoğraf kalmaz. */
+                        fotograf_idleri?: string[];
                         ogrenci_notu?: string;
                         yanlis_sayisi?: number;
                         yapilan_soru_sayisi: number;
@@ -17500,6 +17998,8 @@ export interface paths {
                             son_teslim_at: string | null;
                             /** Format: date-time */
                             teslim_at: string | null;
+                            /** @description Öğrencinin teslimine eklediği fotoğraf sayısı (`GET /ogrenci-odevleri/:id/teslim-fotograflari`). */
+                            teslim_foto_sayisi: number;
                             /** @enum {string} */
                             tur: "soru" | "sayfa" | "serbest";
                             yanlis_sayisi: number | null;
@@ -17509,6 +18009,70 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ogrenme/kurumlar/{kurum_id}/ogrenci-odevleri/{id}/teslim-fotograflari": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Teslime eklenen fotograflar (sirali) ve kisa omurlu okuma adresleri (10 dk). Ogrenci yalniz kendi satirini, ogretmen/yonetici kapsamindaki odevin satirini gorur (kapsam disi ve baskasinin satiri 404). Yukleme `odev_teslim_fotografi` turuyle medya hattindandir; baglama `POST .../teslim` govdesindeki `fotograf_idleri` ile yapilir. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    kurum_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            adresler_alinamadi: boolean;
+                            ekler: {
+                                adres: {
+                                    /** Format: uri */
+                                    asil_url: string;
+                                    /** Format: uuid */
+                                    dosya_id: string;
+                                    /** Format: date-time */
+                                    gecerlilik_bitis_at: string;
+                                    genislik: number | null;
+                                    /** Format: uri */
+                                    kucuk_url: string | null;
+                                    mime_tipi: string;
+                                    /** Format: uri */
+                                    orta_url: string | null;
+                                    sure_sn: number | null;
+                                    yukseklik: number | null;
+                                } | null;
+                                boyut_bayt: number;
+                                /** Format: uuid */
+                                medya_dosya_id: string;
+                                mime_tipi: string;
+                                sira: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -21319,9 +21883,14 @@ export interface paths {
                             tahmini_cevap: {
                                 /** @description `false`: hedef öğretmen(ler) bugün cevap veremiyorum dedi. Yönetici kuyruğunda `null`. */
                                 hedef_musait: boolean | null;
+                                /**
+                                 * @description `olcum`: gerçek medyan; `varsayilan`: yeterli örnek yok, sabit varsayılan.
+                                 * @enum {string}
+                                 */
+                                kaynak: "olcum" | "varsayilan";
                                 ornek_sayisi: number;
-                                /** @description Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa `null`. */
-                                sure_sn: number | null;
+                                /** @description Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa varsayılan süre (24 saat). */
+                                sure_sn: number;
                             };
                             /** @description `true`: aynı `istek_id` önceki istekle işlendi, kota tüketilmedi. */
                             tekrar: boolean;
@@ -21448,9 +22017,14 @@ export interface paths {
                             tahmini_cevap: {
                                 /** @description `false`: hedef öğretmen(ler) bugün cevap veremiyorum dedi. Yönetici kuyruğunda `null`. */
                                 hedef_musait: boolean | null;
+                                /**
+                                 * @description `olcum`: gerçek medyan; `varsayilan`: yeterli örnek yok, sabit varsayılan.
+                                 * @enum {string}
+                                 */
+                                kaynak: "olcum" | "varsayilan";
                                 ornek_sayisi: number;
-                                /** @description Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa `null`. */
-                                sure_sn: number | null;
+                                /** @description Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa varsayılan süre (24 saat). */
+                                sure_sn: number;
                             };
                             /** @description `true`: aynı `istek_id` önceki istekle işlendi, kota tüketilmedi. */
                             tekrar: boolean;
@@ -22277,6 +22851,7 @@ export interface paths {
                                 son_teslim_at: string | null;
                                 /** Format: date-time */
                                 teslim_at: string | null;
+                                teslim_foto_sayisi: number;
                                 yanlis_sayisi: number | null;
                                 yapilan_soru_sayisi: number | null;
                             }[];

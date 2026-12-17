@@ -3,7 +3,7 @@ import { t } from '@kopru/i18n';
 
 /** Duyurunun hedefi icin okunur etiket; grup adi bilinmiyorsa (arsiv/yetki) genel "Grup"; kademe adi bilinmiyorsa genel "Kademe". */
 export function duyuruHedefEtiketi(
-  duyuru: Pick<Duyuru, 'hedef_turu' | 'hedef_id'>,
+  duyuru: Pick<Duyuru, 'hedef_turu' | 'hedef_id'> & Partial<Pick<Duyuru, 'ek_grup_idleri'>>,
   grupAdlari: ReadonlyMap<string, { etiket: string }>,
   kademeAdlari: ReadonlyMap<string, string> = new Map(),
 ): string {
@@ -15,8 +15,12 @@ export function duyuruHedefEtiketi(
       return ad ? t('duyurular.hedefKademeAd', { ad }) : t('duyurular.hedefKademe');
     }
     case 'grup': {
-      const ad = grupAdlari.get(duyuru.hedef_id)?.etiket;
-      return ad ? t('duyurular.hedefGrup', { ad }) : t('duyurular.hedefGrupBilinmiyor');
+      const adlar = [duyuru.hedef_id, ...(duyuru.ek_grup_idleri ?? [])]
+        .map((i) => grupAdlari.get(i)?.etiket)
+        .filter((a): a is string => a !== undefined);
+      return adlar.length > 0
+        ? t('duyurular.hedefGrup', { ad: adlar.join(', ') })
+        : t('duyurular.hedefGrupBilinmiyor');
     }
   }
 }

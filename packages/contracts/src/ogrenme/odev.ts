@@ -16,8 +16,12 @@ export const odevHataKodlari = {
   teslimDurumuGecersiz: 'teslim_durumu_gecersiz',
   incelemeDurumuGecersiz: 'inceleme_durumu_gecersiz',
   hedefGecersiz: 'hedef_gecersiz',
+  teslimFotografiGerekli: 'teslim_fotografi_gerekli',
   surumCakismasi: 'surum_cakismasi',
 } as const;
+
+/** Bir odev teslimine eklenebilecek en cok fotograf. */
+export const TESLIM_EN_FAZLA_FOTOGRAF = 5;
 
 /** `yayinlandi` olayinin ogrenci listesi parca boyutu. */
 export const ODEV_OLAY_PARCA_BOYUTU = 200;
@@ -203,6 +207,7 @@ export const OdevOgrenciSatiriSema = z.object({
   ogrenci_notu: z.string().nullable(),
   inceleme_sonucu: IncelemeSonucuSema.nullable(),
   inceleme_notu: z.string().nullable(),
+  teslim_foto_sayisi: z.number().int().describe('Teslime eklenen fotoğraf sayısı.'),
 });
 
 export const OdevOzetSema = z.object({
@@ -247,6 +252,12 @@ export const OgrenciOdeviSema = z.object({
     .number()
     .int()
     .describe('Ödevin ek dosya sayısı (`GET /ogrenci-odevleri/:id/ekler`).'),
+  teslim_foto_sayisi: z
+    .number()
+    .int()
+    .describe(
+      'Öğrencinin teslimine eklediği fotoğraf sayısı (`GET /ogrenci-odevleri/:id/teslim-fotograflari`).',
+    ),
 });
 export type OgrenciOdeviTipi = z.infer<typeof OgrenciOdeviSema>;
 
@@ -269,6 +280,13 @@ export const TeslimGirdiSema = z.object({
   yanlis_sayisi: sayac.optional(),
   bos_sayisi: sayac.optional(),
   ogrenci_notu: z.string().trim().min(1).max(1000).optional(),
+  fotograf_idleri: z
+    .array(z.uuid())
+    .max(TESLIM_EN_FAZLA_FOTOGRAF)
+    .optional()
+    .describe(
+      'Hazır `odev_teslim_fotografi` dosyaları (çağıranın kendi yüklemeleri), sıralı. Yeniden teslimde önceki küme bunlarla değişir; verilmezse teslimde fotoğraf kalmaz.',
+    ),
 });
 
 export const IncelemeGirdiSema = z.object({
@@ -335,6 +353,7 @@ export const TeslimSatiriSema = z.object({
   yanlis_sayisi: z.number().int().nullable(),
   bos_sayisi: z.number().int().nullable(),
   dogru_orani: z.number().nullable(),
+  teslim_foto_sayisi: z.number().int(),
 });
 export const TeslimListeYanitSema = z.object({
   teslimler: z.array(TeslimSatiriSema),

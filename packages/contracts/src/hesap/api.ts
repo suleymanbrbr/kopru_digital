@@ -131,6 +131,12 @@ export const BransListeSorguSema = z.object({
     .describe(
       'Etkin kurumun kimliği: yalnız o kurumda kullanılabilen (atanmış ya da soru masası olan; bireysel kurumda tümü) branşlar döner.',
     ),
+  atandigim: z
+    .enum(['true', 'false'])
+    .optional()
+    .describe(
+      '`true` ve çağıran öğretmense: yalnız kendisine atanmış (etkin atama) branşlar döner. Diğer rollerde yok sayılır; `kurum_id` ile birlikte kullanılır.',
+    ),
 });
 
 export const BenYanitSema = z.object({
@@ -141,6 +147,11 @@ export const BenYanitSema = z.object({
     .boolean()
     .describe(
       'Kullanici kendi kurumunu acabilir mi? `false` (KURUM_ACMA=platform): kurumu platform yoneticisi acar; istemci "Kurumunu kur" akisini gostermez.',
+    ),
+  eposta_acik: z
+    .boolean()
+    .describe(
+      'E-posta gercekten gonderiliyor mu (`EPOSTA_SAGLAYICI=smtp`)? `false` iken dogrulama e-postasi kimseye ulasmaz; istemci e-posta ekleme kartini gostermez.',
     ),
 });
 
@@ -269,6 +280,8 @@ export const UyeSema = z.object({
 });
 export const UyeListeSorguSema = z.object({
   rol: RolSema.optional(),
+  durum: uyelikDurumSema.optional().describe('Üyelik durumuna göre süz (arşiv = `ayrildi`).'),
+  q: z.string().trim().min(1).max(100).optional().describe('Görünen ada göre arama.'),
   limit: z.coerce.number().int().min(1).max(200).default(50),
   imlec: z.uuid().optional().describe('Önceki sayfanın `sonraki_imlec` değeri.'),
 });
@@ -277,6 +290,44 @@ export const UyeListeYanitSema = z.object({
   kapsam: KapsamSema,
   sonraki_imlec: z.uuid().nullable(),
 });
+
+// --- Ogrenci profili -----------------------------------------------------------------------
+
+export const HEDEF_SINAVLAR = ['lgs', 'tyt', 'ayt', 'ydt', 'diger'] as const;
+export const HedefSinavSema = z.enum(HEDEF_SINAVLAR);
+export const OGRENCI_NOTU_EN_FAZLA = 4000;
+
+/**
+ * Ogrenci profili (yalniz personel: `ogrenci.profil.oku`). Telefon yalniz maskeli doner; `notlar` ogretmen
+ * notudur, ogrenciye gosterilmez ve olaylara girmez.
+ */
+export const OgrenciProfilSema = z.object({
+  uyelik_id: z.uuid(),
+  gorunen_ad: z.string().nullable(),
+  durum: uyelikDurumSema,
+  kademe_id: z.uuid().nullable(),
+  kademe_ad: z.string().nullable(),
+  hedef_sinav: HedefSinavSema.nullable(),
+  notlar: z.string().nullable(),
+  yas_alti_18: z.boolean(),
+  telefon_maskeli: z.string().nullable(),
+  katildi_at: z.iso.datetime({ offset: true }).nullable(),
+  ayrildi_at: z.iso.datetime({ offset: true }).nullable(),
+  /** Kademe degistirme ve arsivleme izni (`uyelik.yaz`) var mi: arayuz dugmeleri icin. */
+  yapi_duzenlenebilir: z.boolean(),
+});
+export const OgrenciProfilGuncelleSema = z
+  .object({
+    hedef_sinav: HedefSinavSema.nullable().optional(),
+    notlar: z.string().trim().max(OGRENCI_NOTU_EN_FAZLA).nullable().optional(),
+    yas_alti_18: z.boolean().optional(),
+    kademe_id: z
+      .uuid()
+      .nullable()
+      .optional()
+      .describe('Elle sınıf/kademe değiştirme (`uyelik.yaz`).'),
+  })
+  .refine((v) => Object.keys(v).length > 0, { message: 'En az bir alan gerekli.' });
 
 /**
  * Toplu ad cozme (duyuru okuyanlari gibi): uyelik kimlikleri -> gorunen ad, tek istek. Yalniz `duyuru.yaz`

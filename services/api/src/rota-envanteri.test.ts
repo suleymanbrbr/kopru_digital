@@ -53,6 +53,7 @@ describe.skipIf(dbYok())('guvenlik: api rota envanteri (korumasiz rota birakmaz)
     'GET /v1/hesap/bransler',
     'POST /v1/hesap/kurumlar',
     'POST /v1/hesap/davetler/kabul',
+    'POST /v1/hesap/davetler/onizle',
     'GET /v1/hesap/oturumlar',
     'POST /v1/hesap/oturumlar/tumunu-kapat',
     'DELETE /v1/hesap/oturumlar/:oturum_id',
@@ -61,11 +62,14 @@ describe.skipIf(dbYok())('guvenlik: api rota envanteri (korumasiz rota birakmaz)
     'POST /v1/hesap/sinif-kodu/istekler/:istek_id/iptal',
     // KVKK (hesap düzeyi; yalnız kendi kaydı, taklit oturumu yazamaz): docs/schema/kvkk-silme.md
     'PATCH /v1/hesap/ben',
+    'POST /v1/hesap/ben/eposta',
     'GET /v1/hesap/ben/silme-talebi',
     'POST /v1/hesap/ben/silme-talebi/kod-gonder',
     'POST /v1/hesap/ben/silme-talebi',
     'DELETE /v1/hesap/ben/silme-talebi',
     'GET /v1/hesap/ben/verilerim',
+    // Taklit belirteciyle "Taklitten cik" (salt okunur kuralinin tek istisnasi, ADR 0013).
+    'POST /v1/hesap/taklit/cikis',
   ]);
   /**
    * Kimliksiz erişilebilen rotalar. Giriş uçları kendi hız sınırlarını ve oturum belirteci denetimini taşır;
@@ -79,6 +83,7 @@ describe.skipIf(dbYok())('guvenlik: api rota envanteri (korumasiz rota birakmaz)
     'GET /auth/eposta/dogrula',
     'POST /auth/cikis',
     'POST /auth/token',
+    'POST /auth/taklit/degistir',
     'GET /v1/platform-mesaji',
     'POST /v1/abonelik/webhook/iyzico',
     'POST /v1/abonelik/webhook/revenuecat',

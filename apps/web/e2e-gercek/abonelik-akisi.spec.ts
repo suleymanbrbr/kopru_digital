@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import postgres from 'postgres';
 
 import {
+  adAdiminiGec,
   API_ADMIN_DB_URL,
   benzersizTelefon,
   kurumOlustur,
@@ -43,6 +44,7 @@ test('gercek api: abonelik ekrani, odeme, askı ve platform mesaji', async ({ pa
     await expect(page).toHaveURL(/\/kvkk$/);
     await page.getByRole('checkbox', { name: /Aydınlatma metnini okudum/ }).click();
     await page.getByRole('button', { name: 'Kabul et ve devam et' }).click();
+    await adAdiminiGec(page);
     await expect(page).toHaveURL(/\/kurum-sec$/);
     await kurumOlustur(telefon, kurumAdi);
     await page.reload();

@@ -32,6 +32,11 @@ export const oturumSema = z.object({
   rizaGerekli: z.boolean(),
   /** false (`KURUM_ACMA=platform`): kullanici kendi kurumunu acamaz; "Kurumunu kur" gosterilmez (ADR 0012). */
   kurumAcmaAcik: z.boolean(),
+  /**
+   * Dolu ise bu bir TAKLIT oturumudur (ADR 0013): platform yoneticisi `kullanici` adina salt okunur gezer.
+   * `erisimBelirteci` yer tutucudur; gercek taklit belirteci yalniz BFF cerezindedir.
+   */
+  taklit: z.object({ taklitId: z.string(), kullaniciAd: z.string() }).nullable().optional(),
 });
 export type Oturum = z.infer<typeof oturumSema>;
 

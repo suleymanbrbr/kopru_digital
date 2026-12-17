@@ -26,6 +26,8 @@ export function buildService(env: Env, options: BuildOptions = {}): Service {
     env,
     verifyJwt: kimlik.verifyJwt,
     verifyServisJwt: kimlik.verifyServisJwt,
+    // Taklit yazma reddi platform/kapi.ts'te denetim kaydiyla yapilir (ADR 0004 adim 8).
+    taklitYazmaKapisi: false,
     plugins: [kimlik.plugin, odemeKanallariPlugin(env, options.odeme), modulesPlugin],
     ...(options.onClose ? { onClose: options.onClose } : {}),
   });

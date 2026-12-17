@@ -18,6 +18,7 @@ import { hataMetni } from '@/lib/hata';
 import { useKalanSure } from '@/lib/kalan-sure';
 import { TAKLIT_ANAHTARI, useTaklit } from '@/lib/oturum';
 import type { KurumDetayi, TaklitOzeti } from '@/lib/tipler';
+import { webdeAc } from '@/lib/web-ac';
 
 const OKUMALAR = [
   { yol: 'hesap/ben', etiket: 'yonetim.taklit.okumaBen' },
@@ -101,6 +102,16 @@ function EtkinTaklit({ taklit, onSonlandi }: { taklit: TaklitOzeti; onSonlandi: 
     },
   });
 
+  const webdeAcIstegi = useMutation({
+    mutationFn: () =>
+      platform.yolla<{ aktarim_adresi: string }>(`taklit/${taklit.taklit_id}/aktarim`),
+    onSuccess: ({ aktarim_adresi: adres }) => {
+      if (!webdeAc(adres)) setEngellendi(true);
+      else setEngellendi(false);
+    },
+  });
+  const [engellendi, setEngellendi] = useState(false);
+
   const { dk, sn } = dakikaSaniye(kalan);
   const sureDoldu = kalan <= 0;
 
@@ -136,7 +147,17 @@ function EtkinTaklit({ taklit, onSonlandi }: { taklit: TaklitOzeti; onSonlandi: 
             </span>
           </dd>
         </dl>
-        <div className="mt-4">
+        <div className="mt-4 flex flex-wrap gap-2">
+          {!sureDoldu ? (
+            <Dugme
+              onClick={() => {
+                webdeAcIstegi.mutate();
+              }}
+              disabled={webdeAcIstegi.isPending}
+            >
+              {t('yonetim.taklit.webdeAc')}
+            </Dugme>
+          ) : null}
           <Dugme
             gorunum="tehlike"
             onClick={() => {
@@ -149,6 +170,8 @@ function EtkinTaklit({ taklit, onSonlandi }: { taklit: TaklitOzeti; onSonlandi: 
         </div>
       </Kart>
 
+      {webdeAcIstegi.error ? <Uyari ton="hata" baslik={hataMetni(webdeAcIstegi.error)} /> : null}
+      {engellendi ? <Uyari ton="uyari" baslik={t('yonetim.taklit.webEngellendi')} /> : null}
       {!sureDoldu ? <Okumalar taklit={taklit} /> : null}
       <p className="text-xs text-metin-ikincil">{t('yonetim.taklit.webNotu')}</p>
 

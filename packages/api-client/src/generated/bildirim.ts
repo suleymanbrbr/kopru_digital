@@ -363,6 +363,11 @@ export interface paths {
                         /** Format: date-time */
                         bitis_at?: string | null;
                         /**
+                         * @description Ek hedef gruplar; yalnız `hedef_turu=grup` ile. Öğretmen yalnız etkin ataması olan gruplara yazar. `hedef_id` ile yinelenemez.
+                         * @default []
+                         */
+                        ek_grup_idleri?: string[];
+                        /**
                          * @description Hazır `duyuru_eki` dosyaları (çağıranın kendi yüklemeleri), sıralı. Yalnız taslakta.
                          * @default []
                          */
@@ -406,6 +411,8 @@ export interface paths {
                             dagitim_tamam: boolean;
                             /** @enum {string} */
                             durum: "taslak" | "yayinda" | "arsiv";
+                            /** @description Birincil grup dışındaki ek hedef gruplar. */
+                            ek_grup_idleri: string[];
                             ek_sayisi: number;
                             govde: string;
                             /** Format: uuid */
@@ -498,6 +505,8 @@ export interface paths {
                                 dagitim_tamam: boolean;
                                 /** @enum {string} */
                                 durum: "taslak" | "yayinda" | "arsiv";
+                                /** @description Birincil grup dışındaki ek hedef gruplar. */
+                                ek_grup_idleri: string[];
                                 ek_sayisi: number;
                                 govde: string;
                                 /** Format: uuid */
@@ -572,6 +581,8 @@ export interface paths {
                         baslik?: string;
                         /** Format: date-time */
                         bitis_at?: string | null;
+                        /** @description Ek hedef gruplar; yalnız `hedef_turu=grup` ile. Öğretmen yalnız etkin ataması olan gruplara yazar. `hedef_id` ile yinelenemez. */
+                        ek_grup_idleri?: string[];
                         /** @description Hazır `duyuru_eki` dosyaları (çağıranın kendi yüklemeleri), sıralı. Yalnız taslakta. */
                         ekler?: {
                             ad: string;
@@ -606,6 +617,8 @@ export interface paths {
                             dagitim_tamam: boolean;
                             /** @enum {string} */
                             durum: "taslak" | "yayinda" | "arsiv";
+                            /** @description Birincil grup dışındaki ek hedef gruplar. */
+                            ek_grup_idleri: string[];
                             ek_sayisi: number;
                             govde: string;
                             /** Format: uuid */
@@ -669,6 +682,8 @@ export interface paths {
                             dagitim_tamam: boolean;
                             /** @enum {string} */
                             durum: "taslak" | "yayinda" | "arsiv";
+                            /** @description Birincil grup dışındaki ek hedef gruplar. */
+                            ek_grup_idleri: string[];
                             ek_sayisi: number;
                             govde: string;
                             /** Format: uuid */
@@ -831,6 +846,8 @@ export interface paths {
                             dagitim_tamam: boolean;
                             /** @enum {string} */
                             durum: "taslak" | "yayinda" | "arsiv";
+                            /** @description Birincil grup dışındaki ek hedef gruplar. */
+                            ek_grup_idleri: string[];
                             ek_sayisi: number;
                             govde: string;
                             /** Format: uuid */
@@ -882,6 +899,11 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
+                        /**
+                         * @description Ek hedef gruplar; yalnız `hedef_turu=grup` ile. Öğretmen yalnız etkin ataması olan gruplara yazar. `hedef_id` ile yinelenemez.
+                         * @default []
+                         */
+                        ek_grup_idleri?: string[];
                         /** Format: uuid */
                         hedef_id?: string;
                         /**
@@ -956,6 +978,8 @@ export interface paths {
                                 dagitim_tamam: boolean;
                                 /** @enum {string} */
                                 durum: "taslak" | "yayinda" | "arsiv";
+                                /** @description Birincil grup dışındaki ek hedef gruplar. */
+                                ek_grup_idleri: string[];
                                 ek_sayisi: number;
                                 govde: string;
                                 /** Format: uuid */

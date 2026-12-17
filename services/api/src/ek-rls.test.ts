@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { dbYok, hataMetni, rastgeleTelefon, testDb } from './test/yardimcilar.js';
 
-const TABLOLAR = ['odev_ekleri', 'plan_ekleri'] as const;
+const TABLOLAR = ['odev_ekleri', 'plan_ekleri', 'odev_teslim_fotograflari'] as const;
 
 /** Odev ve plan ek tablolari icin kiraci izolasyonu (`api_app`, NOBYPASSRLS) ve veritabani kisitlari. */
 describe.skipIf(dbYok())('ogrenme ek tablolari: RLS izolasyonu ve kisitlar', () => {
@@ -21,6 +21,8 @@ describe.skipIf(dbYok())('ogrenme ek tablolari: RLS izolasyonu ve kisitlar', () 
   const odevB = uuidv7();
   const planA = uuidv7();
   const planB = uuidv7();
+  const teslimA = uuidv7();
+  const teslimB = uuidv7();
   let sistem: postgres.Sql;
   let app: Database;
 
@@ -45,6 +47,11 @@ describe.skipIf(dbYok())('ogrenme ek tablolari: RLS izolasyonu ve kisitlar', () 
       await sistem`
         insert into ogrenme.haftalik_planlar (id, kurum_id, ogrenci_id, hafta_baslangic, hazirlayan_id)
         values (${plan}, ${kurum}, ${ogrenci}, '2030-01-07', ${ogrenci})`;
+      const teslim = kurum === kurumA ? teslimA : teslimB;
+      await sistem`
+        insert into ogrenme.ogrenci_odevleri (id, kurum_id, odev_id, ogrenci_id)
+        values (${teslim}, ${kurum}, ${odev}, ${ogrenci})`;
+      await sistem`insert into ogrenme.odev_teslim_fotograflari (id, kurum_id, ogrenci_odev_id, medya_dosya_id) values (${uuidv7()}, ${kurum}, ${teslim}, ${uuidv7()})`;
       await sistem`insert into ogrenme.odev_ekleri (id, kurum_id, odev_id, medya_dosya_id) values (${uuidv7()}, ${kurum}, ${odev}, ${uuidv7()})`;
       await sistem`insert into ogrenme.plan_ekleri (id, kurum_id, plan_id, medya_dosya_id) values (${uuidv7()}, ${kurum}, ${plan}, ${uuidv7()})`;
     }
@@ -94,6 +101,14 @@ describe.skipIf(dbYok())('ogrenme ek tablolari: RLS izolasyonu ve kisitlar', () 
       ),
     );
     expect(planEkle).toMatch(/row-level security/);
+    const teslimEkle = await hataMetni(
+      withTenant(app, ctxA(), (tx) =>
+        tx.execute(sql`
+          insert into ogrenme.odev_teslim_fotograflari (id, kurum_id, ogrenci_odev_id, medya_dosya_id)
+          values (${uuidv7()}, ${kurumB}, ${teslimB}, ${uuidv7()})`),
+      ),
+    );
+    expect(teslimEkle).toMatch(/row-level security/);
     for (const tablo of TABLOLAR) {
       const guncel = await withTenant(app, ctxA(), (tx) =>
         tx.execute(
@@ -130,6 +145,14 @@ describe.skipIf(dbYok())('ogrenme ek tablolari: RLS izolasyonu ve kisitlar', () 
       ),
     );
     expect(plan).toMatch(/foreign key|violates/);
+    const teslim = await hataMetni(
+      withTenant(app, ctxA(), (tx) =>
+        tx.execute(sql`
+          insert into ogrenme.odev_teslim_fotograflari (id, kurum_id, ogrenci_odev_id, medya_dosya_id)
+          values (${uuidv7()}, ${kurumA}, ${teslimB}, ${uuidv7()})`),
+      ),
+    );
+    expect(teslim).toMatch(/foreign key|violates/);
   });
 
   it('kisitlar: medya dosyasi tek kayda baglanir, sira 0..9 ve kayit basina tekil', async () => {
@@ -155,6 +178,19 @@ describe.skipIf(dbYok())('ogrenme ek tablolari: RLS izolasyonu ve kisitlar', () 
         sistem`insert into ogrenme.plan_ekleri (id, kurum_id, plan_id, medya_dosya_id, sira) values (${uuidv7()}, ${kurumA}, ${planA}, ${uuidv7()}, -1)`,
       ),
     ).toMatch(/plan_ekleri_sira_chk/);
+    // Teslim fotografi: en cok 5 (sira 0..4) ve dosya tek teslime baglanir.
+    expect(
+      await hataMetni(
+        sistem`insert into ogrenme.odev_teslim_fotograflari (id, kurum_id, ogrenci_odev_id, medya_dosya_id, sira) values (${uuidv7()}, ${kurumA}, ${teslimA}, ${uuidv7()}, 5)`,
+      ),
+    ).toMatch(/odev_teslim_fotograflari_sira_chk/);
+    const [tf] = await sistem<{ medya_dosya_id: string }[]>`
+      select medya_dosya_id from ogrenme.odev_teslim_fotograflari where ogrenci_odev_id = ${teslimA} limit 1`;
+    expect(
+      await hataMetni(
+        sistem`insert into ogrenme.odev_teslim_fotograflari (id, kurum_id, ogrenci_odev_id, medya_dosya_id, sira) values (${uuidv7()}, ${kurumA}, ${teslimA}, ${tf?.medya_dosya_id ?? ''}, 3)`,
+      ),
+    ).toMatch(/odev_teslim_fotograflari_medya_dosya_id_uniq|duplicate/);
     const [p] = await sistem<{ medya_dosya_id: string }[]>`
       select medya_dosya_id from ogrenme.plan_ekleri where plan_id = ${planA} limit 1`;
     expect(

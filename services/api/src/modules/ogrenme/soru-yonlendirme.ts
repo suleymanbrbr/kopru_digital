@@ -2,6 +2,7 @@ import {
   SORU_OLAY_EN_FAZLA_ALICI,
   SORU_TAHMIN_EN_AZ_ORNEK,
   SORU_TAHMIN_PENCERE_GUN,
+  SORU_TAHMIN_VARSAYILAN_SN,
   soruHataKodlari,
   type SoruYonlendirmeSema,
 } from '@kopru/contracts';
@@ -125,7 +126,8 @@ export async function aliciOgretmenIdleri(
 }
 
 export interface Tahmin {
-  sure_sn: number | null;
+  sure_sn: number;
+  kaynak: 'olcum' | 'varsayilan';
   ornek_sayisi: number;
   hedef_musait: boolean | null;
 }
@@ -154,7 +156,7 @@ export async function tahminiCevap(
       and created_at > now() - make_interval(days => ${SORU_TAHMIN_PENCERE_GUN}::int)
       and ${hedefKosulu}`);
   const n = r?.n ?? 0;
-  const sure = n >= SORU_TAHMIN_EN_AZ_ORNEK ? (r?.medyan ?? null) : null;
+  const medyan = n >= SORU_TAHMIN_EN_AZ_ORNEK ? (r?.medyan ?? null) : null;
 
   let musait: boolean | null = null;
   if (s.yonlendirme !== 'yonetici') {
@@ -171,7 +173,12 @@ export async function tahminiCevap(
       musait = (m?.musait_degil ?? 0) < hedefler.length;
     }
   }
-  return { sure_sn: sure, ornek_sayisi: n, hedef_musait: musait };
+  return {
+    sure_sn: medyan ?? SORU_TAHMIN_VARSAYILAN_SN,
+    kaynak: medyan === null ? 'varsayilan' : 'olcum',
+    ornek_sayisi: n,
+    hedef_musait: musait,
+  };
 }
 
 // --- Gorunurluk ve kuyruk kosullari ------------------------------------------------------------

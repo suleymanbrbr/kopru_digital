@@ -319,6 +319,18 @@ export const DavetKabulYanitSema = z.object({
   grup_uyesi_id: z.uuid().nullable(),
 });
 
+/**
+ * Davet onizleme (kabulden once): hangi kuruma ve hangi rolle davet edildigi. Oturum gerekir; belirtec
+ * sahibi olmak yeterlidir. Kisisel veri donmez: `hedef_ad` yalniz davetin telefonuyla giris yapmis
+ * kullaniciya (kabul edebilecek kisiye) doner, baskasi icin `null`.
+ */
+export const DavetOnizleGirdiSema = DavetKabulGirdiSema;
+export const DavetOnizleYanitSema = z.object({
+  kurum_ad: z.string(),
+  rol: RolSema,
+  hedef_ad: z.string().nullable(),
+});
+
 export type GrupTipi = z.infer<typeof GrupSema>;
 export type DavetTipi = z.infer<typeof DavetSema>;
 export type AtamaTipi = z.infer<typeof AtamaSema>;

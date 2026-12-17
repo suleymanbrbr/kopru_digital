@@ -44,6 +44,11 @@ export const SORU_VARSAYILAN_FOTO_SAKLAMA_GUN = 30;
 /** Tahmini cevap suresi: son 30 gun, en az 3 ornek. */
 export const SORU_TAHMIN_PENCERE_GUN = 30;
 export const SORU_TAHMIN_EN_AZ_ORNEK = 3;
+/**
+ * Yeterli ölçüm (`SORU_TAHMIN_EN_AZ_ORNEK`) yokken öğrenciye gösterilen varsayılan tahmin: 24 saat
+ * (şartnamedeki "bir iş günü içinde cevap" sözüyle uyumlu; kuruma özel ayar sonraya bırakıldı).
+ */
+export const SORU_TAHMIN_VARSAYILAN_SN = 24 * 60 * 60;
 /** Cevaplanmis ve takipsiz soru bu kadar gun sonra kendiliginden `cozuldu` olur. */
 export const SORU_OTOMATIK_COZME_GUN = 7;
 /** `soru.sorildi` / `soru_mesaji.eklendi` alici listesi ust siniri. */
@@ -191,8 +196,12 @@ export const SoruTahminSema = z.object({
   sure_sn: z
     .number()
     .int()
-    .nullable()
-    .describe("Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa `null`."),
+    .describe(
+      "Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa varsayılan süre (24 saat).",
+    ),
+  kaynak: z
+    .enum(['olcum', 'varsayilan'])
+    .describe('`olcum`: gerçek medyan; `varsayilan`: yeterli örnek yok, sabit varsayılan.'),
   ornek_sayisi: z.number().int(),
   hedef_musait: z
     .boolean()

@@ -5,11 +5,13 @@ import {
   FinansAyarSema,
   KrediPolitikasiSema,
   UcretTarifesiListeYanitSema,
+  type PaketSema,
 } from '@kopru/contracts';
 import { kurusBicimle, t } from '@kopru/i18n';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Download, Plus } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
+import type { z } from 'zod';
 
 import { finansAnahtari, useFinansYenile, usePaketler } from './finans-verisi';
 
@@ -41,6 +43,8 @@ import { tutarCoz } from '@/lib/operasyon';
 import { useGruplar, useSaatDilimi } from '@/lib/operasyon-verisi';
 import { bugunYerel, yerelAy } from '@/lib/saat';
 import { yenidenDene } from '@/lib/sayfali-sorgu';
+
+type Paket = z.infer<typeof PaketSema>;
 
 /** Sahip/yonetici ayarlari: paket sablonlari, ucret tarifeleri, kredi politikasi, ozet ve Excel. */
 export function FinansAyarlari() {
@@ -196,6 +200,7 @@ function Paketler({ kurumId, bildir }: { kurumId: string; bildir: (b: Bildirim) 
   const yenile = useFinansYenile(kurumId);
   const q = usePaketler(kurumId);
   const [acik, setAcik] = useState(false);
+  const [duzenlenen, setDuzenlenen] = useState<Paket | null>(null);
   const arsivle = useMutation({
     mutationFn: (id: string) =>
       finansIstek(`kurumlar/${kurumId}/paketler/${id}/arsivle`, { yontem: 'POST' }),
@@ -253,6 +258,16 @@ function Paketler({ kurumId, bildir }: { kurumId: string; bildir: (b: Bildirim) 
               <Dugme
                 gorunum="ikincil"
                 boyut="sm"
+                aria-label={t('operasyon.finans.ayar.paketDuzenleEtiket', { ad: p.ad })}
+                onClick={() => {
+                  setDuzenlenen(p);
+                }}
+              >
+                {t('operasyon.finans.ayar.paketDuzenle')}
+              </Dugme>
+              <Dugme
+                gorunum="ikincil"
+                boyut="sm"
                 disabled={arsivle.isPending}
                 onClick={() => {
                   arsivle.mutate(p.id);
@@ -273,31 +288,69 @@ function Paketler({ kurumId, bildir }: { kurumId: string; bildir: (b: Bildirim) 
           bildir={bildir}
         />
       </Pencere>
+      <Pencere
+        acik={duzenlenen !== null}
+        degisti={(a) => {
+          if (!a) setDuzenlenen(null);
+        }}
+        baslik={t('operasyon.finans.ayar.paketDuzenle')}
+      >
+        {duzenlenen ? (
+          <PaketFormu
+            key={duzenlenen.id}
+            kurumId={kurumId}
+            paket={duzenlenen}
+            kapat={() => {
+              setDuzenlenen(null);
+            }}
+            bildir={bildir}
+          />
+        ) : null}
+      </Pencere>
     </Bolum>
   );
 }
 
+/** Kurus -> form metni (`600000` -> `6000`, `600050` -> `6000,50`). */
+function kurusMetni(kurus: number): string {
+  const tl = Math.trunc(kurus / 100);
+  const kr = kurus % 100;
+  return kr === 0 ? String(tl) : `${String(tl)},${String(kr).padStart(2, '0')}`;
+}
+
+/** Yeni paket ya da (`paket` verilirse) mevcut sablonun duzenlenmesi; satilmis paketler etkilenmez. */
 function PaketFormu({
   kurumId,
+  paket,
   kapat,
   bildir,
 }: {
   kurumId: string;
+  paket?: Paket;
   kapat: () => void;
   bildir: (b: Bildirim) => void;
 }) {
   const yenile = useFinansYenile(kurumId);
-  const [ad, setAd] = useState('');
-  const [kredi, setKredi] = useState('8');
-  const [fiyat, setFiyat] = useState('');
-  const [gun, setGun] = useState('');
+  const [ad, setAd] = useState(paket?.ad ?? '');
+  const [kredi, setKredi] = useState(paket ? String(paket.kredi_adedi) : '8');
+  const [fiyat, setFiyat] = useState(paket ? kurusMetni(paket.fiyat_kurus) : '');
+  const [gun, setGun] = useState(paket?.gecerlilik_gun ? String(paket.gecerlilik_gun) : '');
   const [h, setH] = useState<{ ad?: string; kredi?: string; fiyat?: string }>({});
   const kaydet = useMutation({
     mutationFn: (govde: Record<string, unknown>) =>
-      finansIstek(`kurumlar/${kurumId}/paketler`, { yontem: 'POST', govde }),
+      finansIstek(
+        paket ? `kurumlar/${kurumId}/paketler/${paket.id}` : `kurumlar/${kurumId}/paketler`,
+        { yontem: paket ? 'PATCH' : 'POST', govde },
+      ),
     onSuccess: () => {
       void yenile();
-      bildir(basari(t('operasyon.finans.ayar.paketEklendi')));
+      bildir(
+        basari(
+          t(
+            paket ? 'operasyon.finans.ayar.paketGuncellendi' : 'operasyon.finans.ayar.paketEklendi',
+          ),
+        ),
+      );
       kapat();
     },
   });
@@ -320,7 +373,9 @@ function PaketFormu({
       fiyat_kurus: f.kurus,
       ...(gun.trim() && Number.isInteger(gunSayisi) && gunSayisi > 0
         ? { gecerlilik_gun: gunSayisi }
-        : {}),
+        : paket
+          ? { gecerlilik_gun: null }
+          : {}),
     });
   };
   return (
@@ -376,6 +431,9 @@ function PaketFormu({
           />
         )}
       </Alan>
+      {paket ? (
+        <p className="text-sm text-metin-ikincil">{t('operasyon.finans.ayar.paketDuzenleNot')}</p>
+      ) : null}
       {kaydet.isError ? <Uyari>{hataMesaji(kaydet.error)}</Uyari> : null}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Dugme type="button" gorunum="ikincil" onClick={kapat} disabled={kaydet.isPending}>

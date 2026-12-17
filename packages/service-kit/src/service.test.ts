@@ -38,6 +38,8 @@ const demoPlugin: ServicePlugin = (app) => {
     throw new Error('gizli ayrinti');
   });
   app.get('/me', (request) => ({ auth: request.auth }));
+  app.post('/yaz', () => ({ ok: true }));
+  app.post('/taklit-cikis', { config: { taklitCikis: true } }, () => ({ ok: true }));
   return Promise.resolve();
 };
 
@@ -214,6 +216,24 @@ describe('auth', () => {
       kurumId,
       roller: ['ogretmen', 'yonetici'],
     });
+  });
+
+  it('taklit belirteci yalniz okur; GET disi istek 403, yalniz taklitCikis rotasi acik', async () => {
+    const { app, sign } = await setup();
+    const kurumId = '0190b2f0-7c3a-7a1e-8d5b-3f2a1c9e4b6d';
+    const taklit = await sign({ kurum_id: kurumId, imp: { taklit_id: 't1' } });
+    const normal = await sign({ kurum_id: kurumId });
+    const h = (t: string) => ({ authorization: `Bearer ${t}` });
+    expect((await app.inject({ url: '/me', headers: h(taklit) })).statusCode).toBe(200);
+    const yazma = await app.inject({ method: 'POST', url: '/yaz', headers: h(taklit) });
+    expect(yazma.statusCode).toBe(403);
+    expect(errorResponseSchema.parse(yazma.json()).error.code).toBe('taklit_salt_okunur');
+    expect(
+      (await app.inject({ method: 'POST', url: '/taklit-cikis', headers: h(taklit) })).statusCode,
+    ).toBe(200);
+    expect((await app.inject({ method: 'POST', url: '/yaz', headers: h(normal) })).statusCode).toBe(
+      200,
+    );
   });
 
   it('kurum_id olmayan veya bozuk token reddedilir', async () => {

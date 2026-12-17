@@ -198,6 +198,7 @@ function YonetimBolumu({
       ? {
           hedef_turu: d.hedef_turu,
           ...(d.hedef_turu === 'kurum' ? {} : { hedef_id: d.hedef_id }),
+          ek_grup_idleri: d.hedef_turu === 'grup' ? d.ek_grup_idleri : [],
           hedef_roller: d.hedef_roller,
         }
       : null,

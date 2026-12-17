@@ -104,6 +104,8 @@ export function GrupUyeleri({
     },
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: ['hesap', kurumId, 'gruplar'] });
+      // "Haftanin yildizi" ve deneme/odev secicileri ayni uye listesini kullanir (K3).
+      void qc.invalidateQueries({ queryKey: ['hesap', kurumId, 'grup-uyeleri'] });
     },
   });
 
@@ -199,6 +201,21 @@ export function GrupUyeleri({
                   {t(`hesap.gruplar.uyeler.yol.${u.katilim_yolu}`)}
                 </p>
               </div>
+              {yazabilir && !arsivde ? (
+                <Dugme
+                  gorunum="ikincil"
+                  boyut="sm"
+                  aria-label={t('hesap.gruplar.uyeler.cikarEtiket', {
+                    ad: u.gorunen_ad ?? t('hesap.uye.adsiz'),
+                  })}
+                  onClick={() => {
+                    setSecili(new Set([u.ogrenci_id]));
+                    setCikarOnay(true);
+                  }}
+                >
+                  {t('hesap.gruplar.uyeler.cikarSatir')}
+                </Dugme>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -275,6 +292,8 @@ function OgrenciEkle({
       }),
     onSuccess: (sonuc) => {
       void qc.invalidateQueries({ queryKey: ['hesap', kurumId, 'gruplar'] });
+      // "Haftanin yildizi" ve deneme/odev secicileri ayni uye listesini kullanir (K3).
+      void qc.invalidateQueries({ queryKey: ['hesap', kurumId, 'grup-uyeleri'] });
       const parcalar = [t('hesap.gruplar.uyeler.eklendi', { n: sonuc.eklenenler.length })];
       if (sonuc.zaten_uye.length > 0) {
         parcalar.push(t('hesap.gruplar.uyeler.zatenUye', { n: sonuc.zaten_uye.length }));

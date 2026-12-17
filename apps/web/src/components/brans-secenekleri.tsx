@@ -6,8 +6,14 @@ import { useBransler } from '@/lib/bransler-sorgu';
  * `<select>` icinde brans `<option>`lari (api'den). `kurumId` verilirse yalniz kurumda kullanilabilen
  * branslar listelenir (kurumda atanmamis brans secimi 422 verirdi).
  */
-export function BransSecenekleri({ kurumId }: { kurumId?: string }) {
-  const bransler = useBransler(kurumId);
+export function BransSecenekleri({
+  kurumId,
+  yalnizAtandigim = false,
+}: {
+  kurumId?: string;
+  yalnizAtandigim?: boolean;
+}) {
+  const bransler = useBransler(kurumId, yalnizAtandigim);
   return (
     <>
       {bransler.map((b) => (

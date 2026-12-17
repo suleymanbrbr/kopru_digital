@@ -283,6 +283,10 @@ Kısıtlar: `UNIQUE (kurum_id, kullanici_id, rol)` (bir kullanıcı aynı kurumd
 İndeks: `(kullanici_id)`, `(kurum_id, rol, durum)`, `(kurum_id, kademe_id) WHERE rol = 'ogrenci'`, `(kurum_id, sube_id)`.
 Olaylar: `hesap.uyelik.degisti.v1` (oluşturma, rol/durum/kademe değişimi, ayrılma).
 
+#### `hesap.ogrenci_profilleri`
+
+Migration `0031`. Profil: `K`. RLS: evet. Öğrenci üyeliğinin personel tarafından görülen profili; sınıf/kademe `uyelikler.kademe_id`de, arşiv `uyelikler.durum = 'ayrildi'` (+ `ayrildi_at`) ile tutulduğundan yeni kolon gerektirmez. Sütunlar: `uyelik_id uuid NOT NULL` (bileşik FK `uyelikler`; rol `ogrenci` tetikleyicide denetlenir, `ogrenci_profilleri_uyelik_rol_trg`), `hedef_sinav text NULL` (`lgs`, `tyt`, `ayt`, `ydt`, `diger`), `notlar text NULL` (1–4000 karakter, öğretmen notu), `yas_alti_18 boolean NOT NULL DEFAULT false`. Kısıtlar: `UNIQUE (kurum_id, uyelik_id)`. Kişisel veri: `notlar` yalnız `ogrenci.profil.oku` izinli personele döner (öğrenciye değil), olaylara ve push metinlerine girmez; KVKK silmede satır silinir (`sistem/kvkk-silme.ts`). Olay yok.
+
 #### `hesap.veli_ogrenci`
 
 Veli-öğrenci bağlantısı. Rol veri modelinde vardır, Faz 1'de arayüz yoktur.
@@ -1228,7 +1232,7 @@ Profil: `KS`. RLS: evet. Sütunlar: `kapsam text NOT NULL` (CHECK `IN ('kurum','
 
 **Uçlar** (`/v1/ogrenme/kurumlar/:kurum_id/...`; izin `mufredat.oku` tüm roller `kurum`, `mufredat.konu.yaz` sahip/yönetici `kurum`, öğretmen `grup`): `GET /kataloglar`; `GET /konular` (`katalog_kodu`, `surum_no`, `brans_kodu`, `ust_id`, `seviye`, `sinif_seviyesi`, `kaynak`, `q`, `tumu=1`, `limit`, `imlec`; kullanımdan kalkan/arşivli konular `tumu=1` ile `kullanimdan_kalkti: true` rozetiyle); `GET /konular/:id`; `POST /konular`; `PATCH /konular/:id`; `POST /konular/:id/arsivle` ve `/arsivden-cikar`; `GET|PUT /mufredat-atamalari` (PUT yalnız `kurum` kapsamlı yazma izniyle: sahip/yönetici). Global konu yazma denemesi `403 global_konu_yazilamaz`. Kurum konusu seviye kuralı: ünite üstsüz, konu üstü ünite, alt konu üstü konu; üst aynı branşta olmalı. Yazmalar denetim kaydına girer (`konu.olustur|guncelle|arsivle|arsivden_cikar`, `mufredat.ata`). Örnek tohum: `services/api/scripts/mufredat-tohum.sql`.
 
-**Gerçek katalog taslağı (dosyadan yükleme).** `services/api/mufredat/{lgs,tyt,ayt}.json` LGS (8. sınıf: Türkçe, Matematik, Fen Bilimleri, İnkılap Tarihi, Din Kültürü, İngilizce) ve YKS TYT/AYT (TYT: Türkçe, Matematik, Geometri, Fizik, Kimya, Biyoloji, Tarih, Coğrafya, Felsefe, Din Kültürü; AYT: Matematik, Geometri, Fizik, Kimya, Biyoloji, Edebiyat, Tarih, Coğrafya, Felsefe grubu) konu ağacını tutar. `pnpm --filter @kopru/api mufredat:yukle -- <lgs|tyt|ayt|hepsi> [--kuru]` bunlardan **taslak** sürüm üretir (`api_sistem`; platform editörüyle aynı `taslakAc`/`konuEkle` yolu, `sistem.mufredat_yukle` denetimi, idempotent; yayın editörden). Şema/migration değişikliği yoktur; mevcut katalog kodları (`lgs`, `tyt`, `ayt`) ve `ortak.bransler` kodları kullanılır. AYT Tarih-1/Tarih-2 ve Coğrafya-1/Coğrafya-2 aynı branşta (`tarih`, `cografya`) ünite adı önekidir; AYT felsefe grubu (Felsefe, Psikoloji, Sosyoloji, Mantık) tek `felsefe` branşındadır ve ünite adı önekiyle ayrılır. Yükleme kılavuzu: [gelistirme.md](../gelistirme.md#müfredat-kataloğunu-yükleme-lgs-tyt-ayt-taslağı).
+**Gerçek katalog taslağı (dosyadan yükleme).** `services/api/mufredat/{lgs,tyt,ayt,ydt,okul}.json` LGS (8. sınıf: Türkçe, Matematik, Fen Bilimleri, İnkılap Tarihi, Din Kültürü, İngilizce) ve YKS TYT/AYT (TYT: Türkçe, Matematik, Geometri, Fizik, Kimya, Biyoloji, Tarih, Coğrafya, Felsefe, Din Kültürü; AYT: Matematik, Geometri, Fizik, Kimya, Biyoloji, Edebiyat, Tarih, Coğrafya, Felsefe grubu) konu ağacını tutar. `pnpm --filter @kopru/api mufredat:yukle -- <lgs|tyt|ayt|hepsi> [--kuru]` bunlardan **taslak** sürüm üretir (`api_sistem`; platform editörüyle aynı `taslakAc`/`konuEkle` yolu, `sistem.mufredat_yukle` denetimi, idempotent; yayın editörden). Şema/migration değişikliği yoktur; mevcut katalog kodları (`lgs`, `tyt`, `ayt`, `ydt`, `okul`) ve `ortak.bransler` kodları kullanılır. AYT Tarih-1/Tarih-2 ve Coğrafya-1/Coğrafya-2 aynı branşta (`tarih`, `cografya`) ünite adı önekidir; AYT felsefe grubu (Felsefe, Psikoloji, Sosyoloji, Mantık) tek `felsefe` branşındadır ve ünite adı önekiyle ayrılır. YDT (yalnız İngilizce) ve okul (MEB Maarif, 5-12. sınıf; branş × sınıf ayrı bölüm, konu anahtarı `brans@sinif/...`) katalogları da aynı yolla yüklenir. Yükleme kılavuzu: [gelistirme.md](../gelistirme.md#müfredat-kataloğunu-yükleme-lgs-tyt-ayt-ydt-okul-taslağı).
 
 #### Platform müfredat editörü (`/platform/mufredat/...`, migration 0017)
 
@@ -1291,6 +1295,10 @@ Kısıtlar: `CHECK (hedef_turu <> 'kurum' OR hedef_id = kurum_id)`, `CHECK (duru
 
 **Fan-out kuralı.** Yayın (`durum: taslak -> yayinda`) tek işlemde `fan_out_durum='bekliyor'` yazar. Hedefteki etkin öğrenciler çözülür: `ogrenci` -> tek öğrenci; `grup` -> `grup_uyeleri` etkin üyeleri; `kademe` -> `uyelikler.kademe_id` eşleşen etkin öğrenciler; `kurum` -> tüm etkin öğrenciler. Öğrenci satırları `INSERT INTO ogrenci_odevleri ... ON CONFLICT (odev_id, ogrenci_id) DO NOTHING` ile 500'lük gruplar halinde açılır; ≤ 500 öğrencilik hedefler yayın işleminde, daha büyükleri pg-boss işinde (`odev.fan_out`). İş yeniden çalışsa çoğaltmaz (tekillik). Bittiğinde `fan_out_durum='tamamlandi'`, `atanan_sayisi` yazılır ve `ogrenme.odev.yayinlandi.v1` (öğrenci listesi 200'lük parçalar) yayımlanır. Yayından sonra gruba katılan öğrenci için `grup_uyesi` işleyicisi, açık (`yayinda`, `son_teslim_at` geçmemiş veya NULL) ödevlerin satırını aynı `ON CONFLICT` ile açar. Gruptan/kademeden ayrılan öğrencinin `atandi` durumundaki satırı `iptal` olur; teslim edilmiş satır korunur.
 Olaylar: `ogrenme.odev.yayinlandi.v1`.
+
+#### `ogrenme.odev_teslim_fotograflari`
+
+Öğrencinin teslime eklediği isteğe bağlı fotoğraflar (göç `0031`). `ogrenci_odev_id` (`(kurum_id, ogrenci_odev_id)` bileşik FK), `medya_dosya_id` (tekil; medya türü `odev_teslim_fotografi`, yalnız JPEG/PNG/WebP, 10 MB), `sira` 0..4 (`(ogrenci_odev_id, sira)` tekil). RLS ve izolasyon testi (`ek-rls.test.ts`) vardır. `POST /ogrenci-odevleri/:id/teslim` gövdesinde `fotograf_idleri` (en çok 5) tam kümeyi eşitler; `odev.fotograf_gerekli` ise fotoğrafsız teslim `422 teslim_fotografi_gerekli`. `GET /ogrenci-odevleri/:id/teslim-fotograflari`: öğrenci kendi satırı, personel kapsamındaki ödev için okuma adresleriyle liste. Yanıtlarda `teslim_foto_sayisi`. Bağlama/bırakma `ortak.dosya.baglandi.v1` / `birakildi.v1` ile bildirilir.
 
 #### `ogrenme.ogrenci_odevleri`
 
@@ -2155,7 +2163,7 @@ Hepsi `/v1/hesap` altında; kurum yolu belirteçteki `kurum_id` ile eşleşmelid
 | GET | `/kurumlar/:kurum_id/kademeler` | `grup.oku` | Kurumun arşivlenmemiş kademeleri (`sira`, `ad`); kademe hedefli ödev/duyuru seçimi için |
 | POST | `/kurumlar/:kurum_id/uyelikler/adlar` | `duyuru.yaz` | Toplu ad çözme: `uyelik_idleri` (en çok 500) -> `gorunen_ad`; kapsam üye listesiyle aynı (öğretmen: kendisi, atandığı grupların öğrencileri ve öğretmenleri); duyuru okuyanları için, N+1 yok |
 | GET | `/kurumlar/:kurum_id/duyurular/:duyuru_id/ek-adresleri` | `duyuru.oku` | Duyuru eklerinin 10 dk geçerli okuma adresleri. Yetki bildirim iç ucundan (`/ic/duyuru-ekleri/yetki`), adresler medya iç ucundan alınır; ulaşılamazsa `adresler_alinamadi` |
-| GET | `/v1/hesap/bransler` | yalnız kimlik | `ortak.bransler` aktif satırları (`sira`, `kod`); global referans, kişisel veri yok |
+| GET | `/v1/hesap/bransler` (`?atandigim=true`: öğretmen için yalnız kendi etkin atamalarının branşları) | yalnız kimlik | `ortak.bransler` aktif satırları (`sira`, `kod`); global referans, kişisel veri yok |
 | GET / PATCH | `/kurumlar/:kurum_id/gruplar/:grup_id` | `grup.oku` / `grup.yaz` | Tekil / güncelle (`tur` değişmez) |
 | POST | `.../gruplar/:grup_id/arsivle` | `grup.yaz` | Arşivle |
 | GET / POST | `.../gruplar/:grup_id/uyeler` | `grup.oku` / `grup.yaz` | Etkin öğrenciler / çoklu ekleme (kapasite `FOR UPDATE`, `409 kapasite_dolu`) |
@@ -2185,6 +2193,17 @@ Hepsi `/v1/hesap` altında; kurum yolu belirteçteki `kurum_id` ile eşleşmelid
 Davet bağlantısı `${API_WEB_URL}/davet/<belirtec>` biçimindedir.
 
 Hata kodları: `davet_gecersiz`, `davet_beklemiyor`, `yeniden_gonderilemez`, `gonderim_siniri_asildi`, `zaten_uye`, `uyelik_askida`, `kapasite_dolu`, `grup_arsivde`, `atama_cakisiyor`, `kod_gecersiz`, `kod_kullanim_doldu`, `grup_sinif_degil`, `istek_beklemiyor`. İzin sözlüğü sürümü 2: `ogretmen` rolüne `davet.yaz` (`grup` kapsamı) eklendi.
+
+## `hesap` öğrenci profili ve yaşam döngüsü (migration `0031`, izin sözlüğü sürümü 15)
+
+Uçlar `/v1/hesap/kurumlar/{kurum_id}/ogrenciler/{uyelik_id}/...`; kapsam dışı ya da öğrenci olmayan üyelik `404`.
+
+- `GET .../profil` (`ogrenci.profil.oku`; sahip/yönetici `kurum`, öğretmen `grup`): hedef sınav, notlar, 18 yaş altı bayrağı, kademe, **maskeli** telefon (`+90 5** *** ** 67`; ham numara dönmez).
+- `PATCH .../profil` (`ogrenci.profil.yaz`; aynı kapsam): `hedef_sinav`, `notlar` (boş metin temizler), `yas_alti_18`. `kademe_id` (elle sınıf/kademe değiştirme) ayrıca `uyelik.yaz` ister (yalnız sahip/yönetici; öğretmen `403`); değişimde `hesap.uyelik.degisti.v1` yayımlanır. Arşivdeki öğrenci düzenlenemez (`409`).
+- `POST .../arsivle` ve `POST .../arsivden-cikar` (`uyelik.yaz`): arşiv = üyelik `ayrildi`. Arşivlemede etkin grup üyelikleri biter (`bitis_tarihi`, olay `hesap.grup_uyesi.degisti.v1`), geçmiş yoklama/ödev/finans kayıtları korunur; arşivden çıkarma gruplara geri eklemez. İkisi de idempotenttir.
+- `GET .../uyelikler` artık `?durum=` ve `?q=` (görünen ada göre arama) kabul eder; liste sayfalıdır.
+
+Öğrenci kendi profilini (öğretmen notları dahil) okuyamaz: `ogrenci.profil.*` izni öğrencide yoktur.
 
 ## `hesap` oturum yönetimi ve toplu modül durumu
 

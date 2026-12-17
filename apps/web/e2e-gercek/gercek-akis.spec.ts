@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test';
 
-import { benzersizTelefon, kurumOlustur, ortamSorunu, sonOtpKodu } from './yardimcilar';
+import {
+  adAdiminiGec,
+  benzersizTelefon,
+  kurumOlustur,
+  ortamSorunu,
+  sonOtpKodu,
+} from './yardimcilar';
 
 /**
  * Gercek `api`ya karsi tam akis: telefon OTP -> KVKK -> kurum secimi -> Bugun.
@@ -39,6 +45,7 @@ for (const tema of ['light', 'dark'] as const) {
 
     await page.getByRole('checkbox', { name: /Aydınlatma metnini okudum/ }).click();
     await page.getByRole('button', { name: 'Kabul et ve devam et' }).click();
+    await adAdiminiGec(page);
     await expect(page).toHaveURL(/\/kurum-sec$/);
 
     // Kurum olusturma arayuzde yok: api'den acilir, kurum secimi ve sonrasi tarayicidan gecer.

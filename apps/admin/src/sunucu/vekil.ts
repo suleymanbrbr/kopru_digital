@@ -48,7 +48,7 @@ export const IZINLI: readonly { yontem: string; desen: RegExp }[] = [
   },
   { yontem: 'POST', desen: new RegExp(`^kurumlar/${UUID}/(?:askiya-al|ac)$`) },
   { yontem: 'POST', desen: /^taklit$/ },
-  { yontem: 'POST', desen: new RegExp(`^taklit/${UUID}/sonlandir$`) },
+  { yontem: 'POST', desen: new RegExp(`^taklit/${UUID}/(?:sonlandir|aktarim)$`) },
   { yontem: 'GET', desen: /^denetim$/ },
   { yontem: 'GET', desen: /^sistem-sagligi$/ },
   { yontem: 'GET', desen: /^mesajlar$/ },

@@ -134,4 +134,21 @@ describe.skipIf(dbYok())('mufredat katalog yukleme (taslak uretimi)', () => {
     const toplam = say.reduce((s, x) => s + x.n, 0);
     expect(toplam).toBe(duzlestir(lgs).length);
   }, 120_000);
+  it('okul katalogu: ayni branş farkli siniflarda ayri bolum yuklenir, ikinci calisma degisiklik yapmaz', async () => {
+    const okul = mufredatDosyasiOku(mufredatDosyaYolu('okul'));
+    const r = await mufredatTaslakYukle(db, okul, { dosyaAdi: 'okul.json' });
+    const dosyada = duzlestir(okul).length;
+    expect(r.taslak_acildi).toBe(true);
+    expect(r.eklenen.unite + r.eklenen.konu + r.eklenen.alt_konu).toBe(dosyada);
+    const siniflar = await sistem<{ sinif_seviyesi: number }[]>`
+      select distinct sinif_seviyesi from ogrenme.konular
+      where kurum_id is null and katalog_kodu = 'okul' and brans_kodu = 'matematik' order by 1`;
+    expect(siniflar.map((x) => x.sinif_seviyesi)).toEqual([5, 6, 7, 8, 9, 10, 11, 12]);
+    const [{ n } = { n: 0 }] = await sistem<{ n: number }[]>`
+      select count(*)::int as n from ogrenme.konular where kurum_id is null and katalog_kodu = 'okul'`;
+    expect(n).toBe(dosyada);
+    const ikinci = await mufredatTaslakYukle(db, okul, { dosyaAdi: 'okul.json' });
+    expect(ikinci.taslak_surum_no).toBeNull();
+    expect(ikinci.eklenen).toEqual({ unite: 0, konu: 0, alt_konu: 0 });
+  }, 120_000);
 });

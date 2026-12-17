@@ -6,6 +6,7 @@ import {
   degisiklikSayisi,
   formaCevir,
   kuralAdi,
+  tavanAdi,
 } from './motivasyon';
 import type { AyarDegerleri } from './tipler';
 
@@ -68,5 +69,8 @@ describe('yardımcılar', () => {
   it('kuralAdi: bilinen kod Türkçe, bilinmeyen kod okunur hale gelir', () => {
     expect(kuralAdi('yoklama_geldi')).toBe('Yoklamada geldi');
     expect(kuralAdi('yeni_kural')).toBe('Yeni kural');
+    // Kural ve tavan adlari ASCII'ye dusmez (denetim K6: "Gunluk soru").
+    expect(kuralAdi('gunluk_soru')).toBe('Günlük soru kaydı');
+    expect(tavanAdi('gunluk_soru')).toBe('Günlük soru kaydı');
   });
 });

@@ -71,6 +71,7 @@ export function mockDuyuru(sec: MockOperasyonSecenekleri): MockDuyuruAdaptoru {
       id,
       hedef_turu: 'grup',
       hedef_id: GRUP_ID,
+      ek_grup_idleri: [],
       hedef_roller: ['ogrenci'],
       yazar_id: yazarId,
       durum: kacSaatOnce === null ? 'taslak' : 'yayinda',

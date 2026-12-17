@@ -198,7 +198,9 @@ describe.skipIf(dbYok())('hesap: sinif katilim kodu ve ogretmen onayi', () => {
         url: api(k, `/gruplar/${g.id}/katilim-kodu`),
         headers: bearer(k.token),
       });
-      expect(bos.statusCode).toBe(404);
+      // "Kod yok" hata degil: 200 ve null (konsolda 404 gurultusu olmasin).
+      expect(bos.statusCode).toBe(200);
+      expect(bos.json()).toBeNull();
 
       const ilk = await kodAl(k, g.id, { gecerlilik_gun: 7, max_kullanim: 30 });
       expect(ilk.kod).toMatch(/^[2-9A-HJKMNP-Z]{8}$/);

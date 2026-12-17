@@ -81,6 +81,30 @@ describe('baglantiRotasi', () => {
     });
   });
 
+  it('"Ders nasildi?" (ders/<id>/geri-bildirim): ogrenciyi Bugun\'deki geri bildirim kartina goturur', () => {
+    expect(baglantiRotasi(`kopru://ders/${ID}/geri-bildirim`, ogrenci())).toEqual({
+      pathname: '/bugun',
+      navigate: true,
+    });
+    expect(derinBaglantiyiAyristir(`kopru://ders/${ID}/geri-bildirim`)).toEqual({
+      tur: 'ders',
+      id: ID,
+    });
+  });
+
+  it('rozetler, seviye ve kredi: ogrenci dogru ekrana; kredi personelde kutuda kalir', () => {
+    expect(baglantiRotasi('kopru://rozetler', ogrenci())).toEqual({
+      pathname: '/karakterim',
+      navigate: true,
+    });
+    expect(baglantiRotasi('kopru://kredi', ogrenci())).toEqual({
+      pathname: '/bugun',
+      navigate: true,
+    });
+    expect(baglantiRotasi('kopru://kredi', hoca())).toBe(KUTU_ROTASI);
+    expect(baglantiRotasi('kopru://kutu', ogrenci())).toBe(KUTU_ROTASI);
+  });
+
   it('kayit: yalniz kayitlar modulu acik ogrenciye Kayitlarim', () => {
     expect(baglantiRotasi('kopru://kayitlarim', ogrenci())).toEqual({ pathname: '/kayitlarim' });
     expect(baglantiRotasi(`kopru://kayit/${ID}`, ogrenci())).toEqual({ pathname: '/kayitlarim' });

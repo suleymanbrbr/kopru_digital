@@ -436,6 +436,22 @@ export function mockPlatform(istek: MockPlatformIstek): MockYanit {
           kurum_id: kurum.id,
           hedef_kullanici_id: uye.kullanici_id,
           rol: uye.rol,
+          aktarim_adresi: `http://localhost:3000/api/taklit/gecis?kod=mock-${id}`,
+          aktarim_bitis_at: new Date(Date.now() + 60_000).toISOString(),
+        },
+      };
+    }
+    if (p.length === 3 && p[2] === 'aktarim' && yontem === 'POST') {
+      const t = durum().taklitler.find((x) => x.taklit_id === p[1]);
+      if (!t) return hata(404, 'bulunamadi', 'Taklit kaydı bulunamadı.');
+      if (t.sonlandi || t.bitis <= Date.now()) return hata(409, 'cakisma', 'Taklit sona ermiş.');
+      denetle('platform.taklit_aktarim', { kurum_id: t.kurum_id, taklit_kayit_id: t.taklit_id });
+      return {
+        durum: 200,
+        govde: {
+          taklit_id: t.taklit_id,
+          aktarim_adresi: `http://localhost:3000/api/taklit/gecis?kod=mock-${t.taklit_id}`,
+          aktarim_bitis_at: new Date(Date.now() + 60_000).toISOString(),
         },
       };
     }

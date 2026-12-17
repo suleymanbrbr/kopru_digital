@@ -106,7 +106,7 @@ export function platformKokKancalari(app: FastifyInstance, kimlik: KimlikHizmeti
     if (!gecerli) throw gecersiz();
     request.taklit.aktorId = gecerli.aktorId;
     ipKontrol(request);
-    if (!OKUMA.has(request.method)) {
+    if (!OKUMA.has(request.method) && request.routeOptions.config.taklitCikis !== true) {
       throw yasak(errorCodes.taklitSaltOkunur, 'Taklit oturumunda değişiklik yapılamaz.');
     }
   });

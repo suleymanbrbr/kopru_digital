@@ -367,6 +367,8 @@ test('yönetici: motivasyon ayarları (düzenle → uyarı → doğrulama hatas�
   );
   const kurallar = page.getByRole('region', { name: 'XP kuralları' });
   await expect(kurallar.getByRole('row', { name: /Yoklamada geldi/ })).toContainText('20');
+  // K6: kural adı Türkçe karakterli ("Gunluk soru" değil).
+  await expect(kurallar.getByRole('row', { name: /Günlük soru kaydı/ })).toBeVisible();
   await ekran(page, 'motivasyon');
 
   await page.getByRole('button', { name: 'Düzenle' }).click();

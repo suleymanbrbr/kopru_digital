@@ -230,6 +230,87 @@ describe.skipIf(dbYok())('duyurular (gercek PostgreSQL, bildirim_app)', () => {
     });
   });
 
+  describe('coklu grup hedefi', () => {
+    it('ogretmen atandigi birden cok gruba tek duyuru yazar; atamasiz ek grup 403; sonradan katilan alir', async () => {
+      const w = await dunya();
+      // Ogretmen ikinci gruba da atanir (g2); ucuncu grup atamasiz.
+      await ata(w.kurumId, w.g2, w.ogretmen.uyelikId);
+      const g3 = await grup(w.kurumId);
+      const yasak = await olustur(w.ogretmen, {
+        hedef_turu: 'grup',
+        hedef_id: w.g1,
+        ek_grup_idleri: [g3],
+      });
+      expect(yasak.statusCode, yasak.body).toBe(403);
+      // Ek grup birincille ayni olamaz; kademe/kurum ile ek grup verilemez.
+      expect(
+        (await olustur(w.ogretmen, { hedef_turu: 'grup', hedef_id: w.g1, ek_grup_idleri: [w.g1] }))
+          .statusCode,
+      ).toBe(400);
+      expect(
+        (await olustur(w.yonetici, { hedef_turu: 'kurum', ek_grup_idleri: [w.g1] })).statusCode,
+      ).toBe(400);
+
+      const onizleme = await git(w.ogretmen, 'POST', url(w.kurumId, '/alici-sayisi'), {
+        hedef_turu: 'grup',
+        hedef_id: w.g1,
+        ek_grup_idleri: [w.g2],
+      });
+      expect(onizleme.json()).toMatchObject({ alici_sayisi: 3, modul_acik: true });
+
+      const r = await olustur(w.ogretmen, {
+        hedef_turu: 'grup',
+        hedef_id: w.g1,
+        ek_grup_idleri: [w.g2],
+      });
+      expect(r.statusCode, r.body).toBe(201);
+      expect(r.json<{ ek_grup_idleri: string[] }>().ek_grup_idleri).toEqual([w.g2]);
+      const id = r.json<{ id: string }>().id;
+      const y = await yayinla(w.ogretmen, id);
+      expect(y.statusCode, y.body).toBe(200);
+      expect(y.json()).toMatchObject({ alici_sayisi: 3, ek_grup_idleri: [w.g2] });
+      expect((await aliciIdleri(id)).sort()).toEqual(
+        [w.o1.uyelikId, w.o2.uyelikId, w.o3.uyelikId].sort(),
+      );
+      // Yayindaki duyuruda hedef degistirilemez.
+      const degis = await git(w.ogretmen, 'PATCH', url(w.kurumId, `/${id}`), {
+        ek_grup_idleri: [],
+      });
+      expect(degis.statusCode).toBe(409);
+
+      // Ek gruba sonradan katilan ogrenci duyuruyu alir.
+      const yeni = await uye(w.kurumId, 'ogrenci');
+      await grubaKat(w.kurumId, w.g2, yeni.uyelikId);
+      const n = await withTenant(o.app, { kurumId: w.kurumId }, async (tx) => {
+        return sonradanKatilanaDagit(
+          tx,
+          { kurumId: w.kurumId, grupId: w.g2, ogrenciId: yeni.uyelikId, bitisTarihi: null },
+          SIMDI,
+        );
+      });
+      expect(n).toBe(1);
+    });
+
+    it('taslakta ek gruplar guncellenir ve yonetici kurum disi gruba yazamaz', async () => {
+      const w = await dunya();
+      const r = await olustur(w.yonetici, { hedef_turu: 'grup', hedef_id: w.g1 });
+      const id = r.json<{ id: string }>().id;
+      const g = await git(w.yonetici, 'PATCH', url(w.kurumId, `/${id}`), {
+        ek_grup_idleri: [w.g2],
+      });
+      expect(g.statusCode, g.body).toBe(200);
+      expect(g.json<{ ek_grup_idleri: string[] }>().ek_grup_idleri).toEqual([w.g2]);
+      const yabanci = await git(w.yonetici, 'PATCH', url(w.kurumId, `/${id}`), {
+        ek_grup_idleri: [uuidv7()],
+      });
+      expect(yabanci.statusCode).toBe(404);
+      const temiz = await git(w.yonetici, 'PATCH', url(w.kurumId, `/${id}`), {
+        ek_grup_idleri: [],
+      });
+      expect(temiz.json<{ ek_grup_idleri: string[] }>().ek_grup_idleri).toEqual([]);
+    });
+  });
+
   describe('yayin ve fan-out', () => {
     it('grup: etkin ogrenciler (bitmis uye, askidaki uyelik, yazar haric); kutu bildirimi ve duyurularim', async () => {
       const w = await dunya();

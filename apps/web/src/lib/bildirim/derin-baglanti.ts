@@ -12,14 +12,15 @@ import type { Rol } from '@/lib/navigasyon';
  * - `soru/:id`, `soru`, `sorular`            -> ogrenci `soru-sor[/:id]`, personel `sorular[/:id]`
  * - `bugun`, `ana`                           -> `bugun`
  * - `odev/:id`, `odev`, `odevler`            -> ogrenci `odevlerim`, personel `odevler`
- * - `ders/:id`, `ders`, `dersler`, `takvim`  -> `takvim`
- * - `yoklama[/:id]`                          -> personel `yoklama`, ogrenci `takvim`
+ * - `ders/:id[/geri-bildirim]`              -> `takvim?ders=:id` (ders ayrintisi acilir; ogrencide "Ders nasildi?" formu orada)
+ * - `ders`, `dersler`, `takvim`              -> `takvim`
+ * - `yoklama[/:id]`                          -> personel `yoklama`, ogrenci `takvim[?ders=:id]`
  * - `kayit/:id`, `kayit`, `kayitlar`         -> ogrenci `kayitlarim`, personel `kayitlar`
  * - `plan`, `planlar`, `deneme`, `denemeler` -> `planlar`, `denemeler`
- * - `karakter`, `karakterim`, `seri`, `rozet`, `rozetler`, `seviye`, `oyunlastirma`, `xp`
+ * - `karakter`, `karakterim`, `motivasyon`, `seri`, `rozet`, `rozetler`, `seviye`, `oyunlastirma`, `xp`
  *                                            -> ogrenci `karakterim` (personelde bildirimler)
  * - `odak`                                   -> ogrenci `odak`
- * - `finans[/...]`, `kredi`, `tahsilat`      -> personel `finans` (ogrencide bildirimler)
+ * - `finans[/...]`, `kredi`, `tahsilat`      -> personel `finans`, ogrenci `takvim` (kalan ders orada)
  * - `ogrenci/:id`, `ogrenciler`              -> personel `ogrenciler[/:id]`
  * - `degerlendirmelerim`, `degerlendirme`,
  *   `kaynak-onerilerim`, `kaynak-onerisi`      -> ogrenci `gunluk-soru?sekme=ogretmenim` (personelde bildirimler)
@@ -30,7 +31,7 @@ import type { Rol } from '@/lib/navigasyon';
  * - `davet/:belirtec`                        -> `/davet/:belirtec` (kurum disi sayfa)
  * - `oturumlar`, `hesap`                     -> `oturumlar`
  * - `duyuru[/:id]`, `duyurular[/:id]`         -> `duyurular[/:id]` (tum roller)
- * - `bildirimler`                           -> `bildirimler`
+ * - `bildirimler`, `kutu`                     -> `bildirimler`
  * - bilinmeyen / bos / gecersiz              -> `bildirimler`
  */
 const KIMLIK = /^[A-Za-z0-9_-]{1,80}$/;
@@ -55,7 +56,12 @@ export function derinBaglantiyiCoz(baglanti: string | null | undefined, baglam: 
   if (!hedef) return varsayilan;
   // Finans ekraninin alt yollari (`finans/ogrenci/:id`) tek sayfaya iner; digerleri en cok bir kimlik alir.
   const finansAlti = hedef.toLowerCase() === 'finans';
-  if (!finansAlti && artik.length > 0) return varsayilan;
+  // `ders/:id/geri-bildirim` tek izinli iki katli kalip.
+  const dersGeriBildirimi =
+    hedef.toLowerCase() === 'ders' &&
+    artik.length === 1 &&
+    artik[0]?.toLowerCase() === 'geri-bildirim';
+  if (!finansAlti && !dersGeriBildirimi && artik.length > 0) return varsayilan;
   if (!finansAlti && kimlik !== undefined && !KIMLIK.test(kimlik)) return varsayilan;
 
   const k = `/${baglam.kurumId}`;
@@ -76,11 +82,18 @@ export function derinBaglantiyiCoz(baglanti: string | null | undefined, baglam: 
     case 'odevlerim':
       return ogrenci ? `${k}/odevlerim` : personel ? `${k}/odevler` : varsayilan;
     case 'ders':
+      return kimlik ? `${k}/takvim?ders=${kimlik}` : `${k}/takvim`;
     case 'dersler':
     case 'takvim':
       return `${k}/takvim`;
     case 'yoklama':
-      return personel ? `${k}/yoklama` : ogrenci ? `${k}/takvim` : varsayilan;
+      return personel
+        ? `${k}/yoklama`
+        : ogrenci
+          ? kimlik
+            ? `${k}/takvim?ders=${kimlik}`
+            : `${k}/takvim`
+          : varsayilan;
     case 'kayit':
     case 'kayitlar':
     case 'kayitlarim':
@@ -93,6 +106,7 @@ export function derinBaglantiyiCoz(baglanti: string | null | undefined, baglam: 
       return `${k}/denemeler`;
     case 'karakter':
     case 'karakterim':
+    case 'motivasyon':
     case 'seri':
     case 'rozet':
     case 'rozetler':
@@ -105,7 +119,8 @@ export function derinBaglantiyiCoz(baglanti: string | null | undefined, baglam: 
     case 'finans':
     case 'kredi':
     case 'tahsilat':
-      return personel ? `${k}/finans` : varsayilan;
+      // Ogrencinin kendi finans ekrani yok; kalan ders sayisi Takvim'in basinda gorunur.
+      return personel ? `${k}/finans` : ogrenci ? `${k}/takvim` : varsayilan;
     case 'ogrenci':
     case 'ogrenciler':
       return personel ? kimlikli('ogrenciler') : varsayilan;
@@ -130,6 +145,9 @@ export function derinBaglantiyiCoz(baglanti: string | null | undefined, baglam: 
     case 'duyuru':
     case 'duyurular':
       return kimlikli('duyurular');
+    case 'kutu':
+    case 'bildirimler':
+      return varsayilan;
     case 'oturumlar':
     case 'hesap':
       return `${k}/oturumlar`;

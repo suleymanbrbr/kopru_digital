@@ -12,7 +12,7 @@ import { mufredatTaslakYukle } from './sistem/mufredat-yukle.js';
 
 /**
  * Katalog dosyalarindan TASLAK mufredat surumu uretir (yayinlamaz). Kullanim:
- *   pnpm --filter @kopru/api mufredat:yukle -- <lgs|tyt|ayt|hepsi> [--kuru] [--dosya <yol>]
+ *   pnpm --filter @kopru/api mufredat:yukle -- <lgs|tyt|ayt|ydt|okul|hepsi> [--kuru] [--dosya <yol>]
  * `DATABASE_SISTEM_URL` (api_sistem) gerekir. Idempotent: taslakta/son yayinli surumde olan konular atlanir.
  * `--kuru`: veritabanina yazmaz, eklenecek konu sayilarini yazar. Yayin: admin > Mufredat editoru.
  */
@@ -24,7 +24,7 @@ const hedef = args.find((a, i) => !a.startsWith('--') && (dosyaIndex < 0 || i !=
 
 const kullanim = () => {
   console.error(
-    'Kullanım: pnpm --filter @kopru/api mufredat:yukle -- <lgs|tyt|ayt|hepsi> [--kuru] [--dosya <yol>]',
+    'Kullanım: pnpm --filter @kopru/api mufredat:yukle -- <lgs|tyt|ayt|ydt|okul|hepsi> [--kuru] [--dosya <yol>]',
   );
   process.exit(2);
 };

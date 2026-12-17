@@ -18,7 +18,7 @@ import {
 } from '@/components/hesap/ortak';
 import { BolumKapisi } from '@/components/kabuk/bolum-yer-tutucu';
 import { SayfaBasligi } from '@/components/kabuk/sayfa-basligi';
-import { EkListesiGorunumu } from '@/components/ogrenme/ek/ek-bilesenleri';
+import { EkListesiGorunumu, EkSecici, useEkSecimi } from '@/components/ogrenme/ek/ek-bilesenleri';
 import { Alan } from '@/components/operasyon/ortak';
 import { Dugme } from '@/components/ui/button';
 import { Girdi } from '@/components/ui/input';
@@ -29,8 +29,10 @@ import { useKurum } from '@/kurum/baglam';
 import { hataMesaji } from '@/lib/api';
 import { bransAdi } from '@/lib/bransler';
 import { ogrenmeIstek } from '@/lib/hesap-istek';
+import { TESLIM_EN_FAZLA_FOTOGRAF, TESLIM_FOTO_KURALI } from '@/lib/ogrenme/ek';
 import { gecikmisMi, ogrenciOdevDurumu, teslimDogrula } from '@/lib/ogrenme/odev';
 import { useOdevlerim, useOgrenmeYenile } from '@/lib/ogrenme/veri';
+import { bekleMs, dosyaHazirDegilDene } from '@/lib/soru/yukleme';
 
 export function OdevlerimEkrani() {
   return (
@@ -214,6 +216,9 @@ function OdevKarti({
             yanlis: o.yanlis_sayisi ?? '-',
             bos: o.bos_sayisi ?? '-',
           })}
+          {o.teslim_foto_sayisi > 0
+            ? ` · ${t('ogrenme.odev.teslimFotoSayisi', { n: o.teslim_foto_sayisi })}`
+            : ''}
         </p>
       ) : null}
       {o.inceleme_sonucu ? (
@@ -249,19 +254,28 @@ function TeslimFormu({
   const [not, setNot] = useState('');
   const [hata, setHata] = useState<string | null>(null);
   const [sayiHatasi, setSayiHatasi] = useState<string | undefined>();
+  const [fotoHatasi, setFotoHatasi] = useState<string | null>(null);
+  const fotolar = useEkSecimi(0, TESLIM_EN_FAZLA_FOTOGRAF, TESLIM_FOTO_KURALI);
 
   const kaydet = useMutation({
     mutationFn: () => {
       const sayi = (v: string) => (v.trim() === '' ? {} : Number(v));
-      return ogrenmeIstek(`kurumlar/${kurumId}/ogrenci-odevleri/${odev.id}/teslim`, {
-        govde: {
-          yapilan_soru_sayisi: Number(yapilan),
-          ...(dogru.trim() === '' ? {} : { dogru_sayisi: sayi(dogru) }),
-          ...(yanlis.trim() === '' ? {} : { yanlis_sayisi: sayi(yanlis) }),
-          ...(bos.trim() === '' ? {} : { bos_sayisi: sayi(bos) }),
-          ...(not.trim() ? { ogrenci_notu: not.trim() } : {}),
-        },
-      });
+      // Medya `hazir` olsa da api'nin dosya kopyasi olay gecikmesiyle henuz gelmemis olabilir (409
+      // `dosya_hazir_degil`): kullaniciya hata gostermeden kisa aralikla yeniden denenir.
+      return dosyaHazirDegilDene(
+        () =>
+          ogrenmeIstek(`kurumlar/${kurumId}/ogrenci-odevleri/${odev.id}/teslim`, {
+            govde: {
+              yapilan_soru_sayisi: Number(yapilan),
+              ...(dogru.trim() === '' ? {} : { dogru_sayisi: sayi(dogru) }),
+              ...(yanlis.trim() === '' ? {} : { yanlis_sayisi: sayi(yanlis) }),
+              ...(bos.trim() === '' ? {} : { bos_sayisi: sayi(bos) }),
+              ...(not.trim() ? { ogrenci_notu: not.trim() } : {}),
+              ...(fotolar.hazirIdler.length > 0 ? { fotograf_idleri: fotolar.hazirIdler } : {}),
+            },
+          }),
+        bekleMs,
+      );
     },
     onSuccess: async () => {
       await yenile();
@@ -301,9 +315,19 @@ function TeslimFormu({
         onSubmit={(e) => {
           e.preventDefault();
           setHata(null);
+          setFotoHatasi(null);
           const h = teslimDogrula(yapilan, dogru, yanlis, bos);
           setSayiHatasi(h ? t(`ogrenme.odev.teslimHata.${h}`) : undefined);
-          if (!h) kaydet.mutate();
+          if (h) return;
+          if (fotolar.yukleniyor) {
+            setFotoHatasi(t('ogrenme.ek.yuklemeBekle'));
+            return;
+          }
+          if (odev.fotograf_gerekli && fotolar.hazirIdler.length === 0) {
+            setFotoHatasi(t('ogrenme.odev.teslimHata.fotografGerekli'));
+            return;
+          }
+          kaydet.mutate();
         }}
         className="flex flex-col gap-4"
       >
@@ -327,6 +351,31 @@ function TeslimFormu({
             />
           )}
         </Alan>
+        <fieldset className="flex flex-col gap-2" data-testid="teslim-fotograf-alani">
+          <legend className="mb-1 text-sm font-medium">{t('ogrenme.odev.teslimFotograf')}</legend>
+          <p className="text-sm text-metin-ikincil">
+            {t(
+              odev.fotograf_gerekli
+                ? 'ogrenme.odev.teslimFotografGerekliYardim'
+                : 'ogrenme.odev.teslimFotografIstege',
+              {
+                n: TESLIM_EN_FAZLA_FOTOGRAF,
+                mb: TESLIM_FOTO_KURALI.azamiBayt / (1024 * 1024),
+              },
+            )}
+          </p>
+          <EkSecici
+            depo={fotolar}
+            tur="odev_teslim_fotografi"
+            yalnizGorsel
+            disabled={kaydet.isPending}
+          />
+          {fotoHatasi ? (
+            <p role="alert" className="text-sm text-hata">
+              {fotoHatasi}
+            </p>
+          ) : null}
+        </fieldset>
         {hata ? (
           <p role="alert" className="text-sm text-hata">
             {hata}
@@ -336,7 +385,7 @@ function TeslimFormu({
           <Dugme type="button" gorunum="ikincil" onClick={kapat}>
             {t('ortak.vazgec')}
           </Dugme>
-          <Dugme type="submit" disabled={kaydet.isPending}>
+          <Dugme type="submit" disabled={kaydet.isPending || fotolar.yukleniyor}>
             {kaydet.isPending ? t('ortak.yukleniyor') : t('ogrenme.odev.teslimGonder')}
           </Dugme>
         </div>
