@@ -12,21 +12,21 @@ import type { BantTespiti, Oneri, Zorluk } from '@kopru/contracts';
 /** Bant (kolay/orta/zor) basina en az bu kadar soru yoksa o bant icin tespit yapilmaz ("veri az"). */
 export const BANT_EN_AZ_SORU = 10;
 /** Bir banttaki basari, bir onceki yeterli banttan en az bu kadar (puan, 0..1) dusukse "belirgin dusus". */
-export const BANT_DUSUS_ESIGI = 0.2;
+const BANT_DUSUS_ESIGI = 0.2;
 /** Belirgin dusus bandinin basarisi bu degerin altinda olmali (95 -> 80 gibi dususler zorluk sayilmaz). */
-export const BANT_DUSUK_BASARI_ESIGI = 0.7;
+const BANT_DUSUK_BASARI_ESIGI = 0.7;
 /** Karsilastirilacak onceki bant yoksa (tek yeterli bant) kolay/orta bantta bu altindaki basari zorlanmadir. */
-export const BANT_MUTLAK_ZORLANMA_ESIGI = 0.5;
+const BANT_MUTLAK_ZORLANMA_ESIGI = 0.5;
 /** "Gorev oner": onerilen soru sayisi. */
 export const GOREV_ONER_SORU_SAYISI = 20;
 /** "Birebir ders gerekebilir": son bu kadar gunde zor bant basarisi... */
 export const BIREBIR_PENCERE_GUN = 14;
 /** ...bu degerin altindaysa (ve toplam en az `BANT_EN_AZ_SORU` soruysa)... */
-export const BIREBIR_ZOR_BASARI_ESIGI = 0.3;
+const BIREBIR_ZOR_BASARI_ESIGI = 0.3;
 /** ...ve iki yarim pencere (7 gun) karsilastirilabiliyorsa (her biri en az bu kadar soru) son hafta onceki haftadan... */
-export const BIREBIR_HAFTA_EN_AZ_SORU = 5;
+const BIREBIR_HAFTA_EN_AZ_SORU = 5;
 /** ...en az bu kadar (puan) iyilesmediyse "duzelmiyor" sayilir. */
-export const BIREBIR_DUZELME_ESIGI = 0.1;
+const BIREBIR_DUZELME_ESIGI = 0.1;
 /** Sinif gorunumunde bir ogrencinin "zorlaniyor" sayilmasi icin en az soru ve basari ust siniri. */
 export const SINIF_ZORLANAN_EN_AZ_SORU = 5;
 export const SINIF_ZORLANAN_BASARI_ESIGI = 0.5;
@@ -38,7 +38,7 @@ export const SINIF_ZORLANILAN_KONU_BASARI_ESIGI = 0.7;
 
 const BANTLAR: readonly Zorluk[] = ['kolay', 'orta', 'zor'];
 
-export interface BantVerisi {
+interface BantVerisi {
   cozulen: number;
   dogru: number;
 }

@@ -11,7 +11,7 @@ import sharp from 'sharp';
  * metin 2000 px'te okunur kalir.
  */
 
-export interface GorselProfili {
+interface GorselProfili {
   /** Uzun kenar siniri (px); kucuk gorseller buyutulmez. */
   uzunKenar: number;
   cikti: 'jpeg' | 'png' | 'ayni';
@@ -21,10 +21,10 @@ export interface GorselProfili {
   palet?: boolean;
 }
 
-export const FOTOGRAF_PROFILI: GorselProfili = { uzunKenar: 2000, cikti: 'jpeg', kalite: 78 };
+const FOTOGRAF_PROFILI: GorselProfili = { uzunKenar: 2000, cikti: 'jpeg', kalite: 78 };
 
 /** Tur -> profil. Cizim ve logo: format korunur (PNG saydamligi/keskin cizgi), foto: JPEG. */
-export function gorselProfili(tur: MedyaDosyaTuru): GorselProfili {
+function gorselProfili(tur: MedyaDosyaTuru): GorselProfili {
   switch (tur) {
     case 'soru_cizim':
       return { uzunKenar: 2000, cikti: 'ayni', kalite: 80, palet: true };
@@ -38,14 +38,14 @@ export function gorselProfili(tur: MedyaDosyaTuru): GorselProfili {
 }
 
 /** Dekompresyon bombasi korumasi: ~100 megapiksel ustu girdi reddedilir. */
-export const AZAMI_GIRDI_PIKSEL = 100_000_000;
+const AZAMI_GIRDI_PIKSEL = 100_000_000;
 
-export const KUCUK_RESIM_VARYANTLARI = [
+const KUCUK_RESIM_VARYANTLARI = [
   { varyant: 'kucuk', uzunKenar: 256, kalite: 72 },
   { varyant: 'orta', uzunKenar: 1024, kalite: 78 },
 ] as const;
 
-export interface IslenmisGorsel {
+interface IslenmisGorsel {
   govde: Buffer;
   mime: string;
   genislik: number;
@@ -62,7 +62,7 @@ export interface GorselSonucu {
 }
 
 /** `tespitMime`: bayt imzasindan bulunan gercek tur (`ayni` cikti icin). */
-export async function gorselYenidenKodla(
+async function gorselYenidenKodla(
   girdi: Buffer,
   profil: GorselProfili,
   tespitMime: string,
@@ -108,7 +108,7 @@ export async function gorselYenidenKodla(
   return { govde: data, mime, genislik: info.width, yukseklik: info.height };
 }
 
-export async function kucukResimleriUret(yenidenKodlanmis: Buffer): Promise<KucukResim[]> {
+async function kucukResimleriUret(yenidenKodlanmis: Buffer): Promise<KucukResim[]> {
   const sonuc: KucukResim[] = [];
   for (const v of KUCUK_RESIM_VARYANTLARI) {
     const { data, info } = await sharp(yenidenKodlanmis)

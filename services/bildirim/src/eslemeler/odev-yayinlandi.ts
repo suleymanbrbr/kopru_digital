@@ -7,7 +7,7 @@ import { esleme } from './esleme.js';
 
 export const SABLON_ODEV_TESLIM_YAKLASIYOR = 'odev_teslim_yaklasiyor';
 /** Teslim tarihinden bu kadar once, teslim etmemis ogrenciye hatirlatma. */
-export const TESLIM_HATIRLATMA_SAAT = 24;
+const TESLIM_HATIRLATMA_SAAT = 24;
 
 /**
  * `ogrenme.odev.yayinlandi.v1` (parcali, 200'luk): ogrencilere "yeni odev" (kategori `odev`). Baslik olayda

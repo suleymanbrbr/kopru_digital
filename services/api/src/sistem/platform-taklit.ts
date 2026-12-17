@@ -10,18 +10,18 @@ import { isoZaman } from './platform-ortak.js';
 import { withSistem, type SistemBaglami } from './with-sistem.js';
 
 /** Taklit belirtecinin azami omru (`taklit_kayitlari_sure_chk`, ADR 0004). */
-export const TAKLIT_OMRU_DK = 15;
+const TAKLIT_OMRU_DK = 15;
 
 /** Web aktarim kodunun omru (ADR 0013): kod URL'de tasinir, bu yuzden cok kisa ve tek kullanimliktir. */
-export const AKTARIM_OMRU_SN = 60;
+const AKTARIM_OMRU_SN = 60;
 
 /** Aktarim kodu: 256 bit rastgele; veritabaninda yalniz SHA-256 ozeti tutulur. */
-export function aktarimKoduUret(): { kod: string; ozet: string } {
+function aktarimKoduUret(): { kod: string; ozet: string } {
   const kod = randomBytes(32).toString('base64url');
   return { kod, ozet: aktarimOzeti(kod) };
 }
 
-export function aktarimOzeti(kod: string): string {
+function aktarimOzeti(kod: string): string {
   return createHash('sha256').update(kod).digest('hex');
 }
 

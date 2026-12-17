@@ -84,7 +84,7 @@ export async function soruDosyaIdleri(tx: Tx, soruId: string): Promise<string[]>
 
 const iso = (d: Date | null) => d?.toISOString() ?? null;
 
-export function ozetYaniti(
+function ozetYaniti(
   s: SoruSatiri,
   ekstra: { ogrenciAdi: string | null; onizleme: string | null; mesajSayisi: number },
 ): SoruOzet {

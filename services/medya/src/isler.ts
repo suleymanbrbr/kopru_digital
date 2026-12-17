@@ -21,9 +21,9 @@ export interface IsBagimliliklari {
   log: IslemeLogu;
 }
 
-export const SILME_PARTISI = 200;
+const SILME_PARTISI = 200;
 /** Silme basarisiz olursa satir bu kadar ertelenir (medya.md "Silme isi"). */
-export const SILME_ERTELEME_GUN = 1;
+const SILME_ERTELEME_GUN = 1;
 
 export interface SilmeOzeti {
   silinen: number;

@@ -5,7 +5,7 @@ import { uuidv7 } from 'uuidv7';
 import { rizaMetinleri, rizalar } from '../../db/schema.js';
 
 /** Onaylanmadan hicbir (muaf olmayan) uc nokta acilmayan metin turleri. */
-export const ZORUNLU_RIZA_TURLERI = ['kvkk_aydinlatma', 'kullanim_kosullari'] as const;
+const ZORUNLU_RIZA_TURLERI = ['kvkk_aydinlatma', 'kullanim_kosullari'] as const;
 
 export interface RizaDurumu {
   id: string;

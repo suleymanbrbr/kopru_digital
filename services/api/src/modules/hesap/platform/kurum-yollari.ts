@@ -44,7 +44,7 @@ const tag = ['platform'];
 const kurumParam = z.object({ kurum_id: z.uuid() });
 
 /** Arama metnini turune ayirir: kurum kimligi, e-posta, telefon veya ad. */
-export function aramaCoz(q: string | undefined): KurumAramasi {
+function aramaCoz(q: string | undefined): KurumAramasi {
   const metin = q?.trim();
   if (!metin) return { tur: 'yok' };
   if (uuidMi(metin)) return { tur: 'id', deger: metin.toLowerCase() };

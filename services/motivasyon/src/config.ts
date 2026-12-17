@@ -16,7 +16,7 @@ const base = createEnvSchema({ defaultPort: 4001 });
  * motivasyon'a ozel ortam degiskenleri (taban: service-kit ortak semasi). `MOTIVASYON_<ANAHTAR>` oneki
  * ile de okunur (ornek `MOTIVASYON_DATABASE_SISTEM_URL`).
  */
-export const envSchema = base.safeExtend({
+const envSchema = base.safeExtend({
   /** `motivasyon_sistem` rolu baglantisi (BYPASSRLS): zamanlanmis isler ve outbox relay. */
   DATABASE_SISTEM_URL: z.string().min(1).optional(),
   /**
@@ -43,7 +43,7 @@ export const envSchema = base.safeExtend({
 export type Env = z.output<typeof envSchema> & UretimDurumu;
 
 /** Uretim kurallari (`NODE_ENV=production`); yer tutucu saglayici yok, hicbir kural izin listesiyle atlanamaz. */
-export function uretimKurallari(env: z.output<typeof envSchema>): UretimKurali[] {
+function uretimKurallari(env: z.output<typeof envSchema>): UretimKurali[] {
   return [
     ...ortakUretimKurallari(env),
     {

@@ -87,8 +87,7 @@ export function ogrenciKapsami(tx: Tx, y: YetkiBaglami): SQL | undefined {
   }
 }
 
-export const ogrenciBulunamadi = () =>
-  new AppError(404, errorCodes.notFound, 'Öğrenci bulunamadı.');
+const ogrenciBulunamadi = () => new AppError(404, errorCodes.notFound, 'Öğrenci bulunamadı.');
 
 /** Kapsamdaki aktif ogrenci uyeligi; kapsam disi ya da ogrenci olmayan = yok (404). */
 export async function ogrenciBul(tx: Tx, y: YetkiBaglami, ogrenciId: string) {

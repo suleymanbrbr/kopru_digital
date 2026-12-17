@@ -11,7 +11,7 @@ import { sql } from 'drizzle-orm';
  * haftalik plan dosyasi), `duyuru_eki` (duyuru eki), `kurum_logosu` ve `fatura_pdf` (vergi mevzuati). Bunlarin sahip kimligi anonimlesen hesaba
  * baglidir. Ogrenci teslimleri, soru fotograf/cizim/sesleri ve avatar silinir.
  */
-export const KVKK_KALAN_TURLER = [
+const KVKK_KALAN_TURLER = [
   'odev_eki',
   'plan_eki',
   'duyuru_eki',

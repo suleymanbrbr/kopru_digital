@@ -15,7 +15,7 @@ import {
 
 /** finans testleri icin ortak hazirlik: kurum, ogretmen/ogrenci uyelikleri, grup ve atama. */
 
-export interface Uye {
+interface Uye {
   uyelikId: string;
   kullaniciId: string;
   token: string;

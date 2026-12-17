@@ -42,7 +42,7 @@ const modulKapali = () =>
   new AppError(403, errorCodes.modulKapali, 'Bu özellik kurumunuzda kapalı.');
 
 /** Ogrencinin seri ekrani: son 35 gun, hedefler, onarim penceresi, sonraki kilometre tasi. */
-export async function seriDetayiOku(
+async function seriDetayiOku(
   tx: Tx,
   kurumId: string,
   ogrenciId: string,

@@ -23,7 +23,7 @@ import {
   yazmaKilitliMi,
   type AbonelikVePlan,
 } from './abonelik-deposu.js';
-import { kurumsalAktivasyonIslemi, type KurumsalAktivasyonGirdisi } from './kurumsal.js';
+import { kurumsalAktivasyonIslemi } from './kurumsal.js';
 import { ETKIN_DURUMLAR, gunEkle, kilitAl, sistemVeritabani } from './ortak.js';
 import {
   abonelikDegistiYaz,
@@ -59,10 +59,7 @@ export async function platformAbonelikOzeti(
 }
 
 /** Abonelik gecmisi ve odemeler (`GET /platform/kurumlar/:id/abonelik`). */
-export async function platformAbonelikDetayi(
-  tx: Tx,
-  kurumId: string,
-): Promise<PlatformAbonelikYanit> {
+async function platformAbonelikDetayi(tx: Tx, kurumId: string): Promise<PlatformAbonelikYanit> {
   const ozet = await platformAbonelikOzeti(tx, kurumId);
   const satirlar = await tx
     .select({ abonelik: abonelikler, plan: planlar })
@@ -342,7 +339,6 @@ export function platformAbonelikOku(
   });
 }
 
-export type { KurumsalAktivasyonGirdisi };
 export { kurumsalAktivasyonIslemi };
 
 const platformPlani = (p: typeof planlar.$inferSelect): PlatformPlan => ({

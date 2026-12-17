@@ -12,7 +12,7 @@ export interface TekrarGirdisi {
   ufukTarihi: string;
 }
 
-export interface TekrarOlusumu {
+interface TekrarOlusumu {
   /** Serideki 0 tabanli sira; baslangictan itibaren tum olusumlar sayilir (ufuktan bagimsiz). */
   sira: number;
   tarih: string;

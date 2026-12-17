@@ -48,8 +48,6 @@ export const SilmeDurumYanitSema = z.object({
   /** Kullanilabilir yontemler: dogrulanmis telefon varsa `otp`, dogrulanmis e-posta varsa `eposta_otp` (bos = yok). */
   dogrulama_yontemleri: z.array(SilmeDogrulamaYontemiSema),
 });
-export type SilmeDurumYanit = z.infer<typeof SilmeDurumYanitSema>;
-
 export const SilmeTalebiYanitSema = z.object({ talep: SilmeTalebiSema });
 /** Kod gonderme govdesi; `yontem` verilmezse `otp` (telefon) kabul edilir. Adres istekten alinmaz. */
 export const SilmeKoduGonderGirdiSema = z
@@ -81,8 +79,6 @@ export const KullaniciVeriYanitSema = z.object({
   /** Tablo/bolum adi -> kayitlar. Yalniz istenen kullaniciya ait veri. */
   bolumler: z.record(z.string(), z.array(kayit)),
 });
-export type KullaniciVeriYanit = z.infer<typeof KullaniciVeriYanitSema>;
-
 export const VerilerimYanitSema = z.object({
   olusturuldu_at: z.iso.datetime({ offset: true }),
   kullanici_id: z.uuid(),

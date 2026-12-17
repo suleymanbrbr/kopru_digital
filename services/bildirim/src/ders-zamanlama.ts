@@ -26,11 +26,11 @@ export const SABLON_HATIRLATMA = 'ders_hatirlatma';
 export const SABLON_GERI_BILDIRIM = 'ders_geri_bildirim';
 export const SABLON_SABAH = 'ogretmen_sabah';
 /** Ders bitisinden geri bildirim istegine kadar (sartname: 10 dk). */
-export const GERI_BILDIRIM_GECIKME_DK = 10;
+const GERI_BILDIRIM_GECIKME_DK = 10;
 /** Geri bildirim istegi bu sureden sonra anlamsizdir (API guncelleme penceresi: dersten sonra 24 saat). */
 export const GERI_BILDIRIM_PENCERE_SAAT = 24;
 /** Sabah ozeti: gunun ilk dersinden bu kadar dakika once. */
-export const SABAH_ONCESI_DK = 30;
+const SABAH_ONCESI_DK = 30;
 
 const DK = 60_000;
 const dkEkle = (t: Date, dakika: number) => new Date(t.getTime() + dakika * DK);
@@ -145,7 +145,7 @@ export async function aliciAyarlari(
 
 // --- Hatirlatma ve geri bildirim --------------------------------------------------------------
 
-export const hatirlatmaTekilOnegi = (dersId: string) => `${SABLON_HATIRLATMA}:${dersId}:`;
+const hatirlatmaTekilOnegi = (dersId: string) => `${SABLON_HATIRLATMA}:${dersId}:`;
 
 /**
  * Planli ders icin ogrenci basina hatirlatma ve geri bildirim satirlarini ekler/gunceller (erteleme dahil).

@@ -28,7 +28,7 @@ import { withSistem } from './with-sistem.js';
  */
 
 /** Betikle yuklenen degisikliklerin `olusturan_id` degeri (gercek kullanici degil; FK yok). */
-export const MUFREDAT_YUKLEME_AKTORU = '00000000-0000-7000-8000-00000000bf01';
+const MUFREDAT_YUKLEME_AKTORU = '00000000-0000-7000-8000-00000000bf01';
 
 export interface YuklemeRaporu {
   katalog_kodu: KatalogKodu;

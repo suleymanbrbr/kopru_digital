@@ -68,7 +68,7 @@ export function bearerBelirteci(baslik: string | undefined): string | null {
   return ham.length > 0 && ham.length <= 256 ? ham : null;
 }
 
-export interface OturumKimligi {
+interface OturumKimligi {
   sid: string;
   kullaniciId: string;
 }

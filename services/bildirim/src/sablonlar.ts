@@ -20,7 +20,7 @@ import { ESLEME_SABLONLARI } from './sablonlar-eslemeler.js';
  */
 
 export type SablonKanali = 'kutu' | 'push' | 'eposta' | 'sms';
-export const VARSAYILAN_DIL = 'tr';
+const VARSAYILAN_DIL = 'tr';
 
 export interface SablonTanimi {
   kod: string;

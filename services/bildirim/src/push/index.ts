@@ -3,8 +3,7 @@ import { expoSaglayici } from './expo.js';
 import { logSaglayici } from './log.js';
 import type { PushSaglayici } from './saglayici.js';
 
-export type { PushMesaji, PushSaglayici, PushSonucu } from './saglayici.js';
-export { expoSaglayici } from './expo.js';
+export type { PushSaglayici } from './saglayici.js';
 export { logSaglayici } from './log.js';
 
 /** `BILDIRIM_PUSH_SAGLAYICI=log|expo` (varsayilan `log`). */

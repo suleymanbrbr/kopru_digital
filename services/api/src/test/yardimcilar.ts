@@ -69,14 +69,14 @@ export const rastgeleTelefon = () => `+9055${String(randomInt(10_000_000, 99_999
  * ayni numarayla girer.
  */
 const davetTelefonlari = new Map<string, string>();
-export const davetGovdesi = (
+const davetGovdesi = (
   g: Record<string, unknown>,
 ): Record<string, unknown> & { telefon: string } => ({
   ...g,
   telefon: typeof g.telefon === 'string' ? g.telefon : rastgeleTelefon(),
 });
 /** Davet olusturma yanitindan (tekil) belirtec -> telefon eslesmesini kaydeder. */
-export function davetKaydet(
+function davetKaydet(
   yanit: { statusCode: number; json: () => unknown },
   govde: { telefon: string },
 ): void {
@@ -84,8 +84,7 @@ export function davetKaydet(
   const { belirtec } = yanit.json() as { belirtec: string };
   davetTelefonlari.set(belirtec, govde.telefon);
 }
-export const davetTelefonu = (belirtec: string): string | undefined =>
-  davetTelefonlari.get(belirtec);
+
 /** Davetin telefonuyla OTP girisi (belirtec bilinmiyorsa rastgele numara). */
 export const davetliGirisi = (servis: TestServisi, belirtec: string) =>
   otpIleGiris(servis, davetTelefonlari.get(belirtec));

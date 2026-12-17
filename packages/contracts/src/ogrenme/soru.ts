@@ -67,8 +67,6 @@ export const SoruMesajTuruSema = z.enum(['soru', 'cevap', 'takip']);
 export const SoruYazarRoluSema = z.enum(['ogrenci', 'ogretmen', 'yonetici']);
 export const SoruEkTuruSema = z.enum(['fotograf', 'cizimli_fotograf', 'ses']);
 export const SoruBildirimNedeniSema = z.enum(['uygunsuz', 'kisisel_bilgi', 'diger']);
-export const SoruCozulduKaynagiSema = z.enum(['ogrenci', 'otomatik']);
-
 // --- Olaylar ---------------------------------------------------------------------------------
 
 export const ogrenmeSoruSorildiV1 = defineEvent(

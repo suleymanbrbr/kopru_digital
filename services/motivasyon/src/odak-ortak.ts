@@ -38,7 +38,7 @@ export function ogrenciYazabilir(k: Kimlik): void {
   }
 }
 
-export const modulKapali = () =>
+const modulKapali = () =>
   new AppError(403, errorCodes.modulKapali, 'Bu özellik kurumunuzda kapalı.');
 
 /** Kurum aktif degilse ya da `oyunlastirma` kapaliysa `403 modul_kapali`. */

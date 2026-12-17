@@ -39,12 +39,11 @@ export const ogrenciParam = kurumParam.extend({ ogrenci_id: z.uuid() });
 
 const SIFIR_UUID = '00000000-0000-0000-0000-000000000000';
 
-export const planBulunamadi = () => new AppError(404, errorCodes.notFound, 'Plan bulunamadı.');
-export const gorevBulunamadi = () => new AppError(404, errorCodes.notFound, 'Görev bulunamadı.');
-export const ogrenciBulunamadi = () =>
-  new AppError(404, errorCodes.notFound, 'Öğrenci bulunamadı.');
+const planBulunamadi = () => new AppError(404, errorCodes.notFound, 'Plan bulunamadı.');
+const gorevBulunamadi = () => new AppError(404, errorCodes.notFound, 'Görev bulunamadı.');
+const ogrenciBulunamadi = () => new AppError(404, errorCodes.notFound, 'Öğrenci bulunamadı.');
 
-export const planKilitli = () =>
+const planKilitli = () =>
   new AppError(
     409,
     planHataKodlari.planKilitli,
@@ -69,7 +68,7 @@ export function surumUyumluOlmali(guncel: number, beklenen: number | undefined):
 
 // --- Yanit donusumleri -----------------------------------------------------------------------
 
-export const planYaniti = (p: PlanSatiri): HaftalikPlan => ({
+const planYaniti = (p: PlanSatiri): HaftalikPlan => ({
   id: p.id,
   ogrenci_id: p.ogrenci_id,
   hafta_baslangic: p.hafta_baslangic,
@@ -136,7 +135,7 @@ export function durumHesapla(hedef: number, gerceklesen: number | null): PlanGor
  * - `kurum`: tumu; `sube`: subedeki ogrenciler ya da subedeki gruplarin uyeleri
  * - `grup` (ogretmen): atandigi gruplardaki etkin uyeler; `kendi`: yalniz kendisi
  */
-export function ogrenciKosulu(tx: Tx, y: YetkiBaglami, kolon: AnyPgColumn): SQL | undefined {
+function ogrenciKosulu(tx: Tx, y: YetkiBaglami, kolon: AnyPgColumn): SQL | undefined {
   const grupUyeleriSorgusu = () =>
     tx
       .select({ id: grupUyeleri.ogrenci_id })
@@ -379,15 +378,6 @@ export async function gorevleriEkle(
   return eklenen;
 }
 
-export async function gorevSayisi(tx: Tx, planId: string): Promise<number> {
-  const satirlar = await tx
-    .select({ id: planGorevleri.id })
-    .from(planGorevleri)
-    .where(eq(planGorevleri.plan_id, planId))
-    .limit(1);
-  return satirlar.length;
-}
-
 // --- Olay ------------------------------------------------------------------------------------
 
 /**
@@ -467,7 +457,7 @@ export function ogrenciOlmali(y: YetkiBaglami): void {
 export type SablonSatiri = typeof planSablonlari.$inferSelect;
 export type SablonGorevSatiri = typeof planSablonGorevleri.$inferSelect;
 
-export const sablonBulunamadi = () => new AppError(404, errorCodes.notFound, 'Şablon bulunamadı.');
+const sablonBulunamadi = () => new AppError(404, errorCodes.notFound, 'Şablon bulunamadı.');
 
 export function sablonYaniti(s: SablonSatiri, gorevler: readonly SablonGorevSatiri[]): PlanSablonu {
   return {

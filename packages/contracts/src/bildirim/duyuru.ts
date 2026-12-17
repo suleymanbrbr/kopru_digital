@@ -262,8 +262,6 @@ export const DuyuruEkYetkiIstegiSema = z.object({
   uyelik_id: z.uuid(),
   rol: z.string().min(1),
 });
-export type DuyuruEkYetkiIstegi = z.infer<typeof DuyuruEkYetkiIstegiSema>;
-
 export const DuyuruEkYetkiYanitiSema = z.object({
   ekler: z.array(
     z.object({

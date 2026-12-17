@@ -30,7 +30,7 @@ export interface DersOlayBaglami {
   correlationId: string;
 }
 
-export const dersBulunamadi = () => new AppError(404, errorCodes.notFound, 'Ders bulunamadı.');
+const dersBulunamadi = () => new AppError(404, errorCodes.notFound, 'Ders bulunamadı.');
 
 // --- Yanit donusumleri -----------------------------------------------------------------------
 
@@ -388,7 +388,7 @@ export async function dersDenetimiYaz(
 // --- Hata yardimcilari -----------------------------------------------------------------------
 
 /** Postgres hata kodu (Drizzle sarmalayicisi dahil). */
-export function pgHataKodu(err: unknown): string | undefined {
+function pgHataKodu(err: unknown): string | undefined {
   for (let e: unknown = err; e instanceof Error; e = e.cause) {
     const kod = (e as { code?: string }).code;
     if (typeof kod === 'string') return kod;

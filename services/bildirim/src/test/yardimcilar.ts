@@ -30,8 +30,8 @@ export const natsYok = () => {
 // --- JWT -------------------------------------------------------------------------------------
 const anahtar = await generateKeyPair('EdDSA');
 const keySet = () => Promise.resolve(anahtar.publicKey);
-export const kullaniciDogrulayici: VerifyJwt = createJwtVerifier({ keySet });
-export const servisDogrulayici = createServisJwtVerifier({ keySet, audience: 'bildirim' });
+const kullaniciDogrulayici: VerifyJwt = createJwtVerifier({ keySet });
+const servisDogrulayici = createServisJwtVerifier({ keySet, audience: 'bildirim' });
 
 /** `api` gibi bir servisin imzaladigi servis JWT'si (`sub=servis:api`, `aud=bildirim`). */
 export async function servisTokeni(

@@ -26,7 +26,7 @@ export const EK_SURE_GUN = 7;
 /** `askida` -> `sona_erdi`: askiya gecisten (ek sure bitisinden) sonra. */
 export const ASKIDAN_SONA_ERME_GUN = 90;
 
-export const GUN_MS = 24 * 60 * 60 * 1000;
+const GUN_MS = 24 * 60 * 60 * 1000;
 export const gunEkle = (tarih: Date, gun: number): Date => new Date(tarih.getTime() + gun * GUN_MS);
 
 /** Kurum turune gore deneme ve varsayilan plan (kod; en yuksek aktif surum). */

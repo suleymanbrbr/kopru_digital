@@ -22,10 +22,10 @@ import type { IptalNedeni } from './zamanlama.js';
  * geri bildirim icin ders `tamamlandi` olmali; alici kopyasi gelmedi). 24 saati asan gecikme iptal edilir.
  */
 
-export const BAYAT_SAAT = 24;
-export const PAKET = 100;
+const BAYAT_SAAT = 24;
+const PAKET = 100;
 /** Bu sure ve altinda kalmis hatirlatma sessiz saate ertelenmez (docs/schema/bildirim.md). */
-export const ERTELENEMEZ_ESIK_DK = 30;
+const ERTELENEMEZ_ESIK_DK = 30;
 
 export interface ZamanlanmisBagimliliklari {
   /** `bildirim_sistem`: yalniz bekleyen kurumlari bulmak icin. */

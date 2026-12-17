@@ -9,7 +9,7 @@ import { withSistem, type SistemBaglami } from './with-sistem.js';
  * yazilir (ADR 0003). `withSistem` yalnizca bu klasorden cagrilir.
  */
 
-export type AbonelikSistemEylemi =
+type AbonelikSistemEylemi =
   | 'sistem.abonelik_iptal_istegi'
   | 'sistem.abonelik_plan_degistir'
   | 'sistem.abonelik_kurumsal_aktivasyon'

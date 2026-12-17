@@ -118,7 +118,7 @@ export async function kullanimSayilari(
 }
 
 /** Arsivlenmemis sube sayisi (`max_sube` limiti). */
-export async function subeSayisi(tx: Tx, kurumId: string): Promise<number> {
+async function subeSayisi(tx: Tx, kurumId: string): Promise<number> {
   const [satir] = await tx
     .select({ n: sql<string>`count(*)` })
     .from(subeler)
@@ -138,7 +138,7 @@ export async function yazmaKapisi(tx: Tx, kurumId: string): Promise<void> {
   if (await yazmaKilitliMi(tx, kurumId)) throw abonelikGerekli();
 }
 
-export const planLimitiHatasi = (detay: PlanLimitiDetay) =>
+const planLimitiHatasi = (detay: PlanLimitiDetay) =>
   new AppError(
     402,
     errorCodes.planLimiti,
@@ -211,10 +211,7 @@ export async function planBul(tx: Tx, kod: string): Promise<PlanSatiri | null> {
   return plan ?? null;
 }
 
-export function abonelikYaniti(
-  satir: AbonelikVePlan,
-  bekleyenPlanKodu: string | null,
-): AboneligiTipi {
+function abonelikYaniti(satir: AbonelikVePlan, bekleyenPlanKodu: string | null): AboneligiTipi {
   const { abonelik: a, plan } = satir;
   return {
     id: a.id,

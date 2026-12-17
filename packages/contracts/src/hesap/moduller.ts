@@ -28,7 +28,3 @@ export type ModulKodu = z.infer<typeof ModulKoduSema>;
 
 /** Istemci tarafinda etkin modul haritasi; eksik anahtar = kapali. */
 export type ModulDurumu = Partial<Record<ModulKodu, boolean>>;
-
-export function modulKoduMu(deger: string): deger is ModulKodu {
-  return (MODUL_KODLARI as readonly string[]).includes(deger);
-}

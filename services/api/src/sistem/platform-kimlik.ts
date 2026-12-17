@@ -101,8 +101,8 @@ export type IkinciAdimSonucu =
   | { durum: 'kilitli'; kilitBitis: Date }
   | { durum: 'kurulu_degil' };
 
-export const IKINCI_ADIM_EN_COK_YANLIS = 5;
-export const IKINCI_ADIM_KILIT_DK = 15;
+const IKINCI_ADIM_EN_COK_YANLIS = 5;
+const IKINCI_ADIM_KILIT_DK = 15;
 
 /**
  * Ikinci adim kodunu satir kilidi altinda degerlendirir (eszamanli denemeler siralanir; yanlis sayaci ve

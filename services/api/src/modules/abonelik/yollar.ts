@@ -45,7 +45,7 @@ export const kiraci = (y: YetkiBaglami) => ({
   roller: [y.rol],
 });
 
-export const olayBaglami = (y: YetkiBaglami, correlationId: string): OlayBaglami => ({
+const olayBaglami = (y: YetkiBaglami, correlationId: string): OlayBaglami => ({
   actor: { tur: 'kullanici', id: y.kullaniciId },
   correlationId,
 });

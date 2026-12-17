@@ -3,9 +3,9 @@ import { z } from 'zod';
 import type { PushMesaji, PushSaglayici, PushSonucu } from './saglayici.js';
 
 /** Expo Push API (https://docs.expo.dev/push-notifications/sending-notifications/). */
-export const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
+const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 /** Expo istek basina en cok 100 mesaj kabul eder. */
-export const EXPO_PAKET_BOYUTU = 100;
+const EXPO_PAKET_BOYUTU = 100;
 
 const biletSema = z.object({
   status: z.enum(['ok', 'error']),

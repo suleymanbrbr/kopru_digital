@@ -95,7 +95,7 @@ export async function surumBul(
 }
 
 /** Katalogun taslak surumunu okur; `kilit` ile satiri kilitler (ayni taslaktaki islemler serilesir). */
-export async function taslakBul(tx: Tx, katalog: KatalogKodu, kilit = true): Promise<SurumSatiri> {
+async function taslakBul(tx: Tx, katalog: KatalogKodu, kilit = true): Promise<SurumSatiri> {
   const sorgu = tx.select().from(mufredatSurumleri).where(acikTaslak(katalog));
   const [s] = await (kilit ? sorgu.for('update') : sorgu);
   if (!s) throw hata(mufredatEditorHataKodlari.taslakYok, 'Bu katalogda açık taslak yok.', 404);
@@ -542,7 +542,7 @@ export async function degisiklikleri(
     .orderBy(asc(mufredatDegisiklikleri.created_at), asc(mufredatDegisiklikleri.id));
 }
 
-export const TUR_ALANI = {
+const TUR_ALANI = {
   ekle: 'eklenen',
   adlandir: 'yeniden_adlandirilan',
   tasi: 'tasinan',

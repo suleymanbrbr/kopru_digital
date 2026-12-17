@@ -71,7 +71,7 @@ async function bootstrap(sql: Sql, options: MigrateOptions) {
 }
 
 /** `contracts` izin sozlugunu veritabani tablolariyla esitler (idempotent). */
-export async function izinTablolariniEsitle(sql: TransactionSql): Promise<void> {
+async function izinTablolariniEsitle(sql: TransactionSql): Promise<void> {
   for (const kod of ROLLER) {
     await sql`insert into hesap.roller (id, kod, ad) values (${uuidv7()}, ${kod}, ${ROL_ADLARI[kod]})
               on conflict (kod) do update set ad = excluded.ad`;

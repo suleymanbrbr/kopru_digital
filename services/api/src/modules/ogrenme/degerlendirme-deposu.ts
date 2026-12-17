@@ -30,10 +30,9 @@ export type OneriSatiri = typeof kaynakOnerileri.$inferSelect;
 
 const GUN_MS = 24 * 60 * 60 * 1000;
 
-export const degerlendirmeBulunamadi = () =>
+const degerlendirmeBulunamadi = () =>
   new AppError(404, errorCodes.notFound, 'Değerlendirme bulunamadı.');
-export const oneriBulunamadi = () =>
-  new AppError(404, errorCodes.notFound, 'Kaynak önerisi bulunamadı.');
+const oneriBulunamadi = () => new AppError(404, errorCodes.notFound, 'Kaynak önerisi bulunamadı.');
 
 /** Sahip ve yonetici baskasinin kaydini geri cekebilir. */
 export const yonetimMi = (y: Pick<YetkiBaglami, 'rol'>) =>
@@ -58,7 +57,7 @@ export function donemiDogrula(
   }
 }
 
-export const duzenlemeSonu = (d: Pick<DegerlendirmeSatiri, 'created_at'>): Date =>
+const duzenlemeSonu = (d: Pick<DegerlendirmeSatiri, 'created_at'>): Date =>
   new Date(d.created_at.getTime() + DEGERLENDIRME_DUZENLEME_GUN * GUN_MS);
 
 export function duzenlenebilirMi(

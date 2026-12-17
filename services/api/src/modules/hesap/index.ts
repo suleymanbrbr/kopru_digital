@@ -48,14 +48,9 @@ export const hesapModule = defineModule(
   },
 );
 
-export {
-  createKimlik,
-  type KimlikHizmeti,
-  type KimlikSecenekleri,
-  type YetkiBaglami,
-} from './kimlik.js';
-export { servisBelirteciUret, type ServisBelirteciIstegi } from './servis-belirteci.js';
-export { okumaAdresleriAl, type AdresSonucu } from './medya-okuma.js';
+export { createKimlik, type YetkiBaglami } from './kimlik.js';
+export { servisBelirteciUret } from './servis-belirteci.js';
+export { okumaAdresleriAl } from './medya-okuma.js';
 // Gelistirme araclari (scripts/platform-belirteci.ts): JWT imza anahtari deposu ve audience.
 export { AnahtarDeposu } from './anahtarlar.js';
 export { JWT_AUDIENCE } from './erisim-belirteci.js';
@@ -64,41 +59,18 @@ export {
   kapaliGruplariBul,
   kapaliKademeleriBul,
   modulAcikMi,
-  type ModulBaglami,
 } from './modul-ayarlari.js';
-export {
-  LogSmsGonderici,
-  YakalayanSmsGonderici,
-  type SmsGonderici,
-  type SmsMesaji,
-} from './sms.js';
+export { YakalayanSmsGonderici, type SmsGonderici } from './sms.js';
 export { telefonuNormallestir } from './telefon.js';
 // P1 kapisi ve denetim yardimcisi: baska modullerin `/platform/*` uclari (mufredat editoru) bunu kullanir.
 export { platformKapisiKur } from './platform/kapi.js';
-export {
-  denetimAlanlari,
-  platformBaglami,
-  platformIslem,
-  type PlatformKimligi,
-} from './platform/ortak.js';
+export { platformIslem } from './platform/ortak.js';
 // Platform 2FA (testler ve betikler icin TOTP yardimcilari).
 export { base32Coz, sayacHesapla, totpKodu } from './platform/totp.js';
-export { requirePermission, type IzinSecenekleri } from './yetki.js';
-export {
-  LogEpostaGonderici,
-  SmtpEpostaGonderici,
-  YakalayanEpostaGonderici,
-  type EpostaGonderici,
-  type EpostaMesaji,
-} from './eposta.js';
-export { birebirGrupOlustur, birebirOgrenciAdlari, grupEtkinOgrencileri } from './grup-deposu.js';
+export { requirePermission } from './yetki.js';
+export { YakalayanEpostaGonderici, type EpostaGonderici } from './eposta.js';
+export { grupEtkinOgrencileri } from './grup-deposu.js';
 export { gorunenAdlar, grupOlayVerisi, grupUyesiOlayVerisi } from './grup-deposu.js';
-export {
-  atananGruplar,
-  grupKapsami,
-  kapsamdakiGruplar,
-  kapsamdakiOgrenciler,
-  uyeOlunanGruplar,
-} from './kapsam.js';
+export { atananGruplar, grupKapsami, kapsamdakiGruplar, kapsamdakiOgrenciler } from './kapsam.js';
 export { donemAlani, hesapRaporOzeti, raporDonemi, type RaporDonemBilgisi } from './rapor.js';
 export { belirtecCoz, belirtecUret } from './oturum-belirteci.js';

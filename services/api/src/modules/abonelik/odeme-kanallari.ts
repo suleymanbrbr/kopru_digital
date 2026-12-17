@@ -43,7 +43,7 @@ export interface OdemeKanallari {
   saglayici(kaynak: OdemeKaynagi): OdemeSaglayici | null;
 }
 
-export const DONUS_YOLU = '/v1/abonelik/odeme/iyzico/donus';
+const DONUS_YOLU = '/v1/abonelik/odeme/iyzico/donus';
 
 /**
  * Env'den kanallari kurar; eksik yapilandirma o kanali kapatir (acilista `warn`). Sahte saglayici yalniz

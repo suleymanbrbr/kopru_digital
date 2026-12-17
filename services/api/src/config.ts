@@ -21,7 +21,7 @@ const devSecret = 'dev-only-secret-change-me-0123456789abcdef';
 const devKaynakParolaAnahtari = '3p+O6VwOWiCQLYoyrCe9w/HPIFGaYewkci2CI4WCK2c=';
 
 /** api'ye ozel ortam degiskenleri (taban: service-kit ortak semasi). */
-export const envSchema = base.safeExtend({
+const envSchema = base.safeExtend({
   // api kimlik dogrulamasinin sahibidir: varsayilan acik.
   AUTH_ENABLED: z.stringbool().default(true),
   /** `api_sistem` rolu baglantisi (BYPASSRLS). Yalnizca withSistem() kullanir. */
@@ -168,7 +168,7 @@ export const envSchema = base.safeExtend({
  * `KURUM_ACMA` cozulmus hali (ADR 0012). Sema alani verilmeyebilir (varsayilan ortama baglidir), bu yuzden
  * `Env` tipinde zorunlu ve cozulmus olarak yeniden tanimlanir.
  */
-export type KurumAcma = 'platform' | 'herkes';
+type KurumAcma = 'platform' | 'herkes';
 export type Env = Omit<z.output<typeof envSchema>, 'KURUM_ACMA'> &
   UretimDurumu & { KURUM_ACMA: KurumAcma };
 
@@ -176,7 +176,7 @@ export type Env = Omit<z.output<typeof envSchema>, 'KURUM_ACMA'> &
  * Uretim kurallari (`NODE_ENV=production`). Guvenlik kurallari izin listesiyle atlanamaz; `yerTutucu` dolu olanlar
  * `URETIM_YER_TUTUCU_IZINLI` ile bilerek kabul edilebilir (acilista `warn` + `/health` alani).
  */
-export function uretimKurallari(env: z.output<typeof envSchema>): UretimKurali[] {
+function uretimKurallari(env: z.output<typeof envSchema>): UretimKurali[] {
   const iyzicoSandbox = env.ODEME_IYZICO === 'gercek' && /sandbox/i.test(env.IYZICO_BASE_URL);
   return [
     ...ortakUretimKurallari(env),
@@ -258,7 +258,7 @@ export function uretimKurallari(env: z.output<typeof envSchema>): UretimKurali[]
 }
 
 /** Tum haneler ayni ya da ardisik (+1/-1, 9->0 sarmali): 111111, 123456, 654321, 345678, 901234. */
-export function zayifDemoKodu(kod: string | undefined): boolean {
+function zayifDemoKodu(kod: string | undefined): boolean {
   if (!kod) return false;
   const h = Array.from(kod, Number);
   const adim = ((h[1] ?? 0) - (h[0] ?? 0) + 10) % 10;

@@ -2,7 +2,7 @@ import type { Actor, AnyEventEnvelope } from '@kopru/contracts';
 import { publishInTx, type Tx } from '@kopru/service-kit';
 
 /** Hesap olaylari `ortak.outbox` tablosuna, is verisini yazan islemde eklenir. */
-export const OUTBOX_TABLOSU = 'ortak.outbox';
+const OUTBOX_TABLOSU = 'ortak.outbox';
 
 export interface OlayBaglami {
   kurumId: string;

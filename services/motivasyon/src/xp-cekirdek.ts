@@ -334,7 +334,7 @@ export async function xpTersCevir(
  * Toplam XP'ye gore seviyeyi yukseltir (asla dusurmez) ve `seviye.atladi` ile, karakter varsa asama
  * degisirse `karakter.evrildi` olaylarini ayni islemde yazar. Seviye atlamissa kozmetikleri acar.
  */
-export async function seviyeKontrol(tx: Islem, b: IsBaglami): Promise<{ seviyeAtladi: boolean }> {
+async function seviyeKontrol(tx: Islem, b: IsBaglami): Promise<{ seviyeAtladi: boolean }> {
   const [d] = await tx.execute<{ seviye: number; toplam_xp: number; hedef: number }>(sql`
     select d.seviye, d.toplam_xp::float8 as toplam_xp,
            coalesce((select max(s.seviye) from motivasyon.seviyeler s

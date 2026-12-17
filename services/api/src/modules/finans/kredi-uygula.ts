@@ -42,7 +42,7 @@ export interface KrediPolitikasi {
   dusuk_kredi_esigi: number;
 }
 
-export const VARSAYILAN_POLITIKA: KrediPolitikasi = {
+const VARSAYILAN_POLITIKA: KrediPolitikasi = {
   geldi_dusurur: true,
   gec_dusurur: true,
   gelmedi_dusurur: true,
@@ -83,10 +83,7 @@ export async function kurumPolitikasiGetir(
 }
 
 /** Politika cozumu, alan alan: paket anahtari varsa o, yoksa kurum satiri, yoksa varsayilan. */
-export function politikaCoz(
-  kurum: KrediPolitikasi,
-  paket: KrediPolitikasiKismi | null,
-): KrediPolitikasi {
+function politikaCoz(kurum: KrediPolitikasi, paket: KrediPolitikasiKismi | null): KrediPolitikasi {
   const sonuc = { ...kurum };
   if (paket) {
     for (const anahtar of POLITIKA_ANAHTARLARI) {
@@ -97,7 +94,7 @@ export function politikaCoz(
   return sonuc;
 }
 
-export function durumDusurur(durum: YoklamaDurumu | null, p: KrediPolitikasi): boolean {
+function durumDusurur(durum: YoklamaDurumu | null, p: KrediPolitikasi): boolean {
   switch (durum) {
     case 'geldi':
       return p.geldi_dusurur;
@@ -222,7 +219,7 @@ async function ogrenciModeli(
   return model === 'paket' || model === 'ders_basi' ? model : 'yok';
 }
 
-export interface KrediAzaldiBilgisi {
+interface KrediAzaldiBilgisi {
   kalan_kredi: number;
   esik: number;
 }

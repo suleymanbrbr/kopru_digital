@@ -93,7 +93,7 @@ export async function sablonUret(
 
 // --- Yukleme ---------------------------------------------------------------------------------
 
-export interface ExcelSatiri {
+interface ExcelSatiri {
   satir: number;
   ogrenci_id: string | null;
   ogrenci_no: string | null;

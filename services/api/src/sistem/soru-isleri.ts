@@ -9,7 +9,7 @@ import { withSistem } from './with-sistem.js';
 const OUTBOX_TABLOSU = 'ortak.outbox';
 const PARTI = 200;
 /** Kota sayaclari bu kadar gun saklanir. */
-export const KOTA_SAYAC_SAKLAMA_GUN = 400;
+const KOTA_SAYAC_SAKLAMA_GUN = 400;
 
 export interface OtomatikCozmeOzeti {
   kurum: number;

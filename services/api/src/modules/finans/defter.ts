@@ -18,15 +18,13 @@ import { tekSatir } from './ortak.js';
  */
 
 export type KrediHareketSatiri = typeof krediHareketleri.$inferSelect;
-export type BakiyeHareketSatiri = typeof bakiyeHareketleri.$inferSelect;
-
 /** Ters cevrilmemis (etkin) satir: kendisine isaret eden bir ters kayit yok. */
 export const krediTersiYok = sql`not exists (
   select 1 from finans.kredi_hareketleri t where t.kurum_id = ${krediHareketleri.kurum_id} and t.ters_cevrilen_id = ${krediHareketleri.id})`;
 export const bakiyeTersiYok = sql`not exists (
   select 1 from finans.bakiye_hareketleri t where t.kurum_id = ${bakiyeHareketleri.kurum_id} and t.ters_cevrilen_id = ${bakiyeHareketleri.id})`;
 
-export async function krediBakiyeArtir(
+async function krediBakiyeArtir(
   tx: Tx,
   kurumId: string,
   ogrenciId: string,
@@ -46,7 +44,7 @@ export async function krediBakiyeArtir(
   return { onceki: yeni - delta, yeni };
 }
 
-export async function ogrenciBakiyeArtir(
+async function ogrenciBakiyeArtir(
   tx: Tx,
   kurumId: string,
   ogrenciId: string,
@@ -196,11 +194,7 @@ export async function bakiyeOzeti(
 }
 
 /** Havuz tukendiyse `tukendi`, tekrar kredi dondugunde `aktif` (suresi dolmus/iptal olanlara dokunmaz). */
-export async function havuzDurumunuEsitle(
-  tx: Tx,
-  kurumId: string,
-  paketSatisiId: string,
-): Promise<void> {
+async function havuzDurumunuEsitle(tx: Tx, kurumId: string, paketSatisiId: string): Promise<void> {
   const kalan = await havuzKalan(tx, kurumId, paketSatisiId);
   const kosul = and(eq(paketSatislari.kurum_id, kurumId), eq(paketSatislari.id, paketSatisiId));
   if (kalan <= 0) {

@@ -11,7 +11,7 @@ import type { AbonelikKaynak, Periyot } from '@kopru/contracts';
 export type OdemeKaynagi = Exclude<AbonelikKaynak, 'deneme' | 'kurumsal'>;
 
 /** Odeme baslatmak icin saglayiciya gonderilen alici (fatura bilgisi kopyasi). */
-export interface OdemeAlicisi {
+interface OdemeAlicisi {
   unvan: string;
   vergiNo: string;
   eposta: string;
@@ -150,7 +150,7 @@ export function guvenliEsit(a: string, b: string): boolean {
 }
 
 /** Sahte saglayici govdesi (`x-sahte-imza` = HMAC-SHA256(ham govde, sir)). */
-export interface SahteWebhookGovdesi {
+interface SahteWebhookGovdesi {
   id: string;
   tur: string;
   /** Kurum kimligi (imzali govde; yalniz sahte saglayicida). */

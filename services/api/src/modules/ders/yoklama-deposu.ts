@@ -16,7 +16,7 @@ import { OUTBOX_TABLOSU, type DersOlayBaglami, type DersSatiri } from './ders-de
 export type YoklamaSatiri = typeof yoklamalar.$inferSelect;
 
 /** Kurum ayarlarindaki varsayilan: yoklama, dersin bitisinden bu kadar gun sonra kilitlenir. */
-export const VARSAYILAN_YOKLAMA_KILIT_GUN = 14;
+const VARSAYILAN_YOKLAMA_KILIT_GUN = 14;
 
 export interface YoklamaGirdisi {
   ogrenci_id: string;
@@ -100,7 +100,7 @@ export function yoklamaYaniti(s: YoklamaSatiri, ogrenciGorunumu: boolean): Yokla
 }
 
 /** Kurumun yoklama kilit suresi (gun). */
-export async function yoklamaKilitGunu(tx: Tx, kurumId: string): Promise<number> {
+async function yoklamaKilitGunu(tx: Tx, kurumId: string): Promise<number> {
   const [k] = await tx
     .select({ ayarlar: kurumlar.ayarlar })
     .from(kurumlar)

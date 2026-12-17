@@ -24,13 +24,13 @@ import { bildirimUret } from './uretim.js';
  */
 
 /** `duyuru_alicilari` toplu yazim parti boyu (dokuman: 500). */
-export const ALICI_PARTI = 500;
+const ALICI_PARTI = 500;
 /** Kutu bildirimi dagitim parti boyu (bir islemde). */
 export const DAGITIM_PARTI = 200;
 /** Bu sayiya kadar olan hedeflerin kutu bildirimi yayin isteginde uretilir; fazlasi worker'a birakilir. */
-export const SENKRON_DAGITIM_ESIGI = 300;
+const SENKRON_DAGITIM_ESIGI = 300;
 /** Sonradan katilan uye yalniz son bu kadar gun icinde yayinlanan (sabit degilse) duyurulari alir. */
-export const SONRADAN_KATILAN_GUN = 14;
+const SONRADAN_KATILAN_GUN = 14;
 
 export interface DuyuruKimligi {
   kurumId: string;
@@ -74,7 +74,7 @@ export const DUYURU_KOLONLARI = sql`
     where e.kurum_id = duyurular.kurum_id and e.duyuru_id = duyurular.id and m.durum = 'hazir') as ek_sayisi,
   ${iso('created_at')} as created_at, ${iso('updated_at')} as updated_at`;
 
-export const tekilAnahtar = (duyuruId: string) => `${DUYURU_SABLON_KODU}:${duyuruId}`;
+const tekilAnahtar = (duyuruId: string) => `${DUYURU_SABLON_KODU}:${duyuruId}`;
 
 export const yoneticiMi = (rol: Rol) => rol === 'sahip' || rol === 'yonetici';
 
@@ -87,7 +87,7 @@ const metinListesi = (d: readonly string[]) =>
 const bulunamadi = () => new AppError(404, errorCodes.notFound, 'Duyuru bulunamadı.');
 
 /** Duyurunun tüm hedef grupları: birincil + ekler. */
-export const hedefGruplari = (d: Pick<DuyuruSatiri, 'hedef_id' | 'ek_grup_idleri'>): string[] => [
+const hedefGruplari = (d: Pick<DuyuruSatiri, 'hedef_id' | 'ek_grup_idleri'>): string[] => [
   d.hedef_id,
   ...d.ek_grup_idleri,
 ];
@@ -138,7 +138,7 @@ export async function kurumBugunu(tx: Islem, kurumId: string, simdi: Date): Prom
 }
 
 /** Hedef var ve kullanilabilir mi (kurumun grubu/kademesi, arsivde degil). */
-export async function hedefiDogrula(
+async function hedefiDogrula(
   tx: Islem,
   kurumId: string,
   hedefTuru: DuyuruHedefTuru,
@@ -175,7 +175,7 @@ export async function hedefiDogrula(
  * Yazma yetkisi: `duyuru.yaz` izni (rol kapsami), yonetici/sahip her hedefe; ogretmen yalniz etkin ataması
  * olan gruplara (`atama_kopyalari`).
  */
-export async function hedefYetkisi(
+async function hedefYetkisi(
   tx: Islem,
   k: DuyuruKimligi,
   hedefTuru: DuyuruHedefTuru,

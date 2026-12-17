@@ -61,5 +61,3 @@ export const errorCodes = {
   /** 409: zaten bekleyen bir silme talebi var. */
   silmeTalebiVar: 'silme_talebi_var',
 } as const;
-
-export type ErrorCode = (typeof errorCodes)[keyof typeof errorCodes];

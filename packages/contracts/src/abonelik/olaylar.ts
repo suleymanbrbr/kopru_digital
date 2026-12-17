@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { defineEvent, type EventOf } from '../event.js';
+import { defineEvent } from '../event.js';
 import { AbonelikDurumSema, AbonelikKaynakSema, PeriyotSema, PlanLimitleriSema } from './api.js';
 
 /**
@@ -25,9 +25,6 @@ export const abonelikAbonelikDegistiV1 = defineEvent(
     moduller: z.array(z.string()),
   }),
 );
-
-export type AbonelikAbonelikDegistiV1 = EventOf<typeof abonelikAbonelikDegistiV1>;
-
 /** Odeme sonuclandi (basarili, basarisiz, iade). Saglayici kimligi ve kisisel veri tasimaz. */
 export const abonelikOdemeIslendiV1 = defineEvent(
   'abonelik.odeme.islendi',
@@ -41,8 +38,6 @@ export const abonelikOdemeIslendiV1 = defineEvent(
     hata_kodu: z.string().nullable(),
   }),
 );
-export type AbonelikOdemeIslendiV1 = EventOf<typeof abonelikOdemeIslendiV1>;
-
 /** e-Arsiv fatura (ya da iade faturasi) kesildi. */
 export const abonelikFaturaKesildiV1 = defineEvent(
   'abonelik.fatura.kesildi',
@@ -56,4 +51,3 @@ export const abonelikFaturaKesildiV1 = defineEvent(
     pdf_dosya_id: z.uuid().nullable(),
   }),
 );
-export type AbonelikFaturaKesildiV1 = EventOf<typeof abonelikFaturaKesildiV1>;

@@ -36,7 +36,7 @@ export interface OlayBaglami {
   correlationId: string;
 }
 
-export const ZAMANLAYICI_AKTORU: Actor = { tur: 'sistem', id: 'abonelik-zamanlayici' };
+const ZAMANLAYICI_AKTORU: Actor = { tur: 'sistem', id: 'abonelik-zamanlayici' };
 
 export const fiyatSec = (plan: PlanSatiri, periyot: Periyot): number =>
   periyot === 'yillik'

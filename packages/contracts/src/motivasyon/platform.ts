@@ -59,8 +59,6 @@ export const PlatformAyarlarYanitiSema = z.object({
   /** Yeniden eskiye surumler. */
   gecmis: z.array(PlatformAyarSurumuSema),
 });
-export type PlatformAyarlarYaniti = z.infer<typeof PlatformAyarlarYanitiSema>;
-
 export const PlatformAyarlarSorguSema = z.object({
   /** Dondurulecek surum sayisi (en yeni once). */
   limit: z.coerce.number().int().min(1).max(100).default(20),
@@ -96,4 +94,3 @@ export const PlatformAyarGeriAlIstegiSema = z
     beklenen_surum: z.number().int().min(1).optional(),
   })
   .strict();
-export type PlatformAyarGeriAlIstegi = z.infer<typeof PlatformAyarGeriAlIstegiSema>;

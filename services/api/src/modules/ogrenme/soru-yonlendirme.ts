@@ -15,7 +15,7 @@ import { soruMasasiUyeleri, sorular } from '../../db/schema.js';
 import type { YetkiBaglami } from '../hesap/index.js';
 import { yonetimYetkisi, yerelZaman } from './soru-ortak.js';
 
-export type SoruYonlendirme = z.infer<typeof SoruYonlendirmeSema>;
+type SoruYonlendirme = z.infer<typeof SoruYonlendirmeSema>;
 
 export interface YonlendirmeSonucu {
   yonlendirme: SoruYonlendirme;

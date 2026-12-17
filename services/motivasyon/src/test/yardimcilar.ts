@@ -25,7 +25,7 @@ export const natsYok = () => {
 const anahtar = await generateKeyPair('EdDSA');
 const keySet = () => Promise.resolve(anahtar.publicKey);
 // Platform yoneticisi belirteci kurumsuz olabilir (uretimdeki dogrulayici da `allowNoKurum` ile kurulur).
-export const kullaniciDogrulayici: VerifyJwt = createJwtVerifier({ keySet, allowNoKurum: true });
+const kullaniciDogrulayici: VerifyJwt = createJwtVerifier({ keySet, allowNoKurum: true });
 
 export interface Kimlik {
   kullaniciId: string;

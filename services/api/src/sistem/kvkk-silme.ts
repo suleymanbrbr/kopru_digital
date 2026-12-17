@@ -19,7 +19,7 @@ import { withSistem } from './with-sistem.js';
 
 const SISTEM: Actor = { tur: 'sistem', id: 'kvkk-silme' };
 const OUTBOX = { table: 'ortak.outbox' } as const;
-export const SILINMIS_METIN = '[silindi]';
+const SILINMIS_METIN = '[silindi]';
 
 export interface KurumEngeli {
   kurum_id: string;

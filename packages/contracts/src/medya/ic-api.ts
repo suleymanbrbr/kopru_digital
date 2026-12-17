@@ -18,8 +18,6 @@ export const medyaOkumaAdresleriIstegiSema = z.object({
   kurum_id: z.uuid(),
   dosya_idleri: z.array(z.uuid()).min(1).max(MEDYA_OKUMA_EN_FAZLA_DOSYA),
 });
-export type MedyaOkumaAdresleriIstegi = z.infer<typeof medyaOkumaAdresleriIstegiSema>;
-
 export const medyaOkumaAdresiSema = z.object({
   dosya_id: z.uuid(),
   mime_tipi: z.string(),
@@ -39,4 +37,3 @@ export type MedyaOkumaAdresi = z.infer<typeof medyaOkumaAdresiSema>;
 export const medyaOkumaAdresleriYanitiSema = z.object({
   adresler: z.array(medyaOkumaAdresiSema),
 });
-export type MedyaOkumaAdresleriYaniti = z.infer<typeof medyaOkumaAdresleriYanitiSema>;
