@@ -8,7 +8,7 @@
   secildi). Staging'den FARKLAR, hepsi asagida isaretlidir:
     - degiskenler DEMO_* ; alan adlari staging. oneksiz (app.<alan>, api.<alan>, admin.<alan>, s3.<alan>)
     - URETIM_YER_TUTUCU_IZINLI varsayilani earsiv,push,eposta (SMS demo modu AYRI mekanizma: SMS_SAGLAYICI=demo)
-    - EPOSTA_SAGLAYICI=log (gercek SMTP yok), ODEME_IYZICO=kapali (ucret alinmaz)
+    - EPOSTA_SAGLAYICI=log; DEMO_SMTP_HOST verilirse smtp (Brevo vb.), ODEME_IYZICO=kapali (ucret alinmaz)
     - giris yalniz izin listesindeki telefonlarla (GIRIS_IZIN_LISTESI=zorunlu, sabit demo kodu)
     - DEMO_PLATFORM_IP ZORUNLU (yer tutucu kalirsa uretim denetimi api/motivasyon acilisini reddeder)
   Iki dosyayi senkron tutun: deploy.staging.yml'de accessory/exporter/proxy mantigi degisirse buraya da tasiyin.
@@ -26,7 +26,9 @@
     DEMO_PLATFORM_IP         /platform/* ve taklit icin izinli IP/CIDR (proje sahibinin cikis IP'si; admin icin zorunlu)
     DEMO_OTEL_URL            OTLP toplayici (verilmezse bos: telemetri kapali)
     DEMO_S3_BOLGE            S3 bolgesi (varsayilan us-east-1)
-    DEMO_YER_TUTUCU_IZINLI   URETIM_YER_TUTUCU_IZINLI degeri (varsayilan: earsiv,push,eposta)
+    DEMO_YER_TUTUCU_IZINLI   URETIM_YER_TUTUCU_IZINLI degeri (varsayilan: earsiv,push,eposta; SMTP aciksa earsiv,push)
+    DEMO_SMTP_HOST           istege bagli SMTP sunucusu (orn. smtp-relay.brevo.com); verilirse e-posta acilir
+    DEMO_SMTP_PORT           SMTP portu (varsayilan 587)
     KAYIT_DEFTERI_ADRESI, KAYIT_DEFTERI_KULLANICI   (config/deploy.yml)
 
   Sirlar: .kamal/secrets-common ve .kamal/secrets.demo (ornek: .kamal/secrets.example). Giris izin listesi tohumu
@@ -41,6 +43,10 @@
   makineler = [vm_ip]
   alan_adi = ortam.('DEMO_ALAN_ADI')
   tls = ENV.fetch('DEMO_TLS', 'letsencrypt')
+  # Gercek e-posta (istege bagli): DEMO_SMTP_HOST verilirse EPOSTA_SAGLAYICI=smtp; kullanici/parola
+  # .kamal/secrets.demo'daki API_SMTP_USER / API_SMTP_PASS'tan gelir. Verilmezse e-postalar log'a yazilir.
+  smtp_host = ENV['DEMO_SMTP_HOST'].to_s.strip
+  smtp_acik = !smtp_host.empty?
   raise "DEMO_TLS letsencrypt | ozel | yok olmali (verilen: #{tls})" unless %w[letsencrypt ozel yok].include?(tls)
 
   api_alan = "api.#{alan_adi}"
@@ -75,7 +81,7 @@
     'NATS_URL' => 'nats://nats:4222',
     'OTEL_EXPORTER_OTLP_ENDPOINT' => ENV.fetch('DEMO_OTEL_URL', ''),
     # Uretim yapilandirma denetimi (fail-fast) ACIK. Gercek hesabi olmayan saglayicilar demoda log ile kabul edilir.
-    'URETIM_YER_TUTUCU_IZINLI' => ENV.fetch('DEMO_YER_TUTUCU_IZINLI', 'earsiv,push,eposta'),
+    'URETIM_YER_TUTUCU_IZINLI' => ENV.fetch('DEMO_YER_TUTUCU_IZINLI', smtp_acik ? 'earsiv,push' : 'earsiv,push,eposta'),
   }
   servise_ozel = {
     'api' => {
@@ -88,8 +94,11 @@
       # KVKK isi araligi (ms, worker; process.env'den ONEKLI adla okunur). Varsayilan 1 saat.
       'API_KVKK_ARALIK_MS' => '3600000',
       'CORS_ORIGINS' => "https://#{web_alan}",
-      # Demo: gercek SMTP yok; e-postalar log'a yazilir (URETIM_YER_TUTUCU_IZINLI'de `eposta` olmali).
-      'EPOSTA_SAGLAYICI' => 'log',
+      # DEMO_SMTP_HOST yoksa e-postalar log'a yazilir (URETIM_YER_TUTUCU_IZINLI'de `eposta` olmali) ve
+      # e-posta kodu girisi kapali kalir (GET /auth/yontemler eposta:false).
+      'EPOSTA_SAGLAYICI' => smtp_acik ? 'smtp' : 'log',
+      # 587: STARTTLS (SMTP_SECURE=false). Yalniz SMTP aciksa eklenir.
+      **(smtp_acik ? { 'SMTP_HOST' => smtp_host, 'SMTP_PORT' => ENV.fetch('DEMO_SMTP_PORT', '587') } : {}),
       'EPOSTA_GONDEREN' => "Köprü <no-reply@#{alan_adi}>",
       'PLATFORM_IP_IZINLI' => ortam.('DEMO_PLATFORM_IP'),
       # Ucret alinmaz: iyzico kapali (uretim denetimi `kapali`'yi kabul eder, yalniz `sahte`'yi reddeder).
