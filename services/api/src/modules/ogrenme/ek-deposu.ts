@@ -1,5 +1,6 @@
 import {
   EK_EN_FAZLA_DOSYA,
+  TESLIM_EN_FAZLA_FOTOGRAF,
   ortakDosyaBirakildiV1,
   soruHataKodlari,
   type EkListesi,
@@ -10,7 +11,12 @@ import { asc, eq, inArray } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { uuidv7 } from 'uuidv7';
 
-import { medyaDosyaKopyalari, odevEkleri, planEkleri } from '../../db/schema.js';
+import {
+  medyaDosyaKopyalari,
+  odevEkleri,
+  odevTeslimFotograflari,
+  planEkleri,
+} from '../../db/schema.js';
 import type { YetkiBaglami } from '../hesap/index.js';
 import { OUTBOX_TABLOSU, type OdevOlayBaglami } from './odev-deposu.js';
 import { baglandiOlayiYaz, dosyalariDogrula, okumaAdresleriAl } from './soru-medya.js';
@@ -23,8 +29,12 @@ import { baglandiOlayiYaz, dosyalariDogrula, okumaAdresleriAl } from './soru-med
  */
 
 interface EkKaynagi {
-  /** Medya dosya turu ve baglanti turu (ikisi ayni adi tasir: `odev_eki`, `plan_eki`). */
-  tur: 'odev_eki' | 'plan_eki';
+  /** Medya dosya turu (`odev_eki`, `plan_eki`, `odev_teslim_fotografi`). */
+  tur: 'odev_eki' | 'plan_eki' | 'odev_teslim_fotografi';
+  /** `ortak.dosya.baglandi/birakildi` baglanti turu (`odev_teslim_fotografi` dosyasi `odev_teslimi`ne baglanir). */
+  bagliTur: MedyaBagliTur;
+  /** Kume basina en cok dosya. */
+  enFazla: number;
   mevcut(tx: Tx, ustId: string): Promise<{ medya_dosya_id: string; sira: number }[]>;
   /** Dosyalardan herhangi biri baska bir kayda bagliysa o dosyalarin kimlikleri. */
   baglilar(tx: Tx, idler: readonly string[]): Promise<string[]>;
@@ -33,6 +43,8 @@ interface EkKaynagi {
 
 export const ODEV_EK_KAYNAGI: EkKaynagi = {
   tur: 'odev_eki',
+  bagliTur: 'odev_eki',
+  enFazla: EK_EN_FAZLA_DOSYA,
   mevcut: (tx, ustId) =>
     tx
       .select({ medya_dosya_id: odevEkleri.medya_dosya_id, sira: odevEkleri.sira })
@@ -63,6 +75,8 @@ export const ODEV_EK_KAYNAGI: EkKaynagi = {
 
 export const PLAN_EK_KAYNAGI: EkKaynagi = {
   tur: 'plan_eki',
+  bagliTur: 'plan_eki',
+  enFazla: EK_EN_FAZLA_DOSYA,
   mevcut: (tx, ustId) =>
     tx
       .select({ medya_dosya_id: planEkleri.medya_dosya_id, sira: planEkleri.sira })
@@ -91,6 +105,42 @@ export const PLAN_EK_KAYNAGI: EkKaynagi = {
   },
 };
 
+/** Ogrencinin odev teslimine ekledigi fotograflar (`ustId` = `ogrenci_odevleri.id`). */
+export const TESLIM_FOTO_KAYNAGI: EkKaynagi = {
+  tur: 'odev_teslim_fotografi',
+  bagliTur: 'odev_teslimi',
+  enFazla: TESLIM_EN_FAZLA_FOTOGRAF,
+  mevcut: (tx, ustId) =>
+    tx
+      .select({
+        medya_dosya_id: odevTeslimFotograflari.medya_dosya_id,
+        sira: odevTeslimFotograflari.sira,
+      })
+      .from(odevTeslimFotograflari)
+      .where(eq(odevTeslimFotograflari.ogrenci_odev_id, ustId))
+      .orderBy(asc(odevTeslimFotograflari.sira)),
+  baglilar: async (tx, idler) =>
+    (
+      await tx
+        .select({ id: odevTeslimFotograflari.medya_dosya_id })
+        .from(odevTeslimFotograflari)
+        .where(inArray(odevTeslimFotograflari.medya_dosya_id, [...idler]))
+    ).map((r) => r.id),
+  async yaz(tx, y, ustId, idler) {
+    await tx.delete(odevTeslimFotograflari).where(eq(odevTeslimFotograflari.ogrenci_odev_id, ustId));
+    for (const [sira, id] of idler.entries()) {
+      await tx.insert(odevTeslimFotograflari).values({
+        id: uuidv7(),
+        kurum_id: y.kurumId,
+        created_by: y.kullaniciId,
+        ogrenci_odev_id: ustId,
+        medya_dosya_id: id,
+        sira,
+      });
+    }
+  },
+};
+
 /**
  * Ek kumesini `istenen` listeye (sirasiyla) esitler: yeni dosyalar dogrulanir (ayni kurum, sahibi cagiran,
  * dogru tur, hazir, baska kayda bagli degil) ve baglanir; listeden cikanlar birakilir (`hemen_sil`). Cagiran
@@ -104,11 +154,11 @@ export async function ekleriEsitle(
   ustId: string,
   istenen: readonly string[],
 ): Promise<{ eklenen: number; cikarilan: number }> {
-  if (istenen.length > EK_EN_FAZLA_DOSYA) {
+  if (istenen.length > kaynak.enFazla) {
     throw new AppError(
       422,
       soruHataKodlari.dosyaGecersiz,
-      `En fazla ${String(EK_EN_FAZLA_DOSYA)} ek eklenebilir.`,
+      `En fazla ${String(kaynak.enFazla)} dosya eklenebilir.`,
     );
   }
   if (new Set(istenen).size !== istenen.length) {
@@ -135,7 +185,7 @@ export async function ekleriEsitle(
   }
   // Kume degisimi: satirlar silinip istenen sirayla yeniden yazilir (unique `ust, sira` cakismaz).
   await kaynak.yaz(tx, y, ustId, istenen);
-  const bagliTur: MedyaBagliTur = kaynak.tur;
+  const bagliTur = kaynak.bagliTur;
   for (const id of yeniler) await baglandiOlayiYaz(tx, baglam, id, bagliTur, ustId);
   for (const b of birakilacak) {
     await publishInTx(

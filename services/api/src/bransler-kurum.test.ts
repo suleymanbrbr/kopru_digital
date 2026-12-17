@@ -53,6 +53,23 @@ describe.skipIf(dbYok())('kuruma gore brans listesi', () => {
     ]);
   });
 
+  it('`atandigim=true` ogretmen icin yalniz kendi etkin atamalarini verir; sahip/yoneticide yok sayilir', async () => {
+    const s = await y.kur({ ogrenciSayisi: 0 }); // hoca gruba `matematik` ile atanir
+    // Baska ogretmenin atamasi (fizik) kurum listesinde vardir ama hocanin listesinde yoktur.
+    const hoca2 = await y.davetliUye(s.k, 'ogretmen');
+    await y.ata(s.k, s.grup.id, hoca2.uyelikId, 'fizik');
+    const kurumTumu = await liste(s.hoca.token, `?kurum_id=${s.k.kurumId}`);
+    expect(kodlar(kurumTumu).sort()).toEqual(['fizik', 'matematik']);
+    const kendi = await liste(s.hoca.token, `?kurum_id=${s.k.kurumId}&atandigim=true`);
+    expect(kendi.statusCode, kendi.body).toBe(200);
+    expect(kodlar(kendi)).toEqual(['matematik']);
+    expect(kodlar(await liste(hoca2.token, `?kurum_id=${s.k.kurumId}&atandigim=true`))).toEqual([
+      'fizik',
+    ]);
+    const yonetim = await liste(s.k.token, `?kurum_id=${s.k.kurumId}&atandigim=true`);
+    expect(kodlar(yonetim).sort()).toEqual(['fizik', 'matematik']);
+  });
+
   it('atamasi olmayan kurumsal kurumda bos; bireysel kurumda tum aktif branslar', async () => {
     const bos = await kurumluKullanici(t, 'kurum', 'Atamasiz');
     expect(kodlar(await liste(bos.token, `?kurum_id=${bos.kurumId}`))).toEqual([]);

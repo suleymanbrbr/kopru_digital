@@ -331,6 +331,199 @@ describe.skipIf(dbYok())('odev ve plan ek dosyalari API', { timeout: 90_000 }, (
     });
   });
 
+  describe('odev teslim fotograflari', () => {
+    const teslimEt = (o: Ortam, ogrenci: Uye, satir: string, govde: Record<string, unknown>) =>
+      istek('POST', o.s.k.kurumId, ogrenci.token, `/ogrenci-odevleri/${satir}/teslim`, {
+        yapilan_soru_sayisi: 10,
+        dogru_sayisi: 7,
+        ...govde,
+      });
+
+    it('ogrenci teslimine fotograf ekler; ogretmen inceleme icin okur; baska ogrenci goremez; yeniden teslimde kume degisir', async () => {
+      const o = await ortamKur();
+      const { k, hoca } = o.s;
+      const odev = await odevAc(o);
+      await yayinla(o, odev.id);
+      const satir = await ogrenciSatiri(o, o.ogrenci, odev.id);
+      const f1 = await kopya(
+        k.kurumId,
+        o.ogrenci.kullaniciId,
+        'odev_teslim_fotografi',
+        'image/jpeg',
+      );
+      const f2 = await kopya(
+        k.kurumId,
+        o.ogrenci.kullaniciId,
+        'odev_teslim_fotografi',
+        'image/png',
+      );
+
+      const teslim = await teslimEt(o, o.ogrenci, satir, { fotograf_idleri: [f2, f1] });
+      expect(teslim.statusCode, teslim.body).toBe(200);
+      expect(teslim.json<{ teslim_foto_sayisi: number }>().teslim_foto_sayisi).toBe(2);
+
+      const ogr = await istek(
+        'GET',
+        k.kurumId,
+        o.ogrenci.token,
+        `/ogrenci-odevleri/${satir}/teslim-fotograflari`,
+      );
+      expect(ogr.statusCode, ogr.body).toBe(200);
+      expect(ogr.json<EkListesi>().ekler.map((e) => [e.medya_dosya_id, e.sira])).toEqual([
+        [f2, 0],
+        [f1, 1],
+      ]);
+      expect(ogr.json<EkListesi>().ekler[0]?.adres?.asil_url).toMatch(/^https?:/);
+      // Ogretmen kendi odevinin teslim fotografini gorur; teslim listesi sayiyi tasir.
+      const hocaYanit = await istek(
+        'GET',
+        k.kurumId,
+        hoca.token,
+        `/ogrenci-odevleri/${satir}/teslim-fotograflari`,
+      );
+      expect(hocaYanit.statusCode, hocaYanit.body).toBe(200);
+      expect(hocaYanit.json<EkListesi>().ekler).toHaveLength(2);
+      const liste = await istek('GET', k.kurumId, hoca.token, '/teslimler');
+      expect(
+        liste
+          .json<{ teslimler: { ogrenci_odev_id: string; teslim_foto_sayisi: number }[] }>()
+          .teslimler.find((x) => x.ogrenci_odev_id === satir)?.teslim_foto_sayisi,
+      ).toBe(2);
+      // Baska ogrenci ve gruba atanmamis ogretmen goremez.
+      expect(
+        (
+          await istek(
+            'GET',
+            k.kurumId,
+            o.ogrenci2.token,
+            `/ogrenci-odevleri/${satir}/teslim-fotograflari`,
+          )
+        ).statusCode,
+      ).toBe(404);
+      expect(
+        (
+          await istek(
+            'GET',
+            k.kurumId,
+            o.hoca2.token,
+            `/ogrenci-odevleri/${satir}/teslim-fotograflari`,
+          )
+        ).statusCode,
+      ).toBeGreaterThanOrEqual(403);
+
+      // Medya baglama olayi (kisisel veri yok: yalniz kimlikler).
+      const baglama = (await outbox(k.kurumId, 'evt.ortak.dosya.baglandi.v1')).map(
+        (e) => e.payload.data,
+      );
+      expect(baglama).toEqual(
+        expect.arrayContaining([
+          { dosya_id: f1, bagli_tur: 'odev_teslimi', bagli_id: satir },
+          { dosya_id: f2, bagli_tur: 'odev_teslimi', bagli_id: satir },
+        ]),
+      );
+      const teslimOlayi = (await outbox(k.kurumId, 'evt.ogrenme.odev.teslim_edildi.v1')).at(-1);
+      expect(teslimOlayi?.payload.data.dosya_sayisi).toBe(2);
+
+      // Tekrar istenince yeniden teslim: onceki kume yenisiyle degisir, cikarilan birakilir.
+      const inceleme = await istek(
+        'POST',
+        k.kurumId,
+        hoca.token,
+        `/ogrenci-odevleri/${satir}/inceleme`,
+        {
+          sonuc: 'tekrar',
+        },
+      );
+      expect(inceleme.statusCode, inceleme.body).toBe(200);
+      const f3 = await kopya(
+        k.kurumId,
+        o.ogrenci.kullaniciId,
+        'odev_teslim_fotografi',
+        'image/webp',
+      );
+      const yeniden = await teslimEt(o, o.ogrenci, satir, { fotograf_idleri: [f3, f1] });
+      expect(yeniden.statusCode, yeniden.body).toBe(200);
+      const son = await istek(
+        'GET',
+        k.kurumId,
+        o.ogrenci.token,
+        `/ogrenci-odevleri/${satir}/teslim-fotograflari`,
+      );
+      expect(son.json<EkListesi>().ekler.map((e) => e.medya_dosya_id)).toEqual([f3, f1]);
+      const birakildi = (await outbox(k.kurumId, 'evt.ortak.dosya.birakildi.v1')).map(
+        (e) => e.payload.data,
+      );
+      expect(birakildi).toEqual(
+        expect.arrayContaining([
+          { dosya_id: f2, bagli_tur: 'odev_teslimi', bagli_id: satir, hemen_sil: true },
+        ]),
+      );
+    });
+
+    it('fotografsiz teslim yine calisir; gecersiz dosya (baska sahip/tur, hazir degil) reddedilir', async () => {
+      const o = await ortamKur();
+      const { k } = o.s;
+      const odev = await odevAc(o);
+      await yayinla(o, odev.id);
+      const satir = await ogrenciSatiri(o, o.ogrenci, odev.id);
+      const baskasinin = await kopya(
+        k.kurumId,
+        o.ogrenci2.kullaniciId,
+        'odev_teslim_fotografi',
+        'image/jpeg',
+      );
+      const yanlisTur = await kopya(
+        k.kurumId,
+        o.ogrenci.kullaniciId,
+        'soru_fotografi',
+        'image/jpeg',
+      );
+      const hazirDegil = uuidv7();
+      for (const f of [baskasinin, yanlisTur]) {
+        const r = await teslimEt(o, o.ogrenci, satir, { fotograf_idleri: [f] });
+        expect(r.statusCode, r.body).toBe(422);
+        expect(hataKodu(r)).toBe('dosya_gecersiz');
+      }
+      const r = await teslimEt(o, o.ogrenci, satir, { fotograf_idleri: [hazirDegil] });
+      expect(r.statusCode).toBe(409);
+      expect(hataKodu(r)).toBe('dosya_hazir_degil');
+      const cok = await teslimEt(o, o.ogrenci, satir, {
+        fotograf_idleri: Array.from({ length: 6 }, () => uuidv7()),
+      });
+      expect(cok.statusCode).toBe(400);
+      // Basarisiz denemeler teslimi yazmaz; fotografsiz teslim basarili.
+      const ok = await teslimEt(o, o.ogrenci, satir, {});
+      expect(ok.statusCode, ok.body).toBe(200);
+      expect(ok.json<{ teslim_foto_sayisi: number }>().teslim_foto_sayisi).toBe(0);
+      const bos = await istek(
+        'GET',
+        k.kurumId,
+        o.ogrenci.token,
+        `/ogrenci-odevleri/${satir}/teslim-fotograflari`,
+      );
+      expect(bos.json<EkListesi>().ekler).toEqual([]);
+    });
+
+    it('`fotograf_gerekli` odevde fotografsiz teslim 422 `teslim_fotografi_gerekli`', async () => {
+      const o = await ortamKur();
+      const { k } = o.s;
+      const odev = await odevAc(o, { fotograf_gerekli: true });
+      await yayinla(o, odev.id);
+      const satir = await ogrenciSatiri(o, o.ogrenci, odev.id);
+      const yok = await teslimEt(o, o.ogrenci, satir, {});
+      expect(yok.statusCode, yok.body).toBe(422);
+      expect(hataKodu(yok)).toBe('teslim_fotografi_gerekli');
+      const f = await kopya(
+        k.kurumId,
+        o.ogrenci.kullaniciId,
+        'odev_teslim_fotografi',
+        'image/jpeg',
+      );
+      const var_ = await teslimEt(o, o.ogrenci, satir, { fotograf_idleri: [f] });
+      expect(var_.statusCode, var_.body).toBe(200);
+    });
+  });
+
   describe('plan ekleri', () => {
     async function planAc(o: Ortam, ogrenci: Uye) {
       const res = await istek('POST', o.s.k.kurumId, o.s.hoca.token, '/planlar', {

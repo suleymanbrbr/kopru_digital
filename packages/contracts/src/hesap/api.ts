@@ -131,6 +131,12 @@ export const BransListeSorguSema = z.object({
     .describe(
       'Etkin kurumun kimliği: yalnız o kurumda kullanılabilen (atanmış ya da soru masası olan; bireysel kurumda tümü) branşlar döner.',
     ),
+  atandigim: z
+    .enum(['true', 'false'])
+    .optional()
+    .describe(
+      '`true` ve çağıran öğretmense: yalnız kendisine atanmış (etkin atama) branşlar döner. Diğer rollerde yok sayılır; `kurum_id` ile birlikte kullanılır.',
+    ),
 });
 
 export const BenYanitSema = z.object({

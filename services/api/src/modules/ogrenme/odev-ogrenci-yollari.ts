@@ -15,6 +15,7 @@ import { z } from 'zod';
 
 import { odevler, ogrenciOdevleri } from '../../db/schema.js';
 import { requirePermission } from '../hesap/index.js';
+import { TESLIM_FOTO_KAYNAGI, ekleriEsitle } from './ek-deposu.js';
 import {
   OUTBOX_TABLOSU,
   imlecCoz,
@@ -26,6 +27,7 @@ import {
   odevModuluAcikOlmali,
   ekSayilari,
   ogrenciOdeviYaniti,
+  teslimFotoSayilari,
   olayBaglami,
   yazilacakOdevBul,
   yetkiAl,
@@ -80,8 +82,19 @@ export const odevOgrenciYollari: ServicePlugin = (app) => {
           tx,
           sayfa.map((r) => r.odev.id),
         );
+        const fotolar = await teslimFotoSayilari(
+          tx,
+          sayfa.map((r) => r.satir.id),
+        );
         return {
-          odevler: sayfa.map((r) => ogrenciOdeviYaniti(r.satir, r.odev, ekler.get(r.odev.id) ?? 0)),
+          odevler: sayfa.map((r) =>
+            ogrenciOdeviYaniti(
+              r.satir,
+              r.odev,
+              ekler.get(r.odev.id) ?? 0,
+              fotolar.get(r.satir.id) ?? 0,
+            ),
+          ),
           sonraki_imlec: satirlar.length > limit && son ? imlecYaz(son.satir.id) : null,
         };
       });
@@ -139,6 +152,14 @@ export const odevOgrenciYollari: ServicePlugin = (app) => {
             'Bu ödev şu an teslim edilemez.',
           );
         }
+        const fotografIdleri = g.fotograf_idleri ?? [];
+        if (odev.fotograf_gerekli && fotografIdleri.length === 0) {
+          throw new AppError(
+            422,
+            odevHataKodlari.teslimFotografiGerekli,
+            'Bu ödevin teslimi için en az bir fotoğraf gerekir.',
+          );
+        }
         const simdi = new Date();
         const gec = satir.son_teslim_at !== null && simdi > satir.son_teslim_at;
         const yeniden = satir.teslim_at !== null;
@@ -161,6 +182,8 @@ export const odevOgrenciYollari: ServicePlugin = (app) => {
           .where(eq(ogrenciOdevleri.id, satir.id))
           .returning();
         if (!yeni) throw new Error('teslim yazılamadı');
+        // Yeniden teslimde onceki fotograf kumesi bu teslimin kumesiyle degisir (cikanlar medyada silinir).
+        await ekleriEsitle(tx, y, baglam, TESLIM_FOTO_KAYNAGI, satir.id, fotografIdleri);
         await publishInTx(
           tx,
           ogrenmeOdevTeslimEdildiV1.create({
@@ -172,7 +195,7 @@ export const odevOgrenciYollari: ServicePlugin = (app) => {
               veren_id: odev.veren_id,
               brans_kodu: odev.brans_kodu,
               yapilan_soru_sayisi: g.yapilan_soru_sayisi,
-              dosya_sayisi: 0,
+              dosya_sayisi: fotografIdleri.length,
               gec_teslim: gec,
               yeniden_teslim: yeniden,
             },
@@ -189,7 +212,12 @@ export const odevOgrenciYollari: ServicePlugin = (app) => {
           { durum: satir.durum },
           { durum: 'teslim_edildi', gec_teslim: gec, yeniden_teslim: yeniden },
         );
-        return ogrenciOdeviYaniti(yeni, odev, (await ekSayilari(tx, [odev.id])).get(odev.id) ?? 0);
+        return ogrenciOdeviYaniti(
+          yeni,
+          odev,
+          (await ekSayilari(tx, [odev.id])).get(odev.id) ?? 0,
+          fotografIdleri.length,
+        );
       });
     },
   );
@@ -272,7 +300,12 @@ export const odevOgrenciYollari: ServicePlugin = (app) => {
           { durum: 'teslim_edildi' },
           { durum: yeni.durum, inceleme_sonucu: g.sonuc, not_var: g.not !== undefined },
         );
-        return ogrenciOdeviYaniti(yeni, odev, (await ekSayilari(tx, [odev.id])).get(odev.id) ?? 0);
+        return ogrenciOdeviYaniti(
+          yeni,
+          odev,
+          (await ekSayilari(tx, [odev.id])).get(odev.id) ?? 0,
+          (await teslimFotoSayilari(tx, [satir.id])).get(satir.id) ?? 0,
+        );
       });
     },
   );

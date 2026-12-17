@@ -44,6 +44,60 @@ describe.skipIf(dbYok())('ders takvimi API', () => {
   const hataKodu = (res: { json: () => unknown }) => (res.json() as Hata).error.code;
 
   describe('tekil ders', () => {
+    it('ogretmen yalniz atandigi bransta ders acar; yonetici/sahip her bransta; telafi isareti tek basina verilebilir', async () => {
+      const s = await y.kur({ ogrenciSayisi: 1 }); // hoca gruba `matematik` ile atanir
+      const yasak = await y.post(
+        s.k,
+        s.hoca.token,
+        '/dersler',
+        y.dersGovdesi(s.grup.id, { brans_kodu: 'fizik' }),
+      );
+      expect(yasak.statusCode, yasak.body).toBe(422);
+      expect(hataKodu(yasak)).toBe('brans_atamasi_yok');
+      const seriYasak = await y.post(s.k, s.hoca.token, '/seriler', {
+        grup_id: s.grup.id,
+        brans_kodu: 'fizik',
+        tekrar_kurali: 'FREQ=WEEKLY;BYDAY=MO',
+        baslangic_tarihi: pazartesi(1),
+        baslangic_saati: '16:00',
+        sure_dk: 60,
+        adet: 2,
+      });
+      expect(seriYasak.statusCode, seriYasak.body).toBe(422);
+      expect(hataKodu(seriYasak)).toBe('brans_atamasi_yok');
+      const atandigi = await y.post(
+        s.k,
+        s.hoca.token,
+        '/dersler',
+        y.dersGovdesi(s.grup.id, { brans_kodu: 'matematik' }),
+      );
+      expect(atandigi.statusCode, atandigi.body).toBe(201);
+      expect(atandigi.json<{ ders: DersJson }>().ders.telafi).toBe(false);
+      // Sahip/yonetici (ogretmen_id vererek) tum bransta acar.
+      const yonetici = await y.post(
+        s.k,
+        s.k.token,
+        '/dersler',
+        y.dersGovdesi(s.grup.id, {
+          brans_kodu: 'fizik',
+          ogretmen_id: s.hoca.uyelikId,
+          tarih: pazartesi(3),
+        }),
+      );
+      expect(yonetici.statusCode, yonetici.body).toBe(201);
+      // Telafi isareti: iptal edilmis kaynak ders olmadan da verilir.
+      const telafi = await y.post(
+        s.k,
+        s.hoca.token,
+        '/dersler',
+        y.dersGovdesi(s.grup.id, { telafi: true, tarih: pazartesi(2) }),
+      );
+      expect(telafi.statusCode, telafi.body).toBe(201);
+      const t = telafi.json<{ ders: DersJson }>().ders;
+      expect(t.telafi).toBe(true);
+      expect(t.telafi_kaynak_ders_id).toBeNull();
+    });
+
     it('olusturur: UTC cevrimi, donmus katilimcilar, olay (kisisel veri yok) ve denetim', async () => {
       const s = await y.kur({ ogrenciSayisi: 3 });
       const tarih = pazartesi(1);

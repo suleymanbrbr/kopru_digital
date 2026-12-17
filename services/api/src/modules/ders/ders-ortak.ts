@@ -200,6 +200,37 @@ export async function bransCoz(
 }
 
 /**
+ * Ogretmen rolu yalniz kendisine atanmis (etkin atama) branslarda ders acar; sahip/yonetici tum branslarda.
+ * Brans gövdede verilmediyse atamadan cozuldugu icin kisit gerekmez.
+ */
+export async function ogretmenBransKisiti(
+  tx: Tx,
+  y: YetkiBaglami,
+  brans: string,
+  verildi: boolean,
+): Promise<void> {
+  if (y.rol !== 'ogretmen' || !verildi) return;
+  const [a] = await tx
+    .select({ id: atamalar.id })
+    .from(atamalar)
+    .where(
+      and(
+        eq(atamalar.ogretmen_id, y.uyelikId),
+        eq(atamalar.brans_kodu, brans),
+        or(isNull(atamalar.bitis_tarihi), gt(atamalar.bitis_tarihi, sql`current_date`)),
+      ),
+    )
+    .limit(1);
+  if (!a) {
+    throw new AppError(
+      422,
+      dersHataKodlari.bransAtamasiYok,
+      'Yalnızca size atanmış branşlarda ders açabilirsiniz.',
+    );
+  }
+}
+
+/**
  * Degistirilecek ders (satir kilitli). Ayni grupta birden cok brans ogretmeni olabilir: ogretmen rolu
  * gruptaki dersleri gorur ama yalniz kendi dersini degistirir; sahip ve yonetici kapsamindaki her dersi.
  */

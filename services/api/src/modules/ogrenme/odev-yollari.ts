@@ -31,6 +31,7 @@ import {
   odevKapsami,
   odevParam,
   odevYaniti,
+  teslimFotoSayilari,
   ogrenciSatirlariniAc,
   olayBaglami,
   yayinlandiOlayiYaz,
@@ -415,6 +416,10 @@ export const odevYollari: ServicePlugin = (app) => {
           tx,
           satirlar.map((s) => s.ogrenci_id),
         );
+        const fotolar = await teslimFotoSayilari(
+          tx,
+          satirlar.map((s) => s.id),
+        );
         const ogrenciler = satirlar
           .map((s) => ({
             ogrenci_odev_id: s.id,
@@ -433,6 +438,7 @@ export const odevYollari: ServicePlugin = (app) => {
             ogrenci_notu: s.ogrenci_notu,
             inceleme_sonucu: s.inceleme_sonucu as 'tamam' | null,
             inceleme_notu: s.inceleme_notu,
+            teslim_foto_sayisi: fotolar.get(s.id) ?? 0,
           }))
           .sort(
             (a, b) =>
