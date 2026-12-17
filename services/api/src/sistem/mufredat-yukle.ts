@@ -9,6 +9,7 @@ import {
   mufredatTaslakAc,
 } from '../modules/ogrenme/index.js';
 import {
+  bransAnahtari,
   duzlestir,
   konuAdiNormallestir,
   mufredatDosyasiDenetle,
@@ -86,7 +87,8 @@ async function planla(tx: Tx, katalog: KatalogKodu, hedef: DuzKonu[]): Promise<P
     if (b) return b;
     const k = kimlikle.get(id);
     if (!k) throw new Error(`ust konu bulunamadi: ${id}`);
-    const a = `${k.ust_id ? anahtarOf(k.ust_id) : k.brans_kodu}/${konuAdiNormallestir(k.ad)}`;
+    const kok = bransAnahtari(k.brans_kodu, k.sinif_seviyesi ?? null);
+    const a = `${k.ust_id ? anahtarOf(k.ust_id) : kok}/${konuAdiNormallestir(k.ad)}`;
     onbellek.set(id, a);
     return a;
   };

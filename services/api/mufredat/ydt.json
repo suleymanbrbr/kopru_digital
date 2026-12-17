@@ -1,0 +1,262 @@
+{
+  "katalog_kodu": "ydt",
+  "surum_adi": "2027 YDT İngilizce (taslak)",
+  "aciklama": "YDT (Yabancı Dil Testi) İngilizce kapsam taslağı. ÖSYM 2026-YKS Kılavuzu (dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf): YDT 80 soru, 120 dakika; Almanca, Arapça, Fransızca, İngilizce ve Rusça dillerinde; konu sorumluluğu MEB TTKB \"ÖSYM tarafından 2026 yılında gerçekleştirilecek TYT, AYT ve YDT sınavlarına esas ortak derslere ait kazanım ve açıklamalar\" belgesindedir (ttkb.meb.gov.tr/meb_iys_dosyalar/2025_11/26164023_2026_yks.pdf). Sınıfsız bölüm: soru türü ve dilbilgisi başlıkları; ÖSYM soru türlerini resmî olarak listelemediği için yaygın hazırlık kaynaklarındaki soru dağılımına (ör. SınavTime YDT İngilizce rehberi) göre kurulmuştur. 9-12. sınıf bölümleri: MEB belgesindeki \"ortaöğretim İngilizce dersi\" tema listeleri. Yalnız İngilizce; Almanca, Arapça, Fransızca ve Rusça kapsamı yoktur. Yayından önce branş öğretmeni kontrolü gerekir.",
+  "branslar": [
+    {
+      "brans_kodu": "ingilizce",
+      "uniteler": [
+        {
+          "ad": "Kelime Bilgisi (Vocabulary)",
+          "konular": [
+            {
+              "ad": "Akademik kelime ve kelime türetme (fiil-isim-sıfat-zarf formları)"
+            },
+            {
+              "ad": "Eş anlamlı ve zıt anlamlı sözcükler"
+            },
+            {
+              "ad": "Phrasal verbs (deyimsel fiiller)"
+            },
+            {
+              "ad": "Collocations (eşdizimler)"
+            },
+            {
+              "ad": "Bağlamdan anlam çıkarma"
+            }
+          ]
+        },
+        {
+          "ad": "Dil Bilgisi (Grammar)",
+          "konular": [
+            {
+              "ad": "Tenses (zamanlar ve zaman uyumu)"
+            },
+            {
+              "ad": "Modals"
+            },
+            {
+              "ad": "Passive Voice (edilgen çatı)"
+            },
+            {
+              "ad": "Conditionals ve Wish yapıları"
+            },
+            {
+              "ad": "Noun Clauses"
+            },
+            {
+              "ad": "Relative Clauses"
+            },
+            {
+              "ad": "Adverbial Clauses"
+            },
+            {
+              "ad": "Conjunctions ve Transitions (bağlaçlar)"
+            },
+            {
+              "ad": "Prepositions (ilgeçler)"
+            },
+            {
+              "ad": "Gerund ve Infinitive"
+            },
+            {
+              "ad": "Quantifiers ve Determiners"
+            },
+            {
+              "ad": "Comparatives ve Superlatives"
+            }
+          ]
+        },
+        {
+          "ad": "Tamamlama Soruları",
+          "konular": [
+            {
+              "ad": "Cloze Test"
+            },
+            {
+              "ad": "Sentence Completion (cümle tamamlama)"
+            },
+            {
+              "ad": "Paragraph Completion (paragraf tamamlama)"
+            },
+            {
+              "ad": "Dialogue Completion (diyalog tamamlama)"
+            },
+            {
+              "ad": "Situation (duruma uygun ifade)"
+            }
+          ]
+        },
+        {
+          "ad": "Çeviri (Translation)",
+          "konular": [
+            {
+              "ad": "İngilizce - Türkçe çeviri"
+            },
+            {
+              "ad": "Türkçe - İngilizce çeviri"
+            }
+          ]
+        },
+        {
+          "ad": "Okuma ve Anlam Bütünlüğü",
+          "konular": [
+            {
+              "ad": "Reading Comprehension (ana fikir, detay, çıkarım, ton, amaç)"
+            },
+            {
+              "ad": "Restatement (anlamca en yakın cümle)"
+            },
+            {
+              "ad": "Irrelevant Sentence (anlam bütünlüğünü bozan cümle)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "ingilizce",
+      "sinif_seviyesi": 9,
+      "uniteler": [
+        {
+          "ad": "Studying Abroad"
+        },
+        {
+          "ad": "My Environment"
+        },
+        {
+          "ad": "Movies"
+        },
+        {
+          "ad": "Human in Nature"
+        },
+        {
+          "ad": "Inspirational People"
+        },
+        {
+          "ad": "Bridging Cultures"
+        },
+        {
+          "ad": "World Heritage"
+        },
+        {
+          "ad": "Emergency and Health Problems"
+        },
+        {
+          "ad": "Invitations and Celebrations"
+        },
+        {
+          "ad": "Television and Social Media"
+        }
+      ]
+    },
+    {
+      "brans_kodu": "ingilizce",
+      "sinif_seviyesi": 10,
+      "uniteler": [
+        {
+          "ad": "School Life"
+        },
+        {
+          "ad": "Plans"
+        },
+        {
+          "ad": "Legendary Figure"
+        },
+        {
+          "ad": "Traditions"
+        },
+        {
+          "ad": "Travel"
+        },
+        {
+          "ad": "Helpful Tips"
+        },
+        {
+          "ad": "Food and Festivals"
+        },
+        {
+          "ad": "Digital Era"
+        },
+        {
+          "ad": "Modern Heroes and Heroines"
+        },
+        {
+          "ad": "Shopping"
+        }
+      ]
+    },
+    {
+      "brans_kodu": "ingilizce",
+      "sinif_seviyesi": 11,
+      "uniteler": [
+        {
+          "ad": "Future Jobs"
+        },
+        {
+          "ad": "Hobbies and Skills"
+        },
+        {
+          "ad": "Hard Times"
+        },
+        {
+          "ad": "What a Life"
+        },
+        {
+          "ad": "Back to the Past"
+        },
+        {
+          "ad": "Open Your Heart"
+        },
+        {
+          "ad": "Facts About Turkey"
+        },
+        {
+          "ad": "Sports"
+        },
+        {
+          "ad": "My Friends"
+        },
+        {
+          "ad": "Values and Norms"
+        }
+      ]
+    },
+    {
+      "brans_kodu": "ingilizce",
+      "sinif_seviyesi": 12,
+      "uniteler": [
+        {
+          "ad": "Music"
+        },
+        {
+          "ad": "Friendship"
+        },
+        {
+          "ad": "Human Rights"
+        },
+        {
+          "ad": "Coming Soon"
+        },
+        {
+          "ad": "Psychology"
+        },
+        {
+          "ad": "Favors"
+        },
+        {
+          "ad": "News Stories"
+        },
+        {
+          "ad": "Alternative Energy"
+        },
+        {
+          "ad": "Technology"
+        },
+        {
+          "ad": "Manners"
+        }
+      ]
+    }
+  ]
+}

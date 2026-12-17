@@ -203,6 +203,20 @@ KOPRU_SERVIS=api kamal app details -d demo
 2. Diğer katılımcılar **tek tek izin listesine eklenmez**. Kurumlar admin panelinden (`https://admin.<alan>`; erişim `DEMO_PLATFORM_IP` ve yönetici oturumuyla sınırlıdır) **Kurum oluştur** ile açılır (sahip/yönetici numarası otomatik giriş izni alır); öğretmen ve öğrenciler kurumun sahibi/yöneticisinin gönderdiği **telefonlu davetle** gelir (bkz. "Giriş ayarları"). Platform listesi yalnız istisnalar (platform ekibi) içindir.
 3. Demo kodunu paylaştığınız herkes kodu bilir: kodu yalnız giriş izni olan kişilere, kapalı kanaldan iletin; sızarsa `API_DEMO_GIRIS_KODU`'nu değiştirip yalnız `api`'yi yeniden dağıtın (aşağıda).
 
+### 9. Müfredat kataloğunu yükleme (taslak)
+
+Yeni kurulumda müfredat boştur. Katalog dosyaları (`services/api/mufredat/`: `lgs`, `tyt`, `ayt`, `ydt`, `okul`) imajdadır; yükleme **taslak** sürüm açar, yayınlamaz:
+
+```sh
+KOPRU_SERVIS=api kamal app exec --reuse -d demo "node dist/mufredat-yukle-cli.js hepsi --kuru"   # yazmadan: eklenecek sayılar
+KOPRU_SERVIS=api kamal app exec --reuse -d demo "node dist/mufredat-yukle-cli.js hepsi"          # taslakları açar
+```
+
+- `hepsi` beş kataloğun tamamını kapsar: LGS (8. sınıf), TYT, AYT, **YDT** (İngilizce) ve **okul** (MEB Maarif programları, 5-12. sınıf). Tek katalog için `lgs|tyt|ayt|ydt|okul` yazılır. Komut idempotenttir: ikinci çalıştırma "değişiklik yok" der ve taslak açmaz.
+- Komut api'nin `API_DATABASE_SISTEM_URL` bağlantısını (`api_sistem`) kullanır; api konteynerinde zaten tanımlıdır.
+- Taslakları yayınlamak proje sahibinin kararıdır: `https://admin.<alan>` > **Müfredat editörü** > katalog > **Fark** > **Yayınla**. Yayından önce branş öğretmeni kontrolü gerekir (içerik MEB/ÖSYM kaynaklarından derlenmiştir, öğretmen onayı yoktur). Yayınlanmadıkça kurumlar müfredat ağacını boş görür.
+- Güncel ekranlar: [beş katalog taslak](ekranlar/mufredat-kataloglar-5-katalog.png), [okul](ekranlar/mufredat-okul-taslak.png), [YDT](ekranlar/mufredat-ydt-taslak.png).
+
 ## Güncelleme ve geri alma
 
 ```sh
