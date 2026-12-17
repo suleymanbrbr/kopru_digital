@@ -81,8 +81,19 @@ interface Davet extends Kayit {
   id: string;
 }
 
+/** `GET/PATCH /kurumlar/{id}` ile degisebilen kurum bilgisi (ad bos ise `KURUM_ADLARI`). */
+interface KurumBilgisi {
+  ad: string;
+  saat_dilimi: string;
+  vurgu_rengi: string | null;
+  logo_url: string | null;
+  surum: number;
+  created_at: string;
+}
+
 interface KurumDurumu {
   yazabilir: boolean;
+  bilgi: KurumBilgisi;
   gruplar: Grup[];
   grupUyeleri: Record<string, Kayit[]>;
   atamalar: Kayit[];
@@ -302,6 +313,14 @@ function kurumKur(kurumId: string): KurumDurumu {
 
   return {
     yazabilir: kurumId !== 'kurum-ege',
+    bilgi: {
+      ad: KURUM_ADLARI[kurumId] ?? kurumId,
+      saat_dilimi: 'Europe/Istanbul',
+      vurgu_rengi: null,
+      logo_url: null,
+      surum: 1,
+      created_at: gunOnce(120),
+    },
     gruplar,
     grupUyeleri,
     atamalar,
@@ -477,26 +496,72 @@ function kodNormalle(ham: string): string {
   return ham.replace(/[\s-]/g, '').toUpperCase();
 }
 
+function kurumYaniti(kurumId: string, k: KurumDurumu): Kayit {
+  const b = k.bilgi;
+  return {
+    id: kurumId,
+    ad: b.ad,
+    tur: 'kurum',
+    kisa_ad: null,
+    saat_dilimi: b.saat_dilimi,
+    durum: 'aktif',
+    ayarlar: {
+      yoklama_kilit_gun: 14,
+      ...(b.vurgu_rengi ? { vurgu_rengi: b.vurgu_rengi } : {}),
+      ...(b.logo_url ? { logo_url: b.logo_url } : {}),
+    },
+    surum: b.surum,
+    created_at: b.created_at,
+  };
+}
+
+/** `KurumGuncelleGirdiSema` kurallarinin mock karsiligi: gecerliyse bilgiyi gunceller, degilse 400 doner. */
+function kurumGuncelle(b: KurumBilgisi, g: Kayit): Yanit | null {
+  const alanlar = ['ad', 'saat_dilimi', 'logo_url', 'vurgu_rengi'];
+  const gelen = Object.keys(g).filter((a) => alanlar.includes(a));
+  if (gelen.length === 0) return dogrulama('En az bir alan gönderilmeli.');
+  const ad = typeof g.ad === 'string' ? g.ad.trim() : undefined;
+  if ('ad' in g && (ad === undefined || ad.length < 1 || ad.length > 200)) {
+    return dogrulama('Kurum adı geçersiz.');
+  }
+  const dilim = g.saat_dilimi;
+  if ('saat_dilimi' in g && (typeof dilim !== 'string' || dilim.length < 1 || dilim.length > 64)) {
+    return dogrulama('Saat dilimi geçersiz.');
+  }
+  const renk = g.vurgu_rengi;
+  if (
+    'vurgu_rengi' in g &&
+    renk !== null &&
+    !(typeof renk === 'string' && /^#[0-9A-Fa-f]{6}$/.test(renk))
+  ) {
+    return dogrulama('Renk #RRGGBB biçiminde olmalı.');
+  }
+  const logo = g.logo_url;
+  if ('logo_url' in g && logo !== null && typeof logo !== 'string') {
+    return dogrulama('Logo adresi geçersiz.');
+  }
+  if (ad !== undefined) b.ad = ad;
+  if (typeof dilim === 'string') b.saat_dilimi = dilim;
+  if ('vurgu_rengi' in g) b.vurgu_rengi = renk as string | null;
+  if ('logo_url' in g) b.logo_url = logo as string | null;
+  b.surum += 1;
+  return null;
+}
+
 function kurumdaIsle(kurumId: string, kalan: string[], istek: Istek): Yanit {
   const k = kurum(kurumId);
   const { yontem, sorgu } = istek;
   const g = govdeNesnesi(istek.govde);
   const [kaynak, id, alt, altId, eylem] = kalan;
 
-  // --- kurum bilgisi (saat dilimi, ayarlar) ---
+  // --- kurum bilgisi (ad, saat dilimi, ayarlar) ---
   if (!kaynak) {
-    if (yontem !== 'GET') return izinYok();
-    return {
-      durum: 200,
-      govde: {
-        id: kurumId,
-        ad: KURUM_ADLARI[kurumId] ?? kurumId,
-        tur: 'kurum',
-        saat_dilimi: 'Europe/Istanbul',
-        durum: 'aktif',
-        ayarlar: { yoklama_kilit_gun: 14 },
-      },
-    };
+    if (yontem === 'PATCH') {
+      if (!k.yazabilir) return izinYok();
+      const hatali = kurumGuncelle(k.bilgi, g);
+      if (hatali) return hatali;
+    } else if (yontem !== 'GET') return izinYok();
+    return { durum: 200, govde: kurumYaniti(kurumId, k) };
   }
 
   // --- duyuru ek adresleri (api vekili; ek listesi bildirim mock'undan) ---
