@@ -134,7 +134,10 @@ describe('taklit gecis ve cikis rotalari', () => {
     vi.stubGlobal('fetch', fetchMock);
     const kisa = await gecisGet(new NextRequest('http://localhost/api/taklit/gecis?kod=x'));
     expect(kisa.status).toBe(303);
-    expect(kisa.headers.get('location')).toBe('http://localhost/taklit?durum=gecersiz');
+    expect(kisa.headers.get('location')).toBe('/taklit?durum=gecersiz');
+    // Konteynerde istek adresi ic baglanti adresidir; yonlendirme ona dayanmamali.
+    const ic = await gecisGet(new NextRequest('http://0.0.0.0:3000/api/taklit/gecis?kod=x'));
+    expect(ic.headers.get('location')).toBe('/taklit?durum=gecersiz');
     expect(kisa.headers.get('set-cookie') ?? '').not.toContain(`${TAKLIT_CEREZI}=ey`);
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -176,7 +179,7 @@ describe('taklit gecis ve cikis rotalari', () => {
     const kod = 'a'.repeat(43);
     const ilk = await gecisGet(new NextRequest(`http://localhost/api/taklit/gecis?kod=${kod}`));
     expect(ilk.status).toBe(303);
-    expect(ilk.headers.get('location')).toBe(`http://localhost/${KURUM}/panel`);
+    expect(ilk.headers.get('location')).toBe(`/${KURUM}/panel`);
     expect(ilk.headers.get('location')).not.toContain(kod);
     expect(ilk.headers.get('referrer-policy')).toBe('no-referrer');
     const cerez = ilk.headers.get('set-cookie') ?? '';
@@ -184,7 +187,7 @@ describe('taklit gecis ve cikis rotalari', () => {
     expect(cerez.toLowerCase()).toContain('httponly');
 
     const tekrar = await gecisGet(new NextRequest(`http://localhost/api/taklit/gecis?kod=${kod}`));
-    expect(tekrar.headers.get('location')).toBe('http://localhost/taklit?durum=gecersiz');
+    expect(tekrar.headers.get('location')).toBe('/taklit?durum=gecersiz');
     expect(tekrar.headers.get('set-cookie') ?? '').toContain('Max-Age=0');
   });
 
