@@ -339,7 +339,7 @@ function TopluSonuc({
                   <td className="px-3 py-2">
                     <span className="block">{adVeyaYok(satir?.ad, '—')}</span>
                     <span className="block text-xs text-metin-ikincil">
-                      {satir?.telefon ? satir.telefon : satir?.eposta}
+                      {satir && satir.telefon !== '' ? satir.telefon : satir?.eposta}
                     </span>
                   </td>
                   <td className="px-3 py-2">
