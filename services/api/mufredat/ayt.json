@@ -1,7 +1,7 @@
 {
   "katalog_kodu": "ayt",
   "surum_adi": "2027 YKS AYT (taslak)",
-  "aciklama": "AYT konu kataloğu taslağı (Matematik, Geometri, Fizik, Kimya, Biyoloji, Edebiyat, Tarih-1/2, Coğrafya-1/2, Felsefe grubu). ÖSYM YKS AYT konu kapsamı ve MEB lise öğretim programları (9-12. sınıf) temel alınmıştır; kazanım kodları öğretmen kontrolüyle girilecektir. Tarih ve Coğrafya için Tarih-1/Tarih-2 ve Coğrafya-1/Coğrafya-2 ayrımı ünite adı önekidir; yayından önce branş öğretmeni kontrolü gerekir.",
+  "aciklama": "AYT konu kataloğu taslağı (Matematik, Geometri, Fizik, Kimya, Biyoloji, Edebiyat, Tarih-1/2, Coğrafya-1/2, Felsefe grubu, Din Kültürü ve Ahlak Bilgisi). Kaynak: MEB TTKB \"ÖSYM tarafından gerçekleştirilecek TYT, AYT ve YDT sınavlarına esas ortak derslere ait kazanım ve açıklamalar\" belgesi, 2026 sürümü (ttkb.meb.gov.tr/meb_iys_dosyalar/2025_11/26164023_2026_yks.pdf); 2027 sürümü henüz yayımlanmadığından esas alınmıştır. 2027-AYT 20 Haziran 2027; ÖSYM 2026-YKS Kılavuzu Tablo 1B. Tarih, Din Kültürü ve Felsefe ünite adları belgedeki program başlıklarıdır; Edebiyat dönem/tür başlıkları ÖSYM soru dağılımına göre gruplanmıştır (belge türe dayalı ünite verir, dönem listesi vermez); Mantık, Sosyoloji ve Psikoloji başlıkları belgenin metin katmanı okunamadığı için doğrulanamamıştır. Tarih ve Coğrafya için Tarih-1/Tarih-2 ve Coğrafya-1/Coğrafya-2 ayrımı ünite adı önekidir; TYT/AYT ayrımı ÖSYM tarafından ünite düzeyinde yayımlanmaz. Yayından önce branş öğretmeni kontrolü gerekir.",
   "branslar": [
     {
       "brans_kodu": "matematik",
@@ -1011,10 +1011,10 @@
           ]
         },
         {
-          "ad": "Tarih-2: Sermaye ve Emek",
+          "ad": "Tarih-2: XIX ve XX. Yüzyılda Değişen Sosyo-Ekonomik Hayat",
           "konular": [
             {
-              "ad": "Sanayi Devrimi ve etkileri"
+              "ad": "Değişen sosyo-ekonomik hayat"
             }
           ]
         },
@@ -1059,26 +1059,26 @@
           ]
         },
         {
-          "ad": "Tarih-2: Soğuk Savaş Dönemi'nde Türkiye ve Dünya",
+          "ad": "Tarih-2: II. Dünya Savaşı Sonrasında Türkiye ve Dünya",
           "konular": [
             {
-              "ad": "Soğuk Savaş ve Türkiye"
+              "ad": "II. Dünya Savaşı sonrası dönem"
             }
           ]
         },
         {
-          "ad": "Tarih-2: Yumuşama Dönemi ve Sonrasında Türkiye ve Dünya",
+          "ad": "Tarih-2: Toplumsal Devrim Çağında Dünya ve Türkiye",
           "konular": [
             {
-              "ad": "Yumuşama dönemi"
+              "ad": "Toplumsal devrim çağı"
             }
           ]
         },
         {
-          "ad": "Tarih-2: Küreselleşen Dünya",
+          "ad": "Tarih-2: 21. Yüzyılın Eşiğinde Türkiye ve Dünya",
           "konular": [
             {
-              "ad": "Küreselleşme ve Türkiye"
+              "ad": "21. yüzyılın eşiğinde Türkiye ve dünya"
             }
           ]
         }
@@ -1261,66 +1261,73 @@
       "brans_kodu": "felsefe",
       "uniteler": [
         {
-          "ad": "Felsefe: Felsefenin Konusu",
+          "ad": "Felsefe: Felsefeyi Tanıma",
           "konular": [
             {
-              "ad": "Felsefe, bilgi ve felsefi düşünce"
+              "ad": "Felsefenin anlamı"
+            },
+            {
+              "ad": "Felsefi düşüncenin özellikleri"
+            },
+            {
+              "ad": "Felsefenin insan ve toplum hayatındaki rolü"
             }
           ]
         },
         {
-          "ad": "Felsefe: Bilgi Felsefesi",
+          "ad": "Felsefe: Felsefe ile Düşünme",
           "konular": [
             {
-              "ad": "Bilginin imkânı, kaynağı ve doğruluk"
+              "ad": "Düşünme ve akıl yürütme"
+            },
+            {
+              "ad": "Düşünmede dilin doğru kullanımı"
+            },
+            {
+              "ad": "Felsefi soru ve argüman"
             }
           ]
         },
         {
-          "ad": "Felsefe: Varlık Felsefesi",
+          "ad": "Felsefe: Felsefenin Temel Konuları ve Problemleri",
           "konular": [
             {
-              "ad": "Temel varlık görüşleri"
+              "ad": "Varlık felsefesi"
+            },
+            {
+              "ad": "Bilgi felsefesi"
+            },
+            {
+              "ad": "Bilim felsefesi"
+            },
+            {
+              "ad": "Ahlak felsefesi"
+            },
+            {
+              "ad": "Din felsefesi"
+            },
+            {
+              "ad": "Siyaset felsefesi"
+            },
+            {
+              "ad": "Sanat felsefesi"
             }
           ]
         },
         {
-          "ad": "Felsefe: Ahlak Felsefesi",
+          "ad": "Felsefe: Felsefi Okuma ve Yazma",
           "konular": [
             {
-              "ad": "Ahlak yaklaşımları"
-            }
-          ]
-        },
-        {
-          "ad": "Felsefe: Sanat Felsefesi",
-          "konular": [
+              "ad": "Felsefi metin analizi"
+            },
             {
-              "ad": "Sanat ve güzellik"
-            }
-          ]
-        },
-        {
-          "ad": "Felsefe: Din Felsefesi",
-          "konular": [
+              "ad": "Alternatif görüş geliştirme"
+            },
             {
-              "ad": "Din, tanrı ve insan"
-            }
-          ]
-        },
-        {
-          "ad": "Felsefe: Siyaset Felsefesi",
-          "konular": [
+              "ad": "Felsefi deneme yazma"
+            },
             {
-              "ad": "Devlet, adalet ve özgürlük"
-            }
-          ]
-        },
-        {
-          "ad": "Felsefe: Bilim Felsefesi",
-          "konular": [
-            {
-              "ad": "Bilimin doğası ve yöntemi"
+              "ad": "Felsefi akıl yürütmeyi diğer alanlarda kullanma"
             }
           ]
         },
@@ -1451,6 +1458,187 @@
           "konular": [
             {
               "ad": "Önermeler mantığı ve sembolleştirme"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "din_kulturu",
+      "uniteler": [
+        {
+          "ad": "Dünya ve Ahiret",
+          "konular": [
+            {
+              "ad": "Varoluşun ve Hayatın Anlamı"
+            },
+            {
+              "ad": "Ahiret Âlemi"
+            },
+            {
+              "ad": "Ahirete Uğurlama"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar: Bakara Suresi 153-157. Ayetler"
+            }
+          ]
+        },
+        {
+          "ad": "Kur’an’a Göre Hz. Muhammed",
+          "konular": [
+            {
+              "ad": "Hz. Muhammed’in Şahsiyeti"
+            },
+            {
+              "ad": "Hz. Muhammed’in Peygamberlik Yönü"
+            },
+            {
+              "ad": "Hz. Muhammed’e Bağlılık ve İtaat"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar: Ahzâb Suresi 45-46. Ayetler"
+            }
+          ]
+        },
+        {
+          "ad": "Kur’an’da Bazı Kavramlar",
+          "konular": [
+            {
+              "ad": "İslam’ın Aydınlık Yolu: Hidayet"
+            },
+            {
+              "ad": "Allah’ı Görüyormuşçasına Yaşamak: İhsan"
+            },
+            {
+              "ad": "Allah İçin Samimiyet: İhlas"
+            },
+            {
+              "ad": "Allah’ın Emir ve Yasaklarına Riayet: Takva"
+            },
+            {
+              "ad": "Dosdoğru Yol: Sırat-ı Müstakim"
+            },
+            {
+              "ad": "Allah Yolunda Mücahede: Cihat"
+            },
+            {
+              "ad": "İyi, Doğru ve Güzel Davranış: Salih Amel"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar: Kehf Suresi 107-110. Ayetler"
+            }
+          ]
+        },
+        {
+          "ad": "İnançla İlgili Meseleler",
+          "konular": [
+            {
+              "ad": "İnançla İlgili Felsefi Yaklaşımlar"
+            },
+            {
+              "ad": "Yeni Dinî Hareketler"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar: En’âm Suresi 59. Ayet ve Lokmân Suresi 27. Ayet"
+            }
+          ]
+        },
+        {
+          "ad": "Yahudilik ve Hıristiyanlık",
+          "konular": [
+            {
+              "ad": "Yahudilik"
+            },
+            {
+              "ad": "Hıristiyanlık"
+            }
+          ]
+        },
+        {
+          "ad": "İslam ve Bilim",
+          "konular": [
+            {
+              "ad": "Din-Bilim İlişkisi"
+            },
+            {
+              "ad": "İslam Medeniyetinde Bilim ve Düşüncenin Gelişimi"
+            },
+            {
+              "ad": "İslam Medeniyetinde Öne Çıkan Eğitim Kurumları"
+            },
+            {
+              "ad": "Müslümanların Bilim Alanında Yaptığı Öncü ve Özgün Çalışmalar"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar: Fâtır Suresi 27-28. Ayetler"
+            }
+          ]
+        },
+        {
+          "ad": "Anadolu’da İslam",
+          "konular": [
+            {
+              "ad": "Türklerin Müslüman Olmaları"
+            },
+            {
+              "ad": "Milletimizin İslam Anlayışının Oluşmasında Etkili Olan Bazı Şahsiyetler"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar: Nisâ Suresi 69. Ayet"
+            }
+          ]
+        },
+        {
+          "ad": "İslam Düşüncesinde Tasavvufi Yorumlar",
+          "konular": [
+            {
+              "ad": "Tasavvufi Düşüncenin Oluşumu"
+            },
+            {
+              "ad": "Tasavvufi Düşüncenin Ahlaki Boyutu"
+            },
+            {
+              "ad": "Kültürümüzde Etkin Olan Tasavvufi Yorumlar"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar: Hucurât Suresi 10. Ayet"
+            }
+          ]
+        },
+        {
+          "ad": "Güncel Dinî Meseleler",
+          "konular": [
+            {
+              "ad": "Dinî Meselelerin Çözümünde Temel İlke ve Yöntemler"
+            },
+            {
+              "ad": "İktisadi Hayatla İlgili Meseleler"
+            },
+            {
+              "ad": "Gıda Maddeleri ve Bağımlılıkla İlgili Meseleler"
+            },
+            {
+              "ad": "Sağlık ve Tıpla İlgili Meseleler"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar: En’âm Suresi 151-152. Ayetler"
+            }
+          ]
+        },
+        {
+          "ad": "Hint ve Çin Dinleri",
+          "konular": [
+            {
+              "ad": "Hinduizm"
+            },
+            {
+              "ad": "Budizm"
+            },
+            {
+              "ad": "Konfüçyanizm"
+            },
+            {
+              "ad": "Taoizm"
             }
           ]
         }

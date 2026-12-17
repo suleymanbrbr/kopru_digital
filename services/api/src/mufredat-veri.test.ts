@@ -27,7 +27,10 @@ const bolumAnahtari = (b: { brans_kodu: string; sinif_seviyesi?: number | undefi
   b.sinif_seviyesi === undefined ? b.brans_kodu : `${b.brans_kodu}@${String(b.sinif_seviyesi)}`;
 
 const BEKLENEN_BRANSLAR: Record<string, string[]> = {
-  /** Okul katalogu: MEB Maarif programları, 5-12. sınıf (LGS yalnız 8. sınıfı sorar; 5-7 buradan gelir). */
+  /**
+   * Okul katalogu, 5-12. sınıf: 2026-2027'de yürürlükteki programlar (5-7 ve 9-11 Maarif; 8 ve 12. sınıf önceki
+   * programlar, 8. sınıf LGS kataloğuyla aynı). LGS yalnız 8. sınıfı sorar.
+   */
   okul: [
     ...sinifli('turkce', [5, 6, 7, 8]),
     ...sinifli('matematik', [5, 6, 7, 8, 9, 10, 11, 12]),
@@ -44,8 +47,8 @@ const BEKLENEN_BRANSLAR: Record<string, string[]> = {
     ...sinifli('cografya', [9, 10, 11, 12]),
     ...sinifli('felsefe', [10, 11]),
   ],
-  /** YDT: sınıfsız soru türü/dilbilgisi bölümü + MEB YDT kapsamındaki 9-12. sınıf tema listeleri (yalnız İngilizce). */
-  ydt: ['ingilizce', ...sinifli('ingilizce', [9, 10, 11, 12])],
+  /** YDT: İngilizce sınıfsız soru türü/dilbilgisi bölümü + 9-12. sınıf tema listeleri; Almanca düzey (A1.1-A2.2) bölümü. */
+  ydt: ['ingilizce', ...sinifli('ingilizce', [9, 10, 11, 12]), 'almanca'],
   lgs: ['turkce', 'matematik', 'fen_bilimleri', 'inkilap_tarihi', 'din_kulturu', 'ingilizce'].map(
     (b) => `${b}@8`,
   ),
@@ -71,6 +74,7 @@ const BEKLENEN_BRANSLAR: Record<string, string[]> = {
     'tarih',
     'cografya',
     'felsefe',
+    'din_kulturu',
   ],
 };
 
@@ -132,6 +136,13 @@ describe('mufredat katalog dosyalari (services/api/mufredat)', () => {
           for (const u of b.uniteler) {
             // Maarif Türkçe ve Türk Dili ve Edebiyatı programları tema bazlıdır, içerik çerçevesi konu listesi vermez.
             if (katalog === 'okul' && ['turkce', 'edebiyat'].includes(b.brans_kodu)) continue;
+            // 12. sınıf Coğrafya, İnkılap Tarihi ve İngilizce: yürürlükteki program ünite/öğrenme alanı/tema düzeyinde alındı.
+            if (
+              katalog === 'okul' &&
+              b.sinif_seviyesi === 12 &&
+              ['cografya', 'inkilap_tarihi', 'ingilizce'].includes(b.brans_kodu)
+            )
+              continue;
             // YDT 9-12. sınıf bölümleri yalnız MEB tema listesidir.
             if (katalog === 'ydt' && b.sinif_seviyesi !== undefined) continue;
             expect(u.konular?.length ?? 0, `${b.brans_kodu}/${u.ad}`).toBeGreaterThan(0);

@@ -1,7 +1,7 @@
 {
   "katalog_kodu": "tyt",
   "surum_adi": "2027 YKS TYT (taslak)",
-  "aciklama": "TYT konu kataloğu taslağı. ÖSYM YKS TYT konu kapsamı ve MEB lise öğretim programları (9-11. sınıf) temel alınmıştır; kazanım kodları öğretmen kontrolüyle girilecektir. Yayından önce branş öğretmeni kontrolü gerekir.",
+  "aciklama": "TYT konu kataloğu taslağı (2026-2027; 2027-TYT 19 Haziran 2027). ÖSYM, adayları MEB TTKB'nin \"ÖSYM tarafından gerçekleştirilecek TYT, AYT ve YDT sınavlarına esas ortak derslere ait kazanım ve açıklamalar\" belgesinden sorumlu tutar; 2027 sürümü henüz yayımlanmadığından esas alınan belge 2026 sürümüdür (ttkb.meb.gov.tr/meb_iys_dosyalar/2025_11/26164023_2026_yks.pdf; ÖSYM 2026-YKS Kılavuzu Tablo 1A). 2027 sınavına girenler 2018 programlarını (Maarif öncesi) izlediği için bu belge geçerlidir. Tarih, Din Kültürü ve Ahlak Bilgisi ve Felsefe ünite/konu adları belgedeki program başlıklarıdır; diğer derslerde konu adları program ünite/alt öğrenme alanı başlıklarından gruplanmıştır. TYT/AYT ayrımını ÖSYM ünite düzeyinde yayımlamaz; ayrım sınıf düzeyine göredir ve doğrulanamamıştır. Kazanım kodları öğretmen kontrolüyle girilecektir. Yayından önce branş öğretmeni kontrolü gerekir.",
   "branslar": [
     {
       "brans_kodu": "turkce",
@@ -240,7 +240,7 @@
               "ad": "Rasyonel sayılarda işlemler"
             },
             {
-              "ad": "Ondalık gösterim ve devirli ondalık sayılar"
+              "ad": "Rasyonel sayıların ondalık gösterimi"
             },
             {
               "ad": "Rasyonel sayılarda sıralama"
@@ -1071,10 +1071,10 @@
           ]
         },
         {
-          "ad": "Sermaye ve Emek",
+          "ad": "XIX ve XX. Yüzyılda Değişen Sosyo-Ekonomik Hayat",
           "konular": [
             {
-              "ad": "Sanayi Devrimi ve toplumsal etkileri"
+              "ad": "Değişen sosyo-ekonomik hayat"
             }
           ]
         },
@@ -1287,72 +1287,73 @@
       "brans_kodu": "felsefe",
       "uniteler": [
         {
-          "ad": "Felsefenin Konusu",
+          "ad": "Felsefeyi Tanıma",
           "konular": [
             {
-              "ad": "Felsefenin alanı, bilgi türleri ve felsefi düşünce"
-            }
-          ]
-        },
-        {
-          "ad": "Bilgi Felsefesi",
-          "konular": [
-            {
-              "ad": "Bilginin imkânı ve kaynağı"
+              "ad": "Felsefenin anlamı"
             },
             {
-              "ad": "Bilgi çeşitleri ve doğruluk"
-            }
-          ]
-        },
-        {
-          "ad": "Varlık Felsefesi",
-          "konular": [
-            {
-              "ad": "Varlığın ne olduğu sorunu"
+              "ad": "Felsefi düşüncenin özellikleri"
             },
             {
-              "ad": "Temel varlık görüşleri"
+              "ad": "Felsefenin insan ve toplum hayatındaki rolü"
             }
           ]
         },
         {
-          "ad": "Ahlak Felsefesi",
+          "ad": "Felsefe ile Düşünme",
           "konular": [
             {
-              "ad": "Ahlakın temelleri ve temel yaklaşımlar"
+              "ad": "Düşünme ve akıl yürütme"
+            },
+            {
+              "ad": "Düşünmede dilin doğru kullanımı"
+            },
+            {
+              "ad": "Felsefi soru ve argüman"
             }
           ]
         },
         {
-          "ad": "Sanat Felsefesi",
+          "ad": "Felsefenin Temel Konuları ve Problemleri",
           "konular": [
             {
-              "ad": "Sanat ve güzellik"
+              "ad": "Varlık felsefesi"
+            },
+            {
+              "ad": "Bilgi felsefesi"
+            },
+            {
+              "ad": "Bilim felsefesi"
+            },
+            {
+              "ad": "Ahlak felsefesi"
+            },
+            {
+              "ad": "Din felsefesi"
+            },
+            {
+              "ad": "Siyaset felsefesi"
+            },
+            {
+              "ad": "Sanat felsefesi"
             }
           ]
         },
         {
-          "ad": "Din Felsefesi",
+          "ad": "Felsefi Okuma ve Yazma",
           "konular": [
             {
-              "ad": "Din, tanrı ve insan"
-            }
-          ]
-        },
-        {
-          "ad": "Siyaset Felsefesi",
-          "konular": [
+              "ad": "Felsefi metin analizi"
+            },
             {
-              "ad": "Devlet, adalet ve özgürlük"
-            }
-          ]
-        },
-        {
-          "ad": "Bilim Felsefesi",
-          "konular": [
+              "ad": "Alternatif görüş geliştirme"
+            },
             {
-              "ad": "Bilimin doğası ve bilimsel yöntem"
+              "ad": "Felsefi deneme yazma"
+            },
+            {
+              "ad": "Felsefi akıl yürütmeyi diğer alanlarda kullanma"
             }
           ]
         }
@@ -1365,10 +1366,13 @@
           "ad": "Bilgi ve İnanç",
           "konular": [
             {
-              "ad": "Din ve bilgi"
+              "ad": "İslam’da Bilgi Kaynakları"
             },
             {
-              "ad": "İnanç esasları"
+              "ad": "İslam İnancında İmanın Mahiyeti"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar: İsrâ Suresi 36. Ayet ve Mülk Suresi 23. Ayet"
             }
           ]
         },
@@ -1376,7 +1380,19 @@
           "ad": "Din ve İslam",
           "konular": [
             {
-              "ad": "Dinin tanımı ve İslam'ın temel kavramları"
+              "ad": "Dinin Tanımı ve Kaynağı"
+            },
+            {
+              "ad": "İnsanın Doğası ve Din"
+            },
+            {
+              "ad": "İman ve İslam İlişkisi"
+            },
+            {
+              "ad": "İslam İnanç Esaslarının Özellikleri"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar: Nisâ Suresi 136. Ayet"
             }
           ]
         },
@@ -1384,7 +1400,22 @@
           "ad": "İslam ve İbadet",
           "konular": [
             {
-              "ad": "İbadetlerin anlam ve önemi"
+              "ad": "İslam’da İbadet ve Kapsamı"
+            },
+            {
+              "ad": "İslam’da İbadetin Amacı ve Önemi"
+            },
+            {
+              "ad": "İslam’da İbadet Yükümlülüğü"
+            },
+            {
+              "ad": "İslam’da İbadetlerin Temel İlkeleri"
+            },
+            {
+              "ad": "İslam’da İbadet Ahlak İlişkisi"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar: Bakara Suresi 177. Ayet"
             }
           ]
         },
@@ -1392,7 +1423,30 @@
           "ad": "Gençlik ve Değerler",
           "konular": [
             {
-              "ad": "Gençlik ve ahlaki değerler"
+              "ad": "Değerler ve Değerlerin Kaynağı"
+            },
+            {
+              "ad": "Gençlerin Kişilik Gelişiminde Değerlerin Yeri ve Önemi"
+            },
+            {
+              "ad": "Temel Değerler"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar: İsrâ Suresi 23-29. Ayetler"
+            }
+          ]
+        },
+        {
+          "ad": "Gönül Coğrafyamız",
+          "konular": [
+            {
+              "ad": "İslam Medeniyeti ve Özellikleri"
+            },
+            {
+              "ad": "İslam Medeniyetinin Farklı Coğrafyalardaki İzleri"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar: Hucurât Suresi 13. Ayet"
             }
           ]
         },
@@ -1400,42 +1454,108 @@
           "ad": "Allah-İnsan İlişkisi",
           "konular": [
             {
-              "ad": "İnsanın Allah'a karşı sorumluluğu"
-            }
-          ]
-        },
-        {
-          "ad": "Hz. Muhammed",
-          "konular": [
-            {
-              "ad": "Hz. Muhammed'in hayatı ve örnekliği"
-            }
-          ]
-        },
-        {
-          "ad": "Vahiy ve Akıl",
-          "konular": [
-            {
-              "ad": "Vahiy ve akıl ilişkisi"
-            }
-          ]
-        },
-        {
-          "ad": "İslam Düşüncesinde Yorumlar",
-          "konular": [
-            {
-              "ad": "Mezhepler ve yorum farklılıkları"
-            }
-          ]
-        },
-        {
-          "ad": "Din, Kültür ve Medeniyet",
-          "konular": [
-            {
-              "ad": "Din ve kültür ilişkisi"
+              "ad": "Allah İnancı ve İnsan"
             },
             {
-              "ad": "İslam medeniyeti"
+              "ad": "Allah’ın Varlığı ve Birliği"
+            },
+            {
+              "ad": "Allah’ın İsim ve Sıfatları"
+            },
+            {
+              "ad": "Kur’an-ı Kerim’de İnsan ve Özellikleri"
+            },
+            {
+              "ad": "İnsanın Allah İle İrtibatı"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar: Rûm Suresi 18-27. Ayetler"
+            }
+          ]
+        },
+        {
+          "ad": "Hz. Muhammed ve Gençlik",
+          "konular": [
+            {
+              "ad": "Kur’an-ı Kerim’de Gençler"
+            },
+            {
+              "ad": "Bir Genç Olarak Hz. Muhammed"
+            },
+            {
+              "ad": "Hz. Muhammed ve Gençler"
+            },
+            {
+              "ad": "Bazı Genç Sahabiler"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar: Âl-i İmrân Suresi 159. Ayet"
+            }
+          ]
+        },
+        {
+          "ad": "Din ve Hayat",
+          "konular": [
+            {
+              "ad": "Din ve Aile"
+            },
+            {
+              "ad": "Din, Kültür ve Sanat"
+            },
+            {
+              "ad": "Din ve Çevre"
+            },
+            {
+              "ad": "Din ve Sosyal Değişim"
+            },
+            {
+              "ad": "Din ve Ekonomi"
+            },
+            {
+              "ad": "Din ve Sosyal Adalet"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar: Âl-i İmrân Suresi 103-105. Ayetler"
+            }
+          ]
+        },
+        {
+          "ad": "Ahlaki Tutum ve Davranışlar",
+          "konular": [
+            {
+              "ad": "İslam Ahlakının Konusu ve Gayesi"
+            },
+            {
+              "ad": "İslam Ahlakının Kaynakları"
+            },
+            {
+              "ad": "Ahlak ve Terbiye İlişkisi"
+            },
+            {
+              "ad": "İslam Ahlakında Yerilen Bazı Davranışlar"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar: Hucurât Suresi 11-12. Ayetler"
+            }
+          ]
+        },
+        {
+          "ad": "İslam Düşüncesinde İtikadi, Siyasi ve Fıkhi Yorumlar",
+          "konular": [
+            {
+              "ad": "Dinî Yorum Farklılıklarının Sebepleri"
+            },
+            {
+              "ad": "Dinî Yorumlarla İlgili Bazı Kavramlar"
+            },
+            {
+              "ad": "İslam Düşüncesinde İtikadi ve Siyasi Yorumlar"
+            },
+            {
+              "ad": "İslam Düşüncesinde Fıkhi Yorumlar"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar: Nisâ Suresi 59. Ayet"
             }
           ]
         }
