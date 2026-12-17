@@ -3756,7 +3756,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             access_token: string;
-                            /** @description Web uygulamasında taklidi açan adres (`/taklit/gecis?kod=...`). Kod 60 sn geçerli ve tek kullanımlıktır; erişim belirteci değildir. */
+                            /** @description Web uygulamasında taklidi açan adres (`/api/taklit/gecis?kod=...`). Kod 60 sn geçerli ve tek kullanımlıktır; erişim belirteci değildir. */
                             aktarim_adresi: string;
                             /** Format: date-time */
                             aktarim_bitis_at: string;
