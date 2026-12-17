@@ -129,7 +129,7 @@ describe('Bugun: bu hafta degerlendirmesi olmayan ogrenciler (ogretmen)', () => 
     }
     const r = await ac(o, <OgretmenBugun />);
     expect(var_(r, 'degerlendirme-hatirlatma-bos')).toBe(true);
-    expect(metinler(r)).toContain('Bu hafta tüm öğrencilerin için değerlendirme yazdın.');
+    expect(metinler(r)).toContain('Bu hafta tüm öğrenciler için değerlendirme yazdın.');
   });
 
   it('ogrenci kartinda Kocluk bolumu ve hizli yaz', async () => {
