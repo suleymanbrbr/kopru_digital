@@ -27745,6 +27745,538 @@
         ]
       }
     },
+    "/v1/hesap/kurumlar/{kurum_id}/ogrenciler/{uyelik_id}/arsivden-cikar": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kurum_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "uyelik_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "ayrildi_at": {
+                      "format": "date-time",
+                      "nullable": true,
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                      "type": "string"
+                    },
+                    "durum": {
+                      "enum": [
+                        "davetli",
+                        "aktif",
+                        "askida",
+                        "ayrildi"
+                      ],
+                      "type": "string"
+                    },
+                    "gorunen_ad": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "hedef_sinav": {
+                      "enum": [
+                        "lgs",
+                        "tyt",
+                        "ayt",
+                        "ydt",
+                        "diger"
+                      ],
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "kademe_ad": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "kademe_id": {
+                      "format": "uuid",
+                      "nullable": true,
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "katildi_at": {
+                      "format": "date-time",
+                      "nullable": true,
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                      "type": "string"
+                    },
+                    "notlar": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "telefon_maskeli": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "uyelik_id": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "yapi_duzenlenebilir": {
+                      "type": "boolean"
+                    },
+                    "yas_alti_18": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "uyelik_id",
+                    "gorunen_ad",
+                    "durum",
+                    "kademe_id",
+                    "kademe_ad",
+                    "hedef_sinav",
+                    "notlar",
+                    "yas_alti_18",
+                    "telefon_maskeli",
+                    "katildi_at",
+                    "ayrildi_at",
+                    "yapi_duzenlenebilir"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Arsivlenmis ogrenciyi yeniden etkinlestir (gruplara yeniden eklenmesi gerekir). Tekrari etkisizdir.",
+        "tags": [
+          "hesap"
+        ]
+      }
+    },
+    "/v1/hesap/kurumlar/{kurum_id}/ogrenciler/{uyelik_id}/arsivle": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kurum_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "uyelik_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "ayrildi_at": {
+                      "format": "date-time",
+                      "nullable": true,
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                      "type": "string"
+                    },
+                    "durum": {
+                      "enum": [
+                        "davetli",
+                        "aktif",
+                        "askida",
+                        "ayrildi"
+                      ],
+                      "type": "string"
+                    },
+                    "gorunen_ad": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "hedef_sinav": {
+                      "enum": [
+                        "lgs",
+                        "tyt",
+                        "ayt",
+                        "ydt",
+                        "diger"
+                      ],
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "kademe_ad": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "kademe_id": {
+                      "format": "uuid",
+                      "nullable": true,
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "katildi_at": {
+                      "format": "date-time",
+                      "nullable": true,
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                      "type": "string"
+                    },
+                    "notlar": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "telefon_maskeli": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "uyelik_id": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "yapi_duzenlenebilir": {
+                      "type": "boolean"
+                    },
+                    "yas_alti_18": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "uyelik_id",
+                    "gorunen_ad",
+                    "durum",
+                    "kademe_id",
+                    "kademe_ad",
+                    "hedef_sinav",
+                    "notlar",
+                    "yas_alti_18",
+                    "telefon_maskeli",
+                    "katildi_at",
+                    "ayrildi_at",
+                    "yapi_duzenlenebilir"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Ogrenciyi arsivle (uyelik `ayrildi`): etkin grup uyelikleri biter, gecmis ve finans kayitlari korunur. Tekrari etkisizdir.",
+        "tags": [
+          "hesap"
+        ]
+      }
+    },
+    "/v1/hesap/kurumlar/{kurum_id}/ogrenciler/{uyelik_id}/profil": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kurum_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "uyelik_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "ayrildi_at": {
+                      "format": "date-time",
+                      "nullable": true,
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                      "type": "string"
+                    },
+                    "durum": {
+                      "enum": [
+                        "davetli",
+                        "aktif",
+                        "askida",
+                        "ayrildi"
+                      ],
+                      "type": "string"
+                    },
+                    "gorunen_ad": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "hedef_sinav": {
+                      "enum": [
+                        "lgs",
+                        "tyt",
+                        "ayt",
+                        "ydt",
+                        "diger"
+                      ],
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "kademe_ad": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "kademe_id": {
+                      "format": "uuid",
+                      "nullable": true,
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "katildi_at": {
+                      "format": "date-time",
+                      "nullable": true,
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                      "type": "string"
+                    },
+                    "notlar": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "telefon_maskeli": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "uyelik_id": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "yapi_duzenlenebilir": {
+                      "type": "boolean"
+                    },
+                    "yas_alti_18": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "uyelik_id",
+                    "gorunen_ad",
+                    "durum",
+                    "kademe_id",
+                    "kademe_ad",
+                    "hedef_sinav",
+                    "notlar",
+                    "yas_alti_18",
+                    "telefon_maskeli",
+                    "katildi_at",
+                    "ayrildi_at",
+                    "yapi_duzenlenebilir"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Ogrenci profili (yalniz personel): hedef sinav, ogretmen notlari, 18 yas alti bayragi, kademe ve maskeli telefon. Kapsam disi ogrenci 404.",
+        "tags": [
+          "hesap"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kurum_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "uyelik_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "hedef_sinav": {
+                    "enum": [
+                      "lgs",
+                      "tyt",
+                      "ayt",
+                      "ydt",
+                      "diger"
+                    ],
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "kademe_id": {
+                    "description": "Elle sınıf/kademe değiştirme (`uyelik.yaz`).",
+                    "format": "uuid",
+                    "nullable": true,
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  "notlar": {
+                    "maxLength": 4000,
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "yas_alti_18": {
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "ayrildi_at": {
+                      "format": "date-time",
+                      "nullable": true,
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                      "type": "string"
+                    },
+                    "durum": {
+                      "enum": [
+                        "davetli",
+                        "aktif",
+                        "askida",
+                        "ayrildi"
+                      ],
+                      "type": "string"
+                    },
+                    "gorunen_ad": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "hedef_sinav": {
+                      "enum": [
+                        "lgs",
+                        "tyt",
+                        "ayt",
+                        "ydt",
+                        "diger"
+                      ],
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "kademe_ad": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "kademe_id": {
+                      "format": "uuid",
+                      "nullable": true,
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "katildi_at": {
+                      "format": "date-time",
+                      "nullable": true,
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                      "type": "string"
+                    },
+                    "notlar": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "telefon_maskeli": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "uyelik_id": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "yapi_duzenlenebilir": {
+                      "type": "boolean"
+                    },
+                    "yas_alti_18": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "uyelik_id",
+                    "gorunen_ad",
+                    "durum",
+                    "kademe_id",
+                    "kademe_ad",
+                    "hedef_sinav",
+                    "notlar",
+                    "yas_alti_18",
+                    "telefon_maskeli",
+                    "katildi_at",
+                    "ayrildi_at",
+                    "yapi_duzenlenebilir"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Ogrenci profilini guncelle. `kademe_id` (elle sinif/kademe degistirme) ayrica `uyelik.yaz` izni ister.",
+        "tags": [
+          "hesap"
+        ]
+      }
+    },
     "/v1/hesap/kurumlar/{kurum_id}/rapor/ogrenciler": {
       "get": {
         "parameters": [
@@ -28045,6 +28577,32 @@
                 "ogrenci",
                 "veli"
               ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Üyelik durumuna göre süz (arşiv = `ayrildi`).",
+            "in": "query",
+            "name": "durum",
+            "required": false,
+            "schema": {
+              "enum": [
+                "davetli",
+                "aktif",
+                "askida",
+                "ayrildi"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Görünen ada göre arama.",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 1,
               "type": "string"
             }
           },

@@ -3,6 +3,7 @@
 import { t } from '@kopru/i18n';
 import { Hammer, Lock, PuzzleIcon } from 'lucide-react';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { SayfaBasligi } from './sayfa-basligi';
@@ -18,20 +19,16 @@ import { bolumDurumu } from '@/lib/navigasyon';
  * yer tutucudaki ayni aciklayici ekran gosterilir, aksi halde cocuk cizilir.
  */
 export function BolumKapisi({ bolum, children }: { bolum: string; children: ReactNode }) {
-  const { rol, acikModuller } = useKurum();
-  const { durum } = bolumDurumu(bolum, { rol, acikModuller });
+  const { rol, acikModuller, uyelik } = useKurum();
+  const { durum } = bolumDurumu(bolum, { rol, acikModuller, kurumTur: uyelik.kurumTur });
   if (durum === 'acik') return <>{children}</>;
-  return <BolumYerTutucu bolum={bolum} notFound={notFoundYok} />;
-}
-
-function notFoundYok(): never {
-  throw new Error('bolum bulunamadi');
+  return <BolumYerTutucu bolum={bolum} notFound={notFound} />;
 }
 
 /** Henuz yazilmamis bolumler icin ortak sayfa; rol ve modul durumuna gore dogru mesaji verir. */
 export function BolumYerTutucu({ bolum, notFound }: { bolum: string; notFound: () => never }) {
   const { rol, acikModuller, uyelik } = useKurum();
-  const sonuc = bolumDurumu(bolum, { rol, acikModuller });
+  const sonuc = bolumDurumu(bolum, { rol, acikModuller, kurumTur: uyelik.kurumTur });
   if (sonuc.durum === 'yok' || !sonuc.oge) return notFound();
 
   const baslik = t(sonuc.oge.baslik);

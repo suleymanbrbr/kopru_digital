@@ -283,6 +283,10 @@ Kısıtlar: `UNIQUE (kurum_id, kullanici_id, rol)` (bir kullanıcı aynı kurumd
 İndeks: `(kullanici_id)`, `(kurum_id, rol, durum)`, `(kurum_id, kademe_id) WHERE rol = 'ogrenci'`, `(kurum_id, sube_id)`.
 Olaylar: `hesap.uyelik.degisti.v1` (oluşturma, rol/durum/kademe değişimi, ayrılma).
 
+#### `hesap.ogrenci_profilleri`
+
+Migration `0031`. Profil: `K`. RLS: evet. Öğrenci üyeliğinin personel tarafından görülen profili; sınıf/kademe `uyelikler.kademe_id`de, arşiv `uyelikler.durum = 'ayrildi'` (+ `ayrildi_at`) ile tutulduğundan yeni kolon gerektirmez. Sütunlar: `uyelik_id uuid NOT NULL` (bileşik FK `uyelikler`; rol `ogrenci` tetikleyicide denetlenir, `ogrenci_profilleri_uyelik_rol_trg`), `hedef_sinav text NULL` (`lgs`, `tyt`, `ayt`, `ydt`, `diger`), `notlar text NULL` (1–4000 karakter, öğretmen notu), `yas_alti_18 boolean NOT NULL DEFAULT false`. Kısıtlar: `UNIQUE (kurum_id, uyelik_id)`. Kişisel veri: `notlar` yalnız `ogrenci.profil.oku` izinli personele döner (öğrenciye değil), olaylara ve push metinlerine girmez; KVKK silmede satır silinir (`sistem/kvkk-silme.ts`). Olay yok.
+
 #### `hesap.veli_ogrenci`
 
 Veli-öğrenci bağlantısı. Rol veri modelinde vardır, Faz 1'de arayüz yoktur.
@@ -2185,6 +2189,17 @@ Hepsi `/v1/hesap` altında; kurum yolu belirteçteki `kurum_id` ile eşleşmelid
 Davet bağlantısı `${API_WEB_URL}/davet/<belirtec>` biçimindedir.
 
 Hata kodları: `davet_gecersiz`, `davet_beklemiyor`, `yeniden_gonderilemez`, `gonderim_siniri_asildi`, `zaten_uye`, `uyelik_askida`, `kapasite_dolu`, `grup_arsivde`, `atama_cakisiyor`, `kod_gecersiz`, `kod_kullanim_doldu`, `grup_sinif_degil`, `istek_beklemiyor`. İzin sözlüğü sürümü 2: `ogretmen` rolüne `davet.yaz` (`grup` kapsamı) eklendi.
+
+## `hesap` öğrenci profili ve yaşam döngüsü (migration `0031`, izin sözlüğü sürümü 15)
+
+Uçlar `/v1/hesap/kurumlar/{kurum_id}/ogrenciler/{uyelik_id}/...`; kapsam dışı ya da öğrenci olmayan üyelik `404`.
+
+- `GET .../profil` (`ogrenci.profil.oku`; sahip/yönetici `kurum`, öğretmen `grup`): hedef sınav, notlar, 18 yaş altı bayrağı, kademe, **maskeli** telefon (`+90 5** *** ** 67`; ham numara dönmez).
+- `PATCH .../profil` (`ogrenci.profil.yaz`; aynı kapsam): `hedef_sinav`, `notlar` (boş metin temizler), `yas_alti_18`. `kademe_id` (elle sınıf/kademe değiştirme) ayrıca `uyelik.yaz` ister (yalnız sahip/yönetici; öğretmen `403`); değişimde `hesap.uyelik.degisti.v1` yayımlanır. Arşivdeki öğrenci düzenlenemez (`409`).
+- `POST .../arsivle` ve `POST .../arsivden-cikar` (`uyelik.yaz`): arşiv = üyelik `ayrildi`. Arşivlemede etkin grup üyelikleri biter (`bitis_tarihi`, olay `hesap.grup_uyesi.degisti.v1`), geçmiş yoklama/ödev/finans kayıtları korunur; arşivden çıkarma gruplara geri eklemez. İkisi de idempotenttir.
+- `GET .../uyelikler` artık `?durum=` ve `?q=` (görünen ada göre arama) kabul eder; liste sayfalıdır.
+
+Öğrenci kendi profilini (öğretmen notları dahil) okuyamaz: `ogrenci.profil.*` izni öğrencide yoktur.
 
 ## `hesap` oturum yönetimi ve toplu modül durumu
 

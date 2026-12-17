@@ -107,3 +107,74 @@ export function kapsamdakiOgrenciler(tx: Tx, y: YetkiBaglami) {
       ),
     );
 }
+
+/**
+ * Uye listesi kapsami (`uyelik.oku` / `duyuru.yaz` izninin kapsami): kurum tum uyeler; sube kendi subesi;
+ * grup kendisi ve atandigi gruplardaki ogrenciler (`ogretmenlerDahil`: ayni gruplara atanmis ogretmenler de);
+ * kendi yalniz kendisi.
+ */
+export function uyeKapsamKosullari(
+  tx: Tx,
+  y: YetkiBaglami,
+  ogretmenlerDahil = false,
+): (SQL | undefined)[] {
+  const kosullar: (SQL | undefined)[] = [];
+  switch (y.kapsam) {
+    case 'kurum':
+      break;
+    case 'sube':
+      kosullar.push(or(eq(uyelikler.sube_id, y.subeId ?? ''), eq(uyelikler.id, y.uyelikId)));
+      break;
+    case 'grup': {
+      const bugun = sql`current_date`;
+      const atananGruplar = tx
+        .select({ id: atamalar.grup_id })
+        .from(atamalar)
+        .where(
+          and(
+            eq(atamalar.ogretmen_id, y.uyelikId),
+            or(isNull(atamalar.bitis_tarihi), gt(atamalar.bitis_tarihi, bugun)),
+          ),
+        );
+      const ayniGruptakiOgretmenler = ogretmenlerDahil
+        ? inArray(
+            uyelikler.id,
+            tx
+              .select({ id: atamalar.ogretmen_id })
+              .from(atamalar)
+              .where(
+                and(
+                  inArray(atamalar.grup_id, atananGruplar),
+                  or(isNull(atamalar.bitis_tarihi), gt(atamalar.bitis_tarihi, bugun)),
+                ),
+              ),
+          )
+        : undefined;
+      kosullar.push(
+        or(
+          eq(uyelikler.id, y.uyelikId),
+          ayniGruptakiOgretmenler,
+          inArray(
+            uyelikler.id,
+            tx
+              .select({ id: grupUyeleri.ogrenci_id })
+              .from(grupUyeleri)
+              .where(
+                and(inArray(grupUyeleri.grup_id, atananGruplar), isNull(grupUyeleri.bitis_tarihi)),
+              ),
+          ),
+        ),
+      );
+      break;
+    }
+    case 'kendi':
+      kosullar.push(eq(uyelikler.id, y.uyelikId));
+      break;
+  }
+  return kosullar;
+}
+
+/** `ilike` desenindeki ozel karakterleri (`%`, `_`, `\`) kacirir. */
+export function aramaKacir(q: string): string {
+  return q.replace(/[\\%_]/g, (c) => `\\${c}`);
+}

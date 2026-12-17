@@ -5,6 +5,7 @@ import { grupYollari } from './grup-yollari.js';
 import { hesapYollari } from './hesap-yollari.js';
 import { kimlikYollari } from './kimlik-yollari.js';
 import { kvkkYollari } from './kvkk-yollari.js';
+import { ogrenciYollari } from './ogrenci-yollari.js';
 import { oturumYollari } from './oturum-yollari.js';
 import { platformYollari } from './platform/index.js';
 import { raporYollari } from './rapor.js';
@@ -21,6 +22,7 @@ export const hesapModule = defineModule(
     if (app.hasDecorator('kimlik')) {
       await app.register(hesapYollari);
       await app.register(grupYollari);
+      await app.register(ogrenciYollari);
       await app.register(duyuruEkYollari);
       await app.register(davetYollari());
       await app.register(oturumYollari);

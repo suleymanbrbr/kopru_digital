@@ -11498,6 +11498,236 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/hesap/kurumlar/{kurum_id}/ogrenciler/{uyelik_id}/arsivden-cikar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Arsivlenmis ogrenciyi yeniden etkinlestir (gruplara yeniden eklenmesi gerekir). Tekrari etkisizdir. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kurum_id: string;
+                    uyelik_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            ayrildi_at: string | null;
+                            /** @enum {string} */
+                            durum: "davetli" | "aktif" | "askida" | "ayrildi";
+                            gorunen_ad: string | null;
+                            /** @enum {string|null} */
+                            hedef_sinav: "lgs" | "tyt" | "ayt" | "ydt" | "diger" | null;
+                            kademe_ad: string | null;
+                            /** Format: uuid */
+                            kademe_id: string | null;
+                            /** Format: date-time */
+                            katildi_at: string | null;
+                            notlar: string | null;
+                            telefon_maskeli: string | null;
+                            /** Format: uuid */
+                            uyelik_id: string;
+                            yapi_duzenlenebilir: boolean;
+                            yas_alti_18: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/hesap/kurumlar/{kurum_id}/ogrenciler/{uyelik_id}/arsivle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ogrenciyi arsivle (uyelik `ayrildi`): etkin grup uyelikleri biter, gecmis ve finans kayitlari korunur. Tekrari etkisizdir. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kurum_id: string;
+                    uyelik_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            ayrildi_at: string | null;
+                            /** @enum {string} */
+                            durum: "davetli" | "aktif" | "askida" | "ayrildi";
+                            gorunen_ad: string | null;
+                            /** @enum {string|null} */
+                            hedef_sinav: "lgs" | "tyt" | "ayt" | "ydt" | "diger" | null;
+                            kademe_ad: string | null;
+                            /** Format: uuid */
+                            kademe_id: string | null;
+                            /** Format: date-time */
+                            katildi_at: string | null;
+                            notlar: string | null;
+                            telefon_maskeli: string | null;
+                            /** Format: uuid */
+                            uyelik_id: string;
+                            yapi_duzenlenebilir: boolean;
+                            yas_alti_18: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/hesap/kurumlar/{kurum_id}/ogrenciler/{uyelik_id}/profil": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ogrenci profili (yalniz personel): hedef sinav, ogretmen notlari, 18 yas alti bayragi, kademe ve maskeli telefon. Kapsam disi ogrenci 404. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kurum_id: string;
+                    uyelik_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            ayrildi_at: string | null;
+                            /** @enum {string} */
+                            durum: "davetli" | "aktif" | "askida" | "ayrildi";
+                            gorunen_ad: string | null;
+                            /** @enum {string|null} */
+                            hedef_sinav: "lgs" | "tyt" | "ayt" | "ydt" | "diger" | null;
+                            kademe_ad: string | null;
+                            /** Format: uuid */
+                            kademe_id: string | null;
+                            /** Format: date-time */
+                            katildi_at: string | null;
+                            notlar: string | null;
+                            telefon_maskeli: string | null;
+                            /** Format: uuid */
+                            uyelik_id: string;
+                            yapi_duzenlenebilir: boolean;
+                            yas_alti_18: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Ogrenci profilini guncelle. `kademe_id` (elle sinif/kademe degistirme) ayrica `uyelik.yaz` izni ister. */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kurum_id: string;
+                    uyelik_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string|null} */
+                        hedef_sinav?: "lgs" | "tyt" | "ayt" | "ydt" | "diger" | null;
+                        /**
+                         * Format: uuid
+                         * @description Elle sınıf/kademe değiştirme (`uyelik.yaz`).
+                         */
+                        kademe_id?: string | null;
+                        notlar?: string | null;
+                        yas_alti_18?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: date-time */
+                            ayrildi_at: string | null;
+                            /** @enum {string} */
+                            durum: "davetli" | "aktif" | "askida" | "ayrildi";
+                            gorunen_ad: string | null;
+                            /** @enum {string|null} */
+                            hedef_sinav: "lgs" | "tyt" | "ayt" | "ydt" | "diger" | null;
+                            kademe_ad: string | null;
+                            /** Format: uuid */
+                            kademe_id: string | null;
+                            /** Format: date-time */
+                            katildi_at: string | null;
+                            notlar: string | null;
+                            telefon_maskeli: string | null;
+                            /** Format: uuid */
+                            uyelik_id: string;
+                            yapi_duzenlenebilir: boolean;
+                            yas_alti_18: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
     "/v1/hesap/kurumlar/{kurum_id}/rapor/ogrenciler": {
         parameters: {
             query?: never;
@@ -11639,9 +11869,13 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description Üyelik durumuna göre süz (arşiv = `ayrildi`). */
+                    durum?: "davetli" | "aktif" | "askida" | "ayrildi";
                     /** @description Önceki sayfanın `sonraki_imlec` değeri. */
                     imlec?: string;
                     limit?: number;
+                    /** @description Görünen ada göre arama. */
+                    q?: string;
                     rol?: "sahip" | "yonetici" | "ogretmen" | "ogrenci" | "veli";
                 };
                 header?: never;

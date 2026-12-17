@@ -55,6 +55,9 @@ describe('BFF izinli yollar', () => {
     expect(yolIzinliMi(['kurumlar', 'k1', 'gruplar'])).toBe(true);
     expect(yolIzinliMi(['kurumlar', 'k1', 'davetler', 'toplu'])).toBe(true);
     expect(yolIzinliMi(['davetler', 'kabul'])).toBe(true);
+    expect(yolIzinliMi(['kurumlar', 'k1', 'ogrenciler', 'u1', 'profil'], 'PATCH')).toBe(true);
+    expect(yolIzinliMi(['kurumlar', 'k1', 'ogrenciler', 'u1', 'arsivle'], 'POST')).toBe(true);
+    expect(yolIzinliMi(['kurumlar', 'k1', 'ogrenciler', 'u1', 'baska'])).toBe(false);
     expect(yolIzinliMi(['oturumlar', 'tumunu-kapat'])).toBe(true);
     expect(yolIzinliMi(['sinif-kodu', 'katil'])).toBe(true);
     // Modul ayarlari ve yonetici paneli (rapor) uclari: yetki api'de (`modul.ayar.yaz`, `rapor.oku`) denetlenir.

@@ -192,6 +192,8 @@ async function kullaniciyiAnonimlestir(
   for (const u of uyelikler) {
     uyelikIdleri.push(u.id);
     const ayril = u.durum !== 'ayrildi' && !(u.rol === 'sahip' && kapatilacak.has(u.kurum_id));
+    // Ogrenci profili (ogretmen notlari, hedef sinav) kisisel veridir: silinir.
+    await tx.execute(sql`delete from hesap.ogrenci_profilleri where uyelik_id = ${u.id}`);
     await tx.execute(sql`
       update hesap.uyelikler
          set gorunen_ad = null, ogrenci_no = null
