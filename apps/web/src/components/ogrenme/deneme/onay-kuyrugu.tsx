@@ -18,8 +18,8 @@ import {
 import { Dugme } from '@/components/ui/button';
 import { OnayPenceresi } from '@/components/ui/pencere';
 import { hataMesaji } from '@/lib/api';
-import { ogrenmeIstek } from '@/lib/hesap-istek';
 import { bransAdi } from '@/lib/bransler';
+import { ogrenmeIstek } from '@/lib/hesap-istek';
 import { netMetni } from '@/lib/ogrenme/net';
 import { useDenemeKurallari, useDenemeler, useOgrenmeYenile } from '@/lib/ogrenme/veri';
 import { gunEtiketi } from '@/lib/saat';

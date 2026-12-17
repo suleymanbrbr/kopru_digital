@@ -1676,8 +1676,9 @@ function denemeIsle(s: Durum, kurumId: string, p: string[], i: MockIstek): MockY
     if (!yonetimMi(kurumId)) return izinYok();
     const g = nesne(i.govde);
     const kod = metin(g.kod);
+    const ad = metin(g.ad);
     const bolumler = Array.isArray(g.bolumler) ? (g.bolumler as Kural['bolumler']) : [];
-    if (!kod || !/^ozel_[a-z0-9_]{1,54}$/.test(kod) || !metin(g.ad) || bolumler.length === 0) {
+    if (!kod || !/^ozel_[a-z0-9_]{1,54}$/.test(kod) || !ad || bolumler.length === 0) {
       return dogrulama();
     }
     if (s.kurallar.some((k) => k.kod === kod)) {
@@ -1688,10 +1689,10 @@ function denemeIsle(s: Durum, kurumId: string, p: string[], i: MockIstek): MockY
       kurum_id: kurumId,
       global: false,
       kod,
-      ad: metin(g.ad) as string,
+      ad,
       yanlis_katsayisi: Number(g.yanlis_katsayisi),
       bolumler,
-      toplam_soru_sayisi: bolumler.reduce((t, b) => t + Number(b.soru_sayisi), 0),
+      toplam_soru_sayisi: bolumler.reduce((t, b) => t + b.soru_sayisi, 0),
       toplam_sure_dk: sayi(g.toplam_sure_dk),
       gecerli_yil: null,
       aktif: true,

@@ -19,10 +19,10 @@ import { useKurumBransSecimi } from '@/lib/bransler-sorgu';
 import { ogrenmeIstek } from '@/lib/hesap-istek';
 import { EK_EN_FAZLA_BAYT, EK_EN_FAZLA_DOSYA } from '@/lib/ogrenme/ek';
 import { odevFormunuDogrula, type OdevFormDegeri, type OdevHedefTuru } from '@/lib/ogrenme/odev';
-import { bekleMs, dosyaHazirDegilDene } from '@/lib/soru/yukleme';
 import { useOdevSablonlari, useOgrenciler, useOgrenmeYenile } from '@/lib/ogrenme/veri';
 import { useGruplar, useKademeler, useSaatDilimi } from '@/lib/operasyon-verisi';
 import { bugunYerel, tarihEkle, yerelUtc } from '@/lib/saat';
+import { bekleMs, dosyaHazirDegilDene } from '@/lib/soru/yukleme';
 
 const TURLER = ['soru', 'sayfa', 'serbest'] as const;
 
