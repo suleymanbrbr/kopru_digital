@@ -36,7 +36,6 @@ import { z } from 'zod';
 import {
   atamalar,
   bransler,
-  grupUyeleri,
   kademeler,
   kullanicilar,
   gruplar,
@@ -46,7 +45,7 @@ import {
   uyelikler,
 } from '../../db/schema.js';
 import { kurumOlusturSistem } from '../../sistem/kurum-olustur.js';
-import type { YetkiBaglami } from './kimlik.js';
+import { aramaKacir, uyeKapsamKosullari } from './kapsam.js';
 import { kurumuKur, kurumYaniti } from './kurum-deposu.js';
 import { modulAcikMi, modulDurumlari } from './modul-ayarlari.js';
 import { olayYaz, type OlayBaglami } from './olaylar.js';
@@ -60,72 +59,6 @@ const muaf = { rizaMuaf: true } as const;
 function auth(request: { auth: { kullaniciId: string } | null }): { kullaniciId: string } {
   if (!request.auth) throw new AppError(401, errorCodes.unauthorized, 'Oturum açmanız gerekiyor.');
   return request.auth;
-}
-
-/**
- * Uye listesi kapsami (`uyelik.oku` / `duyuru.yaz` izninin kapsami): kurum tum uyeler; sube kendi subesi;
- * grup kendisi ve atandigi gruplardaki ogrenciler (`ogretmenlerDahil`: ayni gruplara atanmis ogretmenler de);
- * kendi yalniz kendisi.
- */
-function uyeKapsamKosullari(
-  tx: Parameters<Parameters<typeof withTenant>[2]>[0],
-  y: YetkiBaglami,
-  ogretmenlerDahil = false,
-): (SQL | undefined)[] {
-  const kosullar: (SQL | undefined)[] = [];
-  switch (y.kapsam) {
-    case 'kurum':
-      break;
-    case 'sube':
-      kosullar.push(or(eq(uyelikler.sube_id, y.subeId ?? ''), eq(uyelikler.id, y.uyelikId)));
-      break;
-    case 'grup': {
-      const bugun = sql`current_date`;
-      const atananGruplar = tx
-        .select({ id: atamalar.grup_id })
-        .from(atamalar)
-        .where(
-          and(
-            eq(atamalar.ogretmen_id, y.uyelikId),
-            or(isNull(atamalar.bitis_tarihi), gt(atamalar.bitis_tarihi, bugun)),
-          ),
-        );
-      const ayniGruptakiOgretmenler = ogretmenlerDahil
-        ? inArray(
-            uyelikler.id,
-            tx
-              .select({ id: atamalar.ogretmen_id })
-              .from(atamalar)
-              .where(
-                and(
-                  inArray(atamalar.grup_id, atananGruplar),
-                  or(isNull(atamalar.bitis_tarihi), gt(atamalar.bitis_tarihi, bugun)),
-                ),
-              ),
-          )
-        : undefined;
-      kosullar.push(
-        or(
-          eq(uyelikler.id, y.uyelikId),
-          ayniGruptakiOgretmenler,
-          inArray(
-            uyelikler.id,
-            tx
-              .select({ id: grupUyeleri.ogrenci_id })
-              .from(grupUyeleri)
-              .where(
-                and(inArray(grupUyeleri.grup_id, atananGruplar), isNull(grupUyeleri.bitis_tarihi)),
-              ),
-          ),
-        ),
-      );
-      break;
-    }
-    case 'kendi':
-      kosullar.push(eq(uyelikler.id, y.uyelikId));
-      break;
-  }
-  return kosullar;
 }
 
 /** Kurum, uyelik, riza ve modul ayari uc noktalari (`/v1/hesap/*`). */
@@ -695,13 +628,19 @@ export const hesapYollari: ServicePlugin = (app) => {
     async (request) => {
       const y = request.yetki;
       if (!y) throw new AppError(403, errorCodes.izinYok, 'Bu işlem için yetkiniz yok.');
-      const { limit, imlec, rol } = request.query;
+      const { limit, imlec, rol, durum, q } = request.query;
       return withTenant(
         db,
         { kurumId: y.kurumId, kullaniciId: y.kullaniciId, roller: [y.rol] },
         async (tx) => {
           const kosullar: (SQL | undefined)[] = [eq(uyelikler.kurum_id, y.kurumId)];
           if (rol) kosullar.push(eq(uyelikler.rol, rol));
+          if (durum) kosullar.push(eq(uyelikler.durum, durum));
+          if (q) {
+            kosullar.push(
+              sql`coalesce(${uyelikler.gorunen_ad}, ${kullanicilar.gorunen_ad}) ilike ${`%${aramaKacir(q)}%`}`,
+            );
+          }
           if (imlec) kosullar.push(gt(uyelikler.id, imlec));
           kosullar.push(...uyeKapsamKosullari(tx, y));
           const satirlar = await tx

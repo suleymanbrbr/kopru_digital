@@ -333,6 +333,15 @@ export const uyelikler = hesap.table(
   (t) => [index('uyelikler_kullanici_id_idx').on(t.kullanici_id)],
 );
 
+export const ogrenciProfilleri = hesap.table('ogrenci_profilleri', {
+  ...kiraci(),
+  ...surumlu(),
+  uyelik_id: uuid('uyelik_id').notNull(),
+  hedef_sinav: text('hedef_sinav'),
+  notlar: text('notlar'),
+  yas_alti_18: boolean('yas_alti_18').notNull().default(false),
+});
+
 export const veliOgrenci = hesap.table('veli_ogrenci', {
   ...kiraci(),
   veli_id: uuid('veli_id').notNull(),
