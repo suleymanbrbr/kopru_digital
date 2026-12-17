@@ -144,6 +144,6 @@ export async function uretilmisiGizle(
 }
 
 /** Dizi parametresi: `= any(...)` icin PostgreSQL dizi sabiti. */
-export function pgDizi(degerler: readonly string[]) {
+function pgDizi(degerler: readonly string[]) {
   return `{${degerler.map((d) => `"${d.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`).join(',')}}`;
 }

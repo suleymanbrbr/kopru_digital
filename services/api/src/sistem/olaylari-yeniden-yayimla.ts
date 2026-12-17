@@ -28,9 +28,9 @@ import { withSistem } from './with-sistem.js';
 /** Yeniden yayimlanan olaylarin yazildigi tablo (api semasi). */
 const OUTBOX_TABLOSU = 'ortak.outbox';
 const NIL_UUID = '00000000-0000-0000-0000-000000000000';
-export const VARSAYILAN_PARCA = 500;
+const VARSAYILAN_PARCA = 500;
 /** Zarftaki `actor`: yeniden yayimlama olaylari bununla taninir (`actor.tur = 'sistem'`). */
-export const YENIDEN_YAYIMLA_AKTOR: Actor = { tur: 'sistem', id: 'olay-yeniden-yayimla' };
+const YENIDEN_YAYIMLA_AKTOR: Actor = { tur: 'sistem', id: 'olay-yeniden-yayimla' };
 /** Zarftaki `correlationId` on eki (ardindan calistirma kimligi). */
 export const YENIDEN_YAYIMLA_KORELASYON_ON_EKI = 'yeniden-yayimla:';
 
@@ -244,7 +244,7 @@ const VARLIKLAR: Varlik[] = [
   }),
 ];
 
-export type VarlikSayilari = Record<string, number>;
+type VarlikSayilari = Record<string, number>;
 
 export interface YenidenYayimlaSecenekleri {
   /** Bos/verilmezse tum kurumlar. */

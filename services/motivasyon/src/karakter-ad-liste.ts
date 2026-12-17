@@ -241,10 +241,3 @@ export const SADECE_RAKAMLI_YASAKLI: readonly string[] = ['amina'];
 
 /** Yasakli bir koku icerse de masum olan tam kelimeler (ulke adi vb.). */
 export const MASUM_KELIMELER: readonly string[] = ['niger', 'nigeria', 'nigerian', 'nijer'];
-
-/** Eski adla uyumluluk: tum yasakli girdiler. */
-export const YASAKLI_KELIMELER: readonly string[] = [
-  ...KELIME_YASAKLI,
-  ...PARCA_YASAKLI,
-  ...SADECE_RAKAMLI_YASAKLI,
-];

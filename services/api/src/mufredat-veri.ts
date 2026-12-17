@@ -139,7 +139,7 @@ export function mufredatDosyasiDenetle(
 export const MUFREDAT_KATALOGLARI: readonly KatalogKodu[] = ['lgs', 'tyt', 'ayt', 'ydt', 'okul'];
 
 /** `services/api/mufredat/` (src ve dist altindan ayni goreli yol). */
-export const MUFREDAT_DIZINI = new URL('../mufredat/', import.meta.url);
+const MUFREDAT_DIZINI = new URL('../mufredat/', import.meta.url);
 export const mufredatDosyaYolu = (katalog: KatalogKodu): URL =>
   new URL(`${katalog}.json`, MUFREDAT_DIZINI);
 

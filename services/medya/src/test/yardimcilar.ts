@@ -18,7 +18,7 @@ import { loadServiceEnv } from '../config.js';
 import { depolamaOlustur, type Depolama } from '../depolama.js';
 
 export const testDb = () => inject('testDb');
-export const testS3 = () => inject('testS3');
+const testS3 = () => inject('testS3');
 export const testNats = () => inject('testNats');
 
 export const dbYok = () => {
@@ -43,8 +43,8 @@ export const sha256 = (b: Buffer) => createHash('sha256').update(b).digest('hex'
 // --- JWT -------------------------------------------------------------------------------------
 const anahtar = await generateKeyPair('EdDSA');
 const keySet = () => Promise.resolve(anahtar.publicKey);
-export const kullaniciDogrulayici = createJwtVerifier({ keySet });
-export const servisDogrulayici = createServisJwtVerifier({ keySet, audience: 'medya' });
+const kullaniciDogrulayici = createJwtVerifier({ keySet });
+const servisDogrulayici = createServisJwtVerifier({ keySet, audience: 'medya' });
 
 export interface Kimlik {
   kullaniciId: string;
@@ -190,12 +190,6 @@ export function webmUzat(sonMs: number): Buffer {
 // --- Yukleme akisi ---------------------------------------------------------------------------
 export function yetki(token: string, ek: Record<string, string> = {}) {
   return { authorization: `Bearer ${token}`, ...ek };
-}
-
-export interface YuklemeSonucu {
-  id: string;
-  durum: string;
-  put: Response;
 }
 
 /** POST /v1/dosyalar -> presigned PUT -> POST /tamam. `tamamSonrasi` yanit kodu da doner. */

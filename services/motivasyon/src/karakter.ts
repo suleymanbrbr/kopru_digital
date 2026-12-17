@@ -31,7 +31,7 @@ export async function turleriListele(tx: Tx) {
   }));
 }
 
-export async function karakterOku(
+async function karakterOku(
   tx: Tx,
   kurumId: string,
   ogrenciId: string,

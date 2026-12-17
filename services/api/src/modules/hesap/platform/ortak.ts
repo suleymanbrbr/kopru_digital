@@ -17,7 +17,7 @@ export interface PlatformDenetimDurumu {
   yazildi: boolean;
 }
 
-export interface PlatformKimligi {
+interface PlatformKimligi {
   kullaniciId: string;
   rol: PlatformRolu;
 }

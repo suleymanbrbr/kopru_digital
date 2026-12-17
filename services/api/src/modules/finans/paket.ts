@@ -55,7 +55,7 @@ import { tahsilatKaydet, tahsilatYaniti } from './tahsilat.js';
 type PaketSatiri = typeof paketler.$inferSelect;
 type SatisSatiri = typeof paketSatislari.$inferSelect;
 
-export const paketYaniti = (p: PaketSatiri): z.infer<typeof PaketSema> => {
+const paketYaniti = (p: PaketSatiri): z.infer<typeof PaketSema> => {
   const politika = KrediPolitikasiKismiSema.safeParse(p.kredi_politikasi);
   return {
     id: p.id,

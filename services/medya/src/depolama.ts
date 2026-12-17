@@ -13,7 +13,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 import type { Env } from './config.js';
 
-export interface NesneBilgisi {
+interface NesneBilgisi {
   boyutBayt: number;
   mime: string | undefined;
 }
@@ -46,7 +46,7 @@ export interface Depolama {
   kapat(): void;
 }
 
-export class DepolamaHatasi extends Error {
+class DepolamaHatasi extends Error {
   constructor(message: string, options?: { cause?: unknown }) {
     super(message, options);
     this.name = 'DepolamaHatasi';

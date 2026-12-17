@@ -33,14 +33,14 @@ import {
   kapaliKademeleriBul,
   type YetkiBaglami,
 } from '../hesap/index.js';
-import { OUTBOX_TABLOSU, olayBaglami, type OdevOlayBaglami } from './odev-deposu.js';
+import { OUTBOX_TABLOSU, type OdevOlayBaglami } from './odev-deposu.js';
 
 export type DenemeSatiri = typeof denemeler.$inferSelect;
 export type KuralSatiri = typeof denemeKurallari.$inferSelect;
 
 const SIFIR_UUID = '00000000-0000-0000-0000-000000000000';
 
-export const denemeBulunamadi = () => new AppError(404, errorCodes.notFound, 'Deneme bulunamadı.');
+const denemeBulunamadi = () => new AppError(404, errorCodes.notFound, 'Deneme bulunamadı.');
 export const kuralBulunamadi = () =>
   new AppError(404, errorCodes.notFound, 'Deneme kuralı bulunamadı.');
 export const ogrenciBulunamadi = () =>
@@ -521,10 +521,7 @@ export async function bolumSatirlariniYaz(
 export const toplamNetSql = sql<string>`coalesce((select sum(b.net) from ogrenme.deneme_bolumleri b where b.deneme_id = ${denemeler.id}), 0)`;
 
 /** Verilen denemelerin `toplam_net` degerini bolum netlerinin toplamina esitler. */
-export async function toplamNetiniGuncelle(
-  tx: Tx,
-  idler: readonly string[],
-): Promise<DenemeSatiri[]> {
+async function toplamNetiniGuncelle(tx: Tx, idler: readonly string[]): Promise<DenemeSatiri[]> {
   const guncel: DenemeSatiri[] = [];
   for (let i = 0; i < idler.length; i += PARCA) {
     const parca = idler.slice(i, i + PARCA);
@@ -558,8 +555,6 @@ export async function girildiOlayiYaz(
   await publishInTx(tx, olay, { table: OUTBOX_TABLOSU });
 }
 
-export { OUTBOX_TABLOSU, olayBaglami };
-
 // --- Toplu giris -----------------------------------------------------------------------------
 
 export interface TopluSatir {
@@ -577,7 +572,7 @@ export interface TopluMeta {
   sure_dk: number | null;
 }
 
-export const topluHatasi = (hatalar: DenemeSatirHatasi[]) =>
+const topluHatasi = (hatalar: DenemeSatirHatasi[]) =>
   new AppError(
     422,
     denemeHataKodlari.topluGirisHatali,

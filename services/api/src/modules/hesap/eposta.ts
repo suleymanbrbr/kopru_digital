@@ -46,7 +46,7 @@ export class YakalayanEpostaGonderici implements EpostaGonderici {
  * SMTP uygulamasi (nodemailer). Yerelde Mailpit (localhost:1025). Alici ve metin loga YAZILMAZ;
  * yalnizca `baglamId` loglanir.
  */
-export class SmtpEpostaGonderici implements EpostaGonderici {
+class SmtpEpostaGonderici implements EpostaGonderici {
   private readonly tasiyici: Transporter;
 
   constructor(

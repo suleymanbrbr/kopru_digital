@@ -19,8 +19,6 @@ export const MOTIVASYON_ROZET_KATEGORILERI = [
   'ozel',
 ] as const;
 export const MotivasyonRozetKategoriSema = z.enum(MOTIVASYON_ROZET_KATEGORILERI);
-export type MotivasyonRozetKategori = z.infer<typeof MotivasyonRozetKategoriSema>;
-
 export const MOTIVASYON_ROZET_KADEMELERI = ['bronz', 'gumus', 'altin'] as const;
 export const MotivasyonRozetKademeSema = z.enum(MOTIVASYON_ROZET_KADEMELERI);
 
@@ -32,10 +30,6 @@ export const MOTIVASYON_KOZMETIK_SLOTLARI = [
   'cerceve',
 ] as const;
 export const MotivasyonKozmetikSlotSema = z.enum(MOTIVASYON_KOZMETIK_SLOTLARI);
-
-/** Seviye cizelgesi ust siniri (tohum 1..60). */
-export const MOTIVASYON_SEVIYE_SINIRI = 60;
-
 export const motivasyonYolParamSema = z.object({ kurum_id: z.uuid() });
 export const motivasyonOgrenciYolParamSema = z.object({
   kurum_id: z.uuid(),
@@ -73,8 +67,6 @@ export const RozetVitriniYazIstegiSema = z
 export const RozetVitriniYanitiSema = z.object({
   vitrin: z.array(z.string()).max(ROZET_VITRIN_ENFAZLA),
 });
-export type RozetVitriniYazIstegi = z.infer<typeof RozetVitriniYazIstegiSema>;
-
 export const MotivasyonKazanilanRozetSema = z.object({
   kod: z.string(),
   ad: z.string(),

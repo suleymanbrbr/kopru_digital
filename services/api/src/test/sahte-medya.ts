@@ -4,14 +4,14 @@ import type { AddressInfo } from 'node:net';
 import { MEDYA_OKUMA_SCOPE, medyaOkumaAdresleriIstegiSema } from '@kopru/contracts';
 import { createLocalJWKSet, jwtVerify, type JSONWebKeySet } from 'jose';
 
-export interface SahteMedyaIstegi {
+interface SahteMedyaIstegi {
   kurum_id: string;
   dosya_idleri: string[];
   scope: string;
   sub: string;
 }
 
-export type SahteMedyaModu = 'tamam' | 'hata' | 'baglanti_kes' | 'yavas';
+type SahteMedyaModu = 'tamam' | 'hata' | 'baglanti_kes' | 'yavas';
 
 /**
  * `medya` servisinin `POST /ic/okuma-adresleri` ucunu taklit eder: servis JWT'sini api JWKS'iyle dogrular

@@ -7,8 +7,8 @@ import { girisIzinleri, kullanicilar } from '../../db/schema.js';
 import { uyelikleriGetir } from './uyelik-deposu.js';
 
 /** Kullaniciya donen sabit mesaj: yalniz "bu numara listede degil" bilgisi, baska ayrinti yok. */
-export const GIRIS_IZINLI_DEGIL_MESAJI = 'Bu numara şu an giriş için tanımlı değil.';
-export const GIRIS_IZINLI_DEGIL_EPOSTA_MESAJI = 'Bu e-posta adresi şu an giriş için tanımlı değil.';
+const GIRIS_IZINLI_DEGIL_MESAJI = 'Bu numara şu an giriş için tanımlı değil.';
+const GIRIS_IZINLI_DEGIL_EPOSTA_MESAJI = 'Bu e-posta adresi şu an giriş için tanımlı değil.';
 
 /**
  * Giris izni (`GIRIS_IZIN_LISTESI`, ADR 0012): `kapali` iken herkes izinli; `zorunlu` iken bir numara su

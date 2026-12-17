@@ -36,9 +36,9 @@ import type { SoruOlayBaglami } from './soru-ortak.js';
 
 export type KayitSatiri = typeof gunlukSoruKayitlari.$inferSelect;
 
-export const GUNLUK_SORU_FOTOGRAF_TURU = 'gunluk_soru_fotografi';
+const GUNLUK_SORU_FOTOGRAF_TURU = 'gunluk_soru_fotografi';
 
-export const kayitBulunamadi = () => new AppError(404, errorCodes.notFound, 'Kayıt bulunamadı.');
+const kayitBulunamadi = () => new AppError(404, errorCodes.notFound, 'Kayıt bulunamadı.');
 
 // --- Gun ve duzenleme penceresi --------------------------------------------------------------
 
@@ -57,7 +57,7 @@ export function gunuDogrula(gun: string | undefined, bugun: string = planBugunu(
 }
 
 /** Duzeltme/silme: kaydin olusturuldugu takvim gunu (Europe/Istanbul) icinde. */
-export const duzenlenebilirMi = (k: Pick<KayitSatiri, 'created_at'>, bugun = planBugunu()) =>
+const duzenlenebilirMi = (k: Pick<KayitSatiri, 'created_at'>, bugun = planBugunu()) =>
   planBugunu(k.created_at) === bugun;
 
 export function duzenlenebilirOlmali(k: Pick<KayitSatiri, 'created_at'>): void {

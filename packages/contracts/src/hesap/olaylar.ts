@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { defineEvent, type EventOf } from '../event.js';
+import { defineEvent } from '../event.js';
 import { RolSema } from './izinler.js';
 import { ModulKoduSema } from './moduller.js';
 
@@ -140,7 +140,3 @@ export const hesapKullaniciSilindiV1 = defineEvent(
     anonimlestirildi_at: z.iso.datetime({ offset: true }),
   }),
 );
-
-export type HesapKurumDegistiV1 = EventOf<typeof hesapKurumDegistiV1>;
-export type HesapUyelikDegistiV1 = EventOf<typeof hesapUyelikDegistiV1>;
-export type HesapModulAyariDegistiV1 = EventOf<typeof hesapModulAyariDegistiV1>;

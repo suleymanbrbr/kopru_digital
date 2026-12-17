@@ -52,7 +52,7 @@ async function modulKontrol(tx: Tx, kurumId: string, ogrenciId: string, gun: str
  * sahip/yoneticiye `kurum` kapsaminda verilir. `grup` kapsami atandigi gruplardaki ogrencilerle sinirlidir
  * (`atama_kopyalari` + `grup_uyesi_kopyalari`).
  */
-export async function ogrenciDurumuOku(
+async function ogrenciDurumuOku(
   tx: Tx,
   kurumId: string,
   ogrenciId: string,

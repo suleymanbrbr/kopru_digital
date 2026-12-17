@@ -23,7 +23,7 @@ const DEV_S3_GIZLI_ANAHTARLAR = new Set(['kopru-dev-secret', 'minioadmin', 'rust
  * medya'ya ozel ortam degiskenleri (taban: service-kit ortak semasi). `MEDYA_<ANAHTAR>` oneki ile de
  * okunur (ornek `MEDYA_S3_ENDPOINT`).
  */
-export const envSchema = base.safeExtend({
+const envSchema = base.safeExtend({
   /** `medya_sistem` rolu baglantisi (BYPASSRLS): isleme, silme, zamanlanmis isler ve outbox relay. */
   DATABASE_SISTEM_URL: z.string().min(1).optional(),
   /** S3 uyumlu nesne depolamanin SERVIS ICI adresi (HEAD/GET/PUT/DELETE). Yoksa yukleme uclari 503 doner. */
@@ -64,7 +64,7 @@ export const envSchema = base.safeExtend({
 export type Env = z.output<typeof envSchema> & UretimDurumu;
 
 /** Uretim kurallari (`NODE_ENV=production`); yer tutucu saglayici yok, hicbir kural izin listesiyle atlanamaz. */
-export function uretimKurallari(env: z.output<typeof envSchema>): UretimKurali[] {
+function uretimKurallari(env: z.output<typeof envSchema>): UretimKurali[] {
   return [
     ...ortakUretimKurallari(env),
     {

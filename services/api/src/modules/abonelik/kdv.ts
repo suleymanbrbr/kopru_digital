@@ -6,7 +6,7 @@
  *    `kdv = toplam - matrah` (fark matrahtan hesaplandigi icin toplam asla kaymaz).
  *  - KDV hariç matrahtan (plan fiyati): `kdv = yuvarla(matrah * oran / 100)`, `toplam = matrah + kdv`.
  */
-export function yariYukari(pay: number, payda: number): number {
+function yariYukari(pay: number, payda: number): number {
   return Math.floor((2 * pay + payda) / (2 * payda));
 }
 

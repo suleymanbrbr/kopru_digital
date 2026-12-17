@@ -391,7 +391,5 @@ export const AylikOzetSema = z.object({
   ),
   kapsam: KapsamSema,
 });
-
-export type PaketSatisGirdi = z.infer<typeof PaketSatisGirdiSema>;
 export type TahsilatGirdi = z.infer<typeof TahsilatGirdiSema>;
 export type KrediPolitikasiKismi = z.infer<typeof KrediPolitikasiKismiSema>;

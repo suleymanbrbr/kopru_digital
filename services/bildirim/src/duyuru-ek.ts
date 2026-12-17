@@ -22,7 +22,7 @@ import { OUTBOX_TABLOSU, yeniId, type Islem } from './ortak.js';
  * yoktur). Dosya sahipligi ve hazir olma denetimi `medya_dosya_kopyalari`ndan yapilir (medya DB'sine dokunulmaz).
  */
 
-export const EK_TURU = 'duyuru_eki';
+const EK_TURU = 'duyuru_eki';
 
 export const medyaKopyaOlaylari = [
   medyaDosyaHazirV1,

@@ -19,7 +19,7 @@ import { BAYAT_ESIGI_MS } from './uretim.js';
 export const GONDERIM_AZAMI_DENEME = 5;
 /** Basarisiz denemeden sonraki bekleme (dk): 1. hata 1 dk, 2. hata 5 dk, 3. hata 30 dk, 4. hata 120 dk. */
 export const GONDERIM_BEKLEME_DK: readonly number[] = [1, 5, 30, 120];
-export const GONDERIM_PAKET = 100;
+const GONDERIM_PAKET = 100;
 
 export interface GonderimBagimliliklari {
   db: Pick<Database, 'orm'>;

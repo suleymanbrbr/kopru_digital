@@ -28,7 +28,7 @@ type Ders = z.infer<typeof DersRaporOzetSema>;
 type Ogrenme = z.infer<typeof OgrenmeRaporOzetSema>;
 
 /** Excel formul enjeksiyonu: `=`, `+`, `-`, `@` ile baslayan metni kacirir. */
-export const hucreMetni = (s: string | null | undefined): string => {
+const hucreMetni = (s: string | null | undefined): string => {
   const v = s ?? '';
   return /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
 };
@@ -38,7 +38,7 @@ type Hucre = string | number | null;
 /** Oran hucresi: kesir (Excel yuzde bicimi), veri yoksa bos. */
 const oranHucresi = (o: RaporOrani | null | undefined): Hucre => o?.oran ?? null;
 
-export interface RaporTablolari {
+interface RaporTablolari {
   ozet: [string, Hucre, string][];
   gruplar: Hucre[][];
   ogretmenler: Hucre[][];
@@ -55,7 +55,7 @@ const DEGERLENDIRME_BASLIKLARI = [
 ];
 
 /** Uc modulun ozetinden Excel tablolarinin satirlarini uretir (test edilebilir, ExcelJS'siz). */
-export function raporTablolari(hesap: Hesap, ders: Ders, ogrenme: Ogrenme): RaporTablolari {
+function raporTablolari(hesap: Hesap, ders: Ders, ogrenme: Ogrenme): RaporTablolari {
   const satir = (
     d: Ders['kurum'] | undefined,
     o: Omit<Ogrenme['kurum'], 'etkin_ogrenci'> | undefined,
@@ -104,7 +104,7 @@ export function raporTablolari(hesap: Hesap, ders: Ders, ogrenme: Ogrenme): Rapo
 
 const YUZDE = '0.0%';
 
-export async function raporExcelUret(hesap: Hesap, ders: Ders, ogrenme: Ogrenme): Promise<Buffer> {
+async function raporExcelUret(hesap: Hesap, ders: Ders, ogrenme: Ogrenme): Promise<Buffer> {
   const tablolar = raporTablolari(hesap, ders, ogrenme);
   const kitap = new ExcelJS.Workbook();
   kitap.creator = 'Köprü';

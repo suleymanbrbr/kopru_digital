@@ -15,9 +15,6 @@ import { medyaDosyaTuruSema, type MedyaDosyaTuru } from '../ortak/dosya.js';
 
 export const MEDYA_SES_AZAMI_SURE_SN = 180;
 export const MEDYA_YUKLEME_ADRESI_OMRU_SN = 15 * 60;
-/** Presigned GET adresi omru (`ic-api.ts` ile ayni deger). */
-export const MEDYA_OKUMA_ADRESI_OMRU_KULLANICI_SN = 10 * 60;
-
 const MB = 1024 * 1024;
 
 /** HEIC/HEIF KABUL EDILMEZ: istemci yuklemeden once JPEG'e cevirir. SVG kabul edilmez. */
@@ -156,8 +153,6 @@ export const medyaYuklemeIstegiSema = z.object({
   /** Istemcinin urettigi UUID; ayni anahtar ayni kaydi dondurur (zayif baglantida guvenli yeniden deneme). */
   istemci_anahtari: z.uuid(),
 });
-export type MedyaYuklemeIstegi = z.input<typeof medyaYuklemeIstegiSema>;
-
 export const medyaYuklemeAdresiSema = z.object({
   yontem: z.literal('PUT'),
   url: z.url(),

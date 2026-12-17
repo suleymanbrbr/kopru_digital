@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { defineEvent, type EventOf } from '../event.js';
+import { defineEvent } from '../event.js';
 
 /**
  * `finans` olaylari (docs/schema/olaylar.md `api / finans`). Yukler `snake_case`. Kisisel veri
@@ -43,7 +43,3 @@ export const finansPaketSatildiV1 = defineEvent(
     bitis_tarihi: z.iso.date().nullable(),
   }),
 );
-
-export type FinansKrediAzaldiV1 = EventOf<typeof finansKrediAzaldiV1>;
-export type FinansTahsilatAlindiV1 = EventOf<typeof finansTahsilatAlindiV1>;
-export type FinansPaketSatildiV1 = EventOf<typeof finansPaketSatildiV1>;

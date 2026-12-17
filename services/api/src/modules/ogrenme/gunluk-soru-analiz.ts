@@ -3,11 +3,9 @@ import {
   errorCodes,
   type AnalizDonemiSema,
   type AnalizZorlugu,
-  type BantTespiti,
   type Hucre,
   type KonuAnaliziSema,
   type Oneri,
-  type Zorluk,
 } from '@kopru/contracts';
 import { AppError, type Tx } from '@kopru/service-kit';
 import { sql, type SQL } from 'drizzle-orm';
@@ -34,7 +32,7 @@ import { PLAN_SAAT_DILIMI, gunFarki, planBugunu, tarihEkle } from './plan-zaman.
  * gerceklesenleri ayri satir degildir: plana bagli gunluk kayit zaten gunluk kaynaktadir (cifte sayim olmaz).
  */
 
-export const MAKSIMUM_ARALIK_GUN = 366;
+const MAKSIMUM_ARALIK_GUN = 366;
 const ZORLUK_ANAHTARLARI = ['kolay', 'orta', 'zor', 'belirtilmemis'] as const;
 const ODEV_TESLIM_DURUMLARI = sql`('teslim_edildi', 'incelendi', 'tekrar_istendi')`;
 
@@ -356,5 +354,3 @@ export function sinifTablosu(
     .slice(0, SINIF_EN_COK_ZORLANILAN);
   return { konular: liste, enCokZorlanilan: enCok, toplam };
 }
-
-export type { BantTespiti, Zorluk };

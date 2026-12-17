@@ -16,7 +16,7 @@ const base = createEnvSchema({ defaultPort: 4002 });
  * bildirim'e ozel ortam degiskenleri (taban: service-kit ortak semasi). `BILDIRIM_<ANAHTAR>` oneki ile
  * de okunur (ornek `BILDIRIM_PUSH_SAGLAYICI`).
  */
-export const envSchema = base.safeExtend({
+const envSchema = base.safeExtend({
   /** `bildirim_sistem` rolu baglantisi (BYPASSRLS): gonderim isi, bakim isleri ve outbox relay. */
   DATABASE_SISTEM_URL: z.string().min(1).optional(),
   /** Push saglayicisi: `log` (gelistirme; gonderimi loga yazar, basarili sayar) veya `expo`. */
@@ -40,7 +40,7 @@ export type Env = z.output<typeof envSchema> & UretimDurumu;
  * Uretim kurallari (`NODE_ENV=production`). `push` yer tutucusu `URETIM_YER_TUTUCU_IZINLI=push` ile bilerek
  * kabul edilebilir; AUTH_ENABLED ortak semada denetlenir.
  */
-export function uretimKurallari(env: z.output<typeof envSchema>): UretimKurali[] {
+function uretimKurallari(env: z.output<typeof envSchema>): UretimKurali[] {
   return [
     ...ortakUretimKurallari(env),
     {

@@ -13,9 +13,9 @@ import {
 } from '@kopru/service-kit';
 import { sql } from 'drizzle-orm';
 
-export const MEDYA_KOPYA_TUKETICISI = 'api.medya';
+const MEDYA_KOPYA_TUKETICISI = 'api.medya';
 
-export const medyaKopyaOlaylari = [
+const medyaKopyaOlaylari = [
   medyaDosyaHazirV1,
   medyaDosyaIslenemediV1,
   medyaDosyaSilindiV1,

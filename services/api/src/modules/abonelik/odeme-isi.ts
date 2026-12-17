@@ -5,15 +5,15 @@ import { bekleyenOlaylariIsle } from './odeme-isleme.js';
 import type { OdemeGunlugu, OdemeKanallari } from './odeme-kanallari.js';
 
 /** Zamanlayici araligi: webhook kacarsa/hata verirse en gec bu kadar sonra yeniden denenir (10 sn hedefi). */
-export const ODEME_ISI_ARALIGI_MS = 5000;
+const ODEME_ISI_ARALIGI_MS = 5000;
 
-export interface OdemeIsiOzeti {
+interface OdemeIsiOzeti {
   olay: number;
   fatura: number;
 }
 
 /** Bir tur: bekleyen olaylari isler, sonra bekleyen faturalari keser. Hata firlatmaz (loglar). */
-export async function odemeIsleriniCalistir(
+async function odemeIsleriniCalistir(
   db: Database,
   kanallar: OdemeKanallari,
   log: OdemeGunlugu,

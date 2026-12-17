@@ -29,10 +29,10 @@ const MODEL_ADLARI: Record<'paket' | 'ders_basi' | 'yok', string> = {
 };
 
 /** Kuruş -> TL yalnızca dışa aktarımda yapılır: tam sayı bölme, kayan nokta toplamı yok. */
-export const kurusTl = (kurus: number): number => Number((kurus / 100).toFixed(2));
+const kurusTl = (kurus: number): number => Number((kurus / 100).toFixed(2));
 
 /** Excel formül enjeksiyonu: `=`, `+`, `-`, `@` ile başlayan metni kaçırır. */
-export const hucreMetni = (s: string | null | undefined): string => {
+const hucreMetni = (s: string | null | undefined): string => {
   const v = s ?? '';
   return /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
 };
@@ -54,7 +54,7 @@ function tahsilatKosullari(tx: Tx, y: YetkiBaglami, ay: string): (SQL | undefine
 }
 
 /** Aylik gelir ozeti: gecerli (iptal edilmemis) tahsilat toplami ve yonteme gore kirilim. */
-export async function aylikOzet(
+async function aylikOzet(
   tx: Tx,
   y: YetkiBaglami,
   ay: string,
@@ -83,7 +83,7 @@ export async function aylikOzet(
 }
 
 /** Aylik tahsilatlar ve guncel ogrenci bakiyeleri: iki sayfali gercek .xlsx. */
-export async function excelUret(tx: Tx, y: YetkiBaglami, ay: string): Promise<Buffer> {
+async function excelUret(tx: Tx, y: YetkiBaglami, ay: string): Promise<Buffer> {
   const tahsilatSatirlari = await tx
     .select({
       tarih: tahsilatlar.tahsilat_tarihi,

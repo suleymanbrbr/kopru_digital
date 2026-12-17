@@ -11,12 +11,12 @@ import { abonelikOlaylari, faturalar } from '../db/schema.js';
  * kisim (`modules/abonelik/odeme-isleme.ts`) `abonelikSistemIslemi` ile nedenli denetim yazar.
  */
 
-export type OlayKaynagi = 'iyzico' | 'apple' | 'google';
+type OlayKaynagi = 'iyzico' | 'apple' | 'google';
 
 /** Olay islenemezse en cok bu kadar denenir; sonra `hata` kalir (alarm logu) ve elle mudahale gerekir. */
 export const OLAY_MAKS_DENEME = 8;
 /** e-Arsiv fatura en cok bu kadar denenir; sonra `durum='hata'` + alarm. */
-export const FATURA_MAKS_DENEME = 6;
+const FATURA_MAKS_DENEME = 6;
 
 export interface OlayGirdisi {
   kaynak: OlayKaynagi;

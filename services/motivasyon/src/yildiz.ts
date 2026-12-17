@@ -35,7 +35,7 @@ const yildiz = (s: YildizSatiri): HaftaninYildizi => ({ ...s });
 
 const bulunamadi = () => new AppError(404, errorCodes.notFound, 'Öğrenci bulunamadı.');
 
-export async function haftalikLimit(tx: Tx): Promise<number> {
+async function haftalikLimit(tx: Tx): Promise<number> {
   const v = await ayarOku<unknown>(
     tx,
     'haftanin_yildizi.ogretmen_haftalik_limit',

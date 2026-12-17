@@ -158,7 +158,7 @@ export async function ayarOku(tx: Tx, kurumId: string): Promise<EtkinAyar> {
 }
 
 /** Kurum ayari ile planin ogrenci basina aylik soru limiti (`planAylikUstSiniri`; `null` = sinirsiz) `LEAST` alinir. */
-export async function etkinAylikLimit(tx: Tx, kurumId: string, ayar: EtkinAyar) {
+async function etkinAylikLimit(tx: Tx, kurumId: string, ayar: EtkinAyar) {
   const plan = await planAylikUstSiniri(tx, kurumId);
   if (ayar.aylik === null) return plan;
   return plan === null ? ayar.aylik : Math.min(ayar.aylik, plan);

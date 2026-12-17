@@ -48,10 +48,10 @@ class IslemeReddi extends Error {
 }
 
 /** Gecici hata (depolama, ag): dosya `yuklendi`ye doner ve gecikmeyle yeniden denenir. */
-export const AZAMI_ISLEME_DENEMESI = 5;
+const AZAMI_ISLEME_DENEMESI = 5;
 const YENIDEN_DENEME_SN: readonly number[] = [10, 30, 120, 600, 1800];
 /** `isleniyor`da bu kadar kalan satir (cokmus worker) kuyruga geri alinir. */
-export const TAKILMA_SURESI_DK = 10;
+const TAKILMA_SURESI_DK = 10;
 
 interface IslemeSatiri extends Record<string, unknown> {
   id: string;
@@ -99,10 +99,7 @@ export async function takilanlariGeriAl(db: Pick<Database, 'orm'>): Promise<numb
  * `yuklendi` satirlarini `FOR UPDATE SKIP LOCKED` ile alip `isleniyor` yapar (kisa islem); agir is
  * islem disinda yapilir. Birden fazla worker ayni satiri iki kez almaz.
  */
-export async function islenecekleriAl(
-  db: Pick<Database, 'orm'>,
-  adet: number,
-): Promise<IslemeSatiri[]> {
+async function islenecekleriAl(db: Pick<Database, 'orm'>, adet: number): Promise<IslemeSatiri[]> {
   return db.orm.execute<IslemeSatiri>(sql`
     update medya.dosyalar d
        set durum = 'isleniyor', isleme_basladi_at = now(), isleme_deneme = d.isleme_deneme + 1

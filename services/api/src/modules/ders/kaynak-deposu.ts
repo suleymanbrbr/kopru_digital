@@ -56,10 +56,10 @@ export interface KaynakDers {
 /** `and` bos kalirsa (hicbir kosul yok) her satiri kabul eden kosul. */
 const ve = (...kosullar: (SQL | undefined)[]): SQL => and(...kosullar) ?? sql`true`;
 
-export const kaynakBulunamadi = () => new AppError(404, errorCodes.notFound, 'Kaynak bulunamadı.');
+const kaynakBulunamadi = () => new AppError(404, errorCodes.notFound, 'Kaynak bulunamadı.');
 
 /** Ogrenci rolu (kapsam `kendi`) mu? `kayit.oku` ogrenci icin `kendi`, personel icin `grup`+ kapsamdadir. */
-export const ogrenciGorunumu = (y: YetkiBaglami) => y.kapsam === 'kendi';
+const ogrenciGorunumu = (y: YetkiBaglami) => y.kapsam === 'kendi';
 
 export function personelOlmali(y: YetkiBaglami): void {
   if (ogrenciGorunumu(y)) {
@@ -202,7 +202,7 @@ export async function personelKaynagiBul(
  * (ders katilimcisi | grup uyesi | alici). Kural 6 (modul) SQL'de degil, `ogrenciGorunurKosul` icinde
  * grup bazinda cozulur: `hesap.modul_acik_mi` satir basina cagrilmaz.
  */
-export function ogrenciTemelKosul(tx: Tx, ogrenciId: string): SQL {
+function ogrenciTemelKosul(tx: Tx, ogrenciId: string): SQL {
   const katilimci = exists(
     tx
       .select({ bir: sql`1` })

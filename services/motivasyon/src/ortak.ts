@@ -4,8 +4,8 @@ import { uuidv7 } from 'uuidv7';
 
 export const OUTBOX_TABLOSU = 'ortak.outbox';
 export const SISTEM_AKTORU = { tur: 'sistem', id: 'motivasyon' } as const;
-export const VARSAYILAN_SAAT_DILIMI = 'Europe/Istanbul';
-export const OYUNLASTIRMA_MODULU = 'oyunlastirma';
+const VARSAYILAN_SAAT_DILIMI = 'Europe/Istanbul';
+const OYUNLASTIRMA_MODULU = 'oyunlastirma';
 
 /** `timestamptz` -> ISO 8601 (UTC, ms). */
 export const iso = (kolon: string) =>

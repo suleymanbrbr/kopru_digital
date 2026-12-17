@@ -27,11 +27,5 @@ export const dersModule = defineModule('ders', async (app) => {
 
 export { seriDerslerUret, SERI_UFUK_GUN, bitisleSinirla } from './seri-uretimi.js';
 export { bugunYerel, tarihEkle, utcdenYerel } from './zaman.js';
-export type { DersOlayBaglami } from './ders-deposu.js';
-export {
-  dersKatilimcilariniEsitle,
-  esitlenecekDersler,
-  type EsitlemeKapsami,
-  type EsitlemeSonucu,
-} from './katilimci-esitle.js';
+export { dersKatilimcilariniEsitle, esitlenecekDersler } from './katilimci-esitle.js';
 export { dersRaporOzeti, oranHesapla, yoklamasiAlinanOgrenciler } from './rapor.js';

@@ -361,8 +361,6 @@ export const UyeAdlariIstegiSema = z.object({
 export const UyeAdlariYanitiSema = z.object({
   uyeler: z.array(z.object({ uyelik_id: z.uuid(), gorunen_ad: z.string().nullable() })),
 });
-
-export type KurumOlusturGirdi = z.infer<typeof KurumOlusturGirdiSema>;
 export type KurumSemaTipi = z.infer<typeof KurumSema>;
 export type TokenYanit = z.infer<typeof TokenYanitSema>;
 

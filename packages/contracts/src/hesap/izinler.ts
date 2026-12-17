@@ -141,8 +141,6 @@ export const IZINLER = {
 
 export type IzinKodu = keyof typeof IZINLER;
 export const IZIN_KODLARI = Object.keys(IZINLER) as IzinKodu[];
-export const IzinKoduSema = z.enum(IZIN_KODLARI as [IzinKodu, ...IzinKodu[]]);
-
 type Esleme = Partial<Record<IzinKodu, Kapsam>>;
 
 /** Verilen izinlerin hepsine ayni kapsami atar. */

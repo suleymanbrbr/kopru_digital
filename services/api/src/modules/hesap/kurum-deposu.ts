@@ -18,7 +18,7 @@ import { profilAdiniDoldur } from './profil-ad.js';
 export type KurumSatiri = typeof kurumlar.$inferSelect;
 
 /** Varsayilan kademe listesi (kurum/ekip). Bireysel ogretmende kademe acilmaz. */
-export const VARSAYILAN_KADEMELER = [
+const VARSAYILAN_KADEMELER = [
   ['5. Sınıf', 5],
   ['6. Sınıf', 6],
   ['7. Sınıf', 7],
@@ -49,10 +49,7 @@ export function kurumYaniti(satir: KurumSatiri): KurumSemaTipi {
  * Kurum turune gore olusturulacak uyelik rolleri: bireysel ogretmen hem sahip hem ogretmendir.
  * `yonetici` (yalniz platformdan acilista, ADR 0012): kurum sahipsiz acilir; bireyselde kullanilmaz.
  */
-export const kurucuRolleri = (
-  tur: KurumSemaTipi['tur'],
-  rol: 'sahip' | 'yonetici' = 'sahip',
-): Rol[] => {
+const kurucuRolleri = (tur: KurumSemaTipi['tur'], rol: 'sahip' | 'yonetici' = 'sahip'): Rol[] => {
   if (rol === 'yonetici' && tur !== 'bireysel') return ['yonetici'];
   return tur === 'bireysel' ? ['sahip', 'ogretmen'] : ['sahip'];
 };

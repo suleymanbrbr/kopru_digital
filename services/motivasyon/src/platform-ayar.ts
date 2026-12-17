@@ -17,10 +17,10 @@ import { iso, yeniId } from './ortak.js';
  * `platform_ayar_surumleri`ne tam kopya olarak ve `yapilandirma_gecmisi`ne anahtar bazinda yazilir.
  */
 
-export const AYAR_GECERSIZ = 'ayar_gecersiz';
+const AYAR_GECERSIZ = 'ayar_gecersiz';
 const KILIT = 727010;
 
-export const SINIRLAR = {
+const SINIRLAR = {
   kuralXpEnCok: 500,
   olayBasiEnCok: 500,
   tavanEnCok: 2000,
@@ -33,7 +33,7 @@ export interface KuralYapisi {
   birim: string | null;
 }
 
-export interface MevcutAyar {
+interface MevcutAyar {
   degerler: PlatformAyarDegerleri;
   yapi: Record<string, KuralYapisi>;
 }
@@ -47,7 +47,7 @@ type Orm = Pick<Tx, 'execute'>;
 
 // --- Okuma -----------------------------------------------------------------------------------
 
-export async function mevcutAyariOku(tx: Orm): Promise<MevcutAyar> {
+async function mevcutAyariOku(tx: Orm): Promise<MevcutAyar> {
   const kurallar = await tx.execute<{
     kod: string;
     xp: number;
@@ -126,7 +126,7 @@ export async function gecerliAyar(
 // --- Birlestirme ve dogrulama ----------------------------------------------------------------
 
 /** Kismi istegi mevcut degerlerin ustune uygular; bilinmeyen kod hata listesine eklenir. */
-export function birlestir(
+function birlestir(
   mevcut: PlatformAyarDegerleri,
   istek: Pick<PlatformAyarGuncellemeIstegi, 'kurallar' | 'tavanlar'>,
   hatalar: AyarHatasi[],
@@ -249,14 +249,14 @@ export function dogrula(
 // --- Duzenli ogrenci uyarilari ---------------------------------------------------------------
 
 /** Seviye hedefleri (duzenli-ogrenci tohumunda gun): ilk evrim, 3. asama, 4. asama, efsane. */
-export const SEVIYE_HEDEFLERI: readonly { seviye: number; gun: number; ad: string }[] = [
+const SEVIYE_HEDEFLERI: readonly { seviye: number; gun: number; ad: string }[] = [
   { seviye: 5, gun: 7, ad: 'ilk evrim (seviye 5)' },
   { seviye: 12, gun: 49, ad: '3. aşama (seviye 12)' },
   { seviye: 25, gun: 133, ad: '4. aşama (seviye 25)' },
   { seviye: 40, gun: 358, ad: 'efsane (seviye 40)' },
 ];
-export const HAFTALIK_SAPMA_ESIGI = 0.1;
-export const HEDEF_SAPMA_ESIGI = 0.25;
+const HAFTALIK_SAPMA_ESIGI = 0.1;
+const HEDEF_SAPMA_ESIGI = 0.25;
 const ILK_GUN_SEVIYESI = 3;
 
 /** Platform ayarlarini `duzenli-ogrenci.ts` modelinin girdisine cevirir (kapali kural 0 XP sayilir). */

@@ -80,5 +80,3 @@ export const motivasyonSeriRiskV1 = defineEvent(
     dondurma_stogu: z.number().int().min(0).max(2),
   }),
 );
-
-export const MOTIVASYON_SERI_KILOMETRE_TASLARI = [3, 7, 14, 30, 60, 100, 365] as const;

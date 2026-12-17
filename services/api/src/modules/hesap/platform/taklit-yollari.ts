@@ -19,7 +19,7 @@ import { denetimAlanlari, platformIslem, sistemDbAl, yoneticiMi } from './ortak.
 const tag = ['platform'];
 
 /** Web'de taklidi acan adres (ADR 0013). Kod yalnizca sorgu degerindedir; sayfa kodu hemen tuketip adresi temizler. */
-export function aktarimAdresi(webUrl: string, kod: string): string {
+function aktarimAdresi(webUrl: string, kod: string): string {
   return `${webUrl.replace(/\/+$/, '')}/api/taklit/gecis?kod=${encodeURIComponent(kod)}`;
 }
 

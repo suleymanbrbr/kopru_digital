@@ -231,4 +231,4 @@ export async function sorununFotografKumesi(
 // --- Okuma adresleri ---------------------------------------------------------------------------
 
 // Medya ic ucunden okuma adresi alma `hesap` modulundedir (duyuru ekleri de kullanir); burada yeniden aktarilir.
-export { okumaAdresleriAl, type AdresSonucu } from '../hesap/index.js';
+export { okumaAdresleriAl } from '../hesap/index.js';

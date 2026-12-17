@@ -15,7 +15,7 @@ import { kozmetikleriAc, rozetleriDegerlendir, sayacArtir, sayacEnAz } from './x
  * kayit olmayan gun kirar); onarim kacirilan gunu izleyen gunde gunluk hedefin 2 katiyla olur.
  */
 
-export const SERI_KILOMETRE_SAYACI = 'seri_kilometre_tasi';
+const SERI_KILOMETRE_SAYACI = 'seri_kilometre_tasi';
 export const SERI_RISK_SAYACI = 'seri_risk_gun';
 
 export interface SeriAyarlari {
@@ -119,7 +119,7 @@ export async function seriOku(tx: Islem, ogrenciId: string): Promise<SeriSatiri 
 }
 
 /** Seri satirini (yoksa) acar: ilk dondurma haftasi ve onarim ayi icinde bulunulan donemdir. */
-export async function seriGarantile(
+async function seriGarantile(
   tx: Islem,
   b: Pick<IsBaglami, 'kurumId' | 'ogrenciId' | 'gun'>,
 ): Promise<void> {

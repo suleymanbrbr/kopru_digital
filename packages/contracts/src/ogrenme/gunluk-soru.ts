@@ -287,8 +287,6 @@ export const AnalizSorguSema = z.object({
   bas: tarih.optional(),
   bit: tarih.optional(),
 });
-export type AnalizSorgu = z.infer<typeof AnalizSorguSema>;
-
 export const HucreSema = z.object({
   cozulen: z.number().int(),
   dogru: z.number().int(),
@@ -365,8 +363,6 @@ export const AnalizYanitiSema = z.object({
   toplam: HucreSema,
   oneriler: z.array(OneriSema).optional(),
 });
-export type AnalizYaniti = z.infer<typeof AnalizYanitiSema>;
-
 export const HucreSorguSema = z.object({
   brans_kodu: bransKodu,
   konu_id: z.uuid(),

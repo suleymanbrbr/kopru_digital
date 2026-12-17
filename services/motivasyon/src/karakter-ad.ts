@@ -6,9 +6,6 @@ import {
   PARCA_YASAKLI,
   SADECE_RAKAMLI_YASAKLI,
 } from './karakter-ad-liste.js';
-
-export { YASAKLI_KELIMELER } from './karakter-ad-liste.js';
-
 /**
  * Karakter adi suzgeci. Kurallar:
  *  - kirpilmis ad 1-24 karakter; yalniz harf (Unicode), rakam ve tek bosluk; bosluk basta/sonda olamaz;

@@ -17,7 +17,7 @@ import type { GirisIzni } from './giris-izni.js';
 import type { SmsGonderici } from './sms.js';
 import { telefonuNormallestir } from './telefon.js';
 
-export { OTP_EN_COK_DENEME, OTP_GECERLILIK_SN, OTP_UZUNLUK };
+export { OTP_GECERLILIK_SN };
 const OTURUM_OMRU_SN = 30 * 86_400;
 
 /** Telefonla kayitta Better Auth zorunlu e-posta ister; bu alan veritabanina yazilmadan once bosaltilir. */

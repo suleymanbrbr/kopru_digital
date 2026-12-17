@@ -55,7 +55,7 @@ async function gunEkle(tx: Islem, gun: string, n: number): Promise<string> {
 }
 
 /** Dondurma tahakkuku (haftada +1, en cok azami; idempotent) ve onarim hakki yenileme (ayin ilk gunu). */
-export async function haklariYenile(
+async function haklariYenile(
   tx: Islem,
   ogrenciId: string,
   ay: SeriAyarlari,

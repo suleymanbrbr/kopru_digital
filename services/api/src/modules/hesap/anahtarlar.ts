@@ -18,7 +18,7 @@ import { jwks } from '../../db/schema.js';
 
 const GUN_MS = 86_400_000;
 /** ADR 0004: 90 gunde bir yeni anahtar; eskisi 30 gun daha JWKS'te kalir. */
-export const ANAHTAR_OMRU_MS = 90 * GUN_MS;
+const ANAHTAR_OMRU_MS = 90 * GUN_MS;
 const JWKS_KALMA_MS = 120 * GUN_MS;
 const ONBELLEK_MS = 60_000;
 

@@ -20,15 +20,15 @@ import type { NatsConnection } from 'nats';
 
 import { kullaniciSilindi } from './kvkk.js';
 
-export const KURUM_KAPANMA_SILME_GUN = 90;
+const KURUM_KAPANMA_SILME_GUN = 90;
 
 /** Plan kotasi `-1` (sinirsiz) ise saklanan deger: `bigint` ve `float8` icinde kayipsiz en buyuk tam sayi. */
-export const SINIRSIZ_KOTA_BAYT = Number.MAX_SAFE_INTEGER;
+const SINIRSIZ_KOTA_BAYT = Number.MAX_SAFE_INTEGER;
 /**
  * Etkin abonelik yokken (`askida`/`sona_erdi`/`iptal`) gecerli kota: `api` tarafindaki ucretsiz katmanin
  * `medya_kota_bayt` degeriyle ayni (`modules/abonelik/ortak.ts: UCRETSIZ_KATMAN`); `api` etkin abonelik yokken limitleri oyle uygular.
  */
-export const UCRETSIZ_KATMAN_KOTA_BAYT = 1_073_741_824;
+const UCRETSIZ_KATMAN_KOTA_BAYT = 1_073_741_824;
 const ETKIN_ABONELIK_DURUMLARI = ['deneme', 'aktif', 'odeme_bekliyor', 'ek_sure'];
 
 type Log = TuketiciBaglami['log'];

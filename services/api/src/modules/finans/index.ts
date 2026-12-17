@@ -23,16 +23,8 @@ export const finansModule = defineModule('finans', async (app) => {
 // Yoklama (ders modulu) ve gece isleri icin dis yuzey.
 export {
   dersIptalUygula,
-  durumDusurur,
   gecIptalSaatiBul,
   krediVeUcretiUygula,
-  kurumPolitikasiGetir,
-  politikaCoz,
-  VARSAYILAN_POLITIKA,
-  type DersIptalUygulaGirdi,
-  type FinansUygulaSonucu,
-  type KrediAzaldiBilgisi,
-  type KrediPolitikasi,
   type KrediVeUcretiUygulaGirdi,
   type YoklamaDurumu,
 } from './kredi-uygula.js';
@@ -41,6 +33,4 @@ export {
   geceIsleriniCalistir,
   ozetDenetimiCalistir,
   sonKullanmaCalistir,
-  type GeceIsiGunlugu,
-  type OzetUyusmazligi,
 } from '../../sistem/finans-gece-isleri.js';

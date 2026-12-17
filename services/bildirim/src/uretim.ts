@@ -35,10 +35,9 @@ export const GUNLUK_PUSH_SINIRI = 5;
 /** Sessiz saat ertelemesi bu sureyi asarsa push `atlandi (bayat)` olur. */
 export const BAYAT_ESIGI_MS = 12 * 60 * 60 * 1000;
 /** Kullanici baglamli (tum kullanici) atlama satirlarinin `hedef_anahtar` degeri. */
-export const KULLANICI_HEDEFI = '-';
+const KULLANICI_HEDEFI = '-';
 
-export type AtlamaNedeni =
-  'tercih' | 'sessiz_saat' | 'kota' | 'cihaz_yok' | 'kurum_askida' | 'bayat';
+type AtlamaNedeni = 'tercih' | 'sessiz_saat' | 'kota' | 'cihaz_yok' | 'kurum_askida' | 'bayat';
 
 export interface BildirimGirdisi {
   kurumId: string;
@@ -69,7 +68,7 @@ export interface UretimSecenekleri {
   gunlukPushSiniri?: number;
 }
 
-export interface PushSonucu {
+interface PushSonucu {
   durum: 'beklemede' | 'ertelendi' | 'atlandi';
   atlamaNedeni?: AtlamaNedeni;
   /** Yazilan `gonderimler` satiri sayisi (cihaz basina bir). */

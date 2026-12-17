@@ -12,7 +12,7 @@ import { withSistem } from './with-sistem.js';
  */
 
 /** Europe/Istanbul takvim gunu (`YYYY-MM-DD`). */
-export function istanbulGunu(an: Date = new Date()): string {
+function istanbulGunu(an: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Istanbul',
     year: 'numeric',
