@@ -722,6 +722,7 @@ function ogrenciOdevi(s: Durum, r: OgrOdev): Kayit {
   const o = ilk(s.odevler.find((x) => x.id === r.odev_id));
   return {
     ek_sayisi: (s.ekler[o.id] ?? []).length,
+    teslim_foto_sayisi: (s.ekler[`teslim:${r.id}`] ?? []).length,
     id: r.id,
     odev_id: o.id,
     baslik: o.baslik,
@@ -748,7 +749,7 @@ function ogrenciOdevi(s: Durum, r: OgrOdev): Kayit {
   };
 }
 
-function ozetSatiri(kurumId: string, o: Odev, r: OgrOdev): Kayit {
+function ozetSatiri(s: Durum, kurumId: string, o: Odev, r: OgrOdev): Kayit {
   const yapilan = r.yapilan_soru_sayisi as number | null;
   const dogru = r.dogru_sayisi as number | null;
   const gecikme =
@@ -772,6 +773,7 @@ function ozetSatiri(kurumId: string, o: Odev, r: OgrOdev): Kayit {
     ogrenci_notu: r.ogrenci_notu,
     inceleme_sonucu: r.inceleme_sonucu,
     inceleme_notu: r.inceleme_notu,
+    teslim_foto_sayisi: (s.ekler[`teslim:${r.id}`] ?? []).length,
   };
 }
 
@@ -796,10 +798,11 @@ function ekKumesiYaz(
   s: Durum,
   anahtar: string,
   ham: unknown,
-  tur: 'odev_eki' | 'plan_eki',
+  tur: 'odev_eki' | 'plan_eki' | 'odev_teslim_fotografi',
 ): MockYanit | null {
   const idler = nesne(ham).medya_dosya_idleri;
-  if (!Array.isArray(idler) || idler.some((x) => typeof x !== 'string') || idler.length > 10) {
+  const enFazla = tur === 'odev_teslim_fotografi' ? 5 : 10;
+  if (!Array.isArray(idler) || idler.some((x) => typeof x !== 'string') || idler.length > enFazla) {
     return dogrulama();
   }
   const liste = idler as string[];
@@ -836,6 +839,12 @@ function odevIsle(s: Durum, kurumId: string, p: string[], i: MockIstek): MockYan
     const od = r ? s.odevler.find((x) => x.id === r.odev_id) : undefined;
     if (!r || !od || r.durum === 'iptal' || od.durum === 'taslak') return bulunamadi();
     return ok(ekListesi(s, od.id, i));
+  }
+
+  if (p[0] === 'ogrenci-odevleri' && p[1] && p[2] === 'teslim-fotograflari' && i.yontem === 'GET') {
+    const r = s.ogrOdevleri.find((x) => x.id === p[1] && (personel || x.ogrenci_id === benId));
+    if (!r) return bulunamadi();
+    return ok(ekListesi(s, `teslim:${r.id}`, i));
   }
 
   if (p[0] === 'odev-sablonlari') {
@@ -887,6 +896,17 @@ function odevIsle(s: Durum, kurumId: string, p: string[], i: MockIstek): MockYan
       if (yapilan === null) return dogrulama();
       const [d, y, b] = [sayi(g.dogru_sayisi), sayi(g.yanlis_sayisi), sayi(g.bos_sayisi)];
       if ((d ?? 0) + (y ?? 0) + (b ?? 0) > yapilan) return dogrulama('Sayılar toplamı aşıyor.');
+      const fotolar = Array.isArray(g.fotograf_idleri) ? g.fotograf_idleri : [];
+      if (o.fotograf_gerekli === true && fotolar.length === 0) {
+        return hata(422, 'teslim_fotografi_gerekli', 'Bu ödevin teslimi için fotoğraf gerekir.');
+      }
+      const fotoHatasi = ekKumesiYaz(
+        s,
+        `teslim:${r.id}`,
+        { medya_dosya_idleri: fotolar },
+        'odev_teslim_fotografi',
+      );
+      if (fotoHatasi) return fotoHatasi;
       Object.assign(r, {
         durum: 'teslim_edildi',
         teslim_edildi: true,
@@ -1029,7 +1049,7 @@ function odevIsle(s: Durum, kurumId: string, p: string[], i: MockIstek): MockYan
   if (p[2] === 'ozet' && i.yontem === 'GET') {
     const satirlar = s.ogrOdevleri
       .filter((r) => r.odev_id === o.id)
-      .map((r) => ozetSatiri(kurumId, o, r))
+      .map((r) => ozetSatiri(s, kurumId, o, r))
       .sort((a, b) => String(a.gorunen_ad).localeCompare(String(b.gorunen_ad), 'tr'));
     const say = (d: string) => satirlar.filter((r) => r.durum === d).length;
     const oranlar = satirlar

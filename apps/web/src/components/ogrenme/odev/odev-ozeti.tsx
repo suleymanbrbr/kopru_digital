@@ -16,7 +16,7 @@ import {
   zamanYaz,
   type Bildirim,
 } from '@/components/hesap/ortak';
-import { EkDuzenleyici } from '@/components/ogrenme/ek/ek-bilesenleri';
+import { EkDuzenleyici, EkListesiGorunumu } from '@/components/ogrenme/ek/ek-bilesenleri';
 import { yuzdeMetni } from '@/components/ogrenme/ortak';
 import { Alan } from '@/components/operasyon/ortak';
 import { Dugme } from '@/components/ui/button';
@@ -226,6 +226,11 @@ export function OdevOzeti({
                   <tr key={o.ogrenci_odev_id}>
                     <th scope="row" className="px-4 py-2.5 font-medium">
                       {o.gorunen_ad ?? '-'}
+                      {o.teslim_foto_sayisi > 0 ? (
+                        <span className="ml-2 text-xs font-normal text-metin-ikincil">
+                          {t('ogrenme.odev.teslimFotoSayisi', { n: o.teslim_foto_sayisi })}
+                        </span>
+                      ) : null}
                     </th>
                     <td className="px-4 py-2.5">
                       <Rozet ton={d.ton}>{d.etiket}</Rozet>
@@ -343,6 +348,13 @@ function IncelemeFormu({
           <Sayi etiket={t('ogrenme.odev.yanlis')} deger={String(satir.yanlis_sayisi ?? '-')} />
           <Sayi etiket={t('ogrenme.odev.bosSayi')} deger={String(satir.bos_sayisi ?? '-')} />
         </dl>
+        {satir.teslim_foto_sayisi > 0 ? (
+          <EkListesiGorunumu
+            kurumId={kurumId}
+            yol={`ogrenci-odevleri/${satir.ogrenci_odev_id}/teslim-fotograflari`}
+            baslikMetni={t('ogrenme.odev.teslimFotografBaslik')}
+          />
+        ) : null}
         {satir.ogrenci_notu ? (
           <p className="rounded-orta border border-kenar px-3 py-2 text-sm">
             <span className="font-medium">{t('ogrenme.odev.ogrenciNotu')}: </span>

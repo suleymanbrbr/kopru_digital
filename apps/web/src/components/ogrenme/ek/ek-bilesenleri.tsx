@@ -18,16 +18,19 @@ import { UygulamaHatasi, hataMesaji } from '@/lib/api';
 import { ogrenmeIstek } from '@/lib/hesap-istek';
 import {
   EK_ACCEPT,
-  EK_EN_FAZLA_BAYT,
   EK_EN_FAZLA_DOSYA,
+  EK_KURALI,
+  TESLIM_FOTO_KURALI,
   dosyaBoyutuMetni,
   ekDosyasiniDenetle,
   ekPdfMi,
+  type EkKurali,
 } from '@/lib/ogrenme/ek';
 import { ogrenmeAnahtari } from '@/lib/ogrenme/veri';
 import { bekleMs, dosyaHazirDegilDene } from '@/lib/soru/yukleme';
 
 const MB = 1024 * 1024;
+const TESLIM_FOTO_ACCEPT = TESLIM_FOTO_KURALI.izinliMime.join(',');
 
 // --- Salt okunur liste ------------------------------------------------------------------------
 
@@ -116,18 +119,21 @@ export function EkListesiGorunumu({
   kurumId,
   yol,
   baslik = true,
+  baslikMetni = t('ogrenme.ek.baslik'),
 }: {
   kurumId: string;
   yol: string;
   baslik?: boolean;
+  /** Bolum basligi (varsayilan "Ek dosyalar"). */
+  baslikMetni?: string;
 }) {
   const sorgu = useEkListesi(kurumId, yol);
   return (
-    <section aria-label={t('ogrenme.ek.baslik')} className="flex flex-col gap-2">
+    <section aria-label={baslikMetni} className="flex flex-col gap-2">
       {baslik ? (
         <h3 className="flex items-center gap-1.5 text-sm font-semibold">
           <Paperclip className="size-4" aria-hidden />
-          {t('ogrenme.ek.baslik')}
+          {baslikMetni}
         </h3>
       ) : null}
       {sorgu.isPending ? (
@@ -182,7 +188,11 @@ export interface EkSecimi {
  * Yuklenecek ek dosyalarin yerel durumu: istemci on kontrolu (tur, boyut, adet), her dosyanin yukleme
  * sonucu (`dosyaId`). Yukleme `YuklemeSatiri` ile mevcut medya hattindan (presigned PUT) yapilir.
  */
-export function useEkSecimi(mevcutSayisi = 0, enFazla = EK_EN_FAZLA_DOSYA) {
+export function useEkSecimi(
+  mevcutSayisi = 0,
+  enFazla = EK_EN_FAZLA_DOSYA,
+  kural: EkKurali = EK_KURALI,
+) {
   const [secimler, setSecimler] = useState<EkSecimi[]>([]);
   const [hatalar, setHatalar] = useState<string[]>([]);
   const ref = useRef(secimler);
@@ -196,10 +206,10 @@ export function useEkSecimi(mevcutSayisi = 0, enFazla = EK_EN_FAZLA_DOSYA) {
       const kabul: EkSecimi[] = [];
       const yer = Math.max(0, enFazla - mevcutSayisi - ref.current.length);
       for (const dosya of dosyalar) {
-        const hata = ekDosyasiniDenetle(dosya);
+        const hata = ekDosyasiniDenetle(dosya, kural);
         if (hata) {
           yeniHatalar.push(
-            t(`ogrenme.ek.hata.${hata}`, { ad: dosya.name, mb: EK_EN_FAZLA_BAYT / MB }),
+            t(`ogrenme.ek.hata.${hata}`, { ad: dosya.name, mb: kural.azamiBayt / MB }),
           );
         } else if (kabul.length >= yer) {
           const fazla = t('ogrenme.ek.hata.fazla', { n: enFazla });
@@ -211,7 +221,7 @@ export function useEkSecimi(mevcutSayisi = 0, enFazla = EK_EN_FAZLA_DOSYA) {
       setHatalar(yeniHatalar);
       if (kabul.length > 0) setSecimler((o) => [...o, ...kabul]);
     },
-    [mevcutSayisi, enFazla],
+    [mevcutSayisi, enFazla, kural],
   );
   const kaldir = useCallback((anahtar: string) => {
     setSecimler((o) => o.filter((x) => x.anahtar !== anahtar));
@@ -245,10 +255,13 @@ export function EkSecici({
   depo,
   tur,
   disabled = false,
+  yalnizGorsel = false,
 }: {
   depo: EkSecimDeposu;
-  tur: Extract<MedyaDosyaTuru, 'odev_eki' | 'plan_eki' | 'duyuru_eki'>;
+  tur: Extract<MedyaDosyaTuru, 'odev_eki' | 'plan_eki' | 'duyuru_eki' | 'odev_teslim_fotografi'>;
   disabled?: boolean;
+  /** Yalniz fotograf secilir (ogrenci teslim fotografi): dugme ve girdi buna gore adlandirilir. */
+  yalnizGorsel?: boolean;
 }) {
   const girdi = useRef<HTMLInputElement>(null);
   return (
@@ -261,16 +274,16 @@ export function EkSecici({
           onClick={() => girdi.current?.click()}
         >
           <Paperclip aria-hidden />
-          {t('ogrenme.ek.ekle')}
+          {yalnizGorsel ? t('ogrenme.ek.fotografEkle') : t('ogrenme.ek.ekle')}
         </Dugme>
         <input
           ref={girdi}
           type="file"
-          accept={EK_ACCEPT}
+          accept={yalnizGorsel ? TESLIM_FOTO_ACCEPT : EK_ACCEPT}
           multiple
           className="sr-only"
           tabIndex={-1}
-          aria-label={t('ogrenme.ek.dosyaGirdisi')}
+          aria-label={yalnizGorsel ? t('ogrenme.ek.fotografGirdisi') : t('ogrenme.ek.dosyaGirdisi')}
           data-testid="ek-girdisi"
           onChange={(e) => {
             if (e.target.files && e.target.files.length > 0) depo.ekle(Array.from(e.target.files));
