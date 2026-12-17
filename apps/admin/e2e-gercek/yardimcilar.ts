@@ -90,7 +90,8 @@ export async function telefonIleGir(page: Page, telefon: string) {
   await page.getByRole('button', { name: 'Kod gönder' }).click();
   const kodAlani = page.getByLabel('SMS ile gelen 6 haneli kod');
   await expect(kodAlani).toBeVisible();
-  await kodAlani.fill(await sonOtpKodu(telefon));
+  // Demo SMS (kapalı kayıt ortamı): sabit kod; aksi halde kod api log dosyasından okunur.
+  await kodAlani.fill(process.env.GERCEK_DEMO_KOD ?? (await sonOtpKodu(telefon)));
   await page.getByRole('button', { name: 'Giriş yap' }).click();
   await expect(page).toHaveURL(/\/dogrulama$/);
 }

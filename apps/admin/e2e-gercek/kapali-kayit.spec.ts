@@ -65,6 +65,11 @@ test('platform yöneticisi: kurum oluştur, üye yönetimi, son yönetici koruma
   await page.getByRole('dialog').getByLabel('Kurum adı').fill(`${kurumAdi} (Merkez)`);
   await nedenleOnayla(page, 'Kaydet');
   await expect(page.getByRole('heading', { name: `${kurumAdi} (Merkez)`, level: 1 })).toBeVisible();
+  // Web akisi kurum adini basliklarda arar: yeniden adlandirilmis ad durum dosyasina yazilir.
+  writeFileSync(
+    ortam('GERCEK_DURUM_DOSYASI'),
+    JSON.stringify({ kurumId, kurumAdi: `${kurumAdi} (Merkez)`, sahip }, null, 2),
+  );
 
   // --- Üye ekle (kullanıcı yok: oluşturulur) ---
   await page.getByRole('button', { name: 'Üye ekle' }).click();
