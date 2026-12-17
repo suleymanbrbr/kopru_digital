@@ -1,6 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
 import {
+  adAdiminiGec,
   benzersizTelefon,
   epostaDogrulandiMi,
   epostaliKullaniciVeBaglanti,
@@ -17,6 +18,9 @@ import {
  *  3. oturumlar listesinden diger oturum sonlandirilir; tum oturumlar kapatilinca girise donulur.
  * `EKRAN_KAYDET=<dizin>` verilirse ekran goruntuleri o dizine yazilir.
  */
+
+// `next dev` ilk derlemeleri ve OTP bekleme araliklari 30 sn varsayilanini asabilir.
+test.setTimeout(120_000);
 
 let atlamaNedeni: string | null = null;
 test.beforeAll(async () => {
@@ -42,6 +46,7 @@ async function kvkkOnayla(page: Page) {
   await expect(page).toHaveURL(/\/kvkk$/);
   await page.getByRole('checkbox', { name: /Aydınlatma metnini okudum/ }).click();
   await page.getByRole('button', { name: 'Kabul et ve devam et' }).click();
+  await adAdiminiGec(page);
 }
 
 /** Sahip: giris, KVKK, api ile kurum, kurumu secip Bugun'e girer. Ikinci bir oturum da acilmis olur. */
@@ -164,6 +169,9 @@ for (const tema of ['light', 'dark'] as const) {
       await expect(page.getByRole('heading', { name: 'Öğrenciler', level: 1 })).toBeVisible();
       await expect(page.getByText('Henüz davet yok')).toBeVisible();
       await page.getByRole('button', { name: 'Davet oluştur' }).click();
+      // Davet telefona baglidir (ADR 0012): yalniz bu numarayla giris yapan kabul edebilir.
+      const davetliTelefon = benzersizTelefon();
+      await page.getByRole('dialog').getByLabel('Telefon').fill(davetliTelefon);
       await page.getByRole('dialog').getByRole('button', { name: 'Daveti oluştur' }).click();
       const baglantiKutusu = page.locator('#davet-baglantisi');
       await expect(baglantiKutusu).toBeVisible();
@@ -189,10 +197,12 @@ for (const tema of ['light', 'dark'] as const) {
       const c = ucuncu.sayfa;
       await c.goto(baglanti);
       await expect(c).toHaveURL(/\/giris$/);
-      await otpGiris(c, benzersizTelefon());
+      await otpGiris(c, davetliTelefon);
       await kvkkOnayla(c);
       await expect(c).toHaveURL(/\/davet\/.+$/);
-      await expect(c.getByRole('heading', { name: 'Kuruma davet edildin' })).toBeVisible();
+      await expect(
+        c.getByRole('heading', { name: `${kurumAdi} kurumuna davet edildin` }),
+      ).toBeVisible();
       await expect(c.getByRole('button', { name: 'Daveti kabul et' })).toBeVisible();
       await goruntuAl(c)('davet-kabul');
       await c.getByRole('button', { name: 'Daveti kabul et' }).click();
@@ -200,8 +210,8 @@ for (const tema of ['light', 'dark'] as const) {
       await expect(c.getByText(kurumAdi).first()).toBeVisible();
 
       // Ayni baglanti tek kullanimlikti: tekrar acildiginda aciklayici ekran.
+      // Onizleme (K10) kullanilmis daveti kabul dugmesi gostermeden gecersiz olarak bildirir.
       await c.goto(baglanti);
-      await c.getByRole('button', { name: 'Daveti kabul et' }).click();
       await expect(
         c.getByRole('heading', { name: /Bu davet geçerli değil|Bu kurumda zaten üyesin/ }),
       ).toBeVisible();

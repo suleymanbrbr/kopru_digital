@@ -41,7 +41,7 @@ export async function girisYap(page: Page, kurumAdi: string, opsiyon: { kvkkOnay
  * Kurumsuz yeni kullanici (mock: `+905559` ile baslayan telefonlar): telefon -> OTP -> KVKK -> kurum secimi
  * (bos durum). Her cagri farkli bir telefon kullanir.
  */
-export async function yeniKullaniciGirisi(page: Page) {
+export async function yeniKullaniciGirisi(page: Page, ad = 'Yeni Kullanıcı') {
   const son = String(Math.floor(Math.random() * 1_000_000)).padStart(6, '0');
   await page.goto('/giris');
   await page
@@ -52,6 +52,10 @@ export async function yeniKullaniciGirisi(page: Page) {
   await expect(page).toHaveURL(/\/kvkk$/);
   await page.getByRole('checkbox', { name: /Aydınlatma metnini okudum/ }).click();
   await page.getByRole('button', { name: 'Kabul et ve devam et' }).click();
+  // Adi olmayan yeni kullanici KVKK sonrasi zorunlu ad adimina gider (Ö3).
+  await expect(page).toHaveURL(/\/ad$/);
+  await page.getByLabel('Adın ve soyadın').fill(ad);
+  await page.getByRole('button', { name: 'Devam et' }).click();
   await expect(page).toHaveURL(/\/kurum-sec$/);
 }
 

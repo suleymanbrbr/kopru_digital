@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import postgres from 'postgres';
 
 /** Gercek api ve veritabani adresleri; ortamdan degistirilebilir. */
@@ -156,4 +157,17 @@ export async function epostaDogrulandiMi(eposta: string): Promise<boolean> {
   } finally {
     await sql.end({ timeout: 1 });
   }
+}
+
+/**
+ * KVKK onayindan sonra adi olmayan yeni kullanici `/ad` adimina gider (Ö3): ad doldurulup devam edilir.
+ * Alan onceden doluysa (davet ad tasidiysa) oldugu gibi birakilir. Ad adimi cikmazsa (adi olan kullanici) bir sey yapmaz.
+ */
+export async function adAdiminiGec(page: Page, ad = 'Deneme Kullanıcı'): Promise<void> {
+  await page.waitForURL(/\/(ad|kurum-sec|[0-9a-f-]{36}\/.*|davet\/.+)$/, { timeout: 30_000 });
+  if (!page.url().endsWith('/ad')) return;
+  const alan = page.getByLabel('Adın ve soyadın');
+  if ((await alan.inputValue()) === '') await alan.fill(ad);
+  await page.getByRole('button', { name: 'Devam et' }).click();
+  await page.waitForURL((u) => !u.pathname.endsWith('/ad'), { timeout: 30_000 });
 }

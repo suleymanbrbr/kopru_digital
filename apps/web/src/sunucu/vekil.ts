@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-import { ayniKaynakMi, hataYaniti } from './bff';
+import { OTURUM_CEREZI, ayniKaynakMi, hataYaniti } from './bff';
 import { istemciIpBasliklari } from './istemci-ip';
 import { mockModu } from './kimlik';
 import { apiAdresi } from './kimlik/api';
+import { mockProfilAdiKaydet } from './kimlik/mock';
 import { MOCK_DURUM_CEREZI, mockDurumAnahtariAyarla, mockDurumAnahtariOku } from './mock-durum';
 import { motivasyonMockXpYaz } from './motivasyon-mock';
 
@@ -161,6 +162,17 @@ export async function servisVekili(
       ...(durumAnahtari ? { durumAnahtari } : {}),
       ...(ikiliBayt ? { ikili: ikiliBayt } : {}),
     });
+    // Mock'ta profil adi (PATCH /ben) oturum yenilenince kaybolmasin diye kimlik mock'una islenir.
+    if (
+      tanim.servis === 'hesap' &&
+      request.method === 'PATCH' &&
+      yol === 'ben' &&
+      sonuc.durum < 300
+    ) {
+      const ad = (guvenliJson(govde) as { gorunen_ad?: unknown } | undefined)?.gorunen_ad;
+      const cerez = request.cookies.get(OTURUM_CEREZI)?.value;
+      if (typeof ad === 'string' && cerez) mockProfilAdiKaydet(cerez, ad);
+    }
     // Mock'ta olay tuketicisi yok: basarili ogrenci eylemi motivasyon mock'unda XP yazar.
     if (sonuc.durum < 300) motivasyonMockXpYaz(tanim.servis, request.method, yol, durumAnahtari);
     return mockYaniti(sonuc);

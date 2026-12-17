@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { expect, test } from '@playwright/test';
 
-import { benzersizTelefon, ortamSorunu, sonOtpKodu } from './yardimcilar';
+import { adAdiminiGec, benzersizTelefon, ortamSorunu, sonOtpKodu } from './yardimcilar';
 import { kalanDersOku, operasyonOrtaminiKur } from './yardimcilar-operasyon';
 
 /**
@@ -62,6 +62,7 @@ test('gercek api: kurum, ogrenci, paket, ders, yoklama, duzeltme ve Excel', asyn
   await expect(page).toHaveURL(/\/kvkk$/);
   await page.getByRole('checkbox', { name: /Aydınlatma metnini okudum/ }).click();
   await page.getByRole('button', { name: 'Kabul et ve devam et' }).click();
+  await adAdiminiGec(page);
   await expect(page).toHaveURL(/\/kurum-sec$/);
 
   const o = await operasyonOrtaminiKur(telefon, ek);

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { ortamSorunu, sonOtpKodu } from './yardimcilar';
+import { adAdiminiGec, ortamSorunu, sonOtpKodu } from './yardimcilar';
 
 /**
  * Gercek `api`ya karsi yonetici paneli. On kosul: `services/api/scripts/rapor-tohum.sql` ile tohumlanmis
@@ -41,6 +41,7 @@ test('gercek api: 1.000 ogrencili kurumda panel, alt liste ve Excel', async ({ p
   if (page.url().endsWith('/kvkk')) {
     await page.getByRole('checkbox', { name: /Aydınlatma metnini okudum/ }).click();
     await page.getByRole('button', { name: 'Kabul et ve devam et' }).click();
+    await adAdiminiGec(page);
   }
   await expect(page).toHaveURL(/\/kurum-sec$/);
   await page.getByRole('button', { name: new RegExp(kurumAd) }).click();
