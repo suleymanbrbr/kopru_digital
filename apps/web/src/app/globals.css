@@ -142,8 +142,8 @@
 
 /* Taklit modu (ADR 0013): gonderme dugmeleri devre disi gorunur; gonderimler ayrica `TaklitSeridi`nde
    yakalanir, esas yasak `api`dedir (yazma istekleri 403). */
-html[data-taklit='1'] main button[type='submit'],
-html[data-taklit='1'] main [data-yazma] {
+html[data-taklit='1'] button[type='submit'],
+html[data-taklit='1'] [data-yazma] {
   cursor: not-allowed;
   opacity: 0.5;
 }
