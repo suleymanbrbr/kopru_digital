@@ -34,14 +34,15 @@ export const dbYok = () => {
 export interface TestServisi {
   service: Service;
   sms: YakalayanSmsGonderici;
-  /** Gonderilen e-postalar (giris kodu, davet, dogrulama). `EPOSTA_SAGLAYICI` ortami ayrica `smtp` verilmedikce e-posta girisi kapali kalir. */
-  eposta: YakalayanEpostaGonderici;
 }
+
+/** `testServisi` ayrica gonderilen e-postalari yakalar (e-posta kodu girisi testleri). */
+export type EpostaYakalayanTestServisi = TestServisi & { eposta: YakalayanEpostaGonderici };
 
 export function testServisi(
   ekEnv: Record<string, string> = {},
   urls: TestDbUrls | null = testDb(),
-): TestServisi {
+): EpostaYakalayanTestServisi {
   if (!urls) throw new Error('testDb yok');
   const sms = new YakalayanSmsGonderici();
   const eposta = new YakalayanEpostaGonderici();

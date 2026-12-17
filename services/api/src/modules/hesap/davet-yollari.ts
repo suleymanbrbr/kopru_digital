@@ -219,7 +219,8 @@ export const davetYollari = (eposta?: EpostaGonderici): ServicePlugin =>
           'Davet için geçerli bir telefon numarası girin.',
         );
       }
-      const hedefEposta = g.eposta?.trim().toLowerCase() || null;
+      const hamEposta = g.eposta?.trim().toLowerCase();
+      const hedefEposta = hamEposta !== undefined && hamEposta !== '' ? hamEposta : null;
       if (!telefon && !hedefEposta) {
         throw new AppError(400, errorCodes.validation, 'Davet için telefon ya da e-posta gerekli.');
       }

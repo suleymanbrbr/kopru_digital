@@ -15,7 +15,7 @@ import {
   testServisi,
   yeniIp,
   type HazirPlatformKullanicisi,
-  type TestServisi,
+  type EpostaYakalayanTestServisi,
 } from './test/yardimcilar.js';
 
 interface Hata {
@@ -36,9 +36,9 @@ const rastgeleEposta = () => `${randomUUID().slice(0, 8)}@ornek.test`;
  */
 describe.skipIf(dbYok())('e-posta kodu girişi', () => {
   let iz: Awaited<ReturnType<typeof izoleVeritabani>>;
-  let acik: TestServisi; // smtp, giris izni kapali
-  let kapali: TestServisi; // smtp, giris izni zorunlu, KURUM_ACMA=platform
-  let log: TestServisi; // EPOSTA_SAGLAYICI=log
+  let acik: EpostaYakalayanTestServisi; // smtp, giris izni kapali
+  let kapali: EpostaYakalayanTestServisi; // smtp, giris izni zorunlu, KURUM_ACMA=platform
+  let log: EpostaYakalayanTestServisi; // EPOSTA_SAGLAYICI=log
   let sistem: postgres.Sql;
   let yonetici: HazirPlatformKullanicisi;
 
@@ -63,21 +63,21 @@ describe.skipIf(dbYok())('e-posta kodu girişi', () => {
     await iz.temizle();
   }, 60_000);
 
-  const gonder = (s: TestServisi, eposta: string, ip = yeniIp()) =>
+  const gonder = (s: EpostaYakalayanTestServisi, eposta: string, ip = yeniIp()) =>
     s.service.app.inject({
       method: 'POST',
       url: '/auth/eposta-otp/gonder',
       remoteAddress: ip,
       payload: { eposta },
     });
-  const dogrula = (s: TestServisi, eposta: string, kod: string, ip = yeniIp()) =>
+  const dogrula = (s: EpostaYakalayanTestServisi, eposta: string, kod: string, ip = yeniIp()) =>
     s.service.app.inject({
       method: 'POST',
       url: '/auth/eposta-otp/dogrula',
       remoteAddress: ip,
       payload: { eposta, kod },
     });
-  const sonKod = (s: TestServisi, adres: string): string => {
+  const sonKod = (s: EpostaYakalayanTestServisi, adres: string): string => {
     const m = s.eposta.mesajlar.findLast(
       (x) => x.alici === adres.toLowerCase() && x.konu.includes('giriş kodu'),
     );
@@ -86,7 +86,7 @@ describe.skipIf(dbYok())('e-posta kodu girişi', () => {
     return kod;
   };
   /** Gonder + dogrula; basarili oturum yaniti. */
-  async function epostaGiris(s: TestServisi, adres: string) {
+  async function epostaGiris(s: EpostaYakalayanTestServisi, adres: string) {
     const ip = yeniIp();
     const g = await gonder(s, adres, ip);
     if (g.statusCode !== 200) throw new Error(`gonder: ${g.body}`);
@@ -391,7 +391,6 @@ describe.skipIf(dbYok())('e-posta kodu girişi', () => {
   describe('kapalı kayıt: giriş izni, admin ve davet', () => {
     let kurumId = '';
     let sahipEposta = '';
-    let sahipOturum = '';
     let sahipToken = '';
 
     const izinsiz = async (adres: string) => {
@@ -467,7 +466,6 @@ describe.skipIf(dbYok())('e-posta kodu girişi', () => {
       expect(g.kullaniciId).toBe(onceki?.id);
       expect(g.yeni).toBe(false);
       expect(await kullaniciSatiri(sahipEposta)).toMatchObject({ dogrulandi: true, atandi: false });
-      sahipOturum = g.oturum;
       const ilk = await tokenAl(kapali, g.oturum);
       await rizaKabulEt(kapali, ilk.accessToken);
       sahipToken = (await tokenAl(kapali, g.oturum, { kurum_id: kurumId })).accessToken;

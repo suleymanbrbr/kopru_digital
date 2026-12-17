@@ -203,12 +203,6 @@ test('e-posta kodu: yönetici girer, öğretmeni e-postayla, öğrenciyi telefon
   await s.goto(dogrulamaBaglantisi ?? '');
   await expect(s.getByText('E-posta adresin doğrulandı')).toBeVisible();
   await ekran(s, 'ogrenci-eposta-dogrulandi');
-  const benTel = (await (
-    await s.request.get('/api/hesap/ben')
-  )
-    .json()
-    .catch(() => null)) as unknown;
-  void benTel;
 
   // Çıkış yapıp e-postayla girer: aynı hesap (aynı kurum üyeliği, Deniz Öğrenci).
   const e = await yeniSayfa(browser);

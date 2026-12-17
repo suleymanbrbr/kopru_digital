@@ -21,13 +21,13 @@ import { oturumSonlandirSistem } from '../../sistem/oturum-sonlandir.js';
 import { baYaniti, webBasliklari } from './ba-yardimci.js';
 import { OTP_GECERLILIK_SN } from './better-auth.js';
 import { ERISIM_BELIRTECI_OMRU_SN, erisimBelirteciUret } from './erisim-belirteci.js';
+import { otpHizKontrolu } from './otp-hiz.js';
 import {
   belirteciDonustur,
   bearerBelirteci,
   eskiBelirteciDegerlendir,
   type YenilemeSonucu,
 } from './oturum-belirteci.js';
-import { otpHizKontrolu } from './otp-hiz.js';
 import { telefonuNormallestir } from './telefon.js';
 import { uyelikSec, uyelikleriGetir } from './uyelik-deposu.js';
 
