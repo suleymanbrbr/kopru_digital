@@ -1686,7 +1686,8 @@ function denemeIsle(s: Durum, kurumId: string, p: string[], i: MockIstek): MockY
     }
     const yeni: Kural = {
       id: uid(),
-      kurum_id: kurumId,
+      // Sozlesme `kurum_id` uuid ister; mock kurum kimlikleri uuid degildir.
+      kurum_id: '00000000-0000-4000-8000-000000000001',
       global: false,
       kod,
       ad,
