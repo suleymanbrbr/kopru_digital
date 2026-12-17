@@ -138,11 +138,6 @@ export function saatAraligi(baslangic: string, bitis: string, saatDilimi: string
   return `${yerelSaat(baslangic, saatDilimi)}-${yerelSaat(bitis, saatDilimi)}`;
 }
 
-/** Iki an arasi dakika. */
-export function sureDakika(baslangic: string, bitis: string): number {
-  return Math.round((Date.parse(bitis) - Date.parse(baslangic)) / 60_000);
-}
-
 /** `YYYY-MM` (yerel ay). */
 export function yerelAy(saatDilimi: string, simdi: Date = new Date()): string {
   return yerelTarih(simdi, saatDilimi).slice(0, 7);

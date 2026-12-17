@@ -25,9 +25,9 @@
  * (`soru_cizim`) asil gosterimdir, vektor veri yalniz mini anlatim oynaticisi icindir.
  */
 
-export const CIZIM_SURUMU = 1;
+const CIZIM_SURUMU = 1;
 /** Koordinat izgarasi: x ve y 0..IZGARA arasi tam sayi. */
-export const IZGARA = 10_000;
+const IZGARA = 10_000;
 /** api siniri (`SORU_CIZIM_EN_FAZLA_BAYT`). */
 export const CIZIM_EN_FAZLA_BAYT = 256 * 1024;
 

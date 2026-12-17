@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn';
 import type { NavOgesi } from '@/lib/navigasyon';
 import { useBekleyenSayisi } from '@/lib/soru/veri';
 
-export function useAktifMi(kurumId: string, yol: string): boolean {
+function useAktifMi(kurumId: string, yol: string): boolean {
   const yolAdi = usePathname();
   const hedef = `/${kurumId}/${yol}`;
   return yolAdi === hedef || yolAdi.startsWith(`${hedef}/`);

@@ -3,9 +3,8 @@ import type { Beceriler, TurKodu } from '../api/tipler';
 export type { Beceriler, TurKodu };
 export const TURLER: readonly TurKodu[] = ['kivilcim', 'dinamo', 'sedir'];
 export const ASAMALAR = [1, 2, 3, 4, 5] as const;
-export type Asama = (typeof ASAMALAR)[number];
 /** 0 ortaokul, 1 lise (docs/karakter/rive-yapisi.md `variant`). */
-export type Varyant = 0 | 1;
+type Varyant = 0 | 1;
 
 /**
  * Surekli ruh halleri: normal, odak (focus=true), uykulu (sleepy=true).
@@ -14,7 +13,7 @@ export type Varyant = 0 | 1;
  */
 export type RuhHali = 'normal' | 'odak' | 'uykulu' | 'mutlu' | 'kutlama';
 
-export interface Kozmetik {
+interface Kozmetik {
   sapka?: number;
   aksesuar?: number;
   arkaPlan?: number;

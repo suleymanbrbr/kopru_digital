@@ -50,7 +50,7 @@ interface ApiDegerlendirme extends ApiOlcekler {
   created_at: string;
 }
 
-export function degerlendirmeCevir(d: ApiDegerlendirme): Degerlendirme {
+function degerlendirmeCevir(d: ApiDegerlendirme): Degerlendirme {
   return {
     id: d.id,
     ogrenciId: d.ogrenci_id,
@@ -82,7 +82,7 @@ interface ApiOgrenciDegerlendirmesi extends ApiOlcekler {
   created_at: string;
 }
 
-export function ogrenciDegerlendirmesiCevir(d: ApiOgrenciDegerlendirmesi): OgrenciDegerlendirmesi {
+function ogrenciDegerlendirmesiCevir(d: ApiOgrenciDegerlendirmesi): OgrenciDegerlendirmesi {
   return {
     id: d.id,
     yazarAd: d.yazar_ad,
@@ -119,7 +119,7 @@ interface ApiOneriKaydi {
   created_at: string;
 }
 
-export function oneriKaydiCevir(o: ApiOneriKaydi): KaynakOnerisi {
+function oneriKaydiCevir(o: ApiOneriKaydi): KaynakOnerisi {
   return {
     id: o.id,
     ogrenciId: o.ogrenci_id,
@@ -204,7 +204,7 @@ interface ApiKocluk {
 /** Konu ozetinde en fazla gosterilecek zayif konu (dersler arasi). */
 const ZAYIF_KONU_UST = 5;
 
-export function koclukCevir(d: ApiKocluk): Kocluk {
+function koclukCevir(d: ApiKocluk): Kocluk {
   const zayiflar: ZayifKonu[] = d.konu_analizi.bransler.flatMap((b) =>
     b.zayif_konular.map((k) => ({
       bransKodu: b.brans_kodu,

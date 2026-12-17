@@ -9,7 +9,7 @@ import { servisVekili, yolIzinliMi as ortakYolIzinliMi, type VekilTanimi } from 
  * Kurum temel bilgileri (`GET`/`PATCH /kurumlar/{id}`) de bu gecitten gecer; yazma yetkisi api'de
  * `kurum.ayar.yaz` iznidir (yalniz sahip/yonetici).
  */
-export const HESAP_IZINLI_YOLLAR: readonly RegExp[] = [
+const HESAP_IZINLI_YOLLAR: readonly RegExp[] = [
   // Kurum olusturma (onboarding): `POST /kurumlar`
   /^kurumlar$/,
   // Kurum temel bilgileri: okuma ve yonetim sayfasindan guncelleme

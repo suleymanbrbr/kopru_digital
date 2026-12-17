@@ -15,7 +15,7 @@ export type Ben = Yanit<A['/platform/ben']['get'], 200>;
 export type PlatformRolu = Ben['platform_rolu'];
 
 export type KurumListesi = Yanit<A['/platform/kurumlar']['get'], 200>;
-export type KurumOzeti = KurumListesi['kurumlar'][number];
+type KurumOzeti = KurumListesi['kurumlar'][number];
 export type KurumDetayi = Yanit<A['/platform/kurumlar/{kurum_id}']['get'], 200>;
 export type KurumDurumu = KurumOzeti['durum'];
 export type ModulDurumu = KurumDetayi['moduller'][number];
@@ -33,10 +33,8 @@ export type IkinciAdimKurulum = Yanit<A['/platform/ikinci-adim/kur']['post'], 20
 export type IkinciAdimSonuc = Yanit<A['/platform/ikinci-adim/dogrula']['post'], 200>;
 
 export type TaklitSonuc = Yanit<A['/platform/taklit']['post'], 200>;
-export type TaklitGovde = Govde<A['/platform/taklit']['post']>;
 
 export type DenetimListesi = Yanit<A['/platform/denetim']['get'], 200>;
-export type DenetimKaydi = DenetimListesi['kayitlar'][number];
 
 export type SistemSagligi = Yanit<A['/platform/sistem-sagligi']['get'], 200>;
 
@@ -50,7 +48,7 @@ export type GirisIzniGovde = Govde<A['/platform/giris-izinleri']['post']>;
 
 type MufredatYolu = '/platform/mufredat/kataloglar';
 export type KatalogListesi = Yanit<A[MufredatYolu]['get'], 200>;
-export type Katalog = KatalogListesi['kataloglar'][number];
+type Katalog = KatalogListesi['kataloglar'][number];
 export type KatalogKodu = Katalog['katalog_kodu'];
 export type SurumOzeti = Katalog['surumler'][number];
 
@@ -68,7 +66,6 @@ export type YayinSonucu = Yanit<
 export type AyarlarYaniti = Yanit<M['/platform/motivasyon/ayarlar']['get'], 200>;
 export type AyarSurumu = AyarlarYaniti['gecmis'][number];
 export type AyarDegerleri = AyarSurumu['degerler'];
-export type KuralDegeri = AyarDegerleri['kurallar'][string];
 
 /** `GET /api/taklit/durum` */
 export interface TaklitOzeti {
@@ -82,10 +79,5 @@ export interface TaklitOzeti {
 type AbonelikYolu = '/platform/kurumlar/{kurum_id}/abonelik';
 export type AbonelikYaniti = Yanit<A[AbonelikYolu]['get'], 200>;
 export type AbonelikKaydi = NonNullable<AbonelikYaniti['abonelik']>;
-export type Odeme = AbonelikYaniti['odemeler'][number];
-export type AbonelikEylemYaniti = Yanit<
-  A['/platform/kurumlar/{kurum_id}/abonelik/deneme-uzat']['post'],
-  200
->;
 export type AskiYaniti = Yanit<A['/platform/kurumlar/{kurum_id}/askiya-al']['post'], 200>;
 export type PlatformAski = NonNullable<KurumDetayi['platform_aski']>;

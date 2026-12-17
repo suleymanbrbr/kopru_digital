@@ -11,8 +11,7 @@ import { UygulamaHatasi } from '@/lib/api';
 
 // --- Durum makinesi -----------------------------------------------------------------------------
 
-export type YuklemeAsama =
-  'bekliyor' | 'hazirlaniyor' | 'yukleniyor' | 'isleniyor' | 'hazir' | 'hata';
+type YuklemeAsama = 'bekliyor' | 'hazirlaniyor' | 'yukleniyor' | 'isleniyor' | 'hazir' | 'hata';
 
 export interface YuklemeDurumu {
   asama: YuklemeAsama;

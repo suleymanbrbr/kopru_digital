@@ -17,7 +17,7 @@ import { platform } from '@/lib/api';
 import { useYonetici } from '@/lib/oturum';
 import type { MagazaKodlariGovde, Plan, PlanListesi } from '@/lib/tipler';
 
-export const PLANLAR_ANAHTARI = ['planlar'] as const;
+const PLANLAR_ANAHTARI = ['planlar'] as const;
 
 const URUN_KODU = /^[A-Za-z0-9._:-]{3,200}$/;
 

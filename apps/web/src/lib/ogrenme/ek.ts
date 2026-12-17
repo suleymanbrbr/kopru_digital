@@ -7,7 +7,7 @@ import {
 } from '@kopru/contracts';
 
 /** Ek olarak yuklenebilen MIME turleri (PDF + JPEG/PNG/WebP). HEIC/SVG medyada kabul edilmez. */
-export const EK_IZINLI_MIME: readonly string[] = [...MEDYA_PDF_MIME, ...MEDYA_GORSEL_MIME];
+const EK_IZINLI_MIME: readonly string[] = [...MEDYA_PDF_MIME, ...MEDYA_GORSEL_MIME];
 export const EK_ACCEPT = EK_IZINLI_MIME.join(',');
 export { EK_EN_FAZLA_DOSYA };
 

@@ -15,7 +15,7 @@ export interface EkSecimi {
   mimeTipi: string;
 }
 
-export interface EkSecimDurumu extends EkSecimi {
+interface EkSecimDurumu extends EkSecimi {
   durum: 'bekliyor' | 'yukleniyor' | 'hazir' | 'hata';
   /** Medyada hazir olunca dolar. */
   dosyaId: string | null;

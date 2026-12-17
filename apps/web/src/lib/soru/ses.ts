@@ -43,7 +43,7 @@ export function sureSaniyeYap(ms: number, enFazla = SES_EN_FAZLA_SN): number {
   return Math.min(enFazla, Math.max(1, Math.ceil(ms / 1000)));
 }
 
-export type KayitAsamasi = 'bos' | 'kaydediyor' | 'bitti' | 'hata';
+type KayitAsamasi = 'bos' | 'kaydediyor' | 'bitti' | 'hata';
 
 export interface KayitDurumu {
   asama: KayitAsamasi;

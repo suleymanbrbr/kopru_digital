@@ -8,7 +8,7 @@ import { Metin } from '../../ui/Metin';
 import { useServisler } from '../../uygulama/baglam';
 
 /** Afis ekranda bu kadar kalir (ms). */
-export const AFIS_SURESI_MS = 5000;
+const AFIS_SURESI_MS = 5000;
 
 /**
  * Uygulama ONDEYKEN gelen bildirim icin kucuk uygulama ici afis (sistem afisi cikmaz). Dokununca

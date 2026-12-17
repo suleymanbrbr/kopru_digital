@@ -13,10 +13,10 @@ import type { KvDepo } from '../depo/kv';
 import type { KuyrukIsi, OfflineKuyruk } from '../offline/kuyruk';
 import type { YuklemeKuyrugu } from './kuyruk';
 
-export const GONDERIM_TURU = 'soru.gonder';
+const GONDERIM_TURU = 'soru.gonder';
 
 export type GonderimTuru = 'soru' | 'cevap' | 'takip' | 'gunluk_soru';
-export type GonderimDurumu = 'yukleniyor' | 'gonderiliyor' | 'gonderildi' | 'hata';
+type GonderimDurumu = 'yukleniyor' | 'gonderiliyor' | 'gonderildi' | 'hata';
 
 /** Dosya referanslari yerel ADLARLA verilir (`dosyalar` eslemesi); gonderimde dosya kimliklerine cevrilir. */
 export type EkTaslagi =

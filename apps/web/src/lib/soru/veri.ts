@@ -17,7 +17,7 @@ import { ogrenmeIstek, sorguDizgesi } from '@/lib/hesap-istek';
 import { useSayfaliSorgu, yenidenDene } from '@/lib/sayfali-sorgu';
 
 /** Tum "soru sor" onbellegi bu anahtarin altindadir; yazimlardan sonra topluca gecersiz kilinir. */
-export const soruAnahtari = (kurumId: string) => ['soru', kurumId] as const;
+const soruAnahtari = (kurumId: string) => ['soru', kurumId] as const;
 
 export function useSoruYenile(kurumId: string) {
   const qc = useQueryClient();

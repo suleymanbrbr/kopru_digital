@@ -25,8 +25,6 @@ export const SORU_BILDIRIM_NEDENLERI: readonly SoruBildirimNedeni[] = [
 export const SORU_EN_FAZLA_FOTOGRAF = 3;
 /** Takip sorusu (mesaj) basina en cok 4 ek. */
 export const SORU_MESAJ_EN_FAZLA_EK = 4;
-export const SORU_SES_EN_FAZLA_SN = 180;
-export const SORU_METIN_EN_FAZLA = 4000;
 
 export interface OkumaAdresi {
   mimeTipi: string;
@@ -67,7 +65,7 @@ export interface SoruMesaji {
   ekler: SoruEki[];
 }
 
-export interface SoruFotografi {
+interface SoruFotografi {
   medyaDosyaId: string;
   sira: number;
   adres: OkumaAdresi | null;
@@ -155,13 +153,13 @@ export type EkGirdisi =
     }
   | { tur: 'ses'; dosyaId: string; sureSn?: number };
 
-export interface IsaretGirdisi {
+interface IsaretGirdisi {
   dosyaId: string;
   kaynakDosyaId: string;
   cizimVerisi?: unknown;
 }
 
-export interface SoruGirdisi {
+interface SoruGirdisi {
   bransKodu: string;
   konuId?: string;
   baslik?: string;

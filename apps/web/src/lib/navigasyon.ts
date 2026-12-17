@@ -36,7 +36,7 @@ export type Rol = 'sahip' | 'yonetici' | 'ogretmen' | 'ogrenci' | 'veli';
 /** Faz 1'de arayuzu olan roller (veli icin arayuz yok). */
 export const faz1Roller: readonly Rol[] = ['sahip', 'yonetici', 'ogretmen', 'ogrenci'];
 
-export type NavGrubu = 'calisma' | 'yonetim';
+type NavGrubu = 'calisma' | 'yonetim';
 
 export interface NavOgesi {
   /** Kararli kimlik (test ve ekran anahtari). */

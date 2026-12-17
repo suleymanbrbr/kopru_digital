@@ -206,7 +206,7 @@ export function hataMesaji(hata: unknown): string {
 
 /** Abonelik/askı hatası geldiğinde `window`a yayılan olay (kurum geneli afiş ve pencereler dinler). */
 export const ABONELIK_HATA_OLAYI = 'kopru:abonelik-hatasi';
-export const ABONELIK_HATA_KODLARI = ['plan_limiti', 'abonelik_gerekli', 'kurum_askida'] as const;
+const ABONELIK_HATA_KODLARI = ['plan_limiti', 'abonelik_gerekli', 'kurum_askida'] as const;
 export interface AbonelikHataOlayi {
   kod: (typeof ABONELIK_HATA_KODLARI)[number];
   detaylar: unknown;

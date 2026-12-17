@@ -115,7 +115,7 @@ function uyelikleriUret(telefon: string): Uyelik[] {
  * Davet belirteci (en az 20 karakter): "gecersiz..." -> 410, "zatenuye..." -> 409,
  * "agsorunu..." -> baglanti hatasi, digerleri -> "Davet Edilen Kurum" ogrenci uyeligi.
  */
-export const MOCK_SINIF_KODU = 'MATEM234';
+const MOCK_SINIF_KODU = 'MATEM234';
 /** Mock'ta bekleyen istek bu sure sonra "onaylandi" olur (ogrenci tarafi demo). */
 const MOCK_ONAY_SURESI_MS = 8000;
 

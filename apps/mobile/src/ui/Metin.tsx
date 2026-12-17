@@ -9,7 +9,7 @@ const VARYANTLAR = {
   kucuk: 'font-govde text-xs text-metinIkincil',
 } as const;
 
-export type MetinVaryanti = keyof typeof VARYANTLAR;
+type MetinVaryanti = keyof typeof VARYANTLAR;
 
 interface Props extends TextProps {
   varyant?: MetinVaryanti;

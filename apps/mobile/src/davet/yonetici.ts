@@ -4,7 +4,7 @@ import type { DavetDeposu } from '../depo/davetDeposu';
 import { depoOlustur, type Depo } from '../lib/store';
 import { kvkkOnayliMi, type OturumYoneticisi } from '../oturum/yonetici';
 
-export type DavetHatasi = 'gecersiz' | 'zaten_uye' | 'ag';
+type DavetHatasi = 'gecersiz' | 'zaten_uye' | 'ag';
 
 export type DavetDurumu =
   | { asama: 'yok' }
@@ -26,7 +26,7 @@ export interface DavetYoneticisiBagimliliklari {
   simdi?: () => number;
 }
 
-export function belirtecGecerliMi(b: string): boolean {
+function belirtecGecerliMi(b: string): boolean {
   return BELIRTEC_DESENI.test(b);
 }
 

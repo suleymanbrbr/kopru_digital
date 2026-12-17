@@ -12,13 +12,13 @@ import type { MockIstek, MockYanit } from './vekil';
  * Odeme "sahte donus" ile tamamlanir (`/api/abonelik-mock/donus`); aktivasyon birkac sn gecikir.
  */
 
-export const MOCK_SAHIP_KURUM = 'kurum-kuzey';
+const MOCK_SAHIP_KURUM = 'kurum-kuzey';
 /** Listede PDF'i var ama medyada hazir degil gorunen fatura dosyasi (PDF adresi 409 `fatura_pdf_hazir_degil`). */
-export const MOCK_PDF_MEDYADA_YOK = '00000000-0000-4000-8000-00000000dead';
+const MOCK_PDF_MEDYADA_YOK = '00000000-0000-4000-8000-00000000dead';
 /** Sahte donusten sonra aboneligin aktiflesmesi icin gecikme (ms): web'in kisa yoklamasini sinar. */
 export const MOCK_AKTIVASYON_GECIKMESI_MS = 2500;
 
-export const SENARYOLAR = [
+const SENARYOLAR = [
   'aktif',
   'deneme',
   'deneme-bitiyor',

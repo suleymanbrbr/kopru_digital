@@ -3,7 +3,7 @@
  * tam sayisidir; anlar ISO-8601 UTC metnidir (gosterim kurumun saat dilimindedir).
  */
 
-export type DersDurumu = 'planli' | 'tamamlandi' | 'iptal';
+type DersDurumu = 'planli' | 'tamamlandi' | 'iptal';
 export type GrupTuru = 'birebir' | 'grup' | 'sinif' | 'etut';
 export type DersKapsami = 'yalniz_bu' | 'bu_ve_sonrakiler';
 export type IptalKaynagi = 'ogretmen' | 'ogrenci' | 'yonetici';
@@ -45,7 +45,7 @@ export interface DersGrubu {
   ogrenciAd: string | null;
 }
 
-export interface YeniDersGirdisi {
+interface YeniDersGirdisi {
   grupId: string;
   /** Kurum yerel gunu `YYYY-MM-DD`. */
   tarih: string;
@@ -79,14 +79,14 @@ export interface DersOlusturSonucu {
   atlanan: number;
 }
 
-export interface DersTasiGirdisi {
+interface DersTasiGirdisi {
   kapsam: DersKapsami;
   yeniTarih?: string;
   yeniSaat?: string;
   cakismaOnayli: boolean;
 }
 
-export interface DersIptalGirdisi {
+interface DersIptalGirdisi {
   kapsam: DersKapsami;
   kaynak: IptalKaynagi;
   neden?: string;
@@ -94,18 +94,18 @@ export interface DersIptalGirdisi {
 
 export type KatilimciTuru = 'misafir' | 'telafi';
 
-export interface KatilimciEkleGirdisi {
+interface KatilimciEkleGirdisi {
   ogrenciId: string;
   tur: KatilimciTuru;
 }
 
 /** Misafir/telafi eklemek icin secilebilen ogrenci. */
-export interface OgrenciAdayi {
+interface OgrenciAdayi {
   ogrenciId: string;
   ad: string;
 }
 
-export interface DersIslemSonucu {
+interface DersIslemSonucu {
   etkilenen: number;
   ogrenciCakismasi: boolean;
 }
@@ -122,7 +122,7 @@ export interface YoklamaSatiri {
   isaretlenmeAt: string;
 }
 
-export interface YoklamaKatilimcisi {
+interface YoklamaKatilimcisi {
   ogrenciId: string;
   ad: string;
   tur: 'uye' | 'misafir' | 'telafi';
@@ -132,7 +132,7 @@ export interface YoklamaKatilimcisi {
   not: string | null;
 }
 
-export type YoklamaSonucTuru = 'yeni' | 'guncellendi' | 'ayni' | 'eski';
+type YoklamaSonucTuru = 'yeni' | 'guncellendi' | 'ayni' | 'eski';
 
 export interface YoklamaSonucu {
   ogrenciId: string;
@@ -140,7 +140,7 @@ export interface YoklamaSonucu {
   kalanKredi: number | null;
 }
 
-export interface YoklamaKaydiSonucu {
+interface YoklamaKaydiSonucu {
   dersId: string;
   sonuclar: YoklamaSonucu[];
 }
@@ -164,12 +164,12 @@ export interface FinansOgrenciSatiri {
   borclu: boolean;
 }
 
-export interface FinansOgrenciListesi {
+interface FinansOgrenciListesi {
   ogrenciler: FinansOgrenciSatiri[];
   dusukKrediEsigi: number;
 }
 
-export interface EtkinPaket {
+interface EtkinPaket {
   id: string;
   ad: string;
   toplamKredi: number;
@@ -206,7 +206,7 @@ export interface OgrenciKartiTam {
 }
 
 /** Ogrenci gorunumu: yalniz kalan ders (kurum ayari kapaliysa `null`). Fiyat/borc yoktur. */
-export interface OgrenciKartiOgrenci {
+interface OgrenciKartiOgrenci {
   gorunum: 'ogrenci';
   ogrenciId: string;
   kalanKredi: number | null;
@@ -219,7 +219,7 @@ export type OdemeSecimi =
   | { tur: 'tamami'; yontem: TahsilatYontemi }
   | { tur: 'kismi'; yontem: TahsilatYontemi; tutarKurus: number };
 
-export interface PaketSatisGirdisi {
+interface PaketSatisGirdisi {
   ogrenciId: string;
   paketId: string;
   odeme: OdemeSecimi;
@@ -230,13 +230,13 @@ export interface PaketSatisSonucu {
   bakiyeKurus: number;
 }
 
-export interface TahsilatGirdisi {
+interface TahsilatGirdisi {
   ogrenciId: string;
   tutarKurus: number;
   yontem: TahsilatYontemi;
 }
 
-export interface TahsilatSonucu {
+interface TahsilatSonucu {
   /** Ayni `Idempotency-Key` ile yinelenen istek: yeni kayit olusmadi. */
   tekrar: boolean;
 }

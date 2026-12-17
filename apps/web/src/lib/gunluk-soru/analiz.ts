@@ -8,11 +8,11 @@ import type { z } from 'zod';
  */
 
 /** Basari bu degerin ustundeyse "iyi" (0..1). */
-export const IYI_ESIGI = 0.7;
+const IYI_ESIGI = 0.7;
 /** Basari bu degerin ustundeyse "orta", altinda "zayif" (0..1). */
-export const ORTA_ESIGI = 0.5;
+const ORTA_ESIGI = 0.5;
 /** Hucrede bu kadardan az soru "veri az" sayilir (`api` bant esigiyle ayni). */
-export const VERI_AZ_ESIGI = 10;
+const VERI_AZ_ESIGI = 10;
 
 export type Seviye = 'iyi' | 'orta' | 'zayif' | 'veriAz' | 'bos';
 

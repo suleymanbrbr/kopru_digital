@@ -4,7 +4,7 @@ import { Platform, Share } from 'react-native';
 import type { VeriDosyasi } from '../api/tipler';
 
 /** Paylas sayfasi icerigi: iOS'ta dosya adresi, Android'de metin. */
-export type PaylasimIcerigi = { title: string } & ({ url: string } | { message: string });
+type PaylasimIcerigi = { title: string } & ({ url: string } | { message: string });
 
 export interface DisaAktarBagimliliklari {
   platform?: string;

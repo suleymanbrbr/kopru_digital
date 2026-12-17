@@ -6,9 +6,9 @@ import { z } from 'zod';
  * (Better Auth, ADR 0004) bu sekle `src/sunucu/kimlik/api.ts` icinde cevrilir.
  */
 
-export const rolSema = z.enum(['sahip', 'yonetici', 'ogretmen', 'ogrenci', 'veli']);
+const rolSema = z.enum(['sahip', 'yonetici', 'ogretmen', 'ogrenci', 'veli']);
 
-export const uyelikSema = z.object({
+const uyelikSema = z.object({
   id: z.string(),
   kurumId: z.string(),
   kurumAd: z.string(),

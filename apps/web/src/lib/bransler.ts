@@ -7,7 +7,7 @@ import { trKarsilastir } from '@/lib/sirala';
  * Bu dizi yalniz yedektir: uc yanit verene kadar ya da ulasilamazsa secenekler bos kalmasin diye
  * `ortak.bransler` tohumunun kodlari kullanilir; ad metinleri `packages/i18n` icindedir.
  */
-export const BRANS_KODLARI = [
+const BRANS_KODLARI = [
   'matematik',
   'fizik',
   'kimya',

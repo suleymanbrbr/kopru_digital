@@ -40,7 +40,7 @@ interface ApiDers {
   surum: number;
 }
 
-export function dersCevir(d: ApiDers): Ders {
+function dersCevir(d: ApiDers): Ders {
   return {
     id: d.id,
     grupId: d.grup_id,

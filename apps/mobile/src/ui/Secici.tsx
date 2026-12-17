@@ -4,7 +4,7 @@ import { useTema } from '../tema/TemaSaglayici';
 import { Ikon } from './Ikon';
 import { Metin } from './Metin';
 
-export interface Secenek<T extends string> {
+interface Secenek<T extends string> {
   deger: T;
   etiket: string;
   /** Ekran okuyucu icin daha ayrintili etiket. */

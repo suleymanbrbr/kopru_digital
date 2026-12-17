@@ -120,7 +120,7 @@ export const KARAKTER_SEVINC_OLAYI = 'kopru:karakter-sevinc';
 export const XP_YENIDEN_CEKME_MS: readonly number[] = [900, 2000, 4000, 7000];
 
 /** Ekranda sirayla gosterilmeyi bekleyebilecek en fazla ayri kazanim; fazlasi tek "+N" olur. */
-export const XP_KUYRUK_SINIRI = 2;
+const XP_KUYRUK_SINIRI = 2;
 
 /**
  * Bekleyen kazanimlari sinirlar: `sinir`dan fazlaysa ilk `sinir - 1` ayri kalir, geri kalani tek kazanimda

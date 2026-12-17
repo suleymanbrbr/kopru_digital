@@ -21,7 +21,7 @@ function etkinMi(a: Abonelik): boolean {
   return a.durum === 'aktif' || a.durum === 'odeme_bekliyor' || a.durum === 'ek_sure';
 }
 
-export type SatinAlmaKapaliNedeni = 'baska_kanal' | 'kurumsal' | 'web' | 'magaza_yok';
+type SatinAlmaKapaliNedeni = 'baska_kanal' | 'kurumsal' | 'web' | 'magaza_yok';
 
 export interface DurumOzeti {
   durum: Abonelik['durum'] | 'ucretsiz';
@@ -38,7 +38,7 @@ export interface DurumOzeti {
   denemeBitiyor: boolean;
 }
 
-export const DENEME_UYARI_GUN = 3;
+const DENEME_UYARI_GUN = 3;
 
 /**
  * Aboneligin ekranda nasil gosterilecegi. Satin alma yalniz mağaza kanalinda (bu cihazin

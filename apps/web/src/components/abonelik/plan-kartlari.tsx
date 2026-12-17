@@ -17,7 +17,7 @@ type Yanit = z.output<typeof AbonelikYanitSema>;
 /** Bu kurumun planlari hangi kanaldan yonetiliyor? (`web`: iyzico/deneme/yok, digerleri web'den degistirilmez.) */
 export type YonetimKanali = 'web' | 'magaza' | 'kurumsal';
 
-export function yonetimKanali(yanit: Yanit): YonetimKanali {
+function yonetimKanali(yanit: Yanit): YonetimKanali {
   const a = yanit.abonelik;
   if (!a) return 'web';
   const ucretliEtkin = ['aktif', 'odeme_bekliyor', 'ek_sure'].includes(a.durum);
@@ -36,7 +36,7 @@ function limitSatiri(sinir: number, tek: 'limitOgrenci' | 'limitOgretmen' | 'lim
   return sinir < 0 ? t(`abonelik.plan.${sinirsiz[tek]}`) : t(`abonelik.plan.${tek}`, { n: sinir });
 }
 
-export function fiyatKurus(plan: AbonelikPlanTipi, periyot: Periyot): number | null {
+function fiyatKurus(plan: AbonelikPlanTipi, periyot: Periyot): number | null {
   return periyot === 'yillik' ? plan.yillik_fiyat_kurus : plan.aylik_fiyat_kurus;
 }
 

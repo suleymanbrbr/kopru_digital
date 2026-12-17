@@ -13,7 +13,7 @@ export type SekmeAdi =
   | 'soru-sor'
   | 'karakterim';
 
-export type IkonAdi =
+type IkonAdi =
   'today' | 'book' | 'people' | 'chatbubbles' | 'person' | 'checkbox' | 'help-circle' | 'sparkles';
 
 export interface SekmeTanimi {

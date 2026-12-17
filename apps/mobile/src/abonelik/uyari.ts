@@ -1,7 +1,7 @@
 import { apiHatasiMi } from '../api/tipler';
 import { depoOlustur, type Depo } from '../lib/store';
 
-export interface LimitUyarisi {
+interface LimitUyarisi {
   /** Limit anahtari (ornegin `max_ogrenci`); bilinmiyorsa null. */
   limit: string | null;
   mevcut: number | null;
@@ -10,7 +10,7 @@ export interface LimitUyarisi {
   anahtar: number;
 }
 
-export interface UyariDurumu {
+interface UyariDurumu {
   /** 402 abonelik_gerekli goruldu: yazma kilitli (veri gorunmeye devam eder). */
   saltOkunur: boolean;
   /** 403 kurum_askida goruldu: kurum platform tarafindan askiya alindi. */

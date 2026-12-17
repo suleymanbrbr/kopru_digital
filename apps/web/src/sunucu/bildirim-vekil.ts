@@ -8,7 +8,7 @@ import { servisVekili, yolIzinliMi as ortakYolIzinliMi, type VekilTanimi } from 
  * tercih matrisi, ayarlar ve duyurular. Yalniz asagidaki yollar (tam eslesme) gecer; Bearer belirtec aynen iletilir.
  */
 const K = String.raw`kurumlar\/[^/]+`;
-export const BILDIRIM_IZINLI_YOLLAR: readonly RegExp[] = [
+const BILDIRIM_IZINLI_YOLLAR: readonly RegExp[] = [
   // Push cihazi (kullanici duzeyi)
   new RegExp(`^cihazlar$`),
   new RegExp(`^cihazlar\\/[^/]+$`),
@@ -26,7 +26,7 @@ export const BILDIRIM_IZINLI_YOLLAR: readonly RegExp[] = [
 ];
 
 /** Bildirim servisinin taban adresi; gelistirmede `http://localhost:4002`. */
-export const bildirimAdresi = (): string => process.env.BILDIRIM_URL ?? 'http://localhost:4002';
+const bildirimAdresi = (): string => process.env.BILDIRIM_URL ?? 'http://localhost:4002';
 
 export function bildirimYoluIzinliMi(parcalar: readonly string[], yontem = 'GET'): boolean {
   return ortakYolIzinliMi(parcalar, BILDIRIM_IZINLI_YOLLAR, yontem);

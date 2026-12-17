@@ -25,7 +25,7 @@ interface MockSoru extends Omit<SoruDetayi, 'kalanTakipHakki' | 'fotograflar' | 
 }
 
 /** `mock://` adresleri arayuzde yerel bir gorsele cevrilir (`soru/gorsel.ts`). */
-export const mockAdres = (ad: string, tur: 'gorsel' | 'ses' = 'gorsel'): OkumaAdresi => ({
+const mockAdres = (ad: string, tur: 'gorsel' | 'ses' = 'gorsel'): OkumaAdresi => ({
   mimeTipi: tur === 'ses' ? 'audio/mp4' : 'image/jpeg',
   asilUrl: `mock://${tur}/${ad}`,
   kucukUrl: null,

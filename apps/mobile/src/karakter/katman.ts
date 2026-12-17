@@ -1,10 +1,10 @@
 import type { TurKodu } from './tipler';
 
 /** Kozmetik yuvasi (sunucu sozlesmesi: `MOTIVASYON_KOZMETIK_SLOTLARI`). */
-export type KozmetikYuvasi = 'sapka' | 'gozluk' | 'aksesuar' | 'arka_plan' | 'cerceve';
+type KozmetikYuvasi = 'sapka' | 'gozluk' | 'aksesuar' | 'arka_plan' | 'cerceve';
 
 /** SVG ifadesi olan ruh halleri (`normal` icin katman yoktur). */
-export type IfadeRuhHali = 'mutlu' | 'kutlama' | 'uykulu' | 'odak';
+type IfadeRuhHali = 'mutlu' | 'kutlama' | 'uykulu' | 'odak';
 
 /** assets/karakter/katmanlar.json bicimi (uretici: assets/karakter/uret_katmanlar.py). */
 export interface KatmanVerisi {

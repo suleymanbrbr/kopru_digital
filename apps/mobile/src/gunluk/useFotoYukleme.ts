@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { useServisler } from '../uygulama/baglam';
 import type { YuklemeDurumu } from '../yukleme/kuyruk';
 
-export interface YuklenenFoto {
+interface YuklenenFoto {
   /** Yukleme kuyrugu kaydinin kimligi. */
   yuklemeId: string;
   uri: string;

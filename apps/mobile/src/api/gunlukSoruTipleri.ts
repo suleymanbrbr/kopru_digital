@@ -44,7 +44,7 @@ export interface GunlukKayit {
   olusturma: string;
 }
 
-export interface GunlukKayitGirdisi {
+interface GunlukKayitGirdisi {
   /** Verilmezse sunucuda bugun; cevrimdisi girilen kayitta GIRIS gunu acikca yollanir. */
   gun?: string;
   bransKodu: string;
@@ -84,12 +84,12 @@ export interface GunlukKayitSorgusu {
   bransKodu?: string;
 }
 
-export interface GunlukKayitSayfasi {
+interface GunlukKayitSayfasi {
   kayitlar: GunlukKayit[];
   sonrakiImlec: string | null;
 }
 
-export interface SonKullanilanKonu {
+interface SonKullanilanKonu {
   konuId: string;
   konuAd: string | null;
   sonZorluk: Zorluk;
@@ -103,7 +103,7 @@ export interface SonKullanilanKaynak {
   kaynakMetin: string | null;
 }
 
-export interface SonKullanilanDers {
+interface SonKullanilanDers {
   bransKodu: string;
   sonKullanildi: string;
   konular: SonKullanilanKonu[];
@@ -144,7 +144,7 @@ export interface KaynakKitapDetayi extends KaynakKitap {
   testler: KaynakTest[];
 }
 
-export interface KaynakKitapSorgusu {
+interface KaynakKitapSorgusu {
   bransKodu?: string;
   /** Personel: hangi ogrencinin ilerlemesi. */
   ogrenciId?: string;
@@ -163,7 +163,7 @@ export interface Hucre {
   basari: number | null;
 }
 
-export type BantDurumu = 'veri_az' | 'tespit_yok' | 'zorlaniyor';
+type BantDurumu = 'veri_az' | 'tespit_yok' | 'zorlaniyor';
 
 export interface BantTespiti {
   durum: BantDurumu;

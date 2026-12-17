@@ -18,7 +18,7 @@ import { useKuyruk, useModulAcik, useSaatDilimi } from '../uygulama/operasyon';
 import { GorevKarti, gorevAdi } from './OgrenciPlani';
 
 /** "Bugun" ekraninin gercek plan gorevleri: Gorevler sekmesindeki ayni giris karti (dokun, gir, kaydet). */
-export function BugunkuGorevler() {
+function BugunkuGorevler() {
   const { tz } = useSaatDilimi();
   const bugun = bugunTarihi(tz);
   const sorgu = useGorevlerim(bugun);
@@ -69,7 +69,7 @@ export function BugunkuGorevler() {
 }
 
 /** Yaklasan ve geciken odevler (en yakin 3); karta dokununca teslim ekrani. */
-export function YaklasanOdevler() {
+function YaklasanOdevler() {
   const router = useRouter();
   const { tz } = useSaatDilimi();
   const sorgu = useOdevlerim();

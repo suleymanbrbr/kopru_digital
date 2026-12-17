@@ -26,7 +26,7 @@ import {
 import { useYonetici } from '@/lib/oturum';
 import type { AyarlarYaniti, AyarSurumu } from '@/lib/tipler';
 
-export const AYAR_ANAHTARI = ['motivasyon', 'ayarlar'] as const;
+const AYAR_ANAHTARI = ['motivasyon', 'ayarlar'] as const;
 
 const SAYI_GIRDISI =
   'h-10 w-24 rounded-orta border border-kenar bg-yuzey px-2 text-sm aria-[invalid=true]:border-hata disabled:border-transparent disabled:bg-transparent';

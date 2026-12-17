@@ -172,7 +172,7 @@ export function OturumSaglayici({ children }: { children: ReactNode }) {
         sorgular.clear();
         oturumKoy(null);
         // Tam sayfa gecisi: bellekteki tum taklit durumu atilir; normal oturum varsa orada yeniden kurulur.
-        window.location.href = '/taklit?durum=cikildi';
+        window.location.assign(new URL('/taklit?durum=cikildi', window.location.origin).href);
       },
       cikis: async () => {
         await bffIstek('/api/oturum/cikis', { yontem: 'POST', govde: {} }).catch(() => undefined);

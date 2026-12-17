@@ -1,4 +1,4 @@
-export interface RadarNoktasi {
+interface RadarNoktasi {
   kod: string;
   ad: string;
   puan: number;

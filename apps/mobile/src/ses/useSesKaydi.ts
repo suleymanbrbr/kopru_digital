@@ -8,8 +8,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { SES_EN_FAZLA_SN, kayitKullanilabilirMi, sinirAsildiMi } from './sinirlar';
 
-export type KayitAsamasi = 'bos' | 'kaydediyor' | 'bitti';
-export type KayitHatasi = 'izin' | 'baslamadi' | null;
+type KayitAsamasi = 'bos' | 'kaydediyor' | 'bitti';
+type KayitHatasi = 'izin' | 'baslamadi' | null;
 
 /** m4a/AAC, mono, 48 kbps: 3 dk ~ 1 MB (medya siniri 5 MB). */
 const SES_AYARI = {

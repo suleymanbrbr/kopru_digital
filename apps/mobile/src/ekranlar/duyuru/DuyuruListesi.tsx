@@ -19,7 +19,7 @@ import { grupEtiketi, useGruplar } from '../../uygulama/operasyon';
 import { CevrimdisiSerit } from '../CevrimdisiSerit';
 
 /** Alici satiri: sabit simgesi, okunmamis vurgusu (renk + nokta + metin), kisa onizleme. */
-export function DuyuruSatiri({ oge, onAc }: { oge: DuyuruAliciOgesi; onAc: () => void }) {
+function DuyuruSatiri({ oge, onAc }: { oge: DuyuruAliciOgesi; onAc: () => void }) {
   const { renkler } = useTema();
   const okunmamis = oge.okundu_at === null;
   const durum = okunmamis ? t('mobil.duyuru.okunmamis') : t('mobil.duyuru.okundu');

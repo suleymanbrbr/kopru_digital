@@ -26,7 +26,7 @@ import { DersIslemleri } from './DersIslemleri';
 import { DersKayitPaneli } from './DersKayitPaneli';
 
 /** http(s) bagi mi (baska semalar acilmaz). */
-export function guvenliBaglantiMi(url: string | null): url is string {
+function guvenliBaglantiMi(url: string | null): url is string {
   return !!url && /^https?:\/\//i.test(url.trim());
 }
 

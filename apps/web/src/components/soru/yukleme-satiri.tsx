@@ -25,7 +25,7 @@ import {
 } from '@/lib/soru/yukleme';
 
 /** Gercek bagimliliklar: BFF `/api/medya/*` + dogrudan presigned PUT. */
-export const medyaBagimliliklari: YuklemeBagimliliklari = {
+const medyaBagimliliklari: YuklemeBagimliliklari = {
   ozet: sha256Hex,
   izinIste: (govde) =>
     medyaIstek('dosyalar', { yontem: 'POST', govde, sema: medyaYuklemeYanitiSema }),
@@ -40,7 +40,7 @@ export const medyaBagimliliklari: YuklemeBagimliliklari = {
  * Tek dosyanin yukleme durumu: baglandiginda kendiliginden baslar, `yenidenDene` ayni
  * `istemci_anahtari` ile bastan calistirir (medya ayni kaydi dondurur, yinelenen dosya olusmaz).
  */
-export function useDosyaYukleme({
+function useDosyaYukleme({
   blob,
   tur,
   mime,
@@ -89,7 +89,7 @@ export function useDosyaYukleme({
 }
 
 /** Yukleme durumu: ilerleme cubugu, hata ve "Yeniden dene". Renge dayanmaz: her durum metinle soylenir. */
-export function YuklemeDurumuGostergesi({
+function YuklemeDurumuGostergesi({
   durum,
   yenidenDene,
   etiket,

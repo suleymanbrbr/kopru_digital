@@ -19,7 +19,7 @@ import {
 } from './model';
 import { cizgiPx, yolOlustur } from './yol';
 
-export type GorselKaynagi = string | number;
+type GorselKaynagi = string | number;
 
 interface Props {
   kaynak: GorselKaynagi;

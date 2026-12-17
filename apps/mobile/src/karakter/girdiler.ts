@@ -28,8 +28,8 @@ export const RIVE = {
   olaylar: ['evo_midpoint', 'evo_done', 'celebrate_done', 'happy_done', 'wake_done'],
 } as const;
 
-export type RiveSayiAdi = (typeof RIVE.sayilar)[number];
-export type RiveMantiksalAdi = (typeof RIVE.mantiksal)[number];
+type RiveSayiAdi = (typeof RIVE.sayilar)[number];
+type RiveMantiksalAdi = (typeof RIVE.mantiksal)[number];
 export type RiveTetikleyiciAdi = (typeof RIVE.tetikleyiciler)[number];
 
 export interface RiveGirdileri {
@@ -41,9 +41,9 @@ const sinirla = (n: number, alt: number, ust: number) =>
   Math.min(Math.max(Number.isFinite(n) ? n : alt, alt), ust);
 
 /** Tam sayiya yuvarlar ve araliga sikistirir. */
-export const tamSinirla = (n: number, alt: number, ust: number) => Math.round(sinirla(n, alt, ust));
+const tamSinirla = (n: number, alt: number, ust: number) => Math.round(sinirla(n, alt, ust));
 
-export function asamaSinirla(asama: number): 1 | 2 | 3 | 4 | 5 {
+function asamaSinirla(asama: number): 1 | 2 | 3 | 4 | 5 {
   return tamSinirla(asama, 1, 5) as 1 | 2 | 3 | 4 | 5;
 }
 
@@ -93,7 +93,7 @@ export function evrimGerekli(onceki: number | undefined, yeni: number): boolean 
 /** Rive olay adina gore uygulama tepkisi (evo_midpoint gelmezse zaman asimi ayni isi yapar). */
 export const EVRIM_ZAMAN_ASIMI_MS = 2500;
 
-export const TUR_ADLARI: Record<
+const TUR_ADLARI: Record<
   TurKodu,
   'mobil.karakter.kivilcim' | 'mobil.karakter.dinamo' | 'mobil.karakter.sedir'
 > = {

@@ -120,7 +120,7 @@ export function KullanilanKaynaklar({ kaynaklar }: { kaynaklar: Kullanilan }) {
 }
 
 /** "Başladı" durumu rozeti: günlük kayıtta o kaynak kullanıldıysa başladı; bağlantıda ölçülemez. */
-export function BasladiRozeti({ oneri }: { oneri: KaynakOnerisi }) {
+function BasladiRozeti({ oneri }: { oneri: KaynakOnerisi }) {
   if (oneri.basladi === null) return <Rozet ton="notr">{t('kaynakOnerisi.olculemez')}</Rozet>;
   return oneri.basladi ? (
     <Rozet ton="basari">{t('kaynakOnerisi.basladi')}</Rozet>

@@ -105,7 +105,7 @@ const ekAnahtari = (kurumId: string, yol: string) =>
   [...ogrenmeAnahtari(kurumId), 'ekler', yol] as const;
 
 /** Ek listesi sorgusu; imzali adresler 10 dk gecerli oldugundan kisa tutulur. */
-export function useEkListesi(kurumId: string, yol: string, etkin = true) {
+function useEkListesi(kurumId: string, yol: string, etkin = true) {
   return useQuery({
     queryKey: ekAnahtari(kurumId, yol),
     enabled: etkin,

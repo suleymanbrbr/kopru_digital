@@ -114,5 +114,3 @@ export function temaDenetleyicisiOlustur(port: TemaPortu, tercihDepo: TercihKayn
     },
   };
 }
-
-export type TemaDenetleyicisi = ReturnType<typeof temaDenetleyicisiOlustur>;

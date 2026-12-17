@@ -30,7 +30,7 @@ import type {
  * Kimlik dogrulama ve oturum adaptoru (ADR 0004). Belirtec saklama/yenileme adaptorun isidir;
  * gercek uygulama packages/api-client uzerinden baglanacak, simdilik mock vardir.
  */
-export interface AuthAdapter {
+interface AuthAdapter {
   /** Telefona OTP yollar. `yenidenGondermeSn`: yeniden istek icin beklenecek sure. */
   otpIste: (telefon: string) => Promise<{ yenidenGondermeSn: number }>;
   /** Kodu dogrular; basariliysa belirtecleri depoya yazar. */
@@ -59,7 +59,7 @@ export interface AuthAdapter {
 }
 
 /** Ekranlarin veri adaptoru (okuma). */
-export interface VeriAdapter {
+interface VeriAdapter {
   ogretmenBugun: () => Promise<OgretmenBugun>;
   ogrenciBugun: () => Promise<OgrenciBugun>;
 }

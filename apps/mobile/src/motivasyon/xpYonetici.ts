@@ -20,7 +20,7 @@ export interface XpYoneticiSecenekleri {
 }
 
 /** Sunucuda XP yazimi olay hattindan gecer: ilk deneme kisa gecikmeyle, sonrakiler gevsekce. */
-export const XP_GECIKMELERI: readonly number[] = [1200, 2000, 3500];
+const XP_GECIKMELERI: readonly number[] = [1200, 2000, 3500];
 
 /**
  * Merkezi XP geri bildirimi. Ogrenci bir eylem (plan gorevi gerceklesen, odev teslim, soru, geri

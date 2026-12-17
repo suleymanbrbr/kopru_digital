@@ -21,23 +21,20 @@ import type {
  * Bildirim servisi adaptor tipleri. Okuma modelleri sozlesmeyle (`@kopru/contracts`, snake_case)
  * aynidir. Kutu, tercih ve ayar uclari etkin kuruma baglidir; cihaz uclari kullanici duzeyindedir.
  */
-export type { BildirimAyarlari, BildirimCihazKayit, BildirimKategori, BildirimKutuOgesi };
+export type { BildirimAyarlari, BildirimKategori, BildirimKutuOgesi };
 export type {
   Duyuru,
   DuyuruAliciOgesi,
   DuyuruAliciRol,
   DuyuruAliciSayisiIstegi,
-  DuyuruAliciSayisiYaniti,
   DuyuruDetay,
-  DuyuruDurum,
   DuyuruEk,
   DuyuruGuncelle,
   DuyuruOlustur,
-  EkListesi,
 };
 
 /** Duyuru kademe hedefi secimi (`GET /v1/hesap/kurumlar/{id}/kademeler`). */
-export interface DuyuruKademesi {
+interface DuyuruKademesi {
   id: string;
   ad: string;
 }
@@ -54,7 +51,7 @@ export interface BildirimKutuSayfasi {
   sonrakiImlec: string | null;
 }
 
-export interface BildirimKutuSorgusu {
+interface BildirimKutuSorgusu {
   imlec?: string;
   limit?: number;
   okunmamis?: boolean;
@@ -76,13 +73,13 @@ export interface DuyuruYonetimSayfasi {
   toplam: number;
 }
 
-export interface DuyuruSorgusu {
+interface DuyuruSorgusu {
   limit?: number;
   offset?: number;
   okunmamis?: boolean;
 }
 
-export interface DuyuruYonetimSorgusu {
+interface DuyuruYonetimSorgusu {
   durum?: DuyuruDurum;
   limit?: number;
   offset?: number;

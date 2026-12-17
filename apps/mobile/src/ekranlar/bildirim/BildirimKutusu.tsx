@@ -22,7 +22,7 @@ import { useModulAcik } from '../../uygulama/operasyon';
 import { CevrimdisiSerit } from '../CevrimdisiSerit';
 
 /** Arsivleme bu sure boyunca geri alinabilir; sure dolunca (ya da ekrandan cikilinca) api'ye gider. */
-export const ARSIV_GERI_AL_MS = 5000;
+const ARSIV_GERI_AL_MS = 5000;
 
 type IkonAdi = Parameters<typeof Ikon>[0]['ad'];
 

@@ -3,7 +3,7 @@ import type { MutationOptions, QueryClient } from '@tanstack/react-query';
 import type { HesapAdapter } from '../api/adaptorler';
 import type { GrupKatilimIstegi, SinifBekleyenleri } from '../api/tipler';
 
-export type KatilimKarari = 'onayla' | 'reddet';
+type KatilimKarari = 'onayla' | 'reddet';
 
 export interface KararGirdisi {
   grupId: string;

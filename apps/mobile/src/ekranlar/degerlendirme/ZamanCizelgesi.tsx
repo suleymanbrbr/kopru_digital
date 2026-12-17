@@ -28,7 +28,7 @@ interface KartProps {
  * Gorunurluk rengin yaninda ikon ve metinle de belirtilir. Geri cekme iki adimlidir (yanlis
  * dokunmaya karsi): onay satiri ayni kartin icinde acilir.
  */
-export function DegerlendirmeKarti({ d, ogrenciId, ogrenciAd, yonetici }: KartProps) {
+function DegerlendirmeKarti({ d, ogrenciId, ogrenciAd, yonetici }: KartProps) {
   const router = useRouter();
   const [onay, setOnay] = useState(false);
   const geriCek = useDegerlendirmeGeriCek();

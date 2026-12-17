@@ -4,11 +4,11 @@ export type Sema = 'acik' | 'koyu';
 
 const HEX = /^#([0-9a-f]{6})$/i;
 
-export function gecerliHex(s: string | null | undefined): s is string {
+function gecerliHex(s: string | null | undefined): s is string {
   return typeof s === 'string' && HEX.test(s);
 }
 
-export function kebab(s: string): string {
+function kebab(s: string): string {
   return s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 }
 

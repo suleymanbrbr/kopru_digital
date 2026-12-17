@@ -3,9 +3,9 @@
 /** Yuklenecek fotografin uzun kenari (px). Sartname: dosya 250-400 KB. */
 export const FOTO_EN_UZUN_KENAR = 2000;
 /** Dosya boyutu hedefi (bayt): bu aralikta kalan ilk kalite secilir. */
-export const FOTO_HEDEF_BAYT = { en_az: 250 * 1024, en_cok: 400 * 1024 } as const;
+const FOTO_HEDEF_BAYT = { en_az: 250 * 1024, en_cok: 400 * 1024 } as const;
 /** Yukleme icin JPEG kalite basamaklari (yuksekten dusuge). */
-export const FOTO_KALITELER = [0.8, 0.7, 0.6, 0.5, 0.4] as const;
+const FOTO_KALITELER = [0.8, 0.7, 0.6, 0.5, 0.4] as const;
 
 export interface Boyut {
   genislik: number;

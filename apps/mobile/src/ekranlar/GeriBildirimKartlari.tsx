@@ -83,7 +83,7 @@ function DegerDugmesi({
  * gonderir (kuyruga alinir, iyimser olarak "tesekkurler" gosterilir). Not ve konu sonradan eklenir;
  * `sonVerme`ye kadar cevap degistirilebilir (PUT idempotent, son deger kazanir).
  */
-export function GeriBildirimKarti({
+function GeriBildirimKarti({
   ders,
   verilen,
 }: {

@@ -1,6 +1,6 @@
 import type { XpOlayi } from './xpYonetici';
 
-export type AdimTuru = 'xp' | 'seviye' | 'evrim' | 'rozet';
+type AdimTuru = 'xp' | 'seviye' | 'evrim' | 'rozet';
 export interface Adim {
   tur: AdimTuru;
   /** Adimin ekranda kalma suresi (ms). Evrim sahnesi en cok 4 sn. */

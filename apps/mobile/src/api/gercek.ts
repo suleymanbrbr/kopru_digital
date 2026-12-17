@@ -77,7 +77,7 @@ function rizaMetniCevir(m: ApiRizaMetni): RizaMetni {
  * govdesiz isteklere `content-type: application/json` ekleyebilir; api bunu bos govdeyle 400
  * reddeder. `{}` gondermek hem guvenli hem tipli istemcinin beklentisiyle uyumludur.
  */
-export const BOS_GOVDE = {} as never;
+const BOS_GOVDE = {} as never;
 
 interface ApiKatilimIstegi {
   id: string;
@@ -188,7 +188,7 @@ export function apiHatasiOlustur(durum: number, govde: unknown): ApiHata {
 }
 
 /** 429 yanitinda `Retry-After` basligindan ya da `details.retry_after_sn`den kalan saniye. */
-export function beklemeSnOku(yanit: Response, govde: unknown): number | null {
+function beklemeSnOku(yanit: Response, govde: unknown): number | null {
   const baslik = Number(yanit.headers.get('Retry-After'));
   if (Number.isFinite(baslik) && baslik > 0) return Math.ceil(baslik);
   const detay = hataGovdesiMi(govde) ? govde.error.details : undefined;

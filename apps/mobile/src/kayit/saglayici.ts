@@ -11,7 +11,7 @@ const SAGLAYICILAR: readonly { saglayici: KayitSaglayici; alanlar: readonly stri
   { saglayici: 'onedrive', alanlar: ['onedrive.live.com', '1drv.ms', 'sharepoint.com'] },
 ];
 
-export const KAYIT_URL_MAKS = 2000;
+const KAYIT_URL_MAKS = 2000;
 
 const alanEslesir = (host: string, alan: string) => host === alan || host.endsWith(`.${alan}`);
 

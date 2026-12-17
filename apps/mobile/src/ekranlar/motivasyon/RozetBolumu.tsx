@@ -17,7 +17,7 @@ const KADEME_RENGI: Record<string, string> = {
 };
 
 /** Kademe adi ayrica metin olarak yazilir: renk tek sinyal degildir. */
-export function kademeAdi(k: string): string {
+function kademeAdi(k: string): string {
   return t(`mobil.motivasyon.rozet.kademe.${k}` as MessageKey);
 }
 

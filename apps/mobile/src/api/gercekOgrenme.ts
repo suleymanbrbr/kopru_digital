@@ -95,7 +95,7 @@ function ekListesiCevir(d: ApiEkListesi): EkListesi {
   };
 }
 
-export function ogrenciOdeviCevir(o: ApiOgrenciOdevi): OgrenciOdevi {
+function ogrenciOdeviCevir(o: ApiOgrenciOdevi): OgrenciOdevi {
   return {
     id: o.id,
     odevId: o.odev_id,
@@ -205,7 +205,7 @@ interface ApiGorev {
   surum: number;
 }
 
-export function gorevCevir(g: ApiGorev): PlanGorevi {
+function gorevCevir(g: ApiGorev): PlanGorevi {
   return {
     id: g.id,
     planId: g.plan_id,

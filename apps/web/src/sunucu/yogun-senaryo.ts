@@ -5,7 +5,7 @@ import { mockDurumAnahtari } from './mock-durum';
  * hesap ve ders mock'lari ayri bir depo kurar: sinif grubunda 30 ogrenci, bir haftada 200 ders. Varsayilan
  * mock verisi degismez; cerezsiz istekler eski depoyu gorur. Bkz. `docs/gelistirme.md` (Performans olcumleri).
  */
-export const YOGUN_ONEK = 'yogun';
+const YOGUN_ONEK = 'yogun';
 
 /** Gecerli istek yogun senaryoda mi? */
 export const yogunMu = (): boolean => mockDurumAnahtari().startsWith(YOGUN_ONEK);

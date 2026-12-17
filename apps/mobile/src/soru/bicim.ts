@@ -114,7 +114,7 @@ export function durumIkonu(
 }
 
 /** Soru sorulabilen dersler (`ortak.bransler` kodlariyla ayni; mufredat bos olsa da secilebilir). */
-export const SORU_BRANS_KODLARI = [
+const SORU_BRANS_KODLARI = [
   'matematik',
   'geometri',
   'fizik',

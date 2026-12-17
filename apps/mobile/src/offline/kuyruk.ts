@@ -64,7 +64,7 @@ export const YOKLAMA_KUYRUGU = {
 } as const;
 
 /** `yetkisiz` sonrasi ayni isin yeniden denenmeden once beklenecek sure. */
-export const YETKISIZ_BEKLEME_MS = 20_000;
+const YETKISIZ_BEKLEME_MS = 20_000;
 
 const ustelGecikme = (deneme: number) => Math.min(2 ** deneme * 1000, 5 * 60_000);
 

@@ -72,7 +72,7 @@ export function sorguMetni(sorgu?: Sorgu): string {
   return s ? `?${s}` : '';
 }
 
-export async function istek<T>(
+async function istek<T>(
   yontem: 'GET' | 'POST' | 'PUT' | 'PATCH',
   adres: string,
   govde?: unknown,

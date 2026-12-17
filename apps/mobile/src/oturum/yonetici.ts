@@ -29,7 +29,7 @@ export type OturumDurumu =
       aktif: AktifBaglam | null;
     };
 
-export function mobilUyelikMi(u: Uyelik): u is Uyelik & { rol: MobilRol } {
+function mobilUyelikMi(u: Uyelik): u is Uyelik & { rol: MobilRol } {
   return u.rol !== 'veli';
 }
 

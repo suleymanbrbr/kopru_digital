@@ -11,8 +11,8 @@ import {
 /** `NEXT_PUBLIC_API_MOCK=1` ise bellek ici mock, aksi halde `api` ve `motivasyon` servisleri. */
 export const mockModu = (): boolean => process.env.NEXT_PUBLIC_API_MOCK === '1';
 
-export const apiAdresi = (): string => process.env.API_URL ?? 'http://localhost:4000';
-export const motivasyonAdresi = (): string => process.env.MOTIVASYON_URL ?? 'http://localhost:4001';
+const apiAdresi = (): string => process.env.API_URL ?? 'http://localhost:4000';
+const motivasyonAdresi = (): string => process.env.MOTIVASYON_URL ?? 'http://localhost:4001';
 
 /** Ust servisin (veya mock'un) ayristirilmis yaniti. */
 export interface UstYanit {

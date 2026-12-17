@@ -5,7 +5,7 @@ import { kvkkOnayliMi, type OturumYoneticisi } from '../oturum/yonetici';
 import { baglantiRotasi, type BildirimRotasi, type BildirimYuku } from './baglanti';
 import type { IzinDurumu, PushPlatformu } from './platform';
 
-export type KayitDurumu = 'yok' | 'kayitli' | 'belirtecYok' | 'basarisiz';
+type KayitDurumu = 'yok' | 'kayitli' | 'belirtecYok' | 'basarisiz';
 
 export interface BildirimDurumu {
   /** `bilinmiyor`: sistem izni henuz okunmadi. */

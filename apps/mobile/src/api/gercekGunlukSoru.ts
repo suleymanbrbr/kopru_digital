@@ -42,7 +42,7 @@ interface ApiKayit {
   created_at: string;
 }
 
-export function kayitCevir(k: ApiKayit): GunlukKayit {
+function kayitCevir(k: ApiKayit): GunlukKayit {
   return {
     id: k.id,
     ogrenciId: k.ogrenci_id,

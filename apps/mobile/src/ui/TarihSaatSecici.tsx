@@ -42,7 +42,7 @@ function aniOlustur(mod: 'tarih' | 'saat', deger: string, gun: string, tz: strin
 }
 
 /** Okunur gosterim: "Pazartesi 9 Kasım 2026" / "16:00" (24 saat). */
-export function secimMetni(mod: 'tarih' | 'saat', deger: string): string {
+function secimMetni(mod: 'tarih' | 'saat', deger: string): string {
   if (mod === 'saat') return deger;
   if (!tarihGecerliMi(deger)) return '';
   try {

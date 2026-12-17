@@ -40,8 +40,8 @@ const ayarAnahtari = (kurumId: string) => [...bildirimAnahtari(kurumId), 'ayarla
 const yol = (kurumId: string, son: string) => `kurumlar/${kurumId}/${son}`;
 
 /** Okunmamis sayisi yoklama araligi (ms); sekme odaklaninca da tazelenir. */
-export const SAYI_YOKLAMA_MS = 60_000;
-export const ZIL_LISTE_BOYUTU = 8;
+const SAYI_YOKLAMA_MS = 60_000;
+const ZIL_LISTE_BOYUTU = 8;
 
 // --- Okuma --------------------------------------------------------------------------------------
 
@@ -115,7 +115,7 @@ function ogelerOku(veri: unknown): BildirimKutuOgesi[] {
 }
 
 /** Degisimi tum kutu onbelleklerine uygular; geri alma icin onceki degerleri dondurur. */
-export function kutuDegisimiUygula(qc: QueryClient, kurumId: string, degisim: KutuDegisimi): Anlik {
+function kutuDegisimiUygula(qc: QueryClient, kurumId: string, degisim: KutuDegisimi): Anlik {
   const anlik: Anlik = qc.getQueriesData({ queryKey: bildirimAnahtari(kurumId) });
   const okunmamisMiydi =
     degisim.tur !== 'tumunuOku' &&

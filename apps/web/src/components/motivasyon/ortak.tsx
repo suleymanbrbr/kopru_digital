@@ -61,7 +61,7 @@ export function karakterTuru(kod: string): KarakterTuru {
   return kod === 'dinamo' || kod === 'sedir' ? kod : 'kivilcim';
 }
 
-export function karakterAsamasi(asama: number): KarakterAsamasi {
+function karakterAsamasi(asama: number): KarakterAsamasi {
   return Math.min(5, Math.max(1, Math.round(asama))) as KarakterAsamasi;
 }
 

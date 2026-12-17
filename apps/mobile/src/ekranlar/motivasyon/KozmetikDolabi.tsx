@@ -6,7 +6,7 @@ import { Ikon } from '../../ui/Ikon';
 import { Metin } from '../../ui/Metin';
 
 /** Kilitli kozmetigin acilma kosulu: sunucudan gelen rozet adi / seviye / seri. */
-export function acilmaKosuluMetni(k: Pick<Kozmetik, 'acilma_kosulu'>): string {
+function acilmaKosuluMetni(k: Pick<Kozmetik, 'acilma_kosulu'>): string {
   const c = k.acilma_kosulu;
   if (c.rozet_adi || c.rozet) {
     return t('mobil.motivasyon.dolap.kosulRozet', { ad: c.rozet_adi ?? c.rozet ?? '' });

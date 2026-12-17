@@ -13,16 +13,7 @@ import type {
  * Motivasyon servisi adaptor tipleri. Okuma modelleri sozlesmeyle (`@kopru/contracts`, snake_case)
  * aynidir: yeniden adlandirma katmani eklenmedi. Girdiler camelCase'dir.
  */
-export type {
-  Duraklatma,
-  DuraklatmaGirdisi,
-  HaftaninYildizi,
-  KarakterDetay,
-  MotivasyonDurumu,
-  OdakModu,
-  OdakOturumu,
-  SeriDetayi,
-};
+export type { Duraklatma, KarakterDetay, MotivasyonDurumu, OdakModu, OdakOturumu, SeriDetayi };
 
 export type KozmetikSlotu = 'sapka' | 'gozluk' | 'aksesuar' | 'arka_plan' | 'cerceve';
 export const KOZMETIK_SLOTLARI: readonly KozmetikSlotu[] = [
@@ -33,7 +24,7 @@ export const KOZMETIK_SLOTLARI: readonly KozmetikSlotu[] = [
   'cerceve',
 ];
 
-export interface KarakterAsamaTanimi {
+interface KarakterAsamaTanimi {
   asama: number;
   ad: string;
   gereken_seviye: number;
@@ -85,13 +76,13 @@ export interface OdakBitirSonucu {
   kazanim: OdakKazanimi;
 }
 
-export interface YildizVerGirdisi {
+interface YildizVerGirdisi {
   ogrenciId: string;
   grupId: string;
   gerekce?: string;
 }
 
-export interface YildizVerSonucu {
+interface YildizVerSonucu {
   yildiz: HaftaninYildizi;
   xp: number;
   yeniRozetler: string[];

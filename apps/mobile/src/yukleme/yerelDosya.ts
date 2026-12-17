@@ -7,7 +7,7 @@ import { ApiHata } from '../api/tipler';
 const ALFABE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
 /** Standart base64 -> bayt (Hermes `atob`a bagimli degildir; testlenir). */
-export function base64ToBytes(b64: string): Uint8Array {
+function base64ToBytes(b64: string): Uint8Array {
   const temiz = b64.replace(/[^A-Za-z0-9+/]/g, '');
   const cikti = new Uint8Array(Math.floor((temiz.length * 3) / 4));
   let o = 0;

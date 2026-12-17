@@ -5,8 +5,8 @@
  * medya servisi HEIC kabul etmez.
  */
 
-export const GORSEL_UZUN_KENAR = 2000;
-export const GORSEL_JPEG_KALITE = 0.85;
+const GORSEL_UZUN_KENAR = 2000;
+const GORSEL_JPEG_KALITE = 0.85;
 /** Bundan buyuk kaynak dosyalar bellegi sisirmeden once reddedilir. */
 export const GORSEL_KAYNAK_EN_FAZLA_BAYT = 40 * 1024 * 1024;
 /** Kirpma cercevesinin her eksende en az kapladigi oran. */

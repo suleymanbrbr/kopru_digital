@@ -14,7 +14,7 @@ import {
  * `/api/ders/<yol>` -> `api` servisinin `/v1/ders/<yol>` ucu: takvim, ders islemleri, yoklama, ders
  * kayitlari/materyaller ve ders sonu geri bildirimi.
  */
-export const DERS_IZINLI_YOLLAR: readonly RegExp[] = [
+const DERS_IZINLI_YOLLAR: readonly RegExp[] = [
   // `dersler/{id}/kaynaklar` ve `dersler/{id}/geri-bildirim[ler]` da bu desenle gecer.
   /^kurumlar\/[^/]+\/(dersler|seriler)(\/|$)/,
   /^kurumlar\/[^/]+\/yoklama-bekleyen$/,
