@@ -206,6 +206,18 @@ export function mockKimlik(): KimlikAdaptoru {
       });
     },
 
+    taklitDegistir() {
+      return Promise.reject(new KimlikHatasi(401, 'yetkisiz', 'Taklit mock kipinde desteklenmez.'));
+    },
+
+    taklitOturumu() {
+      return Promise.reject(new KimlikHatasi(401, 'yetkisiz', 'Taklit mock kipinde desteklenmez.'));
+    },
+
+    taklitCik() {
+      return Promise.resolve();
+    },
+
     oturumAl(oturumBelirteci, secim?: OturumSecimi): Promise<OturumSonucu> {
       return dene(() => oturumAlSenkron(oturumBelirteci, secim));
     },

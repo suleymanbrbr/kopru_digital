@@ -23,6 +23,7 @@ import { platform } from '@/lib/api';
 import { sahipMetni, tarih, uuidMi } from '@/lib/bicim';
 import { useYonetici, TAKLIT_ANAHTARI } from '@/lib/oturum';
 import type { KurumDetayi, ModulDurumu, TaklitSonuc, Uyelik } from '@/lib/tipler';
+import { webdeAc } from '@/lib/web-ac';
 
 type ModulKodu = ModulDurumu['modul_kodu'];
 
@@ -64,9 +65,12 @@ function TaklitBaslatPenceresi({
         kurum_id: kurum.id,
         neden,
       }),
-    onSuccess: async () => {
+    onSuccess: async (sonuc) => {
       await istemci.invalidateQueries({ queryKey: TAKLIT_ANAHTARI });
       onKapat();
+      // Web uygulamasi yeni sekmede acilir (tek kullanimlik kod, ADR 0013); acilamazsa taklit sayfasindaki
+      // "Web uygulamasinda ac" dugmesi yeni kod uretir.
+      webdeAc(sonuc.aktarim_adresi);
       router.push('/taklit');
     },
   });

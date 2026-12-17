@@ -218,6 +218,16 @@ function abonelikHatasiniYay(kod: string, detaylar: unknown): void {
   );
 }
 
+/**
+ * Taklit modunda (ADR 0013) durum degistiren BFF istekleri sunucuya gitmeden reddedilir. Esas guvence `api`dedir
+ * (taklit belirteciyle GET disi her istek 403); bu, kullaniciya hizli ve anlasilir geri bildirim verir.
+ */
+let taklitModu = false;
+export function taklitModunuAyarla(acik: boolean): void {
+  taklitModu = acik;
+}
+const TAKLITTE_SERBEST_YOLLAR = ['/api/oturum/yenile', '/api/taklit/', '/api/oturum/cikis'];
+
 /** Same-origin BFF istegi. Hata govdesini `UygulamaHatasi`na cevirir. */
 export async function bffIstek<S extends z.ZodType>(
   yol: string,
@@ -229,10 +239,14 @@ export async function bffIstek<S extends z.ZodType>(
     basliklar?: Record<string, string>;
   } = {},
 ): Promise<S extends z.ZodType ? z.output<S> : undefined> {
+  const yontem = secenekler.yontem ?? (secenekler.govde === undefined ? 'GET' : 'POST');
+  if (taklitModu && yontem !== 'GET' && !TAKLITTE_SERBEST_YOLLAR.some((o) => yol.startsWith(o))) {
+    throw new UygulamaHatasi(403, 'taklit_salt_okunur', t('hata.taklit_salt_okunur'));
+  }
   let yanit: Response;
   try {
     yanit = await fetch(yol, {
-      method: secenekler.yontem ?? (secenekler.govde === undefined ? 'GET' : 'POST'),
+      method: yontem,
       headers: {
         ...(secenekler.basliklar ?? {}),
         ...(secenekler.govde === undefined ? {} : { 'content-type': 'application/json' }),

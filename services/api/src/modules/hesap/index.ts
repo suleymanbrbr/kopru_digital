@@ -11,6 +11,7 @@ import { platformYollari } from './platform/index.js';
 import { raporYollari } from './rapor.js';
 import { sinifKatilimKullaniciYollari } from './sinif-katilim-kullanici-yollari.js';
 import { sinifKatilimYollari } from './sinif-katilim-yollari.js';
+import { taklitAktarimKokYollari, taklitCikisYolu } from './taklit-web-yollari.js';
 
 /**
  * hesap modulu: kimlik (Better Auth, JWT/JWKS), KVKK riza, kurum, uyelik, modul ayarlari.
@@ -30,12 +31,14 @@ export const hesapModule = defineModule(
       await app.register(raporYollari);
       await app.register(sinifKatilimYollari);
       await app.register(sinifKatilimKullaniciYollari);
+      await app.register(taklitCikisYolu);
     }
   },
   {
     rootPlugin: async (app) => {
       if (app.hasDecorator('kimlik')) {
         await app.register(kimlikYollari);
+        await app.register(taklitAktarimKokYollari);
         // /platform/* ve kimliksiz GET /v1/platform-mesaji (ADR 0004 "Platform yoneticisi ve taklit").
         await app.register(platformYollari);
       }

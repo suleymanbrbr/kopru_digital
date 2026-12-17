@@ -52,4 +52,16 @@ export interface KimlikAdaptoru {
   /** Rizayi kaydeder; belirtec degisir (donusum, S1-11). */
   rizaKabul(oturumBelirteci: string, kabul: RizaKabul): Promise<{ oturumBelirteci: string }>;
   cikis(oturumBelirteci: string): Promise<void>;
+  /**
+   * Taklit aktarim kodunu (tek kullanimlik, 60 sn) taklit belirtecine cevirir (ADR 0013).
+   * Gecersiz/kullanilmis/suresi dolmus kod `KimlikHatasi(401)`.
+   */
+  taklitDegistir(kod: string): Promise<{ token: string; bitisAt: string }>;
+  /** Taklit belirtecinden salt okunur web oturumu ozeti (kullanici adi, tek uyelik). */
+  taklitOturumu(
+    token: string,
+    secim: { kurumId: string; uyelikId: string | null },
+  ): Promise<Oturum>;
+  /** `POST /v1/hesap/taklit/cikis`: taklit kaydini sonlandirir, belirtec hemen gecersiz olur. */
+  taklitCik(token: string): Promise<void>;
 }

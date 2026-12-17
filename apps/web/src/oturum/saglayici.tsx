@@ -15,7 +15,7 @@ import { z } from 'zod';
 
 import { oturumSema, type Oturum, type RizaKabul } from './tipler';
 
-import { bffIstek } from '@/lib/api';
+import { bffIstek, taklitModunuAyarla } from '@/lib/api';
 
 export type OturumDurumu =
   { tur: 'yukleniyor' } | { tur: 'girissiz' } | { tur: 'hazir'; oturum: Oturum };
@@ -42,6 +42,8 @@ export interface OturumBaglami {
   /** Kullanicinin kendi gorunen adi kaydedildikten sonra istemci oturum durumuna islenir. */
   adiIsle: (ad: string) => void;
   cikis: () => Promise<void>;
+  /** Taklit oturumundan cikar (api kaydi kapatir, cerez silinir) ve bilgi sayfasina gider. */
+  taklitCik: () => Promise<void>;
 }
 
 const Baglam = createContext<OturumBaglami | null>(null);
@@ -58,6 +60,7 @@ export function OturumSaglayici({ children }: { children: ReactNode }) {
 
   const oturumKoy = useCallback((oturum: Oturum | null) => {
     bellekBelirteci = oturum?.erisimBelirteci ?? null;
+    taklitModunuAyarla(Boolean(oturum?.taklit));
     const sonraki: OturumDurumu = oturum ? { tur: 'hazir', oturum } : { tur: 'girissiz' };
     durumRef.current = sonraki;
     setDurum(sonraki);
@@ -150,6 +153,13 @@ export function OturumSaglayici({ children }: { children: ReactNode }) {
         const simdiki = durumRef.current;
         if (simdiki.tur !== 'hazir') return;
         oturumKoy({ ...simdiki.oturum, kullanici: { ...simdiki.oturum.kullanici, ad } });
+      },
+      taklitCik: async () => {
+        await bffIstek('/api/taklit/cikis', { yontem: 'POST', govde: {} }).catch(() => undefined);
+        sorgular.clear();
+        oturumKoy(null);
+        // Tam sayfa gecisi: bellekteki tum taklit durumu atilir; normal oturum varsa orada yeniden kurulur.
+        window.location.href = '/taklit?durum=cikildi';
       },
       cikis: async () => {
         await bffIstek('/api/oturum/cikis', { yontem: 'POST', govde: {} }).catch(() => undefined);

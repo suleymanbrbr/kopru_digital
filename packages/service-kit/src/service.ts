@@ -75,6 +75,11 @@ export interface CreateServiceOptions {
   verifyServisJwt?: VerifyServisJwt;
   /** Iptal listesi; verilmezse `NATS_URL` varsa NATS KV, yoksa surec ici depo. */
   iptalDeposu?: IptalDeposu;
+  /**
+   * Taklit belirteciyle GET disi istekleri `onRequest`te reddeder (varsayilan acik). api kendi kapisinda
+   * (platform/kapi.ts) reddi denetim kaydiyla yaptigi icin kapatir.
+   */
+  taklitYazmaKapisi?: boolean;
   /** Kapanista (db/nats kapandiktan sonra) calisir; ornek: telemetry.shutdown */
   onClose?: () => Promise<void>;
 }
@@ -200,6 +205,7 @@ export function createService(options: CreateServiceOptions): Service {
   installAuth(app, {
     enabled: env.AUTH_ENABLED,
     iptal,
+    taklitYazmaKapisi: options.taklitYazmaKapisi ?? true,
     verify:
       options.verifyJwt ??
       (env.AUTH_ENABLED

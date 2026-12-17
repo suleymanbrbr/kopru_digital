@@ -139,3 +139,11 @@
     animation: karakter-sevinc 0.85s ease-out 2;
   }
 }
+
+/* Taklit modu (ADR 0013): gonderme dugmeleri devre disi gorunur; gonderimler ayrica `TaklitSeridi`nde
+   yakalanir, esas yasak `api`dedir (yazma istekleri 403). */
+html[data-taklit='1'] button[type='submit'],
+html[data-taklit='1'] [data-yazma] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

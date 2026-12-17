@@ -7,6 +7,7 @@ import { apiAdresi } from './kimlik/api';
 import { mockProfilAdiKaydet } from './kimlik/mock';
 import { MOCK_DURUM_CEREZI, mockDurumAnahtariAyarla, mockDurumAnahtariOku } from './mock-durum';
 import { motivasyonMockXpYaz } from './motivasyon-mock';
+import { taklitOku, taklitSaltOkunurYaniti } from './taklit';
 
 /**
  * `/api/<servis>/<yol>` -> `api` servisinin `/v1/<servis>/<yol>` ucu icin ortak gecit. Tarayici bellekteki
@@ -132,7 +133,12 @@ export async function servisVekili(
   if (request.method !== 'GET' && !ayniKaynakMi(request)) {
     return hataYaniti('yasak', 'İstek kaynağı geçersiz.', 403);
   }
-  const erisim = /^Bearer (.+)$/.exec(request.headers.get('authorization') ?? '')?.[1];
+  // Taklit oturumu (ADR 0013): gercek taklit belirteci yalniz cerezden gelir (istemci basligi yok sayilir) ve
+  // GET disindaki istekler `api`ye hic gitmeden reddedilir (esas guvence `api`de; bu ikinci katmandir).
+  const taklit = mockModu() ? null : taklitOku(request);
+  if (taklit && request.method !== 'GET') return taklitSaltOkunurYaniti();
+  const erisim =
+    taklit?.token ?? /^Bearer (.+)$/.exec(request.headers.get('authorization') ?? '')?.[1];
   if (!erisim) return hataYaniti('yetkisiz', 'Oturum açmanız gerekiyor.', 401);
 
   const yol = parcalar.join('/');

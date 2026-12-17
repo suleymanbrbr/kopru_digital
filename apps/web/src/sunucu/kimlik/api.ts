@@ -195,6 +195,35 @@ export function apiKimlik(): KimlikAdaptoru {
       return { oturumBelirteci: yeni ?? oturumBelirteci };
     },
 
+    async taklitDegistir(kod) {
+      const veri = await cagir(() => istemci().POST('/auth/taklit/degistir', { body: { kod } }));
+      return { token: veri.access_token, bitisAt: veri.bitis_at };
+    },
+
+    async taklitOturumu(token, secim) {
+      const ben = await cagir(() => istemci().GET('/v1/hesap/ben', { headers: bearer(token) }));
+      const uyelikler = ben.uyelikler
+        .filter((u) => u.durum === 'aktif' && u.kurum_id === secim.kurumId)
+        .map(uyelikCevir);
+      const aktif = uyelikler.find((u) => u.id === secim.uyelikId) ?? uyelikler[0] ?? null;
+      return {
+        // Gercek belirtec asla tarayiciya verilmez; vekiller cerezden ekler (ADR 0013).
+        erisimBelirteci: 'taklit',
+        bitisAt: '',
+        // Taklit edilen kisinin telefonu arayuze tasinmaz.
+        kullanici: { id: ben.kullanici.id, ad: ben.kullanici.gorunen_ad ?? '', telefon: '' },
+        uyelikler,
+        aktifUyelikId: aktif?.id ?? null,
+        // Riza gerekiyorsa api taklitte de 403 `riza_gerekli` verir; taklit KVKK ekranini gostermez/onaylamaz.
+        rizaGerekli: false,
+        kurumAcmaAcik: false,
+      };
+    },
+
+    async taklitCik(token) {
+      await cagir(() => istemci().POST('/v1/hesap/taklit/cikis', { headers: bearer(token) }));
+    },
+
     async cikis(oturumBelirteci) {
       await cagir(() => istemci().POST('/auth/cikis', { headers: bearer(oturumBelirteci) })).catch(
         () => undefined,

@@ -2,10 +2,13 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 import { OTURUM_CEREZI } from '@/sunucu/bff';
 import { cspOlustur, ekKaynaklariOku, nonceUret } from '@/sunucu/csp';
+import { TAKLIT_CEREZI } from '@/sunucu/taklit';
 
-/** Oturumsuz da acilabilen sayfalar: giris, davet kabulu (sayfa kendi yonlendirmesini yapar), e-posta dogrulama. */
+/** Oturumsuz da acilabilen sayfalar: giris, davet kabulu (sayfa kendi yonlendirmesini yapar), e-posta dogrulama, taklit sonucu. */
 function acikYol(yol: string): boolean {
-  return yol === '/giris' || yol === '/eposta-dogrula' || yol.startsWith('/davet/');
+  return (
+    yol === '/giris' || yol === '/eposta-dogrula' || yol === '/taklit' || yol.startsWith('/davet/')
+  );
 }
 
 /**
@@ -32,7 +35,8 @@ export function proxy(request: NextRequest) {
 }
 
 function yonlendir(request: NextRequest, istekBasliklari: Headers): NextResponse {
-  const cerezVar = request.cookies.has(OTURUM_CEREZI);
+  // Taklit oturumu da oturumdur (ADR 0013); gecerliligini api her istekte dogrular.
+  const cerezVar = request.cookies.has(OTURUM_CEREZI) || request.cookies.has(TAKLIT_CEREZI);
   const { pathname } = request.nextUrl;
 
   if (!cerezVar && !acikYol(pathname)) {

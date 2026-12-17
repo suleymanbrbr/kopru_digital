@@ -468,6 +468,10 @@ export const taklitKayitlari = hesap.table('taklit_kayitlari', {
   bitis_at: tstz('bitis_at').notNull(),
   sonlandirildi_at: tstz('sonlandirildi_at'),
   ip: inet('ip'),
+  /** Web aktarim kodunun SHA-256 ozeti (kod kendisi saklanmaz); ADR 0013. */
+  aktarim_ozeti: text('aktarim_ozeti'),
+  aktarim_bitis_at: tstz('aktarim_bitis_at'),
+  aktarim_kullanildi_at: tstz('aktarim_kullanildi_at'),
 });
 
 export const platformIkinciAdim = hesap.table('platform_ikinci_adim', {
