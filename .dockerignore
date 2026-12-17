@@ -11,12 +11,20 @@
 .kamal/secrets-*
 .kamal/secrets.*
 
+# Yerel araclar ve ajan calisma kopyalari (Kamal `context: .` ile calisma dizinini gonderir, git arsivini degil)
+.claude
+.idea
+.vscode
+**/.DS_Store
+
 # Bagimlilik ve derleme ciktilari (imajda yeniden uretilir)
 **/node_modules
 **/dist
 **/.next
 **/.turbo
 **/.expo
+apps/mobile/android
+apps/mobile/ios
 **/coverage
 **/*.tsbuildinfo
 **/.vitest-cache

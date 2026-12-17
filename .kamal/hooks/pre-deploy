@@ -47,7 +47,7 @@ case "$kayit_defteri" in
     exit 1
     ;;
 esac
-imaj="${kayit_defteri}/kopru/${servis}:${KAMAL_VERSION:?KAMAL_VERSION gerekli}"
+imaj="${kayit_defteri}/${KAYIT_DEFTERI_AD_ALANI:-kopru}/${servis}:${KAMAL_VERSION:?KAMAL_VERSION gerekli}"
 birincil="${KAMAL_HOSTS%%,*}"
 kullanici="$(awk '/^ssh:/{f=1} f && /user:/{print $2; exit}' config/deploy.yml)"
 
