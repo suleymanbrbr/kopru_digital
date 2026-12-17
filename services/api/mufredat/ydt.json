@@ -1,7 +1,7 @@
 {
   "katalog_kodu": "ydt",
-  "surum_adi": "2027 YDT İngilizce (taslak)",
-  "aciklama": "YDT (Yabancı Dil Testi) İngilizce kapsam taslağı. ÖSYM 2026-YKS Kılavuzu (dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf): YDT 80 soru, 120 dakika; Almanca, Arapça, Fransızca, İngilizce ve Rusça dillerinde; konu sorumluluğu MEB TTKB \"ÖSYM tarafından 2026 yılında gerçekleştirilecek TYT, AYT ve YDT sınavlarına esas ortak derslere ait kazanım ve açıklamalar\" belgesindedir (ttkb.meb.gov.tr/meb_iys_dosyalar/2025_11/26164023_2026_yks.pdf). Sınıfsız bölüm: soru türü ve dilbilgisi başlıkları; ÖSYM soru türlerini resmî olarak listelemediği için yaygın hazırlık kaynaklarındaki soru dağılımına (ör. SınavTime YDT İngilizce rehberi) göre kurulmuştur. 9-12. sınıf bölümleri: MEB belgesindeki \"ortaöğretim İngilizce dersi\" tema listeleri. Yalnız İngilizce; Almanca, Arapça, Fransızca ve Rusça kapsamı yoktur. Yayından önce branş öğretmeni kontrolü gerekir.",
+  "surum_adi": "2027 YDT İngilizce ve Almanca (taslak)",
+  "aciklama": "YDT (Yabancı Dil Testi) İngilizce ve Almanca kapsam taslağı. ÖSYM 2026-YKS Kılavuzu (dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf): YDT 80 soru, 120 dakika; Almanca, Arapça, Fransızca, İngilizce ve Rusça dillerinde; konu sorumluluğu MEB TTKB \"ÖSYM tarafından gerçekleştirilecek TYT, AYT ve YDT sınavlarına esas ortak derslere ait kazanım ve açıklamalar\" belgesindedir (2026 sürümü: ttkb.meb.gov.tr/meb_iys_dosyalar/2025_11/26164023_2026_yks.pdf; 2027 sürümü yayımlanmamıştır). İngilizce sınıfsız bölüm: ÖSYM soru türlerini resmî olarak listelemediği için yaygın hazırlık kaynaklarındaki soru dağılımına göre kurulmuş soru türü ve dilbilgisi başlıklarıdır (resmî kaynağı yoktur). İngilizce 9-12. sınıf bölümleri: belgedeki ortaöğretim İngilizce dersi tema listeleri. Almanca bölümü: belgedeki \"Rahmenplan Deutsch als Fremdsprache\" düzeyleri (A1.1, A1.2, A2.1, A2.2) ve Themenkreis başlıklarıdır; belge Almanca düzeylerini sınıfa bağlamaz. Arapça, Fransızca ve Rusça kapsamı belgede vardır (Fransızca: 9-10. sınıf 8, 11-12. sınıf 6 Thème) ancak bu diller için ortak.bransler kodu yoktur; eklenmesi istemci ve motivasyon servisini de etkilediğinden bu sürümde yoktur. Yayından önce branş öğretmeni kontrolü gerekir.",
   "branslar": [
     {
       "brans_kodu": "ingilizce",
@@ -255,6 +255,115 @@
         },
         {
           "ad": "Manners"
+        }
+      ]
+    },
+    {
+      "brans_kodu": "almanca",
+      "uniteler": [
+        {
+          "ad": "A1.1",
+          "konular": [
+            {
+              "ad": "Informationen zur Person"
+            },
+            {
+              "ad": "Die Schule"
+            },
+            {
+              "ad": "Die Gesellschaft"
+            },
+            {
+              "ad": "Tägliches Leben"
+            },
+            {
+              "ad": "Essen und Trinken"
+            },
+            {
+              "ad": "Besondere Tage"
+            },
+            {
+              "ad": "Freizeitaktivitäten"
+            },
+            {
+              "ad": "Einkaufen"
+            }
+          ]
+        },
+        {
+          "ad": "A1.2",
+          "konular": [
+            {
+              "ad": "Unterkunft"
+            },
+            {
+              "ad": "Gesundheit"
+            },
+            {
+              "ad": "Im Einkaufszentrum"
+            },
+            {
+              "ad": "Urlaub und Reisen"
+            },
+            {
+              "ad": "Neue Stadt – Neue Schule"
+            },
+            {
+              "ad": "Traditionen"
+            },
+            {
+              "ad": "Länder und Städte"
+            },
+            {
+              "ad": "Essen und Trinken"
+            }
+          ]
+        },
+        {
+          "ad": "A2.1",
+          "konular": [
+            {
+              "ad": "Reiseerlebnisse"
+            },
+            {
+              "ad": "Umziehen - Einziehen"
+            },
+            {
+              "ad": "Sport macht fit"
+            },
+            {
+              "ad": "Arbeit und Berufe"
+            },
+            {
+              "ad": "Feste und Geschenke"
+            },
+            {
+              "ad": "Ausbildung"
+            }
+          ]
+        },
+        {
+          "ad": "A2.2",
+          "konular": [
+            {
+              "ad": "Essen"
+            },
+            {
+              "ad": "Unterwegs"
+            },
+            {
+              "ad": "Freizeit und Interessen"
+            },
+            {
+              "ad": "Technik"
+            },
+            {
+              "ad": "Kommunikation"
+            },
+            {
+              "ad": "Sparen"
+            }
+          ]
         }
       ]
     }

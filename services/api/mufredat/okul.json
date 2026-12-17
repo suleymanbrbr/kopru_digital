@@ -1,7 +1,7 @@
 {
   "katalog_kodu": "okul",
   "surum_adi": "2026-2027 Okul müfredatı (MEB, 5-12. sınıf) taslağı",
-  "aciklama": "MEB TTKB Türkiye Yüzyılı Maarif Modeli öğretim programlarından (tymm.meb.gov.tr/ogretim-programlari) derlenen ünite/tema ve içerik çerçevesi taslağı. 2026-2027 itibarıyla Maarif programları 5, 6, 7, 9, 10 ve 11. sınıflarda uygulanır; 8. ve 12. sınıf programları yayımlanmıştır ancak 2027-2028 öğretim yılında yürürlüğe girer (bu yıl 8. sınıf için lgs katalogu esas alınır). Türkçe/Türk Dili ve Edebiyatı temaları konu düzeyine ayrılmamıştır. Kazanım kodları bilerek boştur. Yayından önce branş öğretmeni kontrolü gerekir.",
+  "aciklama": "2026-2027 öğretim yılında yürürlükte olan MEB programları, sınıf başına bölüm olarak. 5, 6, 7 (ve 1-3) ile ortaöğretim hazırlık, 9, 10 ve 11. sınıflarda Türkiye Yüzyılı Maarif Modeli programları uygulanır (tymm.meb.gov.tr/taslak-cerceve-planlari/temel-egitim ve /ortaogretim; 11. sınıf bu yıl başlar): bölümler tymm.meb.gov.tr ders/ünite başlıklarından ve program PDF'lerindeki konu başlıklarından derlenmiştir. 8. ve 12. sınıflarda 2026-2027'de önceki (2018-2019) programlar sürer; Maarif 8. ve 12. sınıf programları yayımlanmıştır ancak 2027-2028'de başlayacağından bu bölümler yürürlükteki programlardır: 8. sınıf = LGS kataloğuyla aynı (mufredat.meb.gov.tr 2018-2019 programları), 12. sınıf = MEB TTKB 2026 YKS ortak dersler belgesindeki ortaöğretim 12. sınıf programları (ttkb.meb.gov.tr/meb_iys_dosyalar/2025_11/26164023_2026_yks.pdf). 2027-2028'de 8 ve 12. sınıf bölümleri Maarif programlarıyla değiştirilmelidir. Türkçe ve Türk Dili ve Edebiyatı Maarif programları tema bazlıdır, konu listesi vermez; temalar ünite olarak alınmıştır. 12. sınıf Edebiyat, Coğrafya ve T.C. İnkılap Tarihi bölümleri ünite düzeyindedir. Kazanım kodları bilerek boştur. Yayından önce branş öğretmeni kontrolü gerekir.",
   "branslar": [
     {
       "brans_kodu": "turkce",
@@ -80,22 +80,136 @@
       "sinif_seviyesi": 8,
       "uniteler": [
         {
-          "ad": "İletişim ve Sosyal İlişkiler"
+          "ad": "Sözcükte Anlam",
+          "konular": [
+            {
+              "ad": "Gerçek, mecaz ve terim anlam"
+            },
+            {
+              "ad": "Yan anlam, eş sesli ve çok anlamlı sözcükler"
+            },
+            {
+              "ad": "Eş anlamlı ve zıt anlamlı sözcükler"
+            },
+            {
+              "ad": "Deyimler ve atasözleri"
+            },
+            {
+              "ad": "Söz öbekleri (ikileme, pekiştirme, deyim)"
+            }
+          ]
         },
         {
-          "ad": "Vatan Sevgisi"
+          "ad": "Cümlede Anlam",
+          "konular": [
+            {
+              "ad": "Cümle yorumlama ve anlam ilişkileri (neden-sonuç, amaç-sonuç, koşul)"
+            },
+            {
+              "ad": "Karşılaştırma, tanımlama ve örneklendirme"
+            },
+            {
+              "ad": "Öznel ve nesnel yargılar"
+            },
+            {
+              "ad": "Duygu ve düşünce ifade eden cümleler"
+            },
+            {
+              "ad": "Cümle tamamlama ve cümle sıralama"
+            }
+          ]
         },
         {
-          "ad": "Doğa ve İnsan"
+          "ad": "Paragraf",
+          "konular": [
+            {
+              "ad": "Konu, ana düşünce ve yardımcı düşünce"
+            },
+            {
+              "ad": "Paragrafın yapısı (giriş, gelişme, sonuç)"
+            },
+            {
+              "ad": "Anlatım biçimleri ve düşünceyi geliştirme yolları"
+            },
+            {
+              "ad": "Paragraf tamamlama, bölme ve sıralama"
+            },
+            {
+              "ad": "Görsel, tablo ve grafik yorumlama"
+            }
+          ]
         },
         {
-          "ad": "Türk Hikâye Geleneği ve Destanları"
+          "ad": "Dil Bilgisi",
+          "konular": [
+            {
+              "ad": "Fiilimsiler",
+              "alt_konular": [
+                {
+                  "ad": "İsim-fiil"
+                },
+                {
+                  "ad": "Sıfat-fiil"
+                },
+                {
+                  "ad": "Zarf-fiil"
+                }
+              ]
+            },
+            {
+              "ad": "Cümlenin ögeleri",
+              "alt_konular": [
+                {
+                  "ad": "Yüklem ve özne"
+                },
+                {
+                  "ad": "Nesne ve dolaylı tümleç"
+                },
+                {
+                  "ad": "Zarf tümleci"
+                }
+              ]
+            },
+            {
+              "ad": "Fiillerde çatı"
+            },
+            {
+              "ad": "Cümle çeşitleri (yapısına, anlamına ve yüklemin türüne göre)"
+            }
+          ]
         },
         {
-          "ad": "Sanat ve Estetik"
+          "ad": "Yazım Kuralları ve Noktalama İşaretleri",
+          "konular": [
+            {
+              "ad": "Yazım kuralları"
+            },
+            {
+              "ad": "Noktalama işaretleri"
+            }
+          ]
         },
         {
-          "ad": "Akademik Düşünme Dünyası"
+          "ad": "Edebî Metinler ve Söz Sanatları",
+          "konular": [
+            {
+              "ad": "Metin türleri"
+            },
+            {
+              "ad": "Söz sanatları"
+            }
+          ]
+        },
+        {
+          "ad": "Anlatım Bozuklukları",
+          "konular": [
+            {
+              "ad": "Anlamsal anlatım bozuklukları"
+            },
+            {
+              "ad": "Yapısal anlatım bozuklukları"
+            }
+          ]
         }
       ]
     },
@@ -427,95 +541,166 @@
       "sinif_seviyesi": 8,
       "uniteler": [
         {
-          "ad": "Sayılar ve Nicelikler",
+          "ad": "Çarpanlar ve Katlar",
           "konular": [
             {
-              "ad": "Gerçek Sayılar",
+              "ad": "Asal çarpanlara ayırma"
+            },
+            {
+              "ad": "EBOB ve EKOK"
+            },
+            {
+              "ad": "Problemler"
+            }
+          ]
+        },
+        {
+          "ad": "Üslü İfadeler",
+          "konular": [
+            {
+              "ad": "Tam sayıların negatif kuvvetleri"
+            },
+            {
+              "ad": "Bilimsel gösterim",
               "alt_konular": [
                 {
-                  "ad": "Üslü İfadeler, Özellikleri ve İşlemler"
+                  "ad": "Çok büyük sayıların bilimsel gösterimi"
                 },
                 {
-                  "ad": "Kareköklü İfadeler"
-                },
-                {
-                  "ad": "İrrasyonel Sayılar"
-                },
-                {
-                  "ad": "Gerçek Sayılar ve Sayı Aralıkları"
+                  "ad": "Çok küçük sayıların bilimsel gösterimi"
                 }
               ]
             }
           ]
         },
         {
-          "ad": "Cebirsel Düşünme ve Değişimler",
+          "ad": "Kareköklü İfadeler",
           "konular": [
             {
-              "ad": "Doğrusal Fonksiyonlar",
-              "alt_konular": [
-                {
-                  "ad": "Dik Koordinat Sistemi"
-                },
-                {
-                  "ad": "Doğrusal İlişkiden Doğrusal Fonksiyonlara"
-                },
-                {
-                  "ad": "Doğrusal Fonksiyonların Grafikleri"
-                },
-                {
-                  "ad": "Doğrusal Fonksiyonlar ve Algoritma"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "ad": "Geometrik Şekiller",
-          "konular": [
-            {
-              "ad": "Üçgende Açı-Kenar İlişkisi"
+              "ad": "Tam kare sayılar ve kareköklü sayılar"
             },
             {
-              "ad": "Üçgen Eşitsizliği"
+              "ad": "Kareköklü ifadelerde çarpma ve bölme"
             },
             {
-              "ad": "Üçgenlerde Eşlik ve Benzerlik"
+              "ad": "Kareköklü ifadelerde toplama ve çıkarma"
             },
             {
-              "ad": "Pisagor Bağıntısı"
+              "ad": "Gerçek sayılar"
             }
           ]
         },
         {
-          "ad": "Geometrik Nicelikler",
+          "ad": "Veri Analizi",
           "konular": [
             {
-              "ad": "Dik Prizmalar, Dikdörtgen Dik Piramit, Dik Dairesel Silindir ve Dik Dairesel Koninin Yüzey Açınımları, Dik Dairesel Silindirin Yüzey Alanı ve Hacmi"
+              "ad": "Çizgi ve sütun grafikleri"
+            },
+            {
+              "ad": "Daire grafiği"
+            },
+            {
+              "ad": "Veri türleri ve grafik seçimi"
             }
           ]
         },
         {
-          "ad": "Dönüşüm",
+          "ad": "Basit Olayların Olma Olasılığı",
           "konular": [
             {
-              "ad": "Dik Koordinat Sisteminde Öteleme ve Yansıma Dönüşümü"
+              "ad": "Olasılık hesaplama"
+            },
+            {
+              "ad": "Deney, olay, çıktı ve örnek uzay"
             }
           ]
         },
         {
-          "ad": "İstatistiksel Araştırma Süreci",
+          "ad": "Cebirsel İfadeler ve Özdeşlikler",
           "konular": [
             {
-              "ad": "Kategorik ve Nicel Veri Dağılımları"
+              "ad": "Cebirsel ifadelerde çarpma"
+            },
+            {
+              "ad": "Özdeşlikler"
+            },
+            {
+              "ad": "Çarpanlara ayırma"
             }
           ]
         },
         {
-          "ad": "Veriden Olasılığa",
+          "ad": "Doğrusal Denklemler",
           "konular": [
             {
-              "ad": "Öznel, Deneysel ve Teorik Olasılık İlişkisi"
+              "ad": "Doğrusal ilişkiler ve eğim"
+            },
+            {
+              "ad": "Doğrusal denklemler ve grafikleri"
+            }
+          ]
+        },
+        {
+          "ad": "Eşitsizlikler",
+          "konular": [
+            {
+              "ad": "Eşitsizlik kurma ve çözme"
+            },
+            {
+              "ad": "Eşitsizliklerin sayı doğrusunda gösterimi"
+            }
+          ]
+        },
+        {
+          "ad": "Üçgenler",
+          "konular": [
+            {
+              "ad": "Üçgen eşitsizliği ve açı-kenar ilişkisi"
+            },
+            {
+              "ad": "Pisagor bağıntısı"
+            }
+          ]
+        },
+        {
+          "ad": "Eşlik ve Benzerlik",
+          "konular": [
+            {
+              "ad": "Eşlik"
+            },
+            {
+              "ad": "Benzerlik"
+            },
+            {
+              "ad": "Benzer üçgenler"
+            }
+          ]
+        },
+        {
+          "ad": "Dönüşüm Geometrisi",
+          "konular": [
+            {
+              "ad": "Öteleme"
+            },
+            {
+              "ad": "Yansıma"
+            }
+          ]
+        },
+        {
+          "ad": "Geometrik Cisimler",
+          "konular": [
+            {
+              "ad": "Dik prizmalar"
+            },
+            {
+              "ad": "Dik dairesel silindir (yüzey alanı ve hacim)"
+            },
+            {
+              "ad": "Dik piramit"
+            },
+            {
+              "ad": "Dik koni"
             }
           ]
         }
@@ -807,105 +992,76 @@
       "sinif_seviyesi": 12,
       "uniteler": [
         {
-          "ad": "Nicelikler ve Değişimler (1)",
+          "ad": "Üstel ve Logaritmik Fonksiyonlar",
           "konular": [
             {
-              "ad": "Aritmetik ve Geometrik Diziler"
+              "ad": "Üstel fonksiyon"
             },
             {
-              "ad": "Gerçek Sayı Dizileri"
+              "ad": "Logaritma fonksiyonu"
+            },
+            {
+              "ad": "Üstel ve logaritmik denklemler ve eşitsizlikler"
             }
           ]
         },
         {
-          "ad": "Nicelikler ve Değişimler (2)",
+          "ad": "Diziler",
           "konular": [
             {
-              "ad": "Doğrusal ve Karesel Fonksiyonlar ile Polinom Fonksiyonlar Arasındaki İlişki"
-            },
-            {
-              "ad": "Polinom Fonksiyonlar ve Nitel Özellikleri"
-            },
-            {
-              "ad": "Polinom ve Rasyonel Fonksiyonlarla İfade Edilebilen Denklem ve Eşitsizlikler İçeren Problemler"
+              "ad": "Gerçek sayı dizileri"
             }
           ]
         },
         {
-          "ad": "Geometrik Şekiller",
+          "ad": "Trigonometri",
           "konular": [
             {
-              "ad": "Çemberin Elemanları"
+              "ad": "Toplam-fark ve iki kat açı formülleri"
             },
             {
-              "ad": "Çemberin Açı, Kiriş ve Teğet Özellikleri"
-            },
-            {
-              "ad": "Çember ve Daire ile İlgili Problemler"
+              "ad": "Trigonometrik denklemler"
             }
           ]
         },
         {
-          "ad": "Geometrik Cisimler",
+          "ad": "Dönüşümler",
           "konular": [
             {
-              "ad": "Dik Prizma ve Dik Dairesel Silindir"
-            },
-            {
-              "ad": "Dik Piramit, Dik Dairesel Koni ve Küre"
-            },
-            {
-              "ad": "Geometrik Cisimlerle İlgili Problemler"
+              "ad": "Analitik düzlemde temel dönüşümler"
             }
           ]
         },
         {
-          "ad": "Değişimin Matematiği (1)",
+          "ad": "Türev",
           "konular": [
             {
-              "ad": "Grafik Temsili Verilen Fonksiyonların Limiti"
+              "ad": "Limit ve süreklilik"
             },
             {
-              "ad": "Cebirsel Temsili Verilen Fonksiyonların Limiti"
+              "ad": "Anlık değişim oranı ve türev"
             },
             {
-              "ad": "Fonksiyonların Limitinde Belirsizlik Durumları"
-            },
-            {
-              "ad": "Fonksiyonların Sürekliliği"
+              "ad": "Türevin uygulamaları"
             }
           ]
         },
         {
-          "ad": "Değişimin Matematiği (2)",
+          "ad": "İntegral",
           "konular": [
             {
-              "ad": "Fonksiyonların Türevi"
+              "ad": "Belirsiz integral"
             },
             {
-              "ad": "Fonksiyonun Türevinin Olmadığı Noktalar"
-            },
-            {
-              "ad": "Fonksiyonel İşlemlerin Türevi"
+              "ad": "Belirli integral ve uygulamaları"
             }
           ]
         },
         {
-          "ad": "Değişimin Matematiği (3)",
+          "ad": "Analitik Geometri",
           "konular": [
             {
-              "ad": "Türevin Geometrik Yorumu"
-            },
-            {
-              "ad": "Türev Uygulamaları"
-            }
-          ]
-        },
-        {
-          "ad": "Hazır Veriler Üzerinde Çalışma",
-          "konular": [
-            {
-              "ad": "Toplumsal ve Bilimsel Durumlara İlişkin Hazır Veriler"
+              "ad": "Çemberin analitik incelenmesi"
             }
           ]
         }
@@ -1195,85 +1351,112 @@
           "ad": "Mevsimler ve İklim",
           "konular": [
             {
-              "ad": "Mevsimlerin Oluşumu"
+              "ad": "Mevsimlerin oluşumu"
             },
             {
-              "ad": "İklim ve Hava Olayları"
+              "ad": "İklim ve hava hareketleri"
             }
           ]
         },
         {
-          "ad": "Yaşamı Kolaylaştıran Kuvvet",
+          "ad": "DNA ve Genetik Kod",
           "konular": [
             {
-              "ad": "Basit Makineler"
+              "ad": "DNA ve genetik kod"
+            },
+            {
+              "ad": "Kalıtım (dominant ve çekinik özellikler, çaprazlamalar)"
+            },
+            {
+              "ad": "Mutasyon ve modifikasyon"
+            },
+            {
+              "ad": "Adaptasyon ve evrim"
+            },
+            {
+              "ad": "Biyoteknoloji ve genetik mühendisliği"
             }
           ]
         },
         {
-          "ad": "Yaşamın Gizemi",
+          "ad": "Basınç",
           "konular": [
             {
-              "ad": "DNA ve Genetik Kod"
+              "ad": "Katılarda basınç"
             },
             {
-              "ad": "Mitoz ve Mayoz"
+              "ad": "Sıvılarda basınç"
             },
             {
-              "ad": "Kalıtım"
-            },
-            {
-              "ad": "Mutasyon ve Adaptasyon"
+              "ad": "Gazlarda basınç ve açık hava basıncı"
             }
           ]
         },
         {
-          "ad": "Sesin Dünyası",
+          "ad": "Madde ve Endüstri",
           "konular": [
             {
-              "ad": "Sesin Oluşumu ve Yayılması"
+              "ad": "Periyodik sistem"
             },
             {
-              "ad": "Sesin Madde İle Etkileşimi"
+              "ad": "Fiziksel ve kimyasal değişimler"
+            },
+            {
+              "ad": "Kimyasal tepkimeler"
+            },
+            {
+              "ad": "Asitler ve bazlar"
+            },
+            {
+              "ad": "Maddenin ısı ile etkileşimi ve endüstride kimya"
             }
           ]
         },
         {
-          "ad": "Periyodik Tablo ve Maddenin Etkileşimi",
+          "ad": "Basit Makineler",
           "konular": [
             {
-              "ad": "Periyodik Tablo"
+              "ad": "Kaldıraçlar"
             },
             {
-              "ad": "Fiziksel ve Kimyasal Değişimler"
+              "ad": "Makaralar ve çıkrık"
             },
             {
-              "ad": "Kimyasal Tepkimeler"
+              "ad": "Eğik düzlem ve vida"
             },
             {
-              "ad": "Asitler ve Bazlar"
+              "ad": "Dişliler ve kasnaklar"
             }
           ]
         },
         {
-          "ad": "Elektriğin Yolculuğu",
+          "ad": "Enerji Dönüşümleri ve Çevre Bilimi",
           "konular": [
             {
-              "ad": "Ampullerin Bağlanma Şekli"
+              "ad": "Besin zinciri ve enerji akışı"
             },
             {
-              "ad": "Elektrik Enerjisinin Dönüşmesi"
+              "ad": "Enerji dönüşümleri (fotosentez ve solunum)"
+            },
+            {
+              "ad": "Madde döngüleri ve çevre sorunları"
+            },
+            {
+              "ad": "Sürdürülebilir kalkınma (tasarruf ve geri dönüşüm)"
             }
           ]
         },
         {
-          "ad": "Sürdürülebilir Yaşam ve Madde Döngüleri",
+          "ad": "Elektrik Yükleri ve Elektrik Enerjisi",
           "konular": [
             {
-              "ad": "Enerji Dönüşümleri"
+              "ad": "Elektrik yükleri ve elektriklenme"
             },
             {
-              "ad": "Madde Döngüleri ve Çevre Sorunları"
+              "ad": "Elektroskop ve topraklama"
+            },
+            {
+              "ad": "Elektrik enerjisi ve dönüşümleri"
             }
           ]
         }
@@ -1544,146 +1727,6 @@
             },
             {
               "ad": "Toplumsal Hayatta Karşılaşılabilecek Problemlere Çözüm Üretme"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "brans_kodu": "inkilap_tarihi",
-      "sinif_seviyesi": 8,
-      "uniteler": [
-        {
-          "ad": "Mustafa Kemal’in Hayatı",
-          "konular": [
-            {
-              "ad": "XIX. Yüzyıl Sonu ve XX. Yüzyıl Başlarında Osmanlı Devleti ve Dünya"
-            },
-            {
-              "ad": "Mustafa Kemal’in Hayatı"
-            },
-            {
-              "ad": "Mustafa Kemal’in Kişilik Özellikleri"
-            }
-          ]
-        },
-        {
-          "ad": "Birinci Dünya Savaşı",
-          "konular": [
-            {
-              "ad": "Birinci Dünya Savaşı’nın Nedenleri"
-            },
-            {
-              "ad": "Osmanlı Devleti’nin Savaşa Katılması"
-            },
-            {
-              "ad": "Osmanlı Devleti’nin Savaştığı Cepheler"
-            },
-            {
-              "ad": "Birinci Dünya Savaşı’nın Sonuçları"
-            },
-            {
-              "ad": "Birinci Dünya Savaşı’nın Türk Toplumuna Etkileri"
-            }
-          ]
-        },
-        {
-          "ad": "Millî Mücadele",
-          "konular": [
-            {
-              "ad": "Mondros Mütarekesi’ne Karşı Tepkiler"
-            },
-            {
-              "ad": "Millî Mücadele Hazırlık Süreci"
-            },
-            {
-              "ad": "Millî Mücadele Döneminde Siyasi ve Askerî Gelişmeler"
-            },
-            {
-              "ad": "Türk Milletinin Millî Mücadele Sürecindeki Rolü"
-            }
-          ]
-        },
-        {
-          "ad": "Türkiye Cumhuriyeti’nin Kuruluşu ve İnkılaplar",
-          "konular": [
-            {
-              "ad": "Cumhuriyet’in İlanına Kadar Yaşanan Siyasi ve Diplomatik Gelişmeler"
-            },
-            {
-              "ad": "Türk Modernleşmesi ve Atatürk İnkılapları"
-            },
-            {
-              "ad": "Atatürk İlke ve İnkılapları Arasındaki İlişki"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "brans_kodu": "inkilap_tarihi",
-      "sinif_seviyesi": 12,
-      "uniteler": [
-        {
-          "ad": "Modern Türk Devletinin Doğuşu",
-          "konular": [
-            {
-              "ad": "Mustafa Kemal Paşa’nın Kişilik Özelliklerinin Oluşumunda Etkili Olan Unsurlar"
-            },
-            {
-              "ad": "Millî Mücadele’nin Hazırlık Sürecinde Yaşanan Olaylar"
-            },
-            {
-              "ad": "Millî Mücadele Muharebeleri ve Diplomatik Zaferler"
-            },
-            {
-              "ad": "Atatürk Dönemi’ndeki İç Siyasi Gelişmeler"
-            },
-            {
-              "ad": "Atatürk Dönemi’ndeki Dış Siyasi Gelişmeler"
-            }
-          ]
-        },
-        {
-          "ad": "Türk İnkılabı ve Atatürkçülük",
-          "konular": [
-            {
-              "ad": "Türk Modernleşmesi Çerçevesinde Atatürk Dönemi’nde Siyasi Alanda Yapılan İnkılaplar"
-            },
-            {
-              "ad": "Türk Modernleşmesi Çerçevesinde Atatürk Dönemi’nde Toplumsal Alan ile Hukuk ve Sağlıkta Yapılan İnkılaplar"
-            },
-            {
-              "ad": "Türk Modernleşmesi Çerçevesinde Atatürk Dönemi’nde Ekonomi Alanında Yapılan İnkılaplar"
-            },
-            {
-              "ad": "Türk Modernleşmesi Çerçevesinde Atatürk Dönemi’nde Eğitim, Bilim ve Kültür Alanlarında Yapılan İnkılaplar"
-            },
-            {
-              "ad": "Türk Modernleşmesinin Atatürk İlkelerinin Oluşumuna Etkisi"
-            }
-          ]
-        },
-        {
-          "ad": "II. Dünya Savaşı’ndan Küreselleşme Sürecine Türkiye",
-          "konular": [
-            {
-              "ad": "II. Dünya Savaşı’nın Neden ve Sonuçları"
-            },
-            {
-              "ad": "II. Dünya Savaşı Sürecinde Türkiye’nin İç ve Dış Siyasetinde Yaşanan Gelişmeler"
-            },
-            {
-              "ad": "Soğuk Savaş Dönemi’nin Başlangıcından İtibaren Türkiye’nin Dış Politikası"
-            },
-            {
-              "ad": "Soğuk Savaş Dönemi’nin Başlangıcından İtibaren Türkiye’de Yaşanan Siyasi Gelişmelerin Demokratikleşme Sürecine Etkileri"
-            },
-            {
-              "ad": "Soğuk Savaş Dönemi’nin Başlangıcından İtibaren Türkiye’deki Sosyal ve Ekonomik Gelişmeler"
-            },
-            {
-              "ad": "Soğuk Savaş Dönemi’nin Başlangıcından İtibaren Türkiye’de Bilim, Teknoloji, Kültür, Eğitim ve Spor Alanlarında Yaşanan Gelişmeler"
             }
           ]
         }
@@ -1964,16 +2007,13 @@
           "ad": "Kader İnancı",
           "konular": [
             {
-              "ad": "Allah’ın Ölçüsü: Kader ve Kaza"
+              "ad": "Kader ve kaza"
             },
             {
-              "ad": "Kaderle İlgili Kavramlar"
+              "ad": "Evrende ve insan hayatında kader"
             },
             {
-              "ad": "Kader İnancının İnsana Kazandırdıkları"
-            },
-            {
-              "ad": "Bir Sure Öğreniyorum: Tebbet Suresi"
+              "ad": "Kader inancının insan hayatına etkileri"
             }
           ]
         },
@@ -1981,64 +2021,55 @@
           "ad": "Zekât ve Sadaka",
           "konular": [
             {
-              "ad": "Paylaşma ve Yardımlaşma İbadeti: Zekât"
+              "ad": "Zekât ibadeti"
             },
             {
-              "ad": "Allah’ın Sevgisini ve Hoşnutluğunu Kazanmanın Yolu: Sadaka"
+              "ad": "Sadaka ve infak"
             },
             {
-              "ad": "Zekât ve Sadaka İbadetinin Kültürümüze Yansımaları"
-            },
-            {
-              "ad": "Bir Sure Öğreniyorum: Maun Suresi"
+              "ad": "Zekât ve sadakanın bireysel ve toplumsal faydaları"
             }
           ]
         },
         {
-          "ad": "Din ve Sosyal Hayat",
+          "ad": "Din ve Hayat",
           "konular": [
             {
-              "ad": "Dinin Korunmasını Amaçladığı Temel Haklar"
+              "ad": "Din ve ahlak"
             },
             {
-              "ad": "Dinin Sosyal Hayattaki İşlevi"
+              "ad": "Dinin insan hayatındaki yeri"
             },
             {
-              "ad": "Bir Sure Öğreniyorum: Asr Suresi"
+              "ad": "Dinî hayat ve sorumluluklar"
             }
           ]
         },
         {
-          "ad": "Kur’an ve İnsan",
+          "ad": "Hz. Muhammed'in Örnekliği",
           "konular": [
             {
-              "ad": "Kur’an-ı Kerim’de İnsanın Özellikleri"
+              "ad": "Hz. Muhammed'in örnek kişiliği"
             },
             {
-              "ad": "Kur’an-ı Kerim’in Rehberliği"
+              "ad": "Hz. Muhammed'in ailesi ve çevresiyle ilişkileri"
             },
             {
-              "ad": "Kur’an’ın Örnek Gösterdiği İnsan: Hz. Muhammed"
-            },
-            {
-              "ad": "Hz. Lokman’dan Öğütler"
-            },
-            {
-              "ad": "Bir Ayet Öğreniyorum: Ayetelkürsi"
+              "ad": "Hz. Muhammed'in insan sevgisi ve evrensel mesajı"
             }
           ]
         },
         {
-          "ad": "Müslümanların Bilim ve Kültüre Katkısı",
+          "ad": "Kur'an-ı Kerim ve Özellikleri",
           "konular": [
             {
-              "ad": "İslam Kültür ve Medeniyetinin Esasları"
+              "ad": "Kur'an-ı Kerim'in temel özellikleri"
             },
             {
-              "ad": "İslam’da Bilimin Önemi"
+              "ad": "Kur'an'ın yorumlanması"
             },
             {
-              "ad": "Müslüman Bilim İnsanları"
+              "ad": "Kur'an'da ele alınan konular"
             }
           ]
         }
@@ -2304,59 +2335,36 @@
       "sinif_seviyesi": 12,
       "uniteler": [
         {
-          "ad": "Kur’an-ı Kerim",
+          "ad": "İslam ve Bilim",
           "konular": [
             {
-              "ad": "Kur’an-ı Kerim’in Tarihi"
+              "ad": "Din-Bilim İlişkisi"
             },
             {
-              "ad": "Kur’an-ı Kerim’in Ana Konuları ve Temel Özellikleri"
+              "ad": "İslam Medeniyetinde Bilim ve Düşüncenin Gelişimi"
             },
             {
-              "ad": "Kur’an-ı Kerim’in Anlaşılmasında Temel İlkeler"
+              "ad": "İslam Medeniyetinde Öne Çıkan Eğitim Kurumları"
             },
             {
-              "ad": "Kur’an-ı Kerim ve Kültürümüz"
+              "ad": "Müslümanların Bilim Alanında Yaptığı Öncü ve Özgün Çalışmalar"
             },
             {
-              "ad": "Kur’an’dan Mesajlar"
+              "ad": "Kur’an’dan Mesajlar: Fâtır Suresi 27-28. Ayetler"
             }
           ]
         },
         {
-          "ad": "Din ve Aile",
+          "ad": "Anadolu’da İslam",
           "konular": [
             {
-              "ad": "İslam’da Aile"
+              "ad": "Türklerin Müslüman Olmaları"
             },
             {
-              "ad": "Aile İçi İletişim"
+              "ad": "Milletimizin İslam Anlayışının Oluşmasında Etkili Olan Bazı Şahsiyetler"
             },
             {
-              "ad": "Aile ve Ahlaki Değerler"
-            },
-            {
-              "ad": "Kur’an’dan Mesajlar"
-            }
-          ]
-        },
-        {
-          "ad": "Güncel Dinî Meseleler",
-          "konular": [
-            {
-              "ad": "Dinî Meselelerin Çözümünde Temel İlke ve Yöntemler"
-            },
-            {
-              "ad": "Gıda Maddeleriyle İlgili Meseleler"
-            },
-            {
-              "ad": "Bağımlılıkla İlgili Meseleler"
-            },
-            {
-              "ad": "Günlük Hayatla İlgili Meseleler"
-            },
-            {
-              "ad": "Kur’an’dan Mesajlar"
+              "ad": "Kur’an’dan Mesajlar: Nisâ Suresi 69. Ayet"
             }
           ]
         },
@@ -2373,10 +2381,27 @@
               "ad": "Kültürümüzde Etkin Olan Tasavvufi Yorumlar"
             },
             {
-              "ad": "Alevilik Bektaşilikte Temel Kavramlar ve Cem Erkânı"
+              "ad": "Kur’an’dan Mesajlar: Hucurât Suresi 10. Ayet"
+            }
+          ]
+        },
+        {
+          "ad": "Güncel Dinî Meseleler",
+          "konular": [
+            {
+              "ad": "Dinî Meselelerin Çözümünde Temel İlke ve Yöntemler"
             },
             {
-              "ad": "Kur’an’dan Mesajlar"
+              "ad": "İktisadi Hayatla İlgili Meseleler"
+            },
+            {
+              "ad": "Gıda Maddeleri ve Bağımlılıkla İlgili Meseleler"
+            },
+            {
+              "ad": "Sağlık ve Tıpla İlgili Meseleler"
+            },
+            {
+              "ad": "Kur’an’dan Mesajlar: En’âm Suresi 151-152. Ayetler"
             }
           ]
         },
@@ -2388,9 +2413,6 @@
             },
             {
               "ad": "Budizm"
-            },
-            {
-              "ad": "Sihizm"
             },
             {
               "ad": "Konfüçyanizm"
@@ -2737,96 +2759,112 @@
       "sinif_seviyesi": 8,
       "uniteler": [
         {
-          "ad": "School Life & Education",
+          "ad": "Friendship",
           "konular": [
             {
-              "ad": "School events and celebrations (sports, music, drama)"
+              "ad": "Making, accepting and refusing invitations"
             },
             {
-              "ad": "Developing the environment"
-            },
-            {
-              "ad": "National days and celebrations"
+              "ad": "Making apologies and excuses"
             }
           ]
         },
         {
-          "ad": "Classroom Life & Learning",
+          "ad": "Teen Life",
           "konular": [
             {
-              "ad": "Preferences for different learning activities"
+              "ad": "Expressing likes, dislikes and preferences"
             },
             {
-              "ad": "Preferences for different learning technologies"
+              "ad": "Talking about daily routines and feelings"
             }
           ]
         },
         {
-          "ad": "Personal Life & Well-being",
+          "ad": "In the Kitchen",
           "konular": [
             {
-              "ad": "Mobile phones and their impact on health and social life"
+              "ad": "Describing food and giving recipes"
             },
             {
-              "ad": "Personal preferences for films and visual arts"
+              "ad": "Comparing food and cooking habits"
             }
           ]
         },
         {
-          "ad": "Family Life & Home",
+          "ad": "On the Phone",
           "konular": [
             {
-              "ad": "Relationships, problems and solutions in the family"
+              "ad": "Making phone calls and leaving messages"
             },
             {
-              "ad": "Different houses and living styles"
+              "ad": "Making plans and arrangements"
             }
           ]
         },
         {
-          "ad": "Life in the Neighbourhood & City & Social Life",
+          "ad": "The Internet",
           "konular": [
             {
-              "ad": "Sports events in the city and rural areas"
+              "ad": "Talking about internet use and safety"
             },
             {
-              "ad": "Pros and cons of living in rural areas and in the city"
+              "ad": "Giving opinions and advice"
             }
           ]
         },
         {
-          "ad": "Life in the World and Culture",
+          "ad": "Adventures",
           "konular": [
             {
-              "ad": "Different cooking styles and preferences in the world"
+              "ad": "Talking about past experiences and adventures"
             },
             {
-              "ad": "Different food cultures in the world"
+              "ad": "Narrating events"
             }
           ]
         },
         {
-          "ad": "Life in Nature & Global Problems",
+          "ad": "Tourism",
           "konular": [
             {
-              "ad": "Natural disasters and their damage on animals and nature"
+              "ad": "Describing places and giving directions"
             },
             {
-              "ad": "Natural disasters and their damage on people’s lives"
+              "ad": "Making travel plans and comparisons"
             }
           ]
         },
         {
-          "ad": "Life in the Universe & Future",
+          "ad": "Chores",
           "konular": [
             {
-              "ad": "Transport in the future"
+              "ad": "Talking about household chores"
             },
             {
-              "ad": "Self-driving cars"
+              "ad": "Making requests and offers"
+            }
+          ]
+        },
+        {
+          "ad": "Science",
+          "konular": [
+            {
+              "ad": "Talking about inventions and scientists"
             },
             {
-              "ad": "Flying vehicles in the future"
+              "ad": "Describing scientific developments"
+            }
+          ]
+        },
+        {
+          "ad": "Natural Forces",
+          "konular": [
+            {
+              "ad": "Talking about natural disasters and precautions"
+            },
+            {
+              "ad": "Giving warnings and making predictions"
             }
           ]
         }
@@ -3128,73 +3166,34 @@
       "sinif_seviyesi": 12,
       "uniteler": [
         {
-          "ad": "School Life, Classroom Life & Education",
-          "konular": [
-            {
-              "ad": "Challenges and coping with challenges for success"
-            },
-            {
-              "ad": "Graduation and future plans after school"
-            },
-            {
-              "ad": "National days and celebrations"
-            }
-          ]
+          "ad": "Music"
         },
         {
-          "ad": "Personal Life & Well-being",
-          "konular": [
-            {
-              "ad": "Providing personal well-being through social health"
-            },
-            {
-              "ad": "Providing personal well-being with economic stability (fashion addicts, shopaholics)"
-            }
-          ]
+          "ad": "Friendship"
         },
         {
-          "ad": "Family Life & Home",
-          "konular": [
-            {
-              "ad": "The impact of technology on family life"
-            },
-            {
-              "ad": "The relationships between the family and community"
-            }
-          ]
+          "ad": "Human Rights"
         },
         {
-          "ad": "City & Social Life",
-          "konular": [
-            {
-              "ad": "Different communities and lifestyles in the rural areas and cities"
-            },
-            {
-              "ad": "Problems related to infrastructure and planning in the city and solutions"
-            }
-          ]
+          "ad": "Coming Soon"
         },
         {
-          "ad": "Life in the Cultural and Natural World",
-          "konular": [
-            {
-              "ad": "Stereotypes and cultural diversity in the world"
-            },
-            {
-              "ad": "Gaining awareness on climate change"
-            }
-          ]
+          "ad": "Psychology"
         },
         {
-          "ad": "Life in the Universe & Future",
-          "konular": [
-            {
-              "ad": "Space organisations"
-            },
-            {
-              "ad": "Plans and aspirations for the future"
-            }
-          ]
+          "ad": "Favors"
+        },
+        {
+          "ad": "News Stories"
+        },
+        {
+          "ad": "Alternative Energy"
+        },
+        {
+          "ad": "Technology"
+        },
+        {
+          "ad": "Manners"
         }
       ]
     },
@@ -3450,97 +3449,92 @@
       "sinif_seviyesi": 12,
       "uniteler": [
         {
-          "ad": "Kuvvet ve Hareket",
+          "ad": "Çembersel Hareket",
           "konular": [
             {
-              "ad": "Tork"
+              "ad": "Düzgün çembersel hareket"
             },
             {
-              "ad": "Denge"
+              "ad": "Dönerek öteleme hareketi"
             },
             {
-              "ad": "İtme ve Momentum"
+              "ad": "Açısal momentum"
             },
             {
-              "ad": "Momentumun Korunumu"
+              "ad": "Kütle çekim kuvveti"
             },
             {
-              "ad": "Eylemsizlik Momenti"
-            },
-            {
-              "ad": "Açısal Momentum"
+              "ad": "Kepler kanunları"
             }
           ]
         },
         {
-          "ad": "Enerji",
+          "ad": "Basit Harmonik Hareket",
           "konular": [
             {
-              "ad": "Yay Sabiti"
-            },
-            {
-              "ad": "Yayın Esneklik Potansiyel Enerjisi"
-            },
-            {
-              "ad": "Sürtünme Kuvvetinin Yaptığı İş"
-            },
-            {
-              "ad": "Enerjinin Korunumu"
-            },
-            {
-              "ad": "Verim"
+              "ad": "Basit harmonik hareket"
             }
           ]
         },
         {
-          "ad": "Dalgalar",
+          "ad": "Dalga Mekaniği",
           "konular": [
             {
-              "ad": "Su Dalgalarında Kırınım"
+              "ad": "Dalgalarda kırınım, girişim ve Doppler olayı"
             },
             {
-              "ad": "Işıkta Kırınım"
-            },
-            {
-              "ad": "Su Dalgalarında Girişim"
-            },
-            {
-              "ad": "Işıkta Girişim"
-            },
-            {
-              "ad": "Elektromanyetik Dalgalar"
-            },
-            {
-              "ad": "Işık Renkleri"
-            },
-            {
-              "ad": "Mekanik veya Elektromanyetik Dalgaların Kullanıldığı Cihazlar"
+              "ad": "Elektromanyetik dalgalar"
             }
           ]
         },
         {
-          "ad": "Madde ve Doğası",
+          "ad": "Atom Fiziğine Giriş ve Radyoaktivite",
           "konular": [
             {
-              "ad": "Siyah Cisim Işıması"
+              "ad": "Atom kavramının tarihsel gelişimi"
             },
             {
-              "ad": "Fotoelektrik Etki"
+              "ad": "Büyük Patlama ve evrenin oluşumu"
             },
             {
-              "ad": "Yarı İletkenlik"
+              "ad": "Radyoaktivite"
+            }
+          ]
+        },
+        {
+          "ad": "Modern Fizik",
+          "konular": [
+            {
+              "ad": "Özel görelilik"
             },
             {
-              "ad": "Süper İletkenlik"
+              "ad": "Kuantum fiziğine giriş"
             },
             {
-              "ad": "Standart Model"
+              "ad": "Fotoelektrik olayı"
             },
             {
-              "ad": "Modern Atom Teorisi"
+              "ad": "Compton saçılması ve de Broglie dalga boyu"
+            }
+          ]
+        },
+        {
+          "ad": "Modern Fiziğin Teknolojideki Uygulamaları",
+          "konular": [
+            {
+              "ad": "Görüntüleme teknolojileri"
             },
             {
-              "ad": "Nükleer Enerji"
+              "ad": "Yarı iletken teknolojisi"
+            },
+            {
+              "ad": "Süper iletkenler"
+            },
+            {
+              "ad": "Nanoteknoloji"
+            },
+            {
+              "ad": "Laser ışınları"
             }
           ]
         }
@@ -3659,32 +3653,88 @@
       "sinif_seviyesi": 12,
       "uniteler": [
         {
-          "ad": "Etkileşim",
+          "ad": "Kimya ve Elektrik",
           "konular": [
             {
-              "ad": "İndirgenme-Yükseltgenme Tepkimeleri"
+              "ad": "İndirgenme-yükseltgenme tepkimelerinde elektrik akımı"
             },
             {
-              "ad": "Elektrokimyasal Hücreler"
+              "ad": "Elektrotlar ve elektrokimyasal hücreler"
+            },
+            {
+              "ad": "Elektrot potansiyelleri"
+            },
+            {
+              "ad": "Kimyasallardan elektrik üretimi"
+            },
+            {
+              "ad": "Elektroliz"
+            },
+            {
+              "ad": "Korozyon"
             }
           ]
         },
         {
-          "ad": "Çeşitlilik",
+          "ad": "Karbon Kimyasına Giriş",
           "konular": [
             {
-              "ad": "Organik Kimyaya Giriş"
+              "ad": "Anorganik ve organik bileşikler"
             },
             {
-              "ad": "Organik Bileşikler"
+              "ad": "Basit formül ve molekül formülü"
+            },
+            {
+              "ad": "Doğada karbon"
+            },
+            {
+              "ad": "Lewis formülleri"
+            },
+            {
+              "ad": "Hibritleşme ve molekül geometrileri"
             }
           ]
         },
         {
-          "ad": "Sürdürülebilirlik",
+          "ad": "Organik Bileşikler",
           "konular": [
             {
-              "ad": "Nanobilim, Yeşil Kimya ve Sürdürülebilirlik"
+              "ad": "Hidrokarbonlar"
+            },
+            {
+              "ad": "Fonksiyonel gruplar"
+            },
+            {
+              "ad": "Alkoller"
+            },
+            {
+              "ad": "Eterler"
+            },
+            {
+              "ad": "Karbonil bileşikleri"
+            },
+            {
+              "ad": "Karboksilik asitler"
+            },
+            {
+              "ad": "Esterler"
+            }
+          ]
+        },
+        {
+          "ad": "Enerji Kaynakları ve Bilimsel Gelişmeler",
+          "konular": [
+            {
+              "ad": "Fosil yakıtlar"
+            },
+            {
+              "ad": "Alternatif enerji kaynakları"
+            },
+            {
+              "ad": "Sürdürülebilirlik"
+            },
+            {
+              "ad": "Nanoteknoloji"
             }
           ]
         }
@@ -3791,30 +3841,52 @@
       "sinif_seviyesi": 12,
       "uniteler": [
         {
-          "ad": "Üreme",
+          "ad": "Genden Proteine",
           "konular": [
             {
-              "ad": "Hücre Bölünmeleri ve Üreme"
+              "ad": "Nükleik asitlerin keşfi ve önemi"
             },
             {
-              "ad": "Üreme Çeşitleri"
-            },
-            {
-              "ad": "Üreme ve Gelişme"
+              "ad": "Genetik şifre ve protein sentezi"
             }
           ]
         },
         {
-          "ad": "Gen",
+          "ad": "Canlılarda Enerji Dönüşümleri",
           "konular": [
             {
-              "ad": "Nükleik Asitler ve Gen İfadesi"
+              "ad": "Canlılık ve enerji"
             },
             {
-              "ad": "Kalıtım"
+              "ad": "Fotosentez"
             },
             {
-              "ad": "Biyoteknoloji"
+              "ad": "Kemosentez"
+            },
+            {
+              "ad": "Hücresel solunum"
+            }
+          ]
+        },
+        {
+          "ad": "Bitki Biyolojisi",
+          "konular": [
+            {
+              "ad": "Bitkilerin yapısı"
+            },
+            {
+              "ad": "Bitkilerde madde taşınması"
+            },
+            {
+              "ad": "Bitkilerde eşeyli üreme"
+            }
+          ]
+        },
+        {
+          "ad": "Canlılar ve Çevre",
+          "konular": [
+            {
+              "ad": "Canlılar ve çevre"
             }
           ]
         }
@@ -3879,16 +3951,25 @@
       "sinif_seviyesi": 12,
       "uniteler": [
         {
-          "ad": "Benim Yolculuğum"
+          "ad": "Giriş"
         },
         {
-          "ad": "Toplumun Ahengi"
+          "ad": "Hikâye"
         },
         {
-          "ad": "Hayatın Dengesi"
+          "ad": "Şiir"
         },
         {
-          "ad": "Hayalimdeki Yarın"
+          "ad": "Roman"
+        },
+        {
+          "ad": "Tiyatro"
+        },
+        {
+          "ad": "Deneme"
+        },
+        {
+          "ad": "Söylev (Nutuk)"
         }
       ]
     },
@@ -4365,99 +4446,16 @@
       "sinif_seviyesi": 12,
       "uniteler": [
         {
-          "ad": "Coğrafyanın Doğası",
-          "konular": [
-            {
-              "ad": "Geleceğin Dünyasında Coğrafya Bilimi"
-            }
-          ]
+          "ad": "Doğal Sistemler"
         },
         {
-          "ad": "Mekânsal Bilgi Teknolojileri",
-          "konular": [
-            {
-              "ad": "Web Tabanlı CBS Uygulamaları ve Tematik Haritalar"
-            }
-          ]
+          "ad": "Beşerî Sistemler"
         },
         {
-          "ad": "Doğal Sistemler ve Süreçler",
-          "konular": [
-            {
-              "ad": "Toprak Oluşumu"
-            },
-            {
-              "ad": "Türkiye’de Toprakların Kullanımı"
-            },
-            {
-              "ad": "Coğrafi Faktörlerin Bitki Türlerinin Çeşitliliği ve Dağılışına Etkisi"
-            }
-          ]
+          "ad": "Küresel Ortam: Bölgeler ve Ülkeler"
         },
         {
-          "ad": "Beşerî Sistemler ve Süreçler",
-          "konular": [
-            {
-              "ad": "Kültür-Mekân Etkileşimi"
-            },
-            {
-              "ad": "Kültürel Peyzaj ve Sürdürülebilirlik"
-            }
-          ]
-        },
-        {
-          "ad": "Ekonomik Faaliyetler ve Etkileri",
-          "konular": [
-            {
-              "ad": "Ulaşım Sistemleri"
-            },
-            {
-              "ad": "Küresel Ticaret"
-            },
-            {
-              "ad": "Turizm Faaliyetleri"
-            }
-          ]
-        },
-        {
-          "ad": "Afetler ve Sürdürülebilir Çevre",
-          "konular": [
-            {
-              "ad": "Türkiye’de Toprağın Sürdürülebilir Kullanımı"
-            },
-            {
-              "ad": "Türkiye’de Bitki Türlerinin Değişim ve Sürekliliği"
-            },
-            {
-              "ad": "Çevre Sorunlarının Önlenmesine Yönelik Politika ve Uygulamalar"
-            },
-            {
-              "ad": "Çevresel Organizasyonlar ve Anlaşmalar"
-            },
-            {
-              "ad": "Çevre Sorunlarına Çözümler"
-            },
-            {
-              "ad": "Ortak Doğal ve Kültürel Miras"
-            }
-          ]
-        },
-        {
-          "ad": "Bölgeler, Ülkeler ve Küresel Bağlantılar",
-          "konular": [
-            {
-              "ad": "Uluslararası Birliktelik ve Anlaşmazlıklar"
-            },
-            {
-              "ad": "Ulaşım Sistemleri: Örnek Ülkeler"
-            },
-            {
-              "ad": "Ticari Faaliyetler: Örnek Ülke"
-            },
-            {
-              "ad": "Turizm Faaliyetleri: Örnek Ülkeler"
-            }
-          ]
+          "ad": "Çevre ve Toplum"
         }
       ]
     },
@@ -4653,6 +4651,140 @@
               "ad": "Hukukun Doğasına Yönelik Felsefi Problemler"
             }
           ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "inkilap_tarihi",
+      "sinif_seviyesi": 8,
+      "uniteler": [
+        {
+          "ad": "Bir Kahraman Doğuyor",
+          "konular": [
+            {
+              "ad": "Avrupa ve Osmanlı'nın durumu (I. Dünya Savaşı öncesi)"
+            },
+            {
+              "ad": "Mustafa Kemal'in çocukluğu ve eğitimi"
+            },
+            {
+              "ad": "Mustafa Kemal'in askerî ve siyasi hayatı"
+            }
+          ]
+        },
+        {
+          "ad": "Millî Uyanış: Bağımsızlık Yolunda Atılan Adımlar",
+          "konular": [
+            {
+              "ad": "I. Dünya Savaşı ve Mondros Ateşkes Antlaşması"
+            },
+            {
+              "ad": "Cemiyetler ve işgallere tepkiler"
+            },
+            {
+              "ad": "Mustafa Kemal'in Samsun'a çıkışı, Amasya Genelgesi, kongreler"
+            },
+            {
+              "ad": "Misak-ı Millî ve Türkiye Büyük Millet Meclisi'nin açılışı"
+            }
+          ]
+        },
+        {
+          "ad": "Millî Bir Destan: Ya İstiklal Ya Ölüm!",
+          "konular": [
+            {
+              "ad": "Kurtuluş Savaşı'nda cepheler"
+            },
+            {
+              "ad": "Sakarya Meydan Muharebesi ve Büyük Taarruz"
+            },
+            {
+              "ad": "Mudanya Ateşkes Antlaşması ve Lozan Barış Antlaşması"
+            }
+          ]
+        },
+        {
+          "ad": "Atatürkçülük ve Çağdaşlaşan Türkiye",
+          "konular": [
+            {
+              "ad": "Atatürk ilkeleri"
+            },
+            {
+              "ad": "Siyasi alandaki inkılaplar"
+            },
+            {
+              "ad": "Hukuk, eğitim ve kültür alanındaki inkılaplar"
+            },
+            {
+              "ad": "Toplumsal ve ekonomik alandaki inkılaplar"
+            }
+          ]
+        },
+        {
+          "ad": "Demokratikleşme Çabaları",
+          "konular": [
+            {
+              "ad": "Çok partili hayata geçiş denemeleri"
+            },
+            {
+              "ad": "Atatürk dönemi ve sonrası demokratikleşme"
+            }
+          ]
+        },
+        {
+          "ad": "Atatürk Dönemi Türk Dış Politikası",
+          "konular": [
+            {
+              "ad": "Hatay'ın anavatana katılması"
+            },
+            {
+              "ad": "Balkan Antantı ve Sadabat Paktı"
+            },
+            {
+              "ad": "Montrö Boğazlar Sözleşmesi"
+            }
+          ]
+        },
+        {
+          "ad": "Atatürk'ün Ölümü ve Sonrası",
+          "konular": [
+            {
+              "ad": "Atatürk'ün ölümü"
+            },
+            {
+              "ad": "Atatürk sonrası Türkiye ve II. Dünya Savaşı"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brans_kodu": "inkilap_tarihi",
+      "sinif_seviyesi": 12,
+      "uniteler": [
+        {
+          "ad": "20. Yüzyıl Başlarında Osmanlı Devleti ve Dünya"
+        },
+        {
+          "ad": "Millî Mücadele"
+        },
+        {
+          "ad": "Atatürkçülük ve Türk İnkılabı"
+        },
+        {
+          "ad": "İki Savaş Arasındaki Dönemde Türkiye ve Dünya"
+        },
+        {
+          "ad": "II. Dünya Savaşı Sürecinde Türkiye ve Dünya"
+        },
+        {
+          "ad": "II. Dünya Savaşı Sonrasında Türkiye ve Dünya"
+        },
+        {
+          "ad": "Toplumsal Devrim Çağında Dünya ve Türkiye"
+        },
+        {
+          "ad": "21. Yüzyılın Eşiğinde Türkiye ve Dünya"
         }
       ]
     }

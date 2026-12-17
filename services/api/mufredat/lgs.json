@@ -1,7 +1,7 @@
 {
   "katalog_kodu": "lgs",
   "surum_adi": "2027 LGS (taslak)",
-  "aciklama": "8. sınıf LGS konu kataloğu taslağı. MEB 8. sınıf öğretim programları (2018 programları) ve MEB LGS kılavuzu temel alınmıştır; kazanım kodları öğretmen kontrolüyle girilecektir. Yayından önce branş öğretmeni kontrolü gerekir.",
+  "aciklama": "8. sınıf LGS konu kataloğu taslağı (2026-2027 öğretim yılı; LGS 13 Haziran 2027). MEB, LGS merkezî sınavında 8. sınıf öğretim programlarındaki kazanımları esas alır (meb.gov.tr, LGS merkezî sınav duyurusu). 2026-2027'de 8. sınıf, Türkiye Yüzyılı Maarif Modeli'ne henüz geçmemiştir (Maarif programları 1, 2, 3, 5, 6, 7. sınıflarda uygulanır; tymm.meb.gov.tr/taslak-cerceve-planlari/temel-egitim); bu nedenle kaynak 2018-2019 tarihli 8. sınıf programlarıdır (mufredat.meb.gov.tr: Matematik 2018, Fen Bilimleri 2018, Türkçe 2019, T.C. İnkılap Tarihi ve Atatürkçülük, Din Kültürü ve Ahlak Bilgisi 4-8, İngilizce 2-8). Matematik ve Fen konu adları programdaki konu başlıklarıdır; kazanım kodları öğretmen kontrolüyle girilecektir. Yayından önce branş öğretmeni kontrolü gerekir.",
   "branslar": [
     {
       "brans_kodu": "turkce",
@@ -242,9 +242,6 @@
             },
             {
               "ad": "Doğrusal denklemler ve grafikleri"
-            },
-            {
-              "ad": "Denklem sistemleri"
             }
           ]
         },
@@ -292,9 +289,6 @@
             },
             {
               "ad": "Yansıma"
-            },
-            {
-              "ad": "Dönme (orta nokta etrafında)"
             }
           ]
         },
@@ -305,13 +299,13 @@
               "ad": "Dik prizmalar"
             },
             {
-              "ad": "Dik silindir"
+              "ad": "Dik dairesel silindir (yüzey alanı ve hacim)"
             },
             {
-              "ad": "Dik koni ve küre"
+              "ad": "Dik piramit"
             },
             {
-              "ad": "Hacim ve yüzey alanı"
+              "ad": "Dik koni"
             }
           ]
         }
@@ -328,10 +322,7 @@
               "ad": "Mevsimlerin oluşumu"
             },
             {
-              "ad": "İklim ve hava olayları"
-            },
-            {
-              "ad": "Küresel iklim değişikliği"
+              "ad": "İklim ve hava hareketleri"
             }
           ]
         },
@@ -366,9 +357,6 @@
             },
             {
               "ad": "Gazlarda basınç ve açık hava basıncı"
-            },
-            {
-              "ad": "Kaldırma kuvveti"
             }
           ]
         },
@@ -413,19 +401,16 @@
           "ad": "Enerji Dönüşümleri ve Çevre Bilimi",
           "konular": [
             {
-              "ad": "Enerji dönüşümleri"
-            },
-            {
               "ad": "Besin zinciri ve enerji akışı"
             },
             {
-              "ad": "Madde döngüleri"
+              "ad": "Enerji dönüşümleri (fotosentez ve solunum)"
             },
             {
-              "ad": "Geri dönüşüm ve sürdürülebilir kalkınma"
+              "ad": "Madde döngüleri ve çevre sorunları"
             },
             {
-              "ad": "Yenilenebilir enerji kaynakları"
+              "ad": "Sürdürülebilir kalkınma (tasarruf ve geri dönüşüm)"
             }
           ]
         },

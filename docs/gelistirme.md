@@ -141,7 +141,7 @@ pnpm --filter @kopru/api dev                 # API http://localhost:4000
 
 ### Müfredat kataloğunu yükleme (LGS, TYT, AYT, YDT, okul taslağı)
 
-Gerçek konu listesi `services/api/mufredat/{lgs,tyt,ayt,ydt,okul}.json` dosyalarındadır (insan tarafından gözden geçirilen kaynak; bkz. [müfredat şeması](schema/api.md#müfredat-kataloğu)). Dosya: katalog > branş (`brans_kodu`, `ortak.bransler`'deki kod) > ünite > konu > alt konu; `sira` dosya sırasından türer; `kazanim_kodu` yalnız emin olunan kodlar için doldurulur (şu an boş). Betik **taslak** sürüm üretir, yayınlamaz:
+Gerçek konu listesi `services/api/mufredat/{lgs,tyt,ayt,ydt,okul}.json` dosyalarındadır (resmî kaynaklar, değişiklikler ve belirsiz kalanlar: [mufredat-kaynaklari.md](urun/mufredat-kaynaklari.md)) (insan tarafından gözden geçirilen kaynak; bkz. [müfredat şeması](schema/api.md#müfredat-kataloğu)). Dosya: katalog > branş (`brans_kodu`, `ortak.bransler`'deki kod) > ünite > konu > alt konu; `sira` dosya sırasından türer; `kazanim_kodu` yalnız emin olunan kodlar için doldurulur (şu an boş). Betik **taslak** sürüm üretir, yayınlamaz:
 
 ```sh
 # api_sistem bağlantısı gerekir (RLS'i atlayan rol; uygulama rolü global konu yazamaz)
