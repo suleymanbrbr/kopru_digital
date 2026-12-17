@@ -97,6 +97,8 @@ for (const tema of ['light', 'dark'] as const) {
       expect(await ihlaller(page)).toEqual([]);
 
       await page.getByRole('button', { name: 'Davet oluştur' }).click();
+      // Kapali kayit (ADR 0012): her davet bir telefona baglidir.
+      await page.getByRole('dialog').getByLabel('Telefon').fill('532 000 00 01');
       await page.getByRole('dialog').getByRole('button', { name: 'Daveti oluştur' }).click();
       await expect(page.locator('#davet-baglantisi')).toHaveValue(/\/davet\/.{20,}$/);
       await page.getByRole('button', { name: 'Tamam' }).click();
