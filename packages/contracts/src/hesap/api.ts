@@ -29,6 +29,26 @@ export const OtpDogrulaGirdiSema = z.object({
   kod: z.string().regex(/^[0-9]{6}$/, 'Kod 6 haneli olmalı.'),
 });
 
+/** E-posta kodu (OTP) girisi (ADR 0004, 2026-12-17): telefon OTP'nin yaninda ikinci yontem; kod 6 hane, 5 dk. */
+const epostaGirdi = z
+  .string()
+  .trim()
+  .max(254)
+  .pipe(z.email())
+  .describe('E-posta adresi; sunucu küçük harfe çevirir.');
+export const EpostaOtpGonderGirdiSema = z.object({ eposta: epostaGirdi });
+export const EpostaOtpDogrulaGirdiSema = z.object({
+  eposta: epostaGirdi,
+  kod: z.string().regex(/^[0-9]{6}$/, 'Kod 6 haneli olmalı.'),
+});
+/** Herkese açık: bu dağıtımda hangi giriş yöntemleri çalışır (istemci seçiciyi buna göre çizer). */
+export const GirisYontemleriYanitSema = z.object({
+  telefon: z.literal(true),
+  eposta: z
+    .boolean()
+    .describe('`EPOSTA_SAGLAYICI=smtp` iken true; aksi halde e-posta kodu uçları 503 döner.'),
+});
+
 export const EpostaDogrulamaGonderGirdiSema = z.object({ eposta: z.email() });
 export const EpostaDogrulamaGonderYanitSema = z.object({ gonderildi: z.literal(true) });
 export const EpostaDogrulaSorguSema = z.object({

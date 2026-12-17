@@ -84,6 +84,8 @@ export const kullanicilar = hesap.table('kullanicilar', {
   telefon_dogrulandi_at: dogrulandiMi('telefon_dogrulandi_at').notNull(),
   eposta: citext('eposta'),
   eposta_dogrulandi_at: dogrulandiMi('eposta_dogrulandi_at').notNull(),
+  /** Adres platform (admin) tarafindan, sahibi dogrulamadan atanmissa atama ani (0034); ilk e-posta kodu girisinde bosalir. */
+  eposta_atandi_at: tstz('eposta_atandi_at'),
   avatar_dosya_id: uuid('avatar_dosya_id'),
   avatar_url: text('avatar_url'),
   dil: text('dil').notNull().default('tr'),

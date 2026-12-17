@@ -1,6 +1,7 @@
 import { defineModule } from '../define-module.js';
 import { davetYollari } from './davet-yollari.js';
 import { duyuruEkYollari } from './duyuru-ek-yollari.js';
+import { epostaOtpYollari } from './eposta-otp-yollari.js';
 import { grupYollari } from './grup-yollari.js';
 import { hesapYollari } from './hesap-yollari.js';
 import { kimlikYollari } from './kimlik-yollari.js';
@@ -38,6 +39,7 @@ export const hesapModule = defineModule(
     rootPlugin: async (app) => {
       if (app.hasDecorator('kimlik')) {
         await app.register(kimlikYollari);
+        await app.register(epostaOtpYollari);
         await app.register(taklitAktarimKokYollari);
         // /platform/* ve kimliksiz GET /v1/platform-mesaji (ADR 0004 "Platform yoneticisi ve taklit").
         await app.register(platformYollari);

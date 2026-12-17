@@ -8,6 +8,7 @@ import { buildService } from '../app.js';
 import { loadServiceEnv } from '../config.js';
 import { migrate } from '../db/migrate.js';
 import {
+  YakalayanEpostaGonderici,
   YakalayanSmsGonderici,
   base32Coz,
   sayacHesapla,
@@ -33,6 +34,8 @@ export const dbYok = () => {
 export interface TestServisi {
   service: Service;
   sms: YakalayanSmsGonderici;
+  /** Gonderilen e-postalar (giris kodu, davet, dogrulama). `EPOSTA_SAGLAYICI` ortami ayrica `smtp` verilmedikce e-posta girisi kapali kalir. */
+  eposta: YakalayanEpostaGonderici;
 }
 
 export function testServisi(
@@ -41,6 +44,7 @@ export function testServisi(
 ): TestServisi {
   if (!urls) throw new Error('testDb yok');
   const sms = new YakalayanSmsGonderici();
+  const eposta = new YakalayanEpostaGonderici();
   const env = loadServiceEnv({
     NODE_ENV: 'test',
     LOG_LEVEL: 'silent',
@@ -48,7 +52,7 @@ export function testServisi(
     DATABASE_SISTEM_URL: urls.sistemUrl,
     ...ekEnv,
   });
-  return { service: buildService(env, { sms }), sms };
+  return { service: buildService(env, { sms, eposta }), sms, eposta };
 }
 
 let ipSayaci = randomInt(1, 200);

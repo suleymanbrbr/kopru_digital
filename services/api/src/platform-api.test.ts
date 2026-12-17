@@ -1566,7 +1566,7 @@ describe.skipIf(dbYok())('platform yönetimi çekirdeği (/platform/*)', () => {
       expect(sahip).toMatchObject({ rol: 'sahip', durum: 'aktif', uyelik_id: kurum.uyelikId });
       expect(sahip?.telefon_maskeli).not.toContain(kurum.telefon.slice(-6, -2));
       expect(tam.body).not.toContain(kurum.telefon);
-      expect(tam.body).not.toContain('eposta');
+      expect(tam.body).not.toMatch(/"eposta":/);
       expect(await denetimSayisi('platform.uyelik_listele', destek.kullaniciId)).toBe(once + 1);
 
       // Sayfalama: ikinci uye eklenir, limit=1 ile iki sayfa gezilir.

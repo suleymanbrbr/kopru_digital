@@ -103,7 +103,21 @@ export const PlatformKurumOlusturGirdiSema = z
   .object({
     ad: z.string().trim().min(1).max(200),
     tur: kurumTurSema,
-    telefon: z.string().trim().min(7).max(20).describe('Atanacak kişinin telefonu (+90...).'),
+    telefon: z
+      .string()
+      .trim()
+      .min(7)
+      .max(20)
+      .optional()
+      .describe(
+        'Atanacak kişinin telefonu (+90...). `telefon` ya da `eposta` (yalnız biri) zorunlu.',
+      ),
+    eposta: z
+      .email()
+      .optional()
+      .describe(
+        'Atanacak kişinin e-postası. Hesap bu adresle, doğrulanmamış açılır; ilk e-posta kodu girişinde doğrulanır.',
+      ),
     rol: z
       .enum(['sahip', 'yonetici'])
       .default('sahip')
@@ -122,6 +136,10 @@ export const PlatformKurumOlusturGirdiSema = z
   .refine((g) => !(g.tur === 'bireysel' && g.rol === 'yonetici'), {
     path: ['rol'],
     message: 'Bireysel kurumda atanan kişi sahip olur.',
+  })
+  .refine((g) => (g.telefon === undefined) !== (g.eposta === undefined), {
+    path: ['telefon'],
+    message: 'Telefon ya da e-posta verin (yalnız biri).',
   });
 export const PlatformKurumOlusturYanitSema = z.object({
   kurum: PlatformKurumOzetiSema,
@@ -204,6 +222,7 @@ export const PlatformUyelikSema = z.object({
   durum: uyelikDurumSema,
   gorunen_ad: z.string().nullable(),
   telefon_maskeli: z.string().nullable(),
+  eposta_maskeli: z.string().nullable(),
   created_at: zaman,
 });
 export const PlatformUyelikListeYanitSema = z.object({
@@ -213,12 +232,29 @@ export const PlatformUyelikListeYanitSema = z.object({
 
 /** Platformdan eklenebilen roller (veli Faz 1'de yok). */
 export const PlatformUyelikRolSema = z.enum(['sahip', 'yonetici', 'ogretmen', 'ogrenci']);
-export const PlatformUyelikEkleGirdiSema = z.object({
-  telefon: z.string().trim().min(7).max(20),
-  rol: PlatformUyelikRolSema,
-  gorunen_ad: z.string().trim().min(1).max(200).optional(),
-  neden: PlatformNedenSema,
-});
+export const PlatformUyelikEkleGirdiSema = z
+  .object({
+    telefon: z
+      .string()
+      .trim()
+      .min(7)
+      .max(20)
+      .optional()
+      .describe('`telefon` ya da `eposta` (yalnız biri) zorunlu.'),
+    eposta: z
+      .email()
+      .optional()
+      .describe(
+        'E-posta ile ekleme: yeni kişinin hesabı bu adresle, doğrulanmamış açılır; ilk e-posta kodu girişinde doğrulanır.',
+      ),
+    rol: PlatformUyelikRolSema,
+    gorunen_ad: z.string().trim().min(1).max(200).optional(),
+    neden: PlatformNedenSema,
+  })
+  .refine((g) => (g.telefon === undefined) !== (g.eposta === undefined), {
+    path: ['telefon'],
+    message: 'Telefon ya da e-posta verin (yalnız biri).',
+  });
 export const PlatformUyelikEkleYanitSema = z.object({
   uyelik: PlatformUyelikSema,
   yeni_kullanici: z.boolean(),

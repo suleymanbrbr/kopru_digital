@@ -210,7 +210,7 @@ export const kvkkYollari: ServicePlugin = (app) => {
         try {
           await db.orm
             .update(kullanicilar)
-            .set({ eposta: adres, eposta_dogrulandi_at: false })
+            .set({ eposta: adres, eposta_dogrulandi_at: false, eposta_atandi_at: null })
             .where(eq(kullanicilar.id, kullaniciId));
         } catch (err) {
           const kod = (err as { code?: string; cause?: { code?: string } }).code;

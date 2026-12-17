@@ -12,37 +12,101 @@ export interface PlatformKurumSahibi {
   gorunenAd: string | null;
 }
 
-/** Telefondan kullaniciyi bulur ya da olusturur (`platform-yonetici.ts` ile ayni yol). `api_sistem` islemi icinde. */
+export type PlatformKisiGirdisi = { gorunenAd: string | null } & (
+  { telefonE164: string; eposta?: undefined } | { eposta: string; telefonE164?: undefined }
+);
+
+/** Profil adi bossa platformdan verilen ad profile de yazilir (listelerde "Adsiz" gorunmesin). */
+async function profilAdiniDoldur(
+  tx: Tx,
+  mevcut: { id: string; gorunen_ad: string | null },
+  gorunenAd: string | null,
+): Promise<string | null> {
+  const verilen = gorunenAd?.trim() ?? '';
+  const kayitli = mevcut.gorunen_ad?.trim() ?? '';
+  if (kayitli === '' && verilen !== '') {
+    await tx.execute(
+      sql`update hesap.kullanicilar set gorunen_ad = ${verilen} where id = ${mevcut.id}::uuid`,
+    );
+  }
+  return kayitli !== '' ? mevcut.gorunen_ad : verilen !== '' ? verilen : null;
+}
+
+/**
+ * Telefondan ya da e-postadan kullaniciyi bulur ya da olusturur (`platform-yonetici.ts` ile ayni yol).
+ * `api_sistem` islemi icinde.
+ *
+ * E-posta ile (ADR 0004 2026-12-17 notu): admin adresi sahibi dogrulamadan girdigi icin yeni hesap adresi
+ * DOGRULANMAMIS ve `eposta_atandi_at` isaretli acilir; ilk e-posta kodu girisinde dogrulanir. Adres baska bir
+ * hesapta: dogrulanmissa o hesap kullanilir; platformca atanmissa (ya da telefonsuz eski hesapsa) kullanilir ve
+ * atanmis sayilir; kullanicinin kendi yazdigi dogrulanmamis adres + telefonu olan hesapsa adres o hesaptan
+ * birakilir (yazan kisi sahipligini kanitlamamistir) ve yeni hesap acilir.
+ */
 export async function kullaniciyiBulVeyaOlustur(
   tx: Tx,
-  girdi: { telefonE164: string; gorunenAd: string | null },
+  girdi: PlatformKisiGirdisi,
 ): Promise<PlatformKurumSahibi> {
-  const mevcut = await tx.execute<{ id: string; gorunen_ad: string | null; durum: string }>(
-    sql`select id, gorunen_ad, durum from hesap.kullanicilar
-        where telefon_e164 = ${girdi.telefonE164} for update`,
+  if (girdi.eposta === undefined) {
+    const mevcut = await tx.execute<{ id: string; gorunen_ad: string | null; durum: string }>(
+      sql`select id, gorunen_ad, durum from hesap.kullanicilar
+          where telefon_e164 = ${girdi.telefonE164} for update`,
+    );
+    if (mevcut[0]) {
+      if (mevcut[0].durum !== 'aktif') {
+        throw new AppError(409, errorCodes.conflict, 'Bu telefona ait hesap etkin değil.');
+      }
+      return {
+        kullaniciId: mevcut[0].id,
+        yeniKullanici: false,
+        gorunenAd: await profilAdiniDoldur(tx, mevcut[0], girdi.gorunenAd),
+      };
+    }
+    const id = uuidv7();
+    await tx.execute(sql`
+      insert into hesap.kullanicilar (id, telefon_e164, telefon_dogrulandi_at, gorunen_ad)
+      values (${id}::uuid, ${girdi.telefonE164}, now(), ${girdi.gorunenAd})`);
+    return { kullaniciId: id, yeniKullanici: true, gorunenAd: girdi.gorunenAd };
+  }
+
+  const adres = girdi.eposta.trim().toLowerCase();
+  const mevcut = await tx.execute<{
+    id: string;
+    gorunen_ad: string | null;
+    durum: string;
+    dogrulandi: boolean;
+    atandi: boolean;
+    telefon_var: boolean;
+  }>(
+    sql`select id, gorunen_ad, durum, eposta_dogrulandi_at is not null as dogrulandi,
+               eposta_atandi_at is not null as atandi, telefon_e164 is not null as telefon_var
+          from hesap.kullanicilar where eposta = ${adres} for update`,
   );
-  if (mevcut[0]) {
-    if (mevcut[0].durum !== 'aktif') {
-      throw new AppError(409, errorCodes.conflict, 'Bu telefona ait hesap etkin değil.');
+  const m = mevcut[0];
+  if (m) {
+    if (m.durum !== 'aktif') {
+      throw new AppError(409, errorCodes.conflict, 'Bu e-postaya ait hesap etkin değil.');
     }
-    // Profil adi bossa platformdan verilen ad profile de yazilir (listelerde "Adsiz" gorunmesin).
-    const verilen = girdi.gorunenAd?.trim() ?? '';
-    const kayitli = mevcut[0].gorunen_ad?.trim() ?? '';
-    if (kayitli === '' && verilen !== '') {
-      await tx.execute(
-        sql`update hesap.kullanicilar set gorunen_ad = ${verilen} where id = ${mevcut[0].id}::uuid`,
-      );
+    if (m.dogrulandi || m.atandi || !m.telefon_var) {
+      if (!m.dogrulandi && !m.atandi) {
+        await tx.execute(
+          sql`update hesap.kullanicilar set eposta_atandi_at = now() where id = ${m.id}::uuid`,
+        );
+      }
+      return {
+        kullaniciId: m.id,
+        yeniKullanici: false,
+        gorunenAd: await profilAdiniDoldur(tx, m, girdi.gorunenAd),
+      };
     }
-    return {
-      kullaniciId: mevcut[0].id,
-      yeniKullanici: false,
-      gorunenAd: kayitli !== '' ? mevcut[0].gorunen_ad : verilen !== '' ? verilen : null,
-    };
+    // Baskasinin kendi yazdigi, dogrulanmamis adres: o hesaptan birakilir.
+    await tx.execute(
+      sql`update hesap.kullanicilar set eposta = null, eposta_dogrulandi_at = null where id = ${m.id}::uuid`,
+    );
   }
   const id = uuidv7();
   await tx.execute(sql`
-    insert into hesap.kullanicilar (id, telefon_e164, telefon_dogrulandi_at, gorunen_ad)
-    values (${id}::uuid, ${girdi.telefonE164}, now(), ${girdi.gorunenAd})`);
+    insert into hesap.kullanicilar (id, eposta, eposta_atandi_at, gorunen_ad)
+    values (${id}::uuid, ${adres}, now(), ${girdi.gorunenAd})`);
   return { kullaniciId: id, yeniKullanici: true, gorunenAd: girdi.gorunenAd };
 }
 
@@ -68,7 +132,7 @@ export function platformKurumIslemiSistem<T>(
 export function platformKurumOlusturSistem<T>(
   sistemDb: Database | null,
   baglam: SistemBaglami & { aktorKullaniciId: string },
-  girdi: { telefonE164: string; gorunenAd: string | null },
+  girdi: PlatformKisiGirdisi,
   fn: (tx: Tx, sahip: PlatformKurumSahibi) => Promise<T>,
 ): Promise<T> {
   return withSistem(sistemDb, baglam, async (tx) =>

@@ -22,8 +22,11 @@ export const hesapHataKodlari = {
   kodKullanimDoldu: 'kod_kullanim_doldu',
   grupSinifDegil: 'grup_sinif_degil',
   istekBeklemiyor: 'istek_beklemiyor',
-  /** 403: davet baska bir telefon numarasina verilmis (ya da numarasiz eski davet); kabul reddedilir. */
-  davetTelefonUyusmuyor: 'davet_telefon_uyusmuyor',
+  /**
+   * 403: davet baska bir telefona/e-postaya verilmis (ya da hedefsiz eski davet); kabul eden kullanicinin
+   * dogrulanmis telefonu ya da dogrulanmis e-postasi davetin hedefiyle eslesmiyor. (Eski ad `davet_telefon_uyusmuyor`.)
+   */
+  davetHedefUyusmuyor: 'davet_hedef_uyusmuyor',
 } as const;
 
 const tarih = z.iso.date();
@@ -200,9 +203,14 @@ const DavetOlusturTemelSema = z.object({
     .max(20)
     .optional()
     .describe(
-      'Zorunlu (her kanalda): davet bu numaraya bağlıdır; yalnız bu numarayla giriş yapan kullanıcı kabul edebilir.',
+      'Davet hedefi (telefon ya da e-posta; en az biri zorunlu, `sms` kanalında telefon). Yalnız bu numarayla giriş yapan kullanıcı kabul edebilir.',
     ),
-  eposta: z.email().optional().describe('`eposta` kanalında zorunlu.'),
+  eposta: z
+    .email()
+    .optional()
+    .describe(
+      'Davet hedefi (telefon ya da e-posta; en az biri zorunlu, `eposta` kanalında e-posta). Doğrulanmış e-postası bu adres olan kullanıcı kabul edebilir.',
+    ),
   hedef_ad: z.string().trim().min(1).max(200).optional(),
   grup_id: z.uuid().optional().describe('Yalnız `ogrenci` daveti için: kabulde gruba eklenir.'),
   kademe_id: z.uuid().optional().describe('Yalnız `ogrenci` daveti için.'),
@@ -213,7 +221,7 @@ const DavetOlusturTemelSema = z.object({
     .min(1)
     .max(100)
     .default(1)
-    .describe('Davet telefona bağlı olduğundan her zaman 1 olmalıdır.'),
+    .describe('Davet bir telefona ya da e-postaya bağlı olduğundan her zaman 1 olmalıdır.'),
   gecerlilik_gun: z.number().int().min(1).max(30).default(7),
 });
 
@@ -222,11 +230,18 @@ type DavetTemel = z.infer<typeof DavetOlusturTemelSema>;
 /** Tekil davet girdisi: alanlar + kanal/rol tutarlilik kurallari. */
 export const DavetOlusturGirdiSema = DavetOlusturTemelSema.superRefine(
   (v: DavetTemel, ctx: z.RefinementCtx) => {
-    if (!v.telefon) {
+    if (!v.telefon && !v.eposta) {
       ctx.addIssue({
         code: 'custom',
         path: ['telefon'],
-        message: 'Davet için telefon gerekli.',
+        message: 'Davet için telefon ya da e-posta gerekli.',
+      });
+    }
+    if (v.kanal === 'sms' && !v.telefon) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['telefon'],
+        message: 'SMS daveti için telefon gerekli.',
       });
     }
     if (v.kanal === 'eposta' && !v.eposta) {
@@ -240,7 +255,7 @@ export const DavetOlusturGirdiSema = DavetOlusturTemelSema.superRefine(
       ctx.addIssue({
         code: 'custom',
         path: ['max_kullanim'],
-        message: 'Davet bir telefon numarasına bağlıdır; yalnız tek kullanımlık olabilir.',
+        message: 'Davet bir telefona ya da e-postaya bağlıdır; yalnız tek kullanımlık olabilir.',
       });
     }
     if (v.rol !== 'ogrenci' && (v.grup_id !== undefined || v.kademe_id !== undefined)) {
@@ -262,8 +277,8 @@ export const DAVET_TOPLU_AZAMI = 100;
  * satir bazinda denetlenir (hatali satir tum istegi dusurmez).
  */
 export const DavetTopluSatirSema = DavetOlusturTemelSema.extend({
-  telefon: z.string().max(40).optional().describe('Zorunlu (her kanalda).'),
-  eposta: z.string().max(320).optional().describe('`eposta` kanalında zorunlu.'),
+  telefon: z.string().max(40).optional().describe('Telefon ya da e-posta (en az biri) zorunlu.'),
+  eposta: z.string().max(320).optional().describe('Telefon ya da e-posta (en az biri) zorunlu.'),
 });
 export const DavetTopluGirdiSema = z.object({
   davetler: z
@@ -321,7 +336,7 @@ export const DavetKabulYanitSema = z.object({
 
 /**
  * Davet onizleme (kabulden once): hangi kuruma ve hangi rolle davet edildigi. Oturum gerekir; belirtec
- * sahibi olmak yeterlidir. Kisisel veri donmez: `hedef_ad` yalniz davetin telefonuyla giris yapmis
+ * sahibi olmak yeterlidir. Kisisel veri donmez: `hedef_ad` yalniz davetin telefonuyla ya da e-postasiyla giris yapmis
  * kullaniciya (kabul edebilecek kisiye) doner, baskasi icin `null`.
  */
 export const DavetOnizleGirdiSema = DavetKabulGirdiSema;
