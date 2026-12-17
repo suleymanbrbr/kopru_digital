@@ -113,6 +113,7 @@ Kavramlar: kullanıcı global kimliktir. Kiracı verisi `uyelik`e bağlanır. `o
 > - `dogrulamalar`: Better Auth'un `identifier/value/expiresAt` yapısı (`tanimlayici`, `deger`, `expires_at`) kullanılır; `kod_hash/amac/deneme_sayisi` yoktur (deneme sayısı ve süre `deger` içinde, 5 dakika / 5 deneme). Telefon başına saatlik OTP sınırı için `hesap.otp_istekleri` tablosu eklendi.
 > - `kullanicilar`: Better Auth `image` alanı için `avatar_url`; `eposta_dogrulandi_at` / `telefon_dogrulandi_at` Better Auth'a boolean olarak görünür. Telefonla kayıtta geçici e-posta (`...@telefon.invalid`) veritabanına yazılmaz (`eposta` NULL kalır).
 > - Oturum iptali (`feat/guvenlik-sid-iptal`): Better Auth çıkışta `oturumlar` satırını **siler**; `iptal_at` doldurulmaz. Erişim belirteci iptali tabloda değil NATS KV `iptal` kovasında tutulur ([ADR 0008](../adr/0008-erisim-belirteci-iptali-sid-listesi.md)).
+> - E-posta girişi (2026-12-17): e-posta kodu telefon OTP'nin yanında ikinci giriş yöntemidir (ADR 0004). Uçlar: `GET /auth/yontemler` (herkese açık, `{telefon:true, eposta:boolean}`; `eposta` yalnız `EPOSTA_SAGLAYICI=smtp` iken `true`), `POST /auth/eposta-otp/gonder` (`{eposta}` → `{gonderildi, gecerlilik_sn}`; kayıtlı/kayıtsız aynı yanıt) ve `POST /auth/eposta-otp/dogrula` (`{eposta, kod}` → telefon OTP ile aynı oturum yanıtı). `log` sağlayıcıda iki e-posta ucu `503 eposta_girisi_kapali`; izin yoksa `403 giris_izinli_degil`; kod hatası `400 kod_gecersiz`; hız sınırı `429 cok_fazla_istek`. `hesap.otp_istekleri` telefon ve adres sayaçlarını birlikte tutar.
 > - E-posta doğrulama: `kullanicilar.eposta_dogrulandi_at` doğrulama bağlantısıyla (`GET /auth/eposta/dogrula`) dolar; e-posta giriş yöntemi değil profil alanıdır (2026-12-04: giriş yalnız telefon OTP; profilden e-posta ekleme ucu henüz yok). `GET /v1/hesap/ben` `eposta_dogrulandi` döner.
 > - `jwks`: Better Auth `jwt` eklentisi yerine access JWT'yi api kendisi üretir (claim seti ve kurum/üyelik seçimi gerektiği için); anahtarlar bu tabloda, `id` = `kid`. Özel anahtar `BETTER_AUTH_SECRET`'tan HKDF ile türetilen anahtarla AES-256-GCM şifreli.
 > - `rizalar.kurum_id` NULL olabilir (hesap düzeyi rıza: ilk girişte henüz kurum yoktur). Politika: kullanıcı kendi kayıtlarını görür/ekler; kurum kayıtlarını ayrıca kurum bağlamı görür.
@@ -140,6 +141,7 @@ Profil: `GS`. RLS: hayır (giriş öncesi sorgulanır; erişim yalnızca `AuthRe
 | `telefon_dogrulandi_at` | timestamptz | evet | | |
 | `eposta` | citext | evet | | |
 | `eposta_dogrulandi_at` | timestamptz | evet | | |
+| `eposta_atandi_at` | timestamptz | evet | | Platformun (kurum oluştur / üye ekle) girdiği, sahibince doğrulanmamış adres damgası (migration 0034). İlk e-posta kodu girişinde silinir; giriş izni (a) bu adresi etkin üyelikle birlikte kabul eder. ADR 0004, 2026-12-17 |
 | `avatar_dosya_id` | uuid | evet | | Medya `dosya_id` |
 | `dil` | text | hayır | `'tr'` | |
 | `saat_dilimi` | text | hayır | `'Europe/Istanbul'` | |
@@ -351,7 +353,7 @@ Olaylar: `hesap.atama.degisti.v1`.
 
 #### `hesap.davetler`
 
-Davet bağlantısı ve SMS davetleri. **Düz belirteç saklanmaz.** Her davet (bağlantı dahil) bir telefona bağlıdır (`hedef_telefon_e164` zorunlu, ADR 0012); bağlantı yalnız aynı telefonla giriş yapmış kullanıcıca kabul edilir (`403 davet_telefon_uyusmuyor`), `max_kullanim` her zaman 1'dir. `hesap.telefona_bekleyen_davet_var_mi(text)` (`SECURITY DEFINER`, boolean; migration 0029) giriş izni kontrolünde kullanılır.
+Davet bağlantısı ve SMS davetleri. **Düz belirteç saklanmaz.** Her davet (bağlantı dahil) bir telefona ya da e-postaya bağlıdır (`hedef_telefon_e164` ya da `hedef_eposta`, en az biri; ADR 0012, 2026-12-17 notu); bağlantı yalnız aynı doğrulanmış telefonla ya da doğrulanmış e-postayla giriş yapmış kullanıcıca kabul edilir (`403 davet_hedef_uyusmuyor`), `max_kullanim` her zaman 1'dir. `hesap.telefona_bekleyen_davet_var_mi(text)` (migration 0029) ve `hesap.epostaya_bekleyen_davet_var_mi(citext)` (migration 0034; ikisi de `SECURITY DEFINER`, boolean, `search_path` sabit, yalnız `api_app`/`api_sistem`) giriş izni kontrolünde kullanılır. İndeks: `(hedef_eposta) WHERE durum='bekliyor'` (0034).
 
 Profil: `KS`. RLS: evet. Belirteçten kiracı bulma: `hesap.davet_coz(token_hash bytea)` (`SECURITY DEFINER`) yalnızca `kurum_id, davet_id, durum, expires_at` döner.
 
@@ -2175,7 +2177,7 @@ Hepsi `/v1/hesap` altında; kurum yolu belirteçteki `kurum_id` ile eşleşmelid
 | POST | `.../davetler/:davet_id/iptal` | `davet.yaz` | İptal |
 | POST | `.../davetler/:davet_id/yeniden-gonder` | `davet.yaz` | Yeniden gönder (≤3) |
 | POST | `.../davetler/toplu` | `davet.yaz` | Toplu davet (≤100 satır, `400` aşarsa). Aynı yetki/kapsam kuralları; sonuç satır bazlı (`basarili`/`hata` + alan hata kodu, ör. `gecersiz_telefon`, `izin_yok`, `bulunamadi`); hatalı satır diğerlerini geri almaz |
-| POST | `/davetler/kabul` | giriş + KVKK | Davet kabulü; geçersiz `410 davet_gecersiz`, telefon uyuşmazsa `403 davet_telefon_uyusmuyor` (ADR 0012) |
+| POST | `/davetler/kabul` | giriş + KVKK | Davet kabulü; geçersiz `410 davet_gecersiz`, telefon ya da e-posta uyuşmazsa `403 davet_hedef_uyusmuyor` (ADR 0012) |
 | POST | `/kurumlar` | giriş + KVKK | Kendi kurumunu kurma; `KURUM_ACMA=platform` iken `403 kurum_acma_kapali` (`GET /ben` `kurum_acma_acik` döner) |
 | POST | `/platform/kurumlar` | platform `yonetici` + 2FA | Kurum oluştur (ad, tür, telefon, rol `sahip`\|`yonetici`); telefon sahibi yoksa oluşturulur; denetim `platform.kurum_olustur` |
 | PUT | `/platform/kurumlar/:id` | platform `yonetici` | Ad / saat dilimi düzenle (`platform.kurum_guncelle`) |
