@@ -126,21 +126,22 @@ test('gercek api + bildirim + medya: kademe hedefi, alici sayisi, PDF ek, okuyan
   });
   const k1 = kademeler.kademeler[0];
   if (!k1) throw new Error('kademe yok');
-  const davet = (hedefAd: string, kademeId?: string) =>
+  const davet = (hedefAd: string, telefon: string, kademeId?: string) =>
     api<{ belirtec: string }>(`${h}/davetler`, {
       belirtec: sahip,
       govde: {
         kanal: 'baglanti',
         rol: 'ogrenci',
         hedef_ad: hedefAd,
+        telefon: `+90${telefon}`,
         ...(kademeId ? { kademe_id: kademeId } : {}),
       },
     });
   const ogr1Adi = `Deniz Yılmaz ${ek}`;
   const ogr2Adi = `Mert Kaya ${ek}`;
-  await davetliKatil(ogr1Tel, (await davet(ogr1Adi, k1.id)).belirtec, kurumId);
-  await davetliKatil(ogr2Tel, (await davet(ogr2Adi, k1.id)).belirtec, kurumId);
-  await davetliKatil(ogr3Tel, (await davet(`Kademesiz ${ek}`)).belirtec, kurumId);
+  await davetliKatil(ogr1Tel, (await davet(ogr1Adi, ogr1Tel, k1.id)).belirtec, kurumId);
+  await davetliKatil(ogr2Tel, (await davet(ogr2Adi, ogr2Tel, k1.id)).belirtec, kurumId);
+  await davetliKatil(ogr3Tel, (await davet(`Kademesiz ${ek}`, ogr3Tel)).belirtec, kurumId);
   await kopyalarHazir(kurumId, k1.id);
 
   const baslik = `Deneme programı ${ek}`;

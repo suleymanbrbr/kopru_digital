@@ -45,7 +45,12 @@ export async function ogrenmeOrtaminiKur(
   const ogrenciAdi = `Deniz Yılmaz ${ek}`;
   const davet = await api<{ belirtec: string }>(`/v1/hesap/kurumlar/${kurum.id}/davetler`, {
     belirtec: sahip,
-    govde: { kanal: 'baglanti', rol: 'ogrenci', hedef_ad: ogrenciAdi },
+    govde: {
+      kanal: 'baglanti',
+      rol: 'ogrenci',
+      hedef_ad: ogrenciAdi,
+      telefon: `+90${ogrenciTelefon}`,
+    },
   });
   const ogr = await telefonlaGir(ogrenciTelefon);
   const { uyelik_id: ogrenciUyelikId } = await api<{ uyelik_id: string }>(
@@ -91,7 +96,7 @@ export async function ogretmenEkle(
 ): Promise<Ogretmen> {
   const davet = await api<{ belirtec: string }>(`/v1/hesap/kurumlar/${o.kurumId}/davetler`, {
     belirtec: o.sahipBelirteci,
-    govde: { kanal: 'baglanti', rol: 'ogretmen', hedef_ad: ad },
+    govde: { kanal: 'baglanti', rol: 'ogretmen', hedef_ad: ad, telefon: `+90${telefon}` },
   });
   const hoca = await telefonlaGir(telefon);
   const { uyelik_id: uyelikId } = await api<{ uyelik_id: string }>('/v1/hesap/davetler/kabul', {
