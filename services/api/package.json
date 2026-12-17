@@ -34,7 +34,6 @@
     "exceljs": "catalog:",
     "fastify": "catalog:",
     "fastify-plugin": "catalog:",
-    "fastify-type-provider-zod": "catalog:",
     "jose": "catalog:",
     "nodemailer": "catalog:",
     "postgres": "catalog:",

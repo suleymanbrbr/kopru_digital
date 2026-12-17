@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Servislerin OpenAPI sozlesmesinden uretilen tipli istemci (openapi-fetch) ve TanStack Query yardimcisi",
+  "description": "Servislerin OpenAPI sozlesmesinden uretilen tipli istemci (openapi-fetch)",
   "files": [
     "dist",
     "openapi"
@@ -12,10 +12,6 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    },
-    "./react-query": {
-      "types": "./dist/react-query.d.ts",
-      "default": "./dist/react-query.js"
     }
   },
   "scripts": {
@@ -29,11 +25,7 @@
   },
   "dependencies": {
     "@kopru/contracts": "workspace:*",
-    "openapi-fetch": "catalog:",
-    "openapi-react-query": "catalog:"
-  },
-  "peerDependencies": {
-    "@tanstack/react-query": "catalog:"
+    "openapi-fetch": "catalog:"
   },
   "devDependencies": {
     "@kopru/api": "workspace:*",
@@ -41,7 +33,6 @@
     "@kopru/config": "workspace:*",
     "@kopru/medya": "workspace:*",
     "@kopru/motivasyon": "workspace:*",
-    "@tanstack/react-query": "catalog:",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "openapi-typescript": "catalog:",
