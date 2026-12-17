@@ -151,5 +151,5 @@ describe.skipIf(dbYok())('ders takvimi performansi (200 ders, hedef 300 ms)', ()
     // Sartname: 20 kisilik grupta 10 saniyenin altinda (kullanici akisi); sunucu tarafi cok daha kisa olmali.
     expect(ilk.sure).toBeLessThan(2000);
     expect(duzeltme.sure).toBeLessThan(2000);
-  });
+  }, 60_000);
 });

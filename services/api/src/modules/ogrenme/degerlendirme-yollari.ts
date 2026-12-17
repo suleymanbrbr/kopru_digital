@@ -167,9 +167,10 @@ export const degerlendirmeYollari: ServicePlugin = (app) => {
           donemiDogrula(baslangic, bitis);
         }
         // `null` alani temizler; `??` null'i da "verilmedi" sayacagindan bilerek `undefined` denetlenir.
-        const pick = <T>(yeni: T | undefined, eskiDeger: T): T =>
-          // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
-          yeni === undefined ? eskiDeger : yeni;
+        const pick = <T>(yeni: T | undefined, eskiDeger: T): T => {
+          if (yeni === undefined) return eskiDeger;
+          return yeni;
+        };
         const brans = pick(g.brans_kodu, eski.brans_kodu);
         if (g.brans_kodu) await bransGecerliOlmali(tx, g.brans_kodu);
         const yeniDeger = {

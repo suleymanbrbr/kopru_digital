@@ -52,7 +52,7 @@ export interface TuketiciBagimliliklari {
  *
  * `bildirim.medya`: `medya.dosya.hazir/islenemedi/silindi` (duyuru ek dosyasi kopyasi, duyuru-ek.ts).
  * `bildirim.kullanici` (yalniz `sistemDb` verilirse): `hesap.kullanici.degisti/silindi` (KVKK, kvkk.ts).
- * TODO: abonelik olaylari (kurum kopyasinin abonelik alanlari) sonraki pakette.
+ * Abonelik olaylari henuz tuketilmez (kurum kopyasinda abonelik alani yok; bildirim urun kapsaminda degil).
  */
 export async function tuketicileriBaslat(b: TuketiciBagimliliklari): Promise<Tuketici[]> {
   const ek = b.sonek ?? '';

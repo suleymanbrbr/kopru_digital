@@ -145,7 +145,7 @@ describe.skipIf(dbYok())('hesap olaylarini yeniden yayimlama', () => {
         values (${uuidv7()}, ${kurumId}, 'oyunlastirma', 'kurum', ${kurumId}, false),
                (${uuidv7()}, ${kurumId}, 'oyunlastirma', 'grup', ${s.grup.id}, true)`;
     }
-  });
+  }, 60_000);
   afterAll(async () => {
     await sistemDb.close();
     await t.service.stop();

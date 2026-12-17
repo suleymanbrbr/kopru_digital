@@ -81,11 +81,24 @@ export async function runWorker(options: WorkerOptions): Promise<{ stop(): Promi
   let stopping: Promise<void> | undefined;
   const stop = () => {
     stopping ??= (async () => {
-      for (const run of cleanups.reverse()) await run();
-      if (nats && !nats.isClosed()) await nats.drain();
-      await db?.close();
-      await options.onClose?.();
+      // Bir temizleyici hata verse bile kalanlar ve NATS/DB kapanisi atlanmaz.
+      const hatalar: unknown[] = [];
+      const guvenli = async (ad: string, run: () => Promise<unknown> | undefined) => {
+        try {
+          await run();
+        } catch (err) {
+          hatalar.push(err);
+          log.error({ err, ad }, 'worker kapanışında hata');
+        }
+      };
+      for (const run of cleanups.reverse()) await guvenli('temizleyici', run);
+      await guvenli('nats', async () => {
+        if (nats && !nats.isClosed()) await nats.drain();
+      });
+      await guvenli('db', () => db?.close());
+      await guvenli('onClose', () => options.onClose?.());
       log.info('worker durduruldu');
+      if (hatalar.length > 0) throw new Error('worker kapanışında hata oluştu');
     })();
     return stopping;
   };

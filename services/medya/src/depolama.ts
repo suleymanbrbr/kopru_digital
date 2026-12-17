@@ -76,6 +76,9 @@ export function depolamaOlustur(env: Env): Depolama | null {
     credentials,
     requestChecksumCalculation: 'WHEN_REQUIRED',
     responseChecksumValidation: 'WHEN_REQUIRED',
+    // Zaman asimi yoksa takilan bir depolama baglantisi worker dongusunu sonsuza dek bloke eder.
+    requestHandler: { connectionTimeout: 5000, requestTimeout: 30_000 },
+    maxAttempts: 3,
   } as const;
   const ic = new S3Client({ ...ortak, endpoint: env.S3_ENDPOINT });
   const genel = new S3Client({ ...ortak, endpoint: env.S3_GENEL_ENDPOINT ?? env.S3_ENDPOINT });
