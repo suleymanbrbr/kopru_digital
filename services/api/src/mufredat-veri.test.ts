@@ -20,8 +20,35 @@ const BRANSLAR = new Set(
   ),
 );
 
+/** `brans@sinif` bölüm anahtarları (sınıfsız bölüm yalnız branş kodudur). */
+const sinifli = (brans: string, siniflar: number[]): string[] =>
+  siniflar.map((s) => `${brans}@${String(s)}`);
+const bolumAnahtari = (b: { brans_kodu: string; sinif_seviyesi?: number | undefined }): string =>
+  b.sinif_seviyesi === undefined ? b.brans_kodu : `${b.brans_kodu}@${String(b.sinif_seviyesi)}`;
+
 const BEKLENEN_BRANSLAR: Record<string, string[]> = {
-  lgs: ['turkce', 'matematik', 'fen_bilimleri', 'inkilap_tarihi', 'din_kulturu', 'ingilizce'],
+  /** Okul katalogu: MEB Maarif programları, 5-12. sınıf (LGS yalnız 8. sınıfı sorar; 5-7 buradan gelir). */
+  okul: [
+    ...sinifli('turkce', [5, 6, 7, 8]),
+    ...sinifli('matematik', [5, 6, 7, 8, 9, 10, 11, 12]),
+    ...sinifli('fen_bilimleri', [5, 6, 7, 8]),
+    ...sinifli('sosyal_bilgiler', [5, 6, 7]),
+    ...sinifli('inkilap_tarihi', [8, 12]),
+    ...sinifli('din_kulturu', [5, 6, 7, 8, 9, 10, 11, 12]),
+    ...sinifli('ingilizce', [5, 6, 7, 8, 9, 10, 11, 12]),
+    ...sinifli('fizik', [9, 10, 11, 12]),
+    ...sinifli('kimya', [9, 10, 11, 12]),
+    ...sinifli('biyoloji', [9, 10, 11, 12]),
+    ...sinifli('edebiyat', [9, 10, 11, 12]),
+    ...sinifli('tarih', [9, 10, 11]),
+    ...sinifli('cografya', [9, 10, 11, 12]),
+    ...sinifli('felsefe', [10, 11]),
+  ],
+  /** YDT: sınıfsız soru türü/dilbilgisi bölümü + MEB YDT kapsamındaki 9-12. sınıf tema listeleri (yalnız İngilizce). */
+  ydt: ['ingilizce', ...sinifli('ingilizce', [9, 10, 11, 12])],
+  lgs: ['turkce', 'matematik', 'fen_bilimleri', 'inkilap_tarihi', 'din_kulturu', 'ingilizce'].map(
+    (b) => `${b}@8`,
+  ),
   tyt: [
     'turkce',
     'matematik',
@@ -60,7 +87,7 @@ describe('mufredat katalog dosyalari (services/api/mufredat)', () => {
 
       it('katalog kodu dosya adıyla aynı ve beklenen branşların hepsi var', () => {
         expect(veri.katalog_kodu).toBe(katalog);
-        expect(veri.branslar.map((b) => b.brans_kodu).sort()).toEqual(
+        expect(veri.branslar.map(bolumAnahtari).sort()).toEqual(
           [...(BEKLENEN_BRANSLAR[katalog] ?? [])].sort(),
         );
       });
@@ -76,7 +103,7 @@ describe('mufredat katalog dosyalari (services/api/mufredat)', () => {
       it('sıra kardeşler arasında benzersiz ve artan', () => {
         const grup = new Map<string, number[]>();
         for (const k of duz) {
-          const g = `${k.brans_kodu}|${k.ust_anahtar ?? ''}`;
+          const g = k.ust_anahtar ?? `${k.brans_kodu}@${String(k.sinif_seviyesi ?? '')}`;
           grup.set(g, [...(grup.get(g) ?? []), k.sira]);
         }
         for (const [g, siralar] of grup) {
@@ -103,6 +130,10 @@ describe('mufredat katalog dosyalari (services/api/mufredat)', () => {
       it('her ünitenin en az bir konusu var; adlar boş değil ve 200 karakteri aşmıyor', () => {
         for (const b of veri.branslar) {
           for (const u of b.uniteler) {
+            // Maarif Türkçe ve Türk Dili ve Edebiyatı programları tema bazlıdır, içerik çerçevesi konu listesi vermez.
+            if (katalog === 'okul' && ['turkce', 'edebiyat'].includes(b.brans_kodu)) continue;
+            // YDT 9-12. sınıf bölümleri yalnız MEB tema listesidir.
+            if (katalog === 'ydt' && b.sinif_seviyesi !== undefined) continue;
             expect(u.konular?.length ?? 0, `${b.brans_kodu}/${u.ad}`).toBeGreaterThan(0);
           }
         }
@@ -119,6 +150,13 @@ describe('mufredat katalog dosyalari (services/api/mufredat)', () => {
           expect(k.sinif_seviyesi).toBeGreaterThanOrEqual(5);
           expect(k.sinif_seviyesi).toBeLessThanOrEqual(12);
           if (katalog === 'lgs') expect(k.sinif_seviyesi).toBe(8);
+        }
+        // Okul katalogunda her bölümün sınıfı bellidir; 5, 6 ve 7. sınıflar var (LGS'de yok).
+        if (katalog === 'okul') {
+          expect(duz.every((k) => k.sinif_seviyesi !== null)).toBe(true);
+          const siniflar = new Set(duz.map((k) => k.sinif_seviyesi));
+          for (const s of [5, 6, 7, 8, 9, 10, 11, 12])
+            expect(siniflar.has(s), String(s)).toBe(true);
         }
       });
 
@@ -150,5 +188,16 @@ describe('mufredat katalog dosyalari (services/api/mufredat)', () => {
     });
     expect(mufredatDosyasiDenetle(yinelenen)).toHaveLength(2);
     expect(mufredatDosyasiDenetle(iyi as never, new Set(['fizik']))).toHaveLength(1);
+    // Aynı branş farklı sınıflarda ayrı bölüm olabilir; aynı (branş, sınıf) iki kez olamaz.
+    const bolum = (sinif?: number) => ({
+      brans_kodu: 'matematik',
+      ...(sinif ? { sinif_seviyesi: sinif } : {}),
+      uniteler: [{ ad: 'A', konular: [{ ad: 'B' }] }],
+    });
+    const farkliSinif = MufredatDosyasiSema.parse({ ...iyi, branslar: [bolum(5), bolum(6)] });
+    expect(mufredatDosyasiDenetle(farkliSinif)).toEqual([]);
+    expect(new Set(duzlestir(farkliSinif).map((k) => k.anahtar)).size).toBe(4);
+    const ayniSinif = MufredatDosyasiSema.parse({ ...iyi, branslar: [bolum(5), bolum(5)] });
+    expect(mufredatDosyasiDenetle(ayniSinif).length).toBeGreaterThan(0);
   });
 });
