@@ -26,10 +26,12 @@ function Olcu({
   etiket,
   deger,
   ton,
+  aciklama,
 }: {
   etiket: string;
   deger: ReactNode;
   ton?: 'hata' | 'uyari';
+  aciklama?: string;
 }) {
   return (
     <div className="rounded-orta bg-yuzey-ikincil p-3">
@@ -45,6 +47,7 @@ function Olcu({
       >
         {deger}
       </dd>
+      {aciklama ? <dd className="mt-1 text-xs text-metin-ikincil">{aciklama}</dd> : null}
     </div>
   );
 }
@@ -132,7 +135,9 @@ function SaglikIcerigi({ veri }: { veri: SistemSagligi }) {
                   ? t('yonetim.saglik.kurulu')
                   : t('yonetim.saglik.kurulDegil')
               }
-              {...(kuyruklar.pgboss_kurulu ? {} : { ton: 'uyari' as const })}
+              {...(kuyruklar.pgboss_kurulu
+                ? {}
+                : { aciklama: t('yonetim.saglik.kurulDegilAciklama') })}
             />
             <Olcu
               etiket={t('yonetim.saglik.basarisiz')}
