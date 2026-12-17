@@ -750,10 +750,6 @@ export const tr = {
       telefon_gecersiz: 'Telefon numarası geçersiz.',
       gecersiz_telefon: 'Telefon numarası geçersiz.',
       giris_izinli_degil: 'Bu numara şu an giriş için tanımlı değil.',
-      giris_izinli_degil_eposta: 'Bu e-posta adresi şu an giriş için tanımlı değil.',
-      eposta_gecersiz: 'E-posta adresi geçersiz.',
-      eposta_girisi_kapali: 'E-posta ile giriş şu an kapalı. Telefon numaranla giriş yap.',
-      eposta_gonderilemedi: 'E-posta gönderilemedi. Biraz sonra tekrar dene.',
       son_yonetici_engeli:
         'Kurumun son etkin sahibi ya da yöneticisi çıkarılamaz veya rolü düşürülemez. Önce başka bir sahip/yönetici ekleyin.',
       rol_degistirilemez:
@@ -1403,6 +1399,10 @@ export const tr = {
     otp_deneme_asildi: 'Çok fazla yanlış deneme yaptın. Yeni bir kod iste.',
     telefon_gecersiz: 'Telefon numarası geçersiz.',
     giris_izinli_degil: 'Bu numara şu an giriş için tanımlı değil.',
+    giris_izinli_degil_eposta: 'Bu e-posta adresi şu an giriş için tanımlı değil.',
+    eposta_gecersiz: 'E-posta adresi geçersiz.',
+    eposta_girisi_kapali: 'E-posta ile giriş şu an kapalı. Telefon numaranla giriş yap.',
+    eposta_gonderilemedi: 'E-posta gönderilemedi. Biraz sonra tekrar dene.',
     cok_fazla_istek: 'Çok fazla deneme yaptın. Biraz bekleyip tekrar dene.',
     yetkisiz: 'Oturumun sona erdi. Lütfen yeniden giriş yap.',
     riza_gerekli: 'Devam etmek için aydınlatma metnini onaylaman gerekiyor.',
@@ -1861,7 +1861,7 @@ export const tr = {
     eposta: {
       baslik: 'E-posta adresim',
       aciklama:
-        'Fatura ve duyuru e-postaları için kullanılır. Giriş yine telefonunla yapılır. Adresini doğrularsan bildirimleri güvenle alırsın.',
+        'Fatura ve duyuru e-postaları için kullanılır. Adresini doğrularsan bildirimleri güvenle alırsın ve bu adresle de (e-postana gelen kodla) giriş yapabilirsin.',
       etiket: 'E-posta adresin',
       ipucu: 'ad@ornek.com',
       kaydet: 'Doğrulama bağlantısı gönder',

@@ -135,7 +135,9 @@ test('sahip girer, Kurumunu kur yok, telefonlu davetler; davetliler girip kabul 
   const yeniDavet = await davetEt(page, kurumId, 'ogretmenler', ogretmen.replace(/.$/, '9'));
   await y.goto(yeniDavet);
   await y.getByRole('button', { name: 'Daveti kabul et' }).click();
-  await expect(y.getByText(/başka bir telefon numarasına gönderilmiş/)).toBeVisible();
+  await expect(
+    y.getByText(/başka bir telefon numarası ya da e-posta adresi için gönderilmiş/),
+  ).toBeVisible();
   await ekran(y, 'davet-telefon-uyusmuyor');
 
   // 5) Daveti ve uyeligi olmayan numara giris yapamaz.
