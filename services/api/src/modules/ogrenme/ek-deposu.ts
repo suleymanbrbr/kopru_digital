@@ -127,7 +127,9 @@ export const TESLIM_FOTO_KAYNAGI: EkKaynagi = {
         .where(inArray(odevTeslimFotograflari.medya_dosya_id, [...idler]))
     ).map((r) => r.id),
   async yaz(tx, y, ustId, idler) {
-    await tx.delete(odevTeslimFotograflari).where(eq(odevTeslimFotograflari.ogrenci_odev_id, ustId));
+    await tx
+      .delete(odevTeslimFotograflari)
+      .where(eq(odevTeslimFotograflari.ogrenci_odev_id, ustId));
     for (const [sira, id] of idler.entries()) {
       await tx.insert(odevTeslimFotograflari).values({
         id: uuidv7(),

@@ -21395,9 +21395,14 @@ export interface paths {
                             tahmini_cevap: {
                                 /** @description `false`: hedef öğretmen(ler) bugün cevap veremiyorum dedi. Yönetici kuyruğunda `null`. */
                                 hedef_musait: boolean | null;
+                                /**
+                                 * @description `olcum`: gerçek medyan; `varsayilan`: yeterli örnek yok, sabit varsayılan.
+                                 * @enum {string}
+                                 */
+                                kaynak: "olcum" | "varsayilan";
                                 ornek_sayisi: number;
-                                /** @description Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa `null`. */
-                                sure_sn: number | null;
+                                /** @description Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa varsayılan süre (24 saat). */
+                                sure_sn: number;
                             };
                             /** @description `true`: aynı `istek_id` önceki istekle işlendi, kota tüketilmedi. */
                             tekrar: boolean;
@@ -21524,9 +21529,14 @@ export interface paths {
                             tahmini_cevap: {
                                 /** @description `false`: hedef öğretmen(ler) bugün cevap veremiyorum dedi. Yönetici kuyruğunda `null`. */
                                 hedef_musait: boolean | null;
+                                /**
+                                 * @description `olcum`: gerçek medyan; `varsayilan`: yeterli örnek yok, sabit varsayılan.
+                                 * @enum {string}
+                                 */
+                                kaynak: "olcum" | "varsayilan";
                                 ornek_sayisi: number;
-                                /** @description Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa `null`. */
-                                sure_sn: number | null;
+                                /** @description Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa varsayılan süre (24 saat). */
+                                sure_sn: number;
                             };
                             /** @description `true`: aynı `istek_id` önceki istekle işlendi, kota tüketilmedi. */
                             tekrar: boolean;

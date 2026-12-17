@@ -39,7 +39,12 @@ interface SoruJson {
 interface OlusturJson extends SoruJson {
   tekrar: boolean;
   kota: { gunluk_kalan: number | null; gunluk_kullanilan: number; gunluk_limit: number | null };
-  tahmini_cevap: { sure_sn: number | null; ornek_sayisi: number; hedef_musait: boolean | null };
+  tahmini_cevap: {
+    sure_sn: number;
+    kaynak: string;
+    ornek_sayisi: number;
+    hedef_musait: boolean | null;
+  };
 }
 interface ListeJson {
   sorular: { id: string; durum: string; ogrenci_id: string }[];
@@ -183,7 +188,7 @@ describe.skipIf(dbYok())('soru sor API', () => {
       expect(soru.atanan_ogretmen_id).toBe(s.hoca.uyelikId);
       expect(soru.durum).toBe('acik');
       expect(soru.fotograflar).toHaveLength(1);
-      expect(soru.tahmini_cevap.sure_sn).toBeNull();
+      expect(soru.tahmini_cevap).toMatchObject({ sure_sn: 86_400, kaynak: 'varsayilan' });
       const [e] = await olaylar(s.k.kurumId, 'evt.ogrenme.soru.sorildi.v1');
       expect(e?.payload.data).toMatchObject({
         soru_id: soru.id,

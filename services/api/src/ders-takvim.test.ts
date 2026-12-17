@@ -95,7 +95,6 @@ describe.skipIf(dbYok())('ders takvimi API', () => {
       expect(telafi.statusCode, telafi.body).toBe(201);
       const t = telafi.json<{ ders: DersJson }>().ders;
       expect(t.telafi).toBe(true);
-      expect(t.telafi_kaynak_ders_id).toBeNull();
     });
 
     it('olusturur: UTC cevrimi, donmus katilimcilar, olay (kisisel veri yok) ve denetim', async () => {

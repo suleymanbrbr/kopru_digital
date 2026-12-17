@@ -3808,7 +3808,7 @@ export const tr = {
     gonderildi: {
       baslik: 'Sorun gönderildi',
       tahmin: 'Tahmini cevap süresi: yaklaşık {sure}.',
-      tahminYok: 'Öğretmenin en kısa sürede cevaplar; cevap gelince haber vereceğiz.',
+      tahminVarsayilan: 'Öğretmenin en geç {sure} içinde cevaplar; cevap gelince haber vereceğiz.',
       musaitDegil: 'Öğretmenin bugün cevap veremiyor. Cevabın biraz geç gelebilir.',
       soruyaGit: 'Soruya git',
       yeniSoru: 'Yeni soru sor',

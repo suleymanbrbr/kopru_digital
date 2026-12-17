@@ -178,6 +178,7 @@ export function kotaCevir(k: ApiKota): SoruKotasi {
 
 function tahminCevir(t: {
   sure_sn: number | null;
+  kaynak?: string;
   ornek_sayisi: number;
   hedef_musait: boolean | null;
 }): SoruTahmini {

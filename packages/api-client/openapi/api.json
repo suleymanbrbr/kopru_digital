@@ -54072,21 +54072,29 @@
                           "nullable": true,
                           "type": "boolean"
                         },
+                        "kaynak": {
+                          "description": "`olcum`: gerçek medyan; `varsayilan`: yeterli örnek yok, sabit varsayılan.",
+                          "enum": [
+                            "olcum",
+                            "varsayilan"
+                          ],
+                          "type": "string"
+                        },
                         "ornek_sayisi": {
                           "maximum": 9007199254740991,
                           "minimum": -9007199254740991,
                           "type": "integer"
                         },
                         "sure_sn": {
-                          "description": "Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa `null`.",
+                          "description": "Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa varsayılan süre (24 saat).",
                           "maximum": 9007199254740991,
                           "minimum": -9007199254740991,
-                          "nullable": true,
                           "type": "integer"
                         }
                       },
                       "required": [
                         "sure_sn",
+                        "kaynak",
                         "ornek_sayisi",
                         "hedef_musait"
                       ],
@@ -54589,21 +54597,29 @@
                           "nullable": true,
                           "type": "boolean"
                         },
+                        "kaynak": {
+                          "description": "`olcum`: gerçek medyan; `varsayilan`: yeterli örnek yok, sabit varsayılan.",
+                          "enum": [
+                            "olcum",
+                            "varsayilan"
+                          ],
+                          "type": "string"
+                        },
                         "ornek_sayisi": {
                           "maximum": 9007199254740991,
                           "minimum": -9007199254740991,
                           "type": "integer"
                         },
                         "sure_sn": {
-                          "description": "Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa `null`.",
+                          "description": "Hedefin son 30 gündeki ilk cevap sürelerinin medyanı; 3'ten az örnek varsa varsayılan süre (24 saat).",
                           "maximum": 9007199254740991,
                           "minimum": -9007199254740991,
-                          "nullable": true,
                           "type": "integer"
                         }
                       },
                       "required": [
                         "sure_sn",
+                        "kaynak",
                         "ornek_sayisi",
                         "hedef_musait"
                       ],

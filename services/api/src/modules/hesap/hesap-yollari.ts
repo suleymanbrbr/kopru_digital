@@ -267,7 +267,9 @@ export const hesapYollari: ServicePlugin = (app) => {
             .where(
               and(
                 eq(atamalar.kurum_id, kurumId),
-                yalnizKendi && a.uyelikId !== null ? eq(atamalar.ogretmen_id, a.uyelikId) : undefined,
+                yalnizKendi && a.uyelikId !== null
+                  ? eq(atamalar.ogretmen_id, a.uyelikId)
+                  : undefined,
                 yalnizKendi
                   ? or(isNull(atamalar.bitis_tarihi), gt(atamalar.bitis_tarihi, sql`current_date`))
                   : undefined,
