@@ -783,6 +783,18 @@ export const tr = {
     onay: 'Aydınlatma metnini okudum ve kabul ediyorum',
     metniAc: 'Aydınlatma metnini oku',
   },
+  adAdimi: {
+    baslik: 'Sana nasıl hitap edelim?',
+    aciklama:
+      'Öğretmenlerin ve kurumun seni bu adla görür. Adını yalnızca bir kez soruyoruz; sonra Hesabım ekranından değiştirebilirsin.',
+    etiket: 'Adın ve soyadın',
+    ipucu: 'Ad Soyad',
+    devam: 'Devam et',
+    kaydediliyor: 'Kaydediliyor…',
+    kisa: 'Ad en az 2 karakter olmalı.',
+    uzun: 'Ad en fazla 100 karakter olabilir.',
+    cikis: 'Çıkış yap',
+  },
   roller: {
     sahip: 'Kurum sahibi',
     yonetici: 'Yönetici',
@@ -1690,6 +1702,27 @@ export const tr = {
       adUyari: 'Henüz bir adın yok. Diğer kişiler seni tanıyabilsin diye adını gir.',
       adKisa: 'Ad en az 2 karakter olmalı.',
     },
+    eposta: {
+      baslik: 'E-posta adresim',
+      aciklama:
+        'Fatura ve duyuru e-postaları için kullanılır. Giriş yine telefonunla yapılır. Adresini doğrularsan bildirimleri güvenle alırsın.',
+      etiket: 'E-posta adresin',
+      ipucu: 'ad@ornek.com',
+      kaydet: 'Doğrulama bağlantısı gönder',
+      degistir: 'Adresi değiştir',
+      yenidenGonder: 'Bağlantıyı yeniden gönder',
+      gonderiliyor: 'Gönderiliyor…',
+      vazgec: 'Vazgeç',
+      yok: 'Henüz bir e-posta adresin yok.',
+      dogrulandi: 'Doğrulandı',
+      dogrulanmadi: 'Doğrulanmadı',
+      dogrulamaBekliyor:
+        'Doğrulama bağlantısı {eposta} adresine gönderildi. Bağlantı 1 saat geçerlidir; gelen kutusunu ve gereksiz klasörünü kontrol et.',
+      gonderildi:
+        'Doğrulama bağlantısı gönderildi. Birkaç dakika içinde gelmezse adresi kontrol edip yeniden dene.',
+      gecersiz: 'Geçerli bir e-posta adresi yaz.',
+      yuklenemedi: 'E-posta bilgisi alınamadı.',
+    },
     kvkk: {
       menu: 'Hesabım ve verilerim',
       baslik: 'Hesabım ve verilerim',
@@ -1824,6 +1857,9 @@ export const tr = {
       limitAciklama:
         'Kurumun planı yeni üye eklemeye izin vermiyor. Seni davet eden kişiye bildir; plan yükseltilince ya da yer açılınca aynı bağlantıyla tekrar deneyebilirsin.',
       kurumListesi: 'Kurum listeme git',
+      baslikKurum: '{kurum} kurumuna davet edildin',
+      rolAciklama: '{rol} olarak katılacaksın. Daveti kabul edersen yerin hesabına eklenir.',
+      onizleniyor: 'Davet bilgisi alınıyor…',
       belirtecYok: 'Davet bağlantısı eksik görünüyor. Bağlantının tamamını açtığından emin ol.',
     },
     epostaDogrula: {

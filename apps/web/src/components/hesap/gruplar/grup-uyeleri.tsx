@@ -104,6 +104,8 @@ export function GrupUyeleri({
     },
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: ['hesap', kurumId, 'gruplar'] });
+      // "Haftanin yildizi" ve deneme/odev secicileri ayni uye listesini kullanir (K3).
+      void qc.invalidateQueries({ queryKey: ['hesap', kurumId, 'grup-uyeleri'] });
     },
   });
 
@@ -275,6 +277,8 @@ function OgrenciEkle({
       }),
     onSuccess: (sonuc) => {
       void qc.invalidateQueries({ queryKey: ['hesap', kurumId, 'gruplar'] });
+      // "Haftanin yildizi" ve deneme/odev secicileri ayni uye listesini kullanir (K3).
+      void qc.invalidateQueries({ queryKey: ['hesap', kurumId, 'grup-uyeleri'] });
       const parcalar = [t('hesap.gruplar.uyeler.eklendi', { n: sonuc.eklenenler.length })];
       if (sonuc.zaten_uye.length > 0) {
         parcalar.push(t('hesap.gruplar.uyeler.zatenUye', { n: sonuc.zaten_uye.length }));

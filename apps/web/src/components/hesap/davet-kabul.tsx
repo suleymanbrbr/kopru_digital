@@ -1,8 +1,8 @@
 'use client';
 
-import { DavetKabulYanitSema } from '@kopru/contracts';
+import { DavetKabulYanitSema, DavetOnizleYanitSema } from '@kopru/contracts';
 import { t } from '@kopru/i18n';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { CircleCheck, MailX, UserCheck, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -39,10 +39,28 @@ export function DavetKabul({ belirtec }: { belirtec: string }) {
 
   const hedef = yonlendirmeHedefi('uygulama', durum);
   useEffect(() => {
-    if (belirtecEksik || (hedef !== 'giris' && hedef !== 'kvkk')) return;
+    if (belirtecEksik || (hedef !== 'giris' && hedef !== 'kvkk' && hedef !== 'ad')) return;
     devamKaydet(yol);
     router.replace(`/${hedef}`);
   }, [hedef, yol, router, belirtecEksik]);
+
+  // Kabulden once hangi kuruma ve hangi rolle davet edildigi gosterilir (kisisel veri yok).
+  const hazir = !belirtecEksik && hedef === null && durum.tur === 'hazir';
+  const onizleme = useQuery({
+    queryKey: ['davet-onizle', belirtec],
+    enabled: hazir && sonuc === 'bekliyor',
+    retry: false,
+    staleTime: Infinity,
+    queryFn: () =>
+      hesapIstek('davetler/onizle', { govde: { belirtec }, sema: DavetOnizleYanitSema }),
+  });
+  const onizlemeHatasi = onizleme.error;
+  useEffect(() => {
+    if (onizlemeHatasi instanceof UygulamaHatasi && onizlemeHatasi.kod === 'davet_gecersiz') {
+      devamSil();
+      setSonuc('gecersiz');
+    }
+  }, [onizlemeHatasi]);
 
   const kabul = useMutation({
     mutationFn: () => hesapIstek('davetler/kabul', { govde: { belirtec }, sema: kabulSema }),
@@ -80,7 +98,7 @@ export function DavetKabul({ belirtec }: { belirtec: string }) {
     );
   }
   if (durum.tur === 'yukleniyor') return <EkranYukleniyor />;
-  if (hedef === 'giris' || hedef === 'kvkk') {
+  if (hedef === 'giris' || hedef === 'kvkk' || hedef === 'ad') {
     return (
       <Kapsayici>
         <p role="status" className="text-sm text-metin-ikincil">
@@ -150,8 +168,18 @@ export function DavetKabul({ belirtec }: { belirtec: string }) {
   return (
     <Kapsayici>
       <header className="mb-6">
-        <h1 className="text-3xl font-semibold tracking-tight">{t('hesap.davetKabul.baslik')}</h1>
-        <p className="mt-2 text-base text-metin-ikincil">{t('hesap.davetKabul.aciklama')}</p>
+        <h1 className="text-3xl font-semibold tracking-tight" data-testid="davet-baslik">
+          {onizleme.data
+            ? t('hesap.davetKabul.baslikKurum', { kurum: onizleme.data.kurum_ad })
+            : t('hesap.davetKabul.baslik')}
+        </h1>
+        <p className="mt-2 text-base text-metin-ikincil" data-testid="davet-aciklama">
+          {onizleme.data
+            ? t('hesap.davetKabul.rolAciklama', { rol: t(`roller.${onizleme.data.rol}`) })
+            : onizleme.isPending
+              ? t('hesap.davetKabul.onizleniyor')
+              : t('hesap.davetKabul.aciklama')}
+        </p>
       </header>
       {hata ? <Uyari className="mb-4">{hata}</Uyari> : null}
       <Dugme

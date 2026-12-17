@@ -36,7 +36,7 @@ import { gunEtiketi, saatAraligi, yerelTarih, yerelSaat } from '@/lib/saat';
 type BekleyenDers = z.infer<typeof GeriBildirimBekleyenDersSema>;
 
 /** Karttaki bir ders: bekleyen (`verilen` yok) ya da zaten cevaplanmis ve hâlâ degistirilebilir. */
-type Oge = BekleyenDers & {
+export type Oge = BekleyenDers & {
   verilen: { deger: GeriBildirimDeger; konu_id: string | null; not: string | null } | null;
 };
 
@@ -102,7 +102,7 @@ export function BugunGeriBildirimKarti() {
   );
 }
 
-function GeriBildirimOgesi({
+export function GeriBildirimOgesi({
   kurumId,
   ders: d,
   cevaplandi,

@@ -20,9 +20,25 @@ describe('derinBaglantiyiCoz', () => {
   it('bugun ve takvim tabanli hedefler her rolde calisir', () => {
     expect(coz('kopru://bugun', 'ogrenci')).toBe(`/${K}/bugun`);
     expect(coz('kopru://bugun', 'ogretmen')).toBe(`/${K}/bugun`);
-    expect(coz('kopru://ders/d1', 'ogrenci')).toBe(`/${K}/takvim`);
-    expect(coz('kopru://ders/d1', 'ogretmen')).toBe(`/${K}/takvim`);
+    expect(coz('kopru://ders/d1', 'ogrenci')).toBe(`/${K}/takvim?ders=d1`);
+    expect(coz('kopru://ders/d1', 'ogretmen')).toBe(`/${K}/takvim?ders=d1`);
+    expect(coz('kopru://ders', 'ogrenci')).toBe(`/${K}/takvim`);
     expect(coz('kopru://dersler', 'sahip')).toBe(`/${K}/takvim`);
+  });
+
+  it('ders nasildi bildirimi: ders ayrintisini acar (ogrencide geri bildirim formu orada)', () => {
+    expect(coz('kopru://ders/d1/geri-bildirim', 'ogrenci')).toBe(`/${K}/takvim?ders=d1`);
+    expect(coz('kopru://ders/d1/geri-bildirim', 'ogretmen')).toBe(`/${K}/takvim?ders=d1`);
+    // Yalniz bu iki katli kalip kabul edilir
+    expect(coz('kopru://ders/d1/baska', 'ogrenci')).toBe(BILDIRIMLER);
+    expect(coz('kopru://ders/../x/geri-bildirim', 'ogrenci')).toBe(BILDIRIMLER);
+  });
+
+  it('kutu ve kredi: kutu gelen kutusunda kalir, ogrenci kredisi takvimde gorunur', () => {
+    expect(coz('kopru://kutu', 'sahip')).toBe(BILDIRIMLER);
+    expect(coz('kopru://kredi', 'ogrenci')).toBe(`/${K}/takvim`);
+    expect(coz('kopru://kredi', 'ogretmen')).toBe(`/${K}/finans`);
+    expect(coz('kopru://motivasyon', 'ogrenci')).toBe(`/${K}/karakterim`);
   });
 
   it('odev: ogrenci odevlerim, personel odevler', () => {
@@ -32,7 +48,7 @@ describe('derinBaglantiyiCoz', () => {
 
   it('yoklama: personel yoklama, ogrenci takvim', () => {
     expect(coz('kopru://yoklama/d1', 'ogretmen')).toBe(`/${K}/yoklama`);
-    expect(coz('kopru://yoklama/d1', 'ogrenci')).toBe(`/${K}/takvim`);
+    expect(coz('kopru://yoklama/d1', 'ogrenci')).toBe(`/${K}/takvim?ders=d1`);
   });
 
   it('kayit: ogrenci kayitlarim, personel kayitlar', () => {
@@ -52,7 +68,7 @@ describe('derinBaglantiyiCoz', () => {
   it('finans, ogrenci, grup yalniz personelde', () => {
     expect(coz('kopru://finans', 'yonetici')).toBe(`/${K}/finans`);
     expect(coz('kopru://finans/ogrenci/u1', 'ogretmen')).toBe(`/${K}/finans`);
-    expect(coz('kopru://finans', 'ogrenci')).toBe(BILDIRIMLER);
+    expect(coz('kopru://finans', 'ogrenci')).toBe(`/${K}/takvim`);
     expect(coz('kopru://ogrenci/u1', 'ogretmen')).toBe(`/${K}/ogrenciler/u1`);
     expect(coz('kopru://ogrenci/u1', 'ogrenci')).toBe(BILDIRIMLER);
     expect(coz('kopru://grup/g1', 'sahip')).toBe(`/${K}/gruplar/g1`);

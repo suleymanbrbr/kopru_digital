@@ -359,6 +359,7 @@ function KatilimIstekleri({ kurumId, grup }: { kurumId: string; grup: GrupTipi }
       if (eylem === 'onayla') {
         // Onay uyeyi gruba ekler: uye sayisi, uye listesi ve kod kullanim sayaci degisir.
         void qc.invalidateQueries({ queryKey: ['hesap', kurumId, 'gruplar', grup.id] });
+        void qc.invalidateQueries({ queryKey: ['hesap', kurumId, 'grup-uyeleri'] });
         void qc.invalidateQueries({ queryKey: ['hesap', kurumId, 'uyelikler'] });
       }
     },
