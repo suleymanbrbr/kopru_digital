@@ -43,9 +43,16 @@ describe('toplu davet satirlari', () => {
     expect(
       topluSatirlariAyir('Ayşe Demir, 532 123 45 67\n\n  Mehmet Kaya;533 765 43 21\n5551112233'),
     ).toEqual([
-      { ad: 'Ayşe Demir', telefon: '532 123 45 67' },
-      { ad: 'Mehmet Kaya', telefon: '533 765 43 21' },
-      { ad: '', telefon: '5551112233' },
+      { ad: 'Ayşe Demir', telefon: '532 123 45 67', eposta: '' },
+      { ad: 'Mehmet Kaya', telefon: '533 765 43 21', eposta: '' },
+      { ad: '', telefon: '5551112233', eposta: '' },
+    ]);
+  });
+
+  it('son parca @ iceriyorsa e-posta satiridir', () => {
+    expect(topluSatirlariAyir('Ali Veli, ali@ornek.com\nveli@ornek.com')).toEqual([
+      { ad: 'Ali Veli', telefon: '', eposta: 'ali@ornek.com' },
+      { ad: '', telefon: '', eposta: 'veli@ornek.com' },
     ]);
   });
 });

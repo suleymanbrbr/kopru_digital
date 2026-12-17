@@ -23,11 +23,15 @@ import { trSirala } from '@/lib/sirala';
 export interface TopluSatir {
   ad: string;
   telefon: string;
+  eposta: string;
 }
 
+const epostaGibi = (v: string) => v.includes('@');
+
 /**
- * Yapistirilan metni satirlara ayirir: her satir "ad, telefon" (virgul, noktali virgul ya da sekme).
- * Telefon, satirdaki son parcadir; bos satirlar atlanir. Hata ayiklama `api`ya birakilir.
+ * Yapistirilan metni satirlara ayirir: her satir "ad, telefon ya da e-posta" (virgul, noktali virgul ya da
+ * sekme). Hedef, satirdaki son parcadir (`@` iceriyorsa e-posta, yeterince rakam varsa telefon); bos satirlar
+ * atlanir. Hata ayiklama `api`ya birakilir.
  */
 export function topluSatirlariAyir(metin: string): TopluSatir[] {
   return metin
@@ -40,13 +44,17 @@ export function topluSatirlariAyir(metin: string): TopluSatir[] {
         .map((p) => p.trim())
         .filter(Boolean);
       const son = parcalar.at(-1) ?? '';
-      if (parcalar.length > 1 && /\d{7,}/.test(son.replace(/\D/g, ''))) {
-        return { ad: parcalar.slice(0, -1).join(' '), telefon: son };
+      if (parcalar.length > 1 && epostaGibi(son)) {
+        return { ad: parcalar.slice(0, -1).join(' '), telefon: '', eposta: son };
       }
-      // Tek parca: yalniz rakamlardan olusuyorsa telefon, degilse ad kabul edilir.
+      if (parcalar.length > 1 && /\d{7,}/.test(son.replace(/\D/g, ''))) {
+        return { ad: parcalar.slice(0, -1).join(' '), telefon: son, eposta: '' };
+      }
+      // Tek parca: e-posta, yalniz rakamlardan olusuyorsa telefon, degilse ad kabul edilir.
+      if (parcalar.length === 1 && epostaGibi(satir)) return { ad: '', telefon: '', eposta: satir };
       return /^[\d\s()+-]{7,}$/.test(satir)
-        ? { ad: '', telefon: satir }
-        : { ad: satir, telefon: '' };
+        ? { ad: '', telefon: satir, eposta: '' }
+        : { ad: satir, telefon: '', eposta: '' };
     });
 }
 
@@ -124,10 +132,13 @@ function TopluIcerik({
         sema: DavetTopluYanitSema,
         govde: {
           davetler: gonderilen.map((s) => ({
-            kanal,
+            // Yalniz e-postasi olan satir SMS ile gidemez: o satir e-posta kanalina gecer.
+            kanal: kanal === 'sms' && !s.telefon && s.eposta ? 'eposta' : kanal,
             rol,
-            // Telefon her kanalda zorunlu (ADR 0012); eksik satir api'de satir hatasi olur.
-            telefon: s.telefon,
+            // Her davet telefona ya da e-postaya baglidir (ADR 0012); eksik satir api'de satir hatasi olur.
+            // Hedef ayristirilamayan satir bos telefonla gider: api satir hatasi (gecersiz_telefon) doner.
+            ...(s.telefon || !s.eposta ? { telefon: s.telefon } : {}),
+            ...(s.eposta ? { eposta: s.eposta } : {}),
             ...(s.ad ? { hedef_ad: s.ad } : {}),
             ...(rol === 'ogrenci' && grupId ? { grup_id: grupId } : {}),
           })),
@@ -327,7 +338,9 @@ function TopluSonuc({
                   <td className="px-3 py-2 text-metin-ikincil">{s.sira + 1}</td>
                   <td className="px-3 py-2">
                     <span className="block">{adVeyaYok(satir?.ad, '—')}</span>
-                    <span className="block text-xs text-metin-ikincil">{satir?.telefon}</span>
+                    <span className="block text-xs text-metin-ikincil">
+                      {satir?.telefon ? satir.telefon : satir?.eposta}
+                    </span>
                   </td>
                   <td className="px-3 py-2">
                     {s.durum === 'basarili' ? (

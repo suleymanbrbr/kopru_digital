@@ -74,4 +74,16 @@ describe('mock kimlik adaptoru', () => {
     const sonraki = await adaptor.oturumAl(sonuc.oturumBelirteci ?? '');
     expect(sonraki.oturum.uyelikler).toHaveLength(1);
   });
+
+  it('e-posta girisi: gecersiz adres ve yanlis kod reddedilir, dogru kodla oturum e-postayla kurulur', async () => {
+    await expect(adaptor.epostaKodIste('bozuk')).rejects.toMatchObject({ kod: 'eposta_gecersiz' });
+    await expect(adaptor.epostaKodDogrula('a@ornek.com', '000000')).rejects.toBeInstanceOf(
+      KimlikHatasi,
+    );
+    await expect(adaptor.yontemler()).resolves.toEqual({ eposta: true });
+    const { oturumBelirteci } = await adaptor.epostaKodDogrula('hoca@ornek.com', MOCK_KOD);
+    const { oturum } = await adaptor.oturumAl(oturumBelirteci);
+    expect(oturum.kullanici.eposta).toBe('hoca@ornek.com');
+    expect(oturum.kullanici.telefon).toBe('');
+  });
 });

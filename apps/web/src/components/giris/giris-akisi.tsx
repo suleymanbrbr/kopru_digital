@@ -17,7 +17,7 @@ import { cn } from '@/lib/cn';
 import { devamOku } from '@/lib/devam';
 import { telefonBicimle } from '@/lib/telefon';
 import { useOturum } from '@/oturum/saglayici';
-import { telefonSema } from '@/oturum/tipler';
+import { epostaSema, telefonSema } from '@/oturum/tipler';
 
 const formSema = z.object({
   telefon: z.string().refine((v) => telefonSema.safeParse(v).success, {
@@ -25,6 +25,71 @@ const formSema = z.object({
   }),
 });
 type FormDegerleri = z.infer<typeof formSema>;
+
+const epostaFormSema = z.object({
+  eposta: z.string().refine((v) => epostaSema.safeParse(v).success, {
+    message: t('oturum.epostaHata'),
+  }),
+});
+type EpostaFormDegerleri = z.infer<typeof epostaFormSema>;
+
+type Yontem = 'telefon' | 'eposta';
+/** Kod adiminin hedefi: kodun gittigi telefon (bicimli, +90'siz) ya da e-posta adresi. */
+interface KodHedefi {
+  tur: Yontem;
+  deger: string;
+}
+
+/** Telefon / E-posta secici (ARIA tablist: ok tuslariyla gezilir). */
+function YontemSecici({ yontem, degistir }: { yontem: Yontem; degistir: (y: Yontem) => void }) {
+  const secenekler: { id: Yontem; etiket: string }[] = [
+    { id: 'telefon', etiket: t('oturum.yontemTelefon') },
+    { id: 'eposta', etiket: t('oturum.yontemEposta') },
+  ];
+  return (
+    <div
+      role="tablist"
+      aria-label={t('oturum.yontemEtiket')}
+      className="grid grid-cols-2 gap-1 rounded-orta bg-yuzey-ikincil p-1"
+      onKeyDown={(e) => {
+        if (
+          e.key === 'ArrowLeft' ||
+          e.key === 'ArrowRight' ||
+          e.key === 'Home' ||
+          e.key === 'End'
+        ) {
+          e.preventDefault();
+          const yeni: Yontem = e.key === 'ArrowLeft' || e.key === 'Home' ? 'telefon' : 'eposta';
+          degistir(yeni);
+          document.getElementById(`giris-yontem-${yeni}`)?.focus();
+        }
+      }}
+    >
+      {secenekler.map((s) => (
+        <button
+          key={s.id}
+          id={`giris-yontem-${s.id}`}
+          type="button"
+          role="tab"
+          aria-selected={yontem === s.id}
+          aria-controls="giris-yontem-panel"
+          tabIndex={yontem === s.id ? 0 : -1}
+          onClick={() => {
+            degistir(s.id);
+          }}
+          className={cn(
+            'h-10 rounded-kucuk text-sm font-medium transition-colors',
+            yontem === s.id
+              ? 'bg-yuzey text-metin shadow-sm'
+              : 'text-metin-ikincil hover:text-metin',
+          )}
+        >
+          {s.etiket}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 function KodHucresi({
   char: karakter,
@@ -124,18 +189,75 @@ function TelefonAdimi({
   );
 }
 
+function EpostaAdimi({ onGonderildi }: { onGonderildi: (eposta: string, bekle: number) => void }) {
+  const { epostaKodIste } = useOturum();
+  const [sunucuHatasi, setSunucuHatasi] = useState<string | null>(null);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<EpostaFormDegerleri>({
+    resolver: zodResolver(epostaFormSema),
+    defaultValues: { eposta: '' },
+  });
+  const hata = errors.eposta?.message;
+
+  return (
+    <form
+      noValidate
+      onSubmit={handleSubmit(async ({ eposta }) => {
+        setSunucuHatasi(null);
+        const adres = epostaSema.parse(eposta);
+        try {
+          const { yenidenSn } = await epostaKodIste(adres);
+          onGonderildi(adres, yenidenSn);
+        } catch (e) {
+          setSunucuHatasi(hataMesaji(e));
+        }
+      })}
+      className="flex flex-col gap-5"
+    >
+      <div className="flex flex-col gap-2">
+        <Etiket htmlFor="eposta">{t('giris.eposta')}</Etiket>
+        <Girdi
+          id="eposta"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder={t('oturum.epostaYer')}
+          aria-invalid={hata ? true : undefined}
+          aria-describedby={hata ? 'eposta-hata' : undefined}
+          {...register('eposta')}
+        />
+        {hata ? (
+          <p id="eposta-hata" role="alert" className="text-sm text-hata">
+            {hata}
+          </p>
+        ) : null}
+      </div>
+      {sunucuHatasi ? <Uyari>{sunucuHatasi}</Uyari> : null}
+      <Dugme type="submit" boyut="lg" disabled={isSubmitting}>
+        {isSubmitting ? t('oturum.kodGonderiliyor') : t('giris.kodGonder')}
+      </Dugme>
+    </form>
+  );
+}
+
 function KodAdimi({
-  telefon,
+  hedef,
   baslangicBekleme,
   geri,
   onBitti,
 }: {
-  telefon: string;
+  hedef: KodHedefi;
   baslangicBekleme: number;
   geri: () => void;
   onBitti: (rizaGerekli: boolean) => void;
 }) {
-  const { kodDogrula, kodIste } = useOturum();
+  const { kodDogrula, kodIste, epostaKodDogrula, epostaKodIste } = useOturum();
+  const eposta = hedef.tur === 'eposta';
   const [kod, setKod] = useState('');
   const [hata, setHata] = useState<string | null>(null);
   const [gonderiliyor, setGonderiliyor] = useState(false);
@@ -149,7 +271,9 @@ function KodAdimi({
     setGonderiliyor(true);
     setHata(null);
     try {
-      const oturum = await kodDogrula(telefon, deger);
+      const oturum = eposta
+        ? await epostaKodDogrula(hedef.deger, deger)
+        : await kodDogrula(hedef.deger, deger);
       onBitti(oturum.rizaGerekli);
     } catch (e) {
       setHata(hataMesaji(e));
@@ -161,7 +285,7 @@ function KodAdimi({
   async function tekrarGonder() {
     setHata(null);
     try {
-      const { yenidenSn } = await kodIste(telefon);
+      const { yenidenSn } = eposta ? await epostaKodIste(hedef.deger) : await kodIste(hedef.deger);
       setKalan(yenidenSn);
       setKod('');
     } catch (e) {
@@ -179,9 +303,11 @@ function KodAdimi({
       className="flex flex-col gap-5"
     >
       <div className="flex flex-col gap-2">
-        <Etiket htmlFor="kod">{t('giris.kodGir')}</Etiket>
+        <Etiket htmlFor="kod">{eposta ? t('giris.epostaKodGir') : t('giris.kodGir')}</Etiket>
         <p className="text-sm text-metin-ikincil">
-          {t('oturum.kodGonderildi', { telefon: `+90 ${telefon}` })}
+          {eposta
+            ? t('oturum.epostaKodGonderildi', { eposta: hedef.deger })
+            : t('oturum.kodGonderildi', { telefon: `+90 ${hedef.deger}` })}
         </p>
         <OTPInput
           id="kod"
@@ -220,7 +346,7 @@ function KodAdimi({
           className="inline-flex h-11 items-center gap-1.5 rounded-orta pr-2 text-metin-ikincil hover:text-metin"
         >
           <ArrowLeft className="size-4" aria-hidden />
-          {t('oturum.numaraDegistir')}
+          {eposta ? t('oturum.epostaDegistir') : t('oturum.numaraDegistir')}
         </button>
         <button
           type="button"
@@ -235,31 +361,56 @@ function KodAdimi({
   );
 }
 
-export function GirisAkisi({ denemeIpucu }: { denemeIpucu: boolean }) {
+export function GirisAkisi({
+  denemeIpucu,
+  epostaAcik = false,
+}: {
+  denemeIpucu: boolean;
+  /** E-posta kodu girisi bu dagitimda calisiyor mu (`GET /auth/yontemler`). */
+  epostaAcik?: boolean;
+}) {
   const router = useRouter();
+  const [yontem, setYontem] = useState<Yontem>('telefon');
   const [adim, setAdim] = useState<
-    { tur: 'telefon' } | { tur: 'kod'; telefon: string; bekle: number }
-  >({ tur: 'telefon' });
+    { tur: 'tanimlayici' } | { tur: 'kod'; hedef: KodHedefi; bekle: number }
+  >({
+    tur: 'tanimlayici',
+  });
 
   return (
     <div className="mx-auto flex w-full max-w-sm flex-col gap-8">
       <header>
         <h1 className="text-3xl font-semibold tracking-tight">{t('giris.baslik')}</h1>
-        <p className="mt-2 text-base text-metin-ikincil">{t('oturum.girisAciklama')}</p>
+        <p className="mt-2 text-base text-metin-ikincil">
+          {yontem === 'eposta' ? t('oturum.epostaGirisAciklama') : t('oturum.girisAciklama')}
+        </p>
       </header>
 
-      {adim.tur === 'telefon' ? (
-        <TelefonAdimi
-          onGonderildi={(telefon, bekle) => {
-            setAdim({ tur: 'kod', telefon, bekle });
-          }}
-        />
+      {adim.tur === 'tanimlayici' ? (
+        <div className="flex flex-col gap-5">
+          {epostaAcik ? <YontemSecici yontem={yontem} degistir={setYontem} /> : null}
+          <div id="giris-yontem-panel" role={epostaAcik ? 'tabpanel' : undefined}>
+            {yontem === 'eposta' && epostaAcik ? (
+              <EpostaAdimi
+                onGonderildi={(deger, bekle) => {
+                  setAdim({ tur: 'kod', hedef: { tur: 'eposta', deger }, bekle });
+                }}
+              />
+            ) : (
+              <TelefonAdimi
+                onGonderildi={(deger, bekle) => {
+                  setAdim({ tur: 'kod', hedef: { tur: 'telefon', deger }, bekle });
+                }}
+              />
+            )}
+          </div>
+        </div>
       ) : (
         <KodAdimi
-          telefon={adim.telefon}
+          hedef={adim.hedef}
           baslangicBekleme={adim.bekle}
           geri={() => {
-            setAdim({ tur: 'telefon' });
+            setAdim({ tur: 'tanimlayici' });
           }}
           onBitti={(rizaGerekli) => {
             router.replace(rizaGerekli ? '/kvkk' : (devamOku() ?? '/kurum-sec'));

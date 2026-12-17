@@ -63,8 +63,11 @@ const uyelikler = Object.values(kurumlar).map((k) => k.uyelik);
  * uyelikleri yoktur, kurumu kendileri olusturur. Diger telefonlar dort deneme kurumunu gorur.
  */
 const YENI_KULLANICI_ONEKI = '+905559';
+const EPOSTA_ONEKI = 'eposta:';
+/** E-posta girisinde `yeni` ile baslayan adresler (yeni@ornek.com) kurumsuz yeni kullanicidir. */
 const yeniKullaniciMi = (telefon: string | null) =>
-  telefon?.startsWith(YENI_KULLANICI_ONEKI) === true;
+  telefon?.startsWith(YENI_KULLANICI_ONEKI) === true ||
+  telefon?.startsWith(`${EPOSTA_ONEKI}yeni`) === true;
 
 /**
  * Yeni mock kullanicinin profil adi (Ö3): `PATCH /ben` sonrasi bellekte tutulur ki oturum yenilense de ad
@@ -161,13 +164,22 @@ const gorunenUyelikler = (icerik: BelirtecIcerigi): Uyelik[] => [
   ...icerik.x,
 ];
 
+const epostaIleGirdi = (t: string | null) => t?.startsWith(EPOSTA_ONEKI) === true;
+
 function oturumKur(icerik: BelirtecIcerigi): Oturum {
   return {
     erisimBelirteci: `mock-erisim.${Math.random().toString(36).slice(2, 10)}`,
     bitisAt: new Date(Date.now() + 15 * 60_000).toISOString(),
-    kullanici: yeniKullaniciMi(icerik.t)
-      ? { ...kullanici, ad: profilAdlari.get(icerik.t ?? '') ?? '', telefon: icerik.t ?? '' }
-      : kullanici,
+    kullanici: epostaIleGirdi(icerik.t)
+      ? {
+          ...kullanici,
+          ad: yeniKullaniciMi(icerik.t) ? (profilAdlari.get(icerik.t ?? '') ?? '') : kullanici.ad,
+          telefon: '',
+          eposta: (icerik.t ?? '').slice(EPOSTA_ONEKI.length),
+        }
+      : yeniKullaniciMi(icerik.t)
+        ? { ...kullanici, ad: profilAdlari.get(icerik.t ?? '') ?? '', telefon: icerik.t ?? '' }
+        : kullanici,
     uyelikler: gorunenUyelikler(icerik),
     aktifUyelikId: icerik.a,
     rizaGerekli: icerik.r !== MOCK_RIZA_SURUMU,
@@ -203,6 +215,26 @@ export function mockKimlik(): KimlikAdaptoru {
       }
       return Promise.resolve({
         oturumBelirteci: belirtecYaz({ r: null, a: null, t: telefon, x: [] }),
+      });
+    },
+
+    yontemler() {
+      return Promise.resolve({ eposta: true });
+    },
+
+    epostaKodIste(eposta) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(eposta)) {
+        return Promise.reject(new KimlikHatasi(400, 'eposta_gecersiz', 'E-posta adresi geçersiz.'));
+      }
+      return Promise.resolve({ yenidenSn: 30 });
+    },
+
+    epostaKodDogrula(eposta, kod) {
+      if (kod !== MOCK_KOD) {
+        return Promise.reject(new KimlikHatasi(400, 'otp_gecersiz', 'Kod hatalı.'));
+      }
+      return Promise.resolve({
+        oturumBelirteci: belirtecYaz({ r: null, a: null, t: `${EPOSTA_ONEKI}${eposta}`, x: [] }),
       });
     },
 

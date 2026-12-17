@@ -447,19 +447,24 @@ function davetOlustur(k: KurumDurumu, g: Kayit): Yanit | { davet: Davet; belirte
   if (!['baglanti', 'sms', 'eposta'].includes(kanal)) return dogrulama();
   if (!['yonetici', 'ogretmen', 'ogrenci'].includes(rol)) return dogrulama();
   if (rol !== 'ogrenci' && !k.yazabilir) return izinYok();
+  // Her davet telefona ya da e-postaya baglidir (ADR 0012); en az biri.
   let telefon: string | null = null;
-  if (kanal === 'sms') {
+  if (typeof g.telefon === 'string') {
     telefon = telefonNormalle(g.telefon);
     if (!telefon) return hata(400, 'gecersiz_telefon', 'Telefon numarası geçersiz.');
   }
-  if (kanal === 'eposta' && typeof g.eposta !== 'string') return dogrulama('E-posta gerekli.');
+  const eposta =
+    typeof g.eposta === 'string' && g.eposta.trim() !== '' ? g.eposta.trim().toLowerCase() : null;
+  if (!telefon && !eposta) return dogrulama('Telefon ya da e-posta gerekli.');
+  if (kanal === 'sms' && !telefon) return dogrulama('SMS için telefon gerekli.');
+  if (kanal === 'eposta' && !eposta) return dogrulama('E-posta gerekli.');
   const davet: Davet = {
     id: uid(),
     kanal,
     rol,
     durum: 'bekliyor',
     hedef_telefon_e164: telefon,
-    hedef_eposta: kanal === 'eposta' ? String(g.eposta) : null,
+    hedef_eposta: eposta,
     hedef_ad: typeof g.hedef_ad === 'string' ? g.hedef_ad : null,
     grup_id: typeof g.grup_id === 'string' ? g.grup_id : null,
     kademe_id: null,

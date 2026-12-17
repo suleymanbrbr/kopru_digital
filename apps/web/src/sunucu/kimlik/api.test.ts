@@ -71,6 +71,44 @@ describe('gercek kimlik adaptoru', () => {
     ]);
   });
 
+  it('e-posta kodu: yontemler, gonder ve dogrula gercek yollara gider; izin hatasi e-postaya ozgu kod alir', async () => {
+    yanitlar['GET /auth/yontemler'] = () => json({ telefon: true, eposta: true });
+    yanitlar['POST /auth/eposta-otp/gonder'] = () => json({ gonderildi: true, gecerlilik_sn: 300 });
+    yanitlar['POST /auth/eposta-otp/dogrula'] = () =>
+      json({
+        oturum_belirteci: 'oturum-2',
+        kullanici: {
+          id: UUID_A,
+          gorunen_ad: null,
+          telefon_e164: null,
+          eposta: 'a@ornek.com',
+          dil: 'tr',
+        },
+        yeni_kullanici: true,
+      });
+    const adaptor = apiKimlik();
+    await expect(adaptor.yontemler()).resolves.toEqual({ eposta: true });
+    await expect(adaptor.epostaKodIste('a@ornek.com')).resolves.toEqual({ yenidenSn: 60 });
+    await expect(adaptor.epostaKodDogrula('a@ornek.com', '123456')).resolves.toEqual({
+      oturumBelirteci: 'oturum-2',
+    });
+    expect(cagrilar.slice(1).map((c) => c.govde)).toEqual([
+      { eposta: 'a@ornek.com' },
+      { eposta: 'a@ornek.com', kod: '123456' },
+    ]);
+
+    yanitlar['POST /auth/eposta-otp/gonder'] = () =>
+      json({ error: { code: 'giris_izinli_degil', message: 'x' } }, 403);
+    await expect(adaptor.epostaKodIste('b@ornek.com')).rejects.toMatchObject({
+      durum: 403,
+      kod: 'giris_izinli_degil_eposta',
+    });
+  });
+
+  it('yontemler ulasilamazsa e-posta kapali sayilir', async () => {
+    await expect(apiKimlik().yontemler()).resolves.toEqual({ eposta: false });
+  });
+
   it('api hata kodlarini web kodlarina cevirir', async () => {
     yanitlar['POST /auth/otp/dogrula'] = () =>
       json({ error: { code: 'kod_gecersiz', message: 'Kod hatalı.' } }, 400);

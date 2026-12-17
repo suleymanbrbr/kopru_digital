@@ -31,6 +31,7 @@ export const apiAdresi = () => process.env.API_URL ?? 'http://localhost:4000';
 /** `api` servisinin hata kodlarini web'in bildigi (i18n'li) kodlara cevirir. */
 const kodEsleme: Record<string, string> = {
   gecersiz_telefon: 'telefon_gecersiz',
+  gecersiz_eposta: 'eposta_gecersiz',
   kod_gecersiz: 'otp_gecersiz',
 };
 
@@ -47,6 +48,14 @@ function istemci(belirtec?: string) {
       return fetch(giden, { cache: 'no-store' });
     },
   }).api;
+}
+
+/** E-posta yoluna ozgu metin: izin listesi hatasi telefon numarasindan soz etmemeli. */
+function epostaHatasi(hata: unknown): never {
+  if (hata instanceof KimlikHatasi && hata.kod === 'giris_izinli_degil') {
+    throw new KimlikHatasi(hata.durum, 'giris_izinli_degil_eposta', hata.message);
+  }
+  throw hata;
 }
 
 function hataCevir(durum: number, govde: unknown): KimlikHatasi {
@@ -120,6 +129,28 @@ export function apiKimlik(): KimlikAdaptoru {
       return { oturumBelirteci: veri.oturum_belirteci };
     },
 
+    async yontemler() {
+      // Ulasilamazsa e-posta sekmesi gosterilmez; telefon girisi her zaman vardir.
+      const sonuc = await istemci()
+        .GET('/auth/yontemler', {})
+        .catch(() => undefined);
+      return { eposta: sonuc?.data?.eposta === true };
+    },
+
+    async epostaKodIste(eposta) {
+      await cagir(() => istemci().POST('/auth/eposta-otp/gonder', { body: { eposta } })).catch(
+        epostaHatasi,
+      );
+      return { yenidenSn: 60 };
+    },
+
+    async epostaKodDogrula(eposta, kod) {
+      const veri = await cagir(() =>
+        istemci().POST('/auth/eposta-otp/dogrula', { body: { eposta, kod } }),
+      ).catch(epostaHatasi);
+      return { oturumBelirteci: veri.oturum_belirteci };
+    },
+
     async oturumAl(oturumBelirteci, secim) {
       const token = await erisimAl(oturumBelirteci, secim);
       // Kullanici ozeti ve riza durumu `ben` ucundan gelir (riza gerekli iken de acik, ADR 0004).
@@ -133,6 +164,7 @@ export function apiKimlik(): KimlikAdaptoru {
           id: ben.kullanici.id,
           ad: ben.kullanici.gorunen_ad ?? '',
           telefon: ben.kullanici.telefon_e164 ?? '',
+          ...(ben.kullanici.eposta ? { eposta: ben.kullanici.eposta } : {}),
         },
         uyelikler: token.uyelikler.filter((u) => u.durum === 'aktif').map(uyelikCevir),
         aktifUyelikId: token.uyelik_id,

@@ -741,6 +741,10 @@ export const tr = {
       telefon_gecersiz: 'Telefon numarası geçersiz.',
       gecersiz_telefon: 'Telefon numarası geçersiz.',
       giris_izinli_degil: 'Bu numara şu an giriş için tanımlı değil.',
+      giris_izinli_degil_eposta: 'Bu e-posta adresi şu an giriş için tanımlı değil.',
+      eposta_gecersiz: 'E-posta adresi geçersiz.',
+      eposta_girisi_kapali: 'E-posta ile giriş şu an kapalı. Telefon numaranla giriş yap.',
+      eposta_gonderilemedi: 'E-posta gönderilemedi. Biraz sonra tekrar dene.',
       son_yonetici_engeli:
         'Kurumun son etkin sahibi ya da yöneticisi çıkarılamaz veya rolü düşürülemez. Önce başka bir sahip/yönetici ekleyin.',
       rol_degistirilemez:
@@ -782,6 +786,8 @@ export const tr = {
     telefon: 'Telefon numaran',
     kodGonder: 'Kod gönder',
     kodGir: 'SMS ile gelen 6 haneli kodu gir',
+    eposta: 'E-posta adresin',
+    epostaKodGir: 'E-postana gelen 6 haneli kodu gir',
     appleIle: 'Apple ile devam et',
     googleIle: 'Google ile devam et',
   },
@@ -851,6 +857,14 @@ export const tr = {
   },
   oturum: {
     girisAciklama: 'Telefon numaranla giriş yap. Sana bir doğrulama kodu göndereceğiz.',
+    yontemEtiket: 'Giriş yöntemi',
+    yontemTelefon: 'Telefon',
+    yontemEposta: 'E-posta',
+    epostaGirisAciklama: 'E-posta adresine bir doğrulama kodu göndereceğiz.',
+    epostaYer: 'ad@ornek.com',
+    epostaHata: 'Geçerli bir e-posta adresi gir. Örnek: ad@ornek.com',
+    epostaKodGonderildi: '{eposta} adresine 6 haneli bir kod gönderdik.',
+    epostaDegistir: 'Adresi değiştir',
     telefonUlke: '+90',
     telefonYer: '5XX XXX XX XX',
     telefonHata: 'Geçerli bir cep telefonu numarası gir. Örnek: 532 123 45 67',
@@ -1401,8 +1415,8 @@ export const tr = {
     ag: 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.',
     bulunamadi: 'Aradığın kayıt bulunamadı. Silinmiş ya da erişim yetkin kalkmış olabilir.',
     davet_gecersiz: 'Bu davet geçersiz, süresi dolmuş ya da kullanılmış.',
-    davet_telefon_uyusmuyor:
-      'Bu davet başka bir telefon numarasına gönderilmiş. Davetin gönderildiği numarayla giriş yapıp tekrar dene.',
+    davet_hedef_uyusmuyor:
+      'Bu davet başka bir telefon numarası ya da e-posta adresi için gönderilmiş. Davetin gönderildiği telefon ya da e-postayla giriş yapıp tekrar dene.',
     kurum_acma_kapali:
       'Kurumlar platform ekibi tarafından açılıyor. Kurumunun yöneticisinden davet iste.',
     davet_beklemiyor: 'Bu davet artık bekleyen durumda değil. Listeyi yenile.',
@@ -1652,7 +1666,12 @@ export const tr = {
         telefonYer: '5XX XXX XX XX',
         telefonIpucu:
           'Davet bu numaraya bağlıdır: bağlantıyı yalnız bu numarayla giriş yapan kişi kabul edebilir.',
-        eposta: 'E-posta',
+        hedefIpucu:
+          'Telefon ya da e-postadan en az birini yaz. Davet yalnız bu telefonla ya da bu e-postayla giriş yapan kişi tarafından kabul edilebilir.',
+        hedefGerekli: 'Telefon ya da e-postadan en az birini yaz.',
+        smsTelefonGerekli: 'SMS ile göndermek için telefon numarası gerekli.',
+        epostaGerekli: 'E-postayla göndermek için e-posta adresi gerekli.',
+        eposta: 'E-posta (isteğe bağlı)',
         epostaYer: 'ad@ornek.com',
         hedefAd: 'Ad (isteğe bağlı)',
         grup: 'Grup (isteğe bağlı)',
@@ -1679,9 +1698,9 @@ export const tr = {
       topluForm: {
         baslik: 'Toplu davet',
         aciklama:
-          'Her satıra bir kişi yaz: ad, telefon. En çok {azami} satır. Örnek: Ayşe Demir, 532 123 45 67',
+          'Her satıra bir kişi yaz: ad, telefon ya da e-posta. En çok {azami} satır. Örnek: Ayşe Demir, 532 123 45 67',
         satirlar: 'Kişiler',
-        satirlarYer: 'Ayşe Demir, 532 123 45 67\nMehmet Kaya, 533 765 43 21',
+        satirlarYer: 'Ayşe Demir, 532 123 45 67\nMehmet Kaya, mehmet@ornek.com',
         kanal: 'Davet yolu',
         satirSayisi: '{n} satır',
         gonder: '{n} kişiyi davet et',
@@ -1697,6 +1716,7 @@ export const tr = {
         yeniden: 'Yeni liste hazırla',
         hataKodu: {
           gecersiz_telefon: 'Telefon numarası geçersiz.',
+          gecersiz_eposta: 'E-posta adresi geçersiz.',
           izin_yok: 'Bu davet için yetkin yok.',
           bulunamadi: 'Grup bulunamadı.',
           dogrulama_hatasi: 'Satır geçersiz.',

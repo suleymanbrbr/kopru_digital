@@ -39,6 +39,12 @@ export interface KimlikAdaptoru {
   kodIste(telefon: string): Promise<{ yenidenSn: number }>;
   /** Kodu dogrular ve yeni oturum belirteci dondurur. */
   kodDogrula(telefon: string, kod: string): Promise<{ oturumBelirteci: string }>;
+  /** Bu dagitimda hangi giris yontemleri calisir (e-posta yalniz SMTP varken). */
+  yontemler(): Promise<{ eposta: boolean }>;
+  /** E-postaya 6 haneli giris kodu gonderir (ADR 0004, 2026-12-17). */
+  epostaKodIste(eposta: string): Promise<{ yenidenSn: number }>;
+  /** E-posta kodunu dogrular ve yeni oturum belirteci dondurur. */
+  epostaKodDogrula(eposta: string, kod: string): Promise<{ oturumBelirteci: string }>;
   /** Oturum belirtecini kisa omurlu erisim belirtecine cevirir (`POST /auth/token`). */
   oturumAl(oturumBelirteci: string, secim?: OturumSecimi): Promise<OturumSonucu>;
   /** Etkin kurum icin cozulmus modul listesi. */

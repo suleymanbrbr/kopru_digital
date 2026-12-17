@@ -29,13 +29,28 @@ afterEach(() => {
 });
 
 describe('DavetFormu (telefona bagli davet, ADR 0012)', () => {
-  it('baglanti kanalinda da telefon zorunlu; bos telefonla istek atilmaz', async () => {
+  it('baglanti kanalinda da telefon ya da e-posta zorunlu; bos hedefle istek atilmaz', async () => {
     ac();
     expect(screen.getByLabelText('Telefon')).toBeInTheDocument();
     expect(screen.queryByLabelText('En çok kullanım')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Daveti oluştur' }));
-    expect(await screen.findByText(/Geçerli bir cep telefonu/)).toBeInTheDocument();
+    expect(
+      await screen.findByText('Telefon ya da e-postadan en az birini yaz.'),
+    ).toBeInTheDocument();
     expect(hesapIstek).not.toHaveBeenCalled();
+  });
+
+  it('yalniz e-posta ile baglanti daveti e-posta alaniyla gonderilir', async () => {
+    vi.mocked(hesapIstek).mockRejectedValue(new Error('x'));
+    ac();
+    await userEvent.type(screen.getByLabelText('E-posta (isteğe bağlı)'), 'Hoca@Ornek.com');
+    await userEvent.click(screen.getByRole('button', { name: 'Daveti oluştur' }));
+    await waitFor(() => {
+      expect(hesapIstek).toHaveBeenCalledTimes(1);
+    });
+    const [, secenek] = vi.mocked(hesapIstek).mock.calls[0] as [string, { govde: object }];
+    expect(secenek.govde).toMatchObject({ kanal: 'baglanti', eposta: 'hoca@ornek.com' });
+    expect(secenek.govde).not.toHaveProperty('telefon');
   });
 
   it('gecerli telefonla +90 onekli govde gonderilir, max_kullanim gonderilmez', async () => {
