@@ -51,7 +51,6 @@ describe('navigasyon yapilandirmasi', () => {
       'bugun',
       'duyurular',
       'takvim',
-      'gorevler',
       'odevlerim',
       'planlar',
       'denemeler',

@@ -324,6 +324,110 @@
         ]
       }
     },
+    "/auth/taklit/degistir": {
+      "post": {
+        "description": "Kod 256 bit rastgele, 60 sn geçerli ve tek kullanımlıktır; ikinci denemede, süre dolunca ya da taklit sona erince 401. Taklit belirteci yenilenemez, 15 dk kalan süreyi aşmaz. IP izin listesi geçerlidir.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "kod": {
+                    "maxLength": 128,
+                    "minLength": 16,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kod"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "access_token": {
+                      "type": "string"
+                    },
+                    "bitis_at": {
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                      "type": "string"
+                    },
+                    "expires_in": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
+                    "hedef_kullanici_id": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "kurum_id": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "rol": {
+                      "enum": [
+                        "sahip",
+                        "yonetici",
+                        "ogretmen",
+                        "ogrenci",
+                        "veli"
+                      ],
+                      "type": "string"
+                    },
+                    "taklit_id": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "token_type": {
+                      "enum": [
+                        "Bearer"
+                      ],
+                      "type": "string"
+                    },
+                    "uyelik_id": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "taklit_id",
+                    "access_token",
+                    "token_type",
+                    "expires_in",
+                    "bitis_at",
+                    "kurum_id",
+                    "hedef_kullanici_id",
+                    "uyelik_id",
+                    "rol"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Taklit aktarım kodunu salt okunur taklit belirtecine çevir (kod tek kullanımlık)",
+        "tags": [
+          "kimlik"
+        ]
+      }
+    },
     "/auth/token": {
       "post": {
         "description": "Authorization: Bearer <oturum_belirteci> (veya oturum çerezi) ile çağrılır.",
@@ -8639,6 +8743,15 @@
                     "access_token": {
                       "type": "string"
                     },
+                    "aktarim_adresi": {
+                      "description": "Web uygulamasında taklidi açan adres (`/taklit/gecis?kod=...`). Kod 60 sn geçerli ve tek kullanımlıktır; erişim belirteci değildir.",
+                      "type": "string"
+                    },
+                    "aktarim_bitis_at": {
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                      "type": "string"
+                    },
                     "bitis_at": {
                       "format": "date-time",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
@@ -8689,7 +8802,9 @@
                     "bitis_at",
                     "kurum_id",
                     "hedef_kullanici_id",
-                    "rol"
+                    "rol",
+                    "aktarim_adresi",
+                    "aktarim_bitis_at"
                   ],
                   "type": "object"
                 }
@@ -8699,6 +8814,60 @@
           }
         },
         "summary": "Kullanıcıyı salt okunur taklit et (15 dk, yenilenemez)",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/platform/taklit/{taklit_id}/aktarim": {
+      "post": {
+        "description": "Önceki kodu geçersiz kılar. Kod 60 sn geçerlidir ve yalnız bir kez kullanılır. Yalnız taklidi başlatan veya platform yöneticisi.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "taklit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "aktarim_adresi": {
+                      "type": "string"
+                    },
+                    "aktarim_bitis_at": {
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                      "type": "string"
+                    },
+                    "taklit_id": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "taklit_id",
+                    "aktarim_adresi",
+                    "aktarim_bitis_at"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Etkin taklidi web uygulamasında (yeniden) açmak için tek kullanımlık kod üret",
         "tags": [
           "platform"
         ]
@@ -29119,6 +29288,44 @@
           }
         },
         "summary": "Sinif koduyla katilim istegi gonder (ogretmen onayi gerekir). Gecersiz/kapali/suresi dolmus/kullanimi dolu/bulunamayan kod ayni 410 kod_gecersiz. IP basina dakikada 10 istek; 15 dk icinde kullanici basina 5, IP basina 30 basarisiz denemede 15 dk bekleme (429). Zaten uyeyse 409 zaten_uye; bekleyen istek varsa ayni istek doner.",
+        "tags": [
+          "hesap"
+        ]
+      }
+    },
+    "/v1/hesap/taklit/cikis": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "sonlandirildi": {
+                      "enum": [
+                        true
+                      ],
+                      "type": "boolean"
+                    },
+                    "taklit_id": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "taklit_id",
+                    "sonlandirildi"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Taklit oturumundan çık (yalnız taklit belirteciyle; belirteç hemen 401 olur)",
         "tags": [
           "hesap"
         ]

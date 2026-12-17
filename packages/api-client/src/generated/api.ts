@@ -277,6 +277,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/taklit/degistir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Taklit aktarım kodunu salt okunur taklit belirtecine çevir (kod tek kullanımlık)
+         * @description Kod 256 bit rastgele, 60 sn geçerli ve tek kullanımlıktır; ikinci denemede, süre dolunca ya da taklit sona erince 401. Taklit belirteci yenilenemez, 15 dk kalan süreyi aşmaz. IP izin listesi geçerlidir.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        kod: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            access_token: string;
+                            /** Format: date-time */
+                            bitis_at: string;
+                            expires_in: number;
+                            /** Format: uuid */
+                            hedef_kullanici_id: string;
+                            /** Format: uuid */
+                            kurum_id: string;
+                            /** @enum {string} */
+                            rol: "sahip" | "yonetici" | "ogretmen" | "ogrenci" | "veli";
+                            /** Format: uuid */
+                            taklit_id: string;
+                            /** @enum {string} */
+                            token_type: "Bearer";
+                            /** Format: uuid */
+                            uyelik_id: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/token": {
         parameters: {
             query?: never;
@@ -3694,6 +3756,10 @@ export interface paths {
                     content: {
                         "application/json": {
                             access_token: string;
+                            /** @description Web uygulamasında taklidi açan adres (`/taklit/gecis?kod=...`). Kod 60 sn geçerli ve tek kullanımlıktır; erişim belirteci değildir. */
+                            aktarim_adresi: string;
+                            /** Format: date-time */
+                            aktarim_bitis_at: string;
                             /** Format: date-time */
                             bitis_at: string;
                             expires_in: number;
@@ -3707,6 +3773,53 @@ export interface paths {
                             taklit_id: string;
                             /** @enum {string} */
                             token_type: "Bearer";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/taklit/{taklit_id}/aktarim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Etkin taklidi web uygulamasında (yeniden) açmak için tek kullanımlık kod üret
+         * @description Önceki kodu geçersiz kılar. Kod 60 sn geçerlidir ve yalnız bir kez kullanılır. Yalnız taklidi başlatan veya platform yöneticisi.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    taklit_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            aktarim_adresi: string;
+                            /** Format: date-time */
+                            aktarim_bitis_at: string;
+                            /** Format: uuid */
+                            taklit_id: string;
                         };
                     };
                 };
@@ -12261,6 +12374,47 @@ export interface paths {
                             kurum_ad: string | null;
                             /** Format: uuid */
                             kurum_id: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/hesap/taklit/cikis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Taklit oturumundan çık (yalnız taklit belirteciyle; belirteç hemen 401 olur) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            sonlandirildi: true;
+                            /** Format: uuid */
+                            taklit_id: string;
                         };
                     };
                 };

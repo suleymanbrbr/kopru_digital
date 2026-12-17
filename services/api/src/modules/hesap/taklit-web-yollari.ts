@@ -91,7 +91,7 @@ export const taklitCikisYolu: ServicePlugin = (app) => {
     },
     async (request) => {
       const t = request.taklit;
-      if (!t || !t.aktorId || !uuidMi(t.taklitId)) {
+      if (!t?.aktorId || !uuidMi(t.taklitId)) {
         throw new AppError(
           403,
           errorCodes.forbidden,

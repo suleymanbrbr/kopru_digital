@@ -739,16 +739,11 @@ describe.skipIf(dbYok())('platform yönetimi çekirdeği (/platform/*)', () => {
         const kod = new URL(g.aktarim_adresi).searchParams.get('kod') ?? '';
         return { ...g, kod };
       };
-      const degistir = (kod: string) =>
-        p('POST', '/auth/taklit/degistir', null, { kod }) as Promise<{
-          statusCode: number;
-          body: string;
-          json: <T>() => T;
-        }>;
+      const degistir = (kod: string) => p('POST', '/auth/taklit/degistir', null, { kod });
 
       it('kod tek kullanımlık: ilk değişim belirteç verir, ikincisi 401; kod veritabanında düz saklanmaz', async () => {
         const tk = await basla();
-        expect(new URL(tk.aktarim_adresi).pathname).toBe('/taklit/gecis');
+        expect(new URL(tk.aktarim_adresi).pathname).toBe('/api/taklit/gecis');
         expect(tk.kod.length).toBeGreaterThanOrEqual(32);
         const [ham] = await sistem<{ aktarim_ozeti: string }[]>`
           select aktarim_ozeti from hesap.taklit_kayitlari where id = ${tk.taklit_id}`;

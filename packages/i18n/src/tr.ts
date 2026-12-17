@@ -445,7 +445,11 @@ export const tr = {
       okumaKurum: 'Kurum bilgisi',
       okumaCalistir: 'Oku',
       sonuc: 'Sonuç',
-      webNotu: 'Web uygulamasında açma henüz yok; yalnızca yukarıdaki okumalar kullanılabilir.',
+      webdeAc: 'Web uygulamasında aç',
+      webEngellendi:
+        'Tarayıcı yeni sekmeyi engelledi. İzin verip “Web uygulamasında aç”a yeniden basın (her basış yeni bir tek kullanımlık bağlantı üretir).',
+      webNotu:
+        'Web uygulaması hedef kullanıcının gözünden salt okunur açılır; sayfanın üstündeki şeritten “Taklitten çık” ile kapatılır. Bağlantı 60 saniye geçerli ve tek kullanımlıktır.',
     },
     denetim: {
       baslik: 'Denetim kayıtları',
@@ -716,6 +720,7 @@ export const tr = {
         soru_anladim: 'Soruyu anladım',
         geri_bildirim: 'Geri bildirim',
         kayit_izledi: 'Kayıt izlendi',
+        gunluk_soru: 'Günlük soru kaydı',
         haftanin_yildizi: 'Haftanın yıldızı',
       },
       tavan: {
@@ -724,6 +729,7 @@ export const tr = {
         odak: 'Odak',
         soru: 'Soru',
         kayit: 'Kayıt',
+        gunluk_soru: 'Günlük soru kaydı',
       },
     },
     hata: {
@@ -797,6 +803,38 @@ export const tr = {
     sloganAciklama:
       'Dersler, ödevler, planlar ve takip. Hepsi tek hesapla, telefonda ve bilgisayarda.',
   },
+  /** Destek taklidi: platform yoneticisi bir uyeligi web'de SALT OKUNUR gezer (ADR 0013). */
+  taklit: {
+    baslik: 'Taklit oturumu',
+    serit: 'Taklit modu: salt okunur, {ad} adına',
+    seritAdsiz: 'Taklit modu: salt okunur, bu kullanıcı adına',
+    kalan: 'Kalan süre {sure}',
+    cik: 'Taklitten çık',
+    cikiliyor: 'Çıkılıyor…',
+    saltOkunurUyari: 'Taklit modunda değişiklik yapılamaz.',
+    sekmeyiKapat: 'Bu sekmeyi kapat',
+    durum: {
+      gecersiz: {
+        baslik: 'Taklit bağlantısı geçersiz',
+        aciklama:
+          'Bağlantı daha önce kullanılmış, süresi (60 saniye) dolmuş ya da taklit sona ermiş. Yönetim panelindeki taklit sayfasından “Web uygulamasında aç” ile yeni bir bağlantı üretin.',
+      },
+      hata: {
+        baslik: 'Taklit açılamadı',
+        aciklama: 'Sunucuya ulaşılamadı. Biraz sonra yönetim panelinden yeniden deneyin.',
+      },
+      cikildi: {
+        baslik: 'Taklitten çıkıldı',
+        aciklama:
+          'Taklit oturumu kapatıldı ve belirteç geçersiz oldu. Bu sekmeyi kapatıp yönetim paneline dönebilirsiniz.',
+      },
+      bitti: {
+        baslik: 'Taklit süresi doldu',
+        aciklama:
+          'Taklit oturumları en çok 15 dakika sürer ve yenilenemez. Gerekirse yönetim panelinden yenisini başlatın.',
+      },
+    },
+  },
   oturum: {
     girisAciklama: 'Telefon numaranla giriş yap. Sana bir doğrulama kodu göndereceğiz.',
     telefonUlke: '+90',
@@ -861,7 +899,6 @@ export const tr = {
     sorular: 'Sorular',
     kayitlar: 'Kayıtlar',
     finans: 'Finans',
-    gorevler: 'Görevler',
     odevlerim: 'Ödevlerim',
     soruSor: 'Soru sor',
     gunlukSoru: 'Soru takibim',
@@ -5449,7 +5486,6 @@ export const tr = {
     },
     soruSor: {
       baslik: 'Soru sor',
-      bos: 'Takıldığın bir soruyu fotoğrafla gönder; öğretmenin yanıtlasın. Bu özellik yakında burada olacak.',
     },
     karakterim: {
       baslik: 'Karakterim',

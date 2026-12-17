@@ -392,7 +392,7 @@ export const TaklitBaslatYanitSema = z.object({
   aktarim_adresi: z
     .string()
     .describe(
-      'Web uygulamasında taklidi açan adres (`/taklit/gecis?kod=...`). Kod 60 sn geçerli ve tek kullanımlıktır; erişim belirteci değildir.',
+      'Web uygulamasında taklidi açan adres (`/api/taklit/gecis?kod=...`). Kod 60 sn geçerli ve tek kullanımlıktır; erişim belirteci değildir.',
     ),
   aktarim_bitis_at: zaman,
 });

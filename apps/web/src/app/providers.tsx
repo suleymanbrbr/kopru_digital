@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 import { z } from 'zod';
 
 import { PlatformMesaji } from '@/components/platform-mesaji';
+import { TaklitSeridi } from '@/components/taklit/taklit-seridi';
 import { OturumSaglayici } from '@/oturum/saglayici';
 
 // Zod 4 varsayilan olarak `Function("")` ile eval destegini dener; nonce tabanli CSP (script-src'de
@@ -32,7 +33,10 @@ export function Providers({ children, nonce }: { children: ReactNode; nonce?: st
     >
       <QueryClientProvider client={istemci}>
         <PlatformMesaji />
-        <OturumSaglayici>{children}</OturumSaglayici>
+        <OturumSaglayici>
+          <TaklitSeridi />
+          {children}
+        </OturumSaglayici>
       </QueryClientProvider>
     </ThemeProvider>
   );
