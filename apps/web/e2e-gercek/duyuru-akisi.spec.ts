@@ -137,17 +137,29 @@ test("gercek api + bildirim: ogretmen gruba duyuru yazar, ogrenci zilde ve Duyur
     belirtec: sahip,
     govde: { tur: 'grup', ad: grupAdi },
   });
-  const davet = (rol: string, hedefAd: string) =>
+  const davet = (rol: string, hedefAd: string, telefon: string) =>
     api<{ belirtec: string }>(`${h}/davetler`, {
       belirtec: sahip,
-      govde: { kanal: 'baglanti', rol, hedef_ad: hedefAd },
+      govde: { kanal: 'baglanti', rol, hedef_ad: hedefAd, telefon: `+90${telefon}` },
     });
   const hocaAdi = `Ayşe Hoca ${ek}`;
   const ogr1Adi = `Deniz Yılmaz ${ek}`;
   const ogr2Adi = `Mert Kaya ${ek}`;
-  const hoca = await davetliKatil(hocaTel, (await davet('ogretmen', hocaAdi)).belirtec, kurumId);
-  const ogr1 = await davetliKatil(ogr1Tel, (await davet('ogrenci', ogr1Adi)).belirtec, kurumId);
-  const ogr2 = await davetliKatil(ogr2Tel, (await davet('ogrenci', ogr2Adi)).belirtec, kurumId);
+  const hoca = await davetliKatil(
+    hocaTel,
+    (await davet('ogretmen', hocaAdi, hocaTel)).belirtec,
+    kurumId,
+  );
+  const ogr1 = await davetliKatil(
+    ogr1Tel,
+    (await davet('ogrenci', ogr1Adi, ogr1Tel)).belirtec,
+    kurumId,
+  );
+  const ogr2 = await davetliKatil(
+    ogr2Tel,
+    (await davet('ogrenci', ogr2Adi, ogr2Tel)).belirtec,
+    kurumId,
+  );
   await api(`${h}/gruplar/${grup.id}/atamalar`, {
     belirtec: sahip,
     govde: { ogretmen_id: hoca.uyelikId, brans_kodu: 'matematik' },
