@@ -34,6 +34,8 @@ declare module 'fastify' {
     platformRolu?: PlatformRolu;
     /** true ise ikinci adim tamamlanmis olmasi aranmaz (ikinci adim kurulum/dogrulama uclari). */
     ikinciAdimMuaf?: boolean;
+    /** true ise taklit belirteciyle POST yapilabilir (yalniz `POST /v1/hesap/taklit/cikis`, ADR 0013). */
+    taklitCikis?: boolean;
   }
 }
 

@@ -727,6 +727,129 @@ describe.skipIf(dbYok())('platform yönetimi çekirdeği (/platform/*)', () => {
       expect((await p('GET', dersUrl(), kurum.token)).statusCode).toBe(200);
     });
 
+    describe('web aktarımı (ADR 0013)', () => {
+      const basla = async (neden = 'Web aktarımı denemesi için taklit') => {
+        const r = await p('POST', '/platform/taklit', destek.token, {
+          hedef_kullanici_id: kurum.kullaniciId,
+          kurum_id: kurum.kurumId,
+          neden,
+        });
+        expect(r.statusCode, r.body).toBe(200);
+        const g = r.json<{ taklit_id: string; aktarim_adresi: string; aktarim_bitis_at: string }>();
+        const kod = new URL(g.aktarim_adresi).searchParams.get('kod') ?? '';
+        return { ...g, kod };
+      };
+      const degistir = (kod: string) =>
+        p('POST', '/auth/taklit/degistir', null, { kod }) as Promise<{
+          statusCode: number;
+          body: string;
+          json: <T>() => T;
+        }>;
+
+      it('kod tek kullanımlık: ilk değişim belirteç verir, ikincisi 401; kod veritabanında düz saklanmaz', async () => {
+        const tk = await basla();
+        expect(new URL(tk.aktarim_adresi).pathname).toBe('/taklit/gecis');
+        expect(tk.kod.length).toBeGreaterThanOrEqual(32);
+        const [ham] = await sistem<{ aktarim_ozeti: string }[]>`
+          select aktarim_ozeti from hesap.taklit_kayitlari where id = ${tk.taklit_id}`;
+        expect(ham?.aktarim_ozeti).toMatch(/^[0-9a-f]{64}$/);
+        expect(ham?.aktarim_ozeti).not.toContain(tk.kod);
+
+        const ilk = await degistir(tk.kod);
+        expect(ilk.statusCode, ilk.body).toBe(200);
+        const belirtec = ilk.json<{
+          access_token: string;
+          expires_in: number;
+          taklit_id: string;
+        }>();
+        expect(belirtec.taklit_id).toBe(tk.taklit_id);
+        expect(belirtec.expires_in).toBeLessThanOrEqual(900);
+        const claims = JSON.parse(
+          Buffer.from(belirtec.access_token.split('.')[1] ?? '', 'base64url').toString('utf8'),
+        ) as Record<string, unknown>;
+        expect(claims.imp).toMatchObject({ taklit_id: tk.taklit_id });
+        expect(claims.plat).toBeUndefined();
+        expect((await p('GET', dersUrl(), belirtec.access_token)).statusCode).toBe(200);
+
+        // Ayni kodun ikinci kullanimi, yanlis kod ve bozuk govde reddedilir (ayni ayrintisiz yanit).
+        const tekrar = await degistir(tk.kod);
+        expect(tekrar.statusCode).toBe(401);
+        expect((await degistir('x'.repeat(43))).statusCode).toBe(401);
+        expect((await degistir('kisa')).statusCode).toBe(400);
+        // Taklit kaydi `taklit.web_acildi` ile denetlenir; kodun kendisi denetime girmez.
+        const denetim = await sistem<{ eylem: string; sonra: unknown }[]>`
+          select eylem, sonra from hesap.denetim_kayitlari
+          where taklit_kayit_id = ${tk.taklit_id} and eylem = 'taklit.web_acildi'`;
+        expect(denetim).toHaveLength(1);
+        expect(
+          JSON.stringify(
+            await sistem`select * from hesap.denetim_kayitlari where taklit_kayit_id = ${tk.taklit_id}`,
+          ),
+        ).not.toContain(tk.kod);
+      });
+
+      it('süresi dolan kod ve sonlandırılmış taklit için değişim 401', async () => {
+        const suresiDolan = await basla('Süresi dolan kod denemesi için taklit');
+        await sistem`update hesap.taklit_kayitlari set aktarim_bitis_at = now() - interval '1 second' where id = ${suresiDolan.taklit_id}`;
+        expect((await degistir(suresiDolan.kod)).statusCode).toBe(401);
+
+        const bitmis = await basla('Sonlanmış taklit kod denemesi için');
+        await p('POST', `/platform/taklit/${bitmis.taklit_id}/sonlandir`, destek.token);
+        expect((await degistir(bitmis.kod)).statusCode).toBe(401);
+      });
+
+      it('aktarım yenileme: yeni kod eskisini geçersiz kılar; başkası/bitmiş taklitte reddedilir', async () => {
+        const tk = await basla('Aktarım yenileme denemesi için taklit');
+        const yeni = await p('POST', `/platform/taklit/${tk.taklit_id}/aktarim`, destek.token);
+        expect(yeni.statusCode, yeni.body).toBe(200);
+        const yeniKod =
+          new URL(yeni.json<{ aktarim_adresi: string }>().aktarim_adresi).searchParams.get('kod') ??
+          '';
+        expect(yeniKod).not.toBe(tk.kod);
+        expect((await degistir(tk.kod)).statusCode).toBe(401);
+        expect((await degistir(yeniKod)).statusCode).toBe(200);
+        // Kullanilmis kod yeniden uretilebilir (ayni taklit hala etkin), baska destek kullanicisi uretemez.
+        const baska = await hazirPlatform('destek');
+        const yasak = await p('POST', `/platform/taklit/${tk.taklit_id}/aktarim`, baska.token);
+        expect(yasak.statusCode).toBe(403);
+        await p('POST', `/platform/taklit/${tk.taklit_id}/sonlandir`, destek.token);
+        const bitti = await p('POST', `/platform/taklit/${tk.taklit_id}/aktarim`, destek.token);
+        expect(bitti.statusCode).toBe(409);
+      });
+
+      it('taklit belirteciyle yazma api da reddedilir; çıkış tek istisna, oturumu bitirir ve süreyi denetime yazar', async () => {
+        const tk = await basla('Çıkış ve yazma denemesi için taklit');
+        const belirtec = (await degistir(tk.kod)).json<{ access_token: string }>().access_token;
+        for (const [yontem, url, govde] of [
+          ['POST', '/v1/hesap/oturumlar/tumunu-kapat', {}],
+          ['PUT', `/v1/hesap/kurumlar/${kurum.kurumId}/modul-ayarlari`, {}],
+          ['POST', '/v1/hesap/kurumlar', { ad: 'Yeni', tur: 'bireysel' }],
+        ] as const) {
+          const yaz = await p(yontem, url, belirtec, govde);
+          expect(yaz.statusCode, url).toBe(403);
+          expect(yaz.json<Hata>().error.code, url).toBe('taklit_salt_okunur');
+        }
+        // Taklit olmayan belirtecle cikis ucu kullanilamaz.
+        expect((await p('POST', '/v1/hesap/taklit/cikis', kurum.token, {})).statusCode).toBe(403);
+
+        const cik = await p('POST', '/v1/hesap/taklit/cikis', belirtec, {});
+        expect(cik.statusCode, cik.body).toBe(200);
+        // Cikis sonrasi belirtec hemen 401 (okuma da).
+        expect((await p('GET', dersUrl(), belirtec)).statusCode).toBe(401);
+        const [kayit] = await sistem<{ sonlandirildi_at: Date | null }[]>`
+          select sonlandirildi_at from hesap.taklit_kayitlari where id = ${tk.taklit_id}`;
+        expect(kayit?.sonlandirildi_at).not.toBeNull();
+        const [cikis] = await sistem<
+          { aktor_kullanici_id: string; sonra: { sure_sn: number; kaynak: string } }[]
+        >`
+          select aktor_kullanici_id, sonra from hesap.denetim_kayitlari
+          where taklit_kayit_id = ${tk.taklit_id} and eylem = 'taklit.cikis'`;
+        expect(cikis?.aktor_kullanici_id).toBe(destek.kullaniciId);
+        expect(cikis?.sonra.kaynak).toBe('web');
+        expect(cikis?.sonra.sure_sn).toBeGreaterThanOrEqual(0);
+      });
+    });
+
     it('taklitte yan etkili GET (yoklama listesi katılımcı eşitleme, finans dışa aktarma) hata vermeden okur, yazmaz; işlem READ ONLY', async () => {
       const y = dersYardimcilari({ t, sistem });
       const s = await y.kur({ ogrenciSayisi: 2 });

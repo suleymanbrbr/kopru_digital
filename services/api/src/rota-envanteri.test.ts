@@ -66,6 +66,8 @@ describe.skipIf(dbYok())('guvenlik: api rota envanteri (korumasiz rota birakmaz)
     'POST /v1/hesap/ben/silme-talebi',
     'DELETE /v1/hesap/ben/silme-talebi',
     'GET /v1/hesap/ben/verilerim',
+    // Taklit belirteciyle "Taklitten cik" (salt okunur kuralinin tek istisnasi, ADR 0013).
+    'POST /v1/hesap/taklit/cikis',
   ]);
   /**
    * Kimliksiz erişilebilen rotalar. Giriş uçları kendi hız sınırlarını ve oturum belirteci denetimini taşır;
@@ -79,6 +81,7 @@ describe.skipIf(dbYok())('guvenlik: api rota envanteri (korumasiz rota birakmaz)
     'GET /auth/eposta/dogrula',
     'POST /auth/cikis',
     'POST /auth/token',
+    'POST /auth/taklit/degistir',
     'GET /v1/platform-mesaji',
     'POST /v1/abonelik/webhook/iyzico',
     'POST /v1/abonelik/webhook/revenuecat',

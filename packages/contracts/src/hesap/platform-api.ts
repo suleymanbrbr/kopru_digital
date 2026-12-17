@@ -389,6 +389,32 @@ export const TaklitBaslatYanitSema = z.object({
   kurum_id: z.uuid(),
   hedef_kullanici_id: z.uuid(),
   rol: RolSema,
+  aktarim_adresi: z
+    .string()
+    .describe(
+      'Web uygulamasında taklidi açan adres (`/taklit/gecis?kod=...`). Kod 60 sn geçerli ve tek kullanımlıktır; erişim belirteci değildir.',
+    ),
+  aktarim_bitis_at: zaman,
+});
+export const TaklitAktarimYanitSema = z.object({
+  taklit_id: z.uuid(),
+  aktarim_adresi: z.string(),
+  aktarim_bitis_at: zaman,
+});
+/** `POST /auth/taklit/degistir`: aktarim kodunu taklit belirtecine cevirir (kod tek kullanimlik). */
+export const TaklitDegistirGirdiSema = z.object({
+  kod: z.string().min(16).max(128),
+});
+export const TaklitDegistirYanitSema = z.object({
+  taklit_id: z.uuid(),
+  access_token: z.string(),
+  token_type: z.literal('Bearer'),
+  expires_in: z.number().int(),
+  bitis_at: zaman,
+  kurum_id: z.uuid(),
+  hedef_kullanici_id: z.uuid(),
+  uyelik_id: z.uuid(),
+  rol: RolSema,
 });
 export const TaklitSonlandirYanitSema = z.object({
   taklit_id: z.uuid(),
@@ -523,4 +549,5 @@ export type PlatformGirisIzni = z.infer<typeof PlatformGirisIzniSema>;
 export type PlatformPlan = z.infer<typeof PlatformPlanSema>;
 export type PlatformUyelik = z.infer<typeof PlatformUyelikSema>;
 export type PlatformMesaji = z.infer<typeof PlatformMesajiSema>;
+export type TaklitDegistirYanit = z.infer<typeof TaklitDegistirYanitSema>;
 export type TaklitBaslatYanit = z.infer<typeof TaklitBaslatYanitSema>;
