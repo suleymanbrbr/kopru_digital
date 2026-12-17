@@ -164,6 +164,7 @@ export const hesapYollari: ServicePlugin = (app) => {
         onay_gerekli: onayGerekliMi(durum),
         uyelikler: await uyelikleriGetir(db, kullaniciId),
         kurum_acma_acik: kimlik.env.KURUM_ACMA === 'herkes',
+        eposta_acik: kimlik.env.EPOSTA_SAGLAYICI === 'smtp',
       };
     },
   );

@@ -22489,6 +22489,10 @@
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "eposta_acik": {
+                      "description": "E-posta gercekten gonderiliyor mu (`EPOSTA_SAGLAYICI=smtp`)? `false` iken dogrulama e-postasi kimseye ulasmaz; istemci e-posta ekleme kartini gostermez.",
+                      "type": "boolean"
+                    },
                     "kullanici": {
                       "additionalProperties": false,
                       "properties": {
@@ -22605,7 +22609,8 @@
                     "kullanici",
                     "onay_gerekli",
                     "uyelikler",
-                    "kurum_acma_acik"
+                    "kurum_acma_acik",
+                    "eposta_acik"
                   ],
                   "type": "object"
                 }

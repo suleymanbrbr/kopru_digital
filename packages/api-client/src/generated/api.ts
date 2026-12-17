@@ -9173,6 +9173,8 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            /** @description E-posta gercekten gonderiliyor mu (`EPOSTA_SAGLAYICI=smtp`)? `false` iken dogrulama e-postasi kimseye ulasmaz; istemci e-posta ekleme kartini gostermez. */
+                            eposta_acik: boolean;
                             kullanici: {
                                 dil: string;
                                 eposta: string | null;

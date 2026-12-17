@@ -137,6 +137,8 @@ function EpostaKarti({ bildir }: { bildir: (b: Bildirim) => void }) {
   });
 
   const formGoster = duzenle || (sorgu.isSuccess && mevcut === null);
+  // Gercek gonderici yokken (EPOSTA_SAGLAYICI=log) dogrulama e-postasi ulasmaz; kart gosterilmez.
+  if (sorgu.data?.eposta_acik !== true) return null;
   return (
     <Kart className="p-5" id="eposta">
       <h2 className="text-lg font-semibold">{t('hesap.eposta.baslik')}</h2>

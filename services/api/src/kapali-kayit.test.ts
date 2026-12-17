@@ -109,6 +109,8 @@ describe.skipIf(dbYok())('kapalı kayıt modeli', () => {
         headers: bearer(u.token),
       });
       expect(ben.json<{ kurum_acma_acik: boolean }>().kurum_acma_acik).toBe(false);
+      // Test ortaminda e-posta saglayicisi `log`: dogrulama e-postasi ulasmaz, istemci karti gizler.
+      expect(ben.json<{ eposta_acik: boolean }>().eposta_acik).toBe(false);
     });
 
     it('herkes: kurum açılır; /ben kurum_acma_acik=true', async () => {

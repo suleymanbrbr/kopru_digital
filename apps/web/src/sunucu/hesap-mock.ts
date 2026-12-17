@@ -914,6 +914,7 @@ function kvkkMock(parcalar: string[], istek: Istek, d: Depo): Yanit {
         onay_gerekli: false,
         uyelikler: [],
         kurum_acma_acik: true,
+        eposta_acik: true,
       },
     };
   }
