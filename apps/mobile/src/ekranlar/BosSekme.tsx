@@ -6,7 +6,7 @@ import { Ekran } from '../ui/Ekran';
 import { Metin } from '../ui/Metin';
 import { CevrimdisiSerit } from './CevrimdisiSerit';
 
-type Anahtar = 'dersler' | 'ogrenciler' | 'sorular' | 'gorevler' | 'soruSor';
+type Anahtar = 'dersler' | 'ogrenciler' | 'sorular' | 'gorevler';
 
 /** Henuz icerigi olmayan sekmeler icin baslik + bos durum. */
 export function BosSekme({
