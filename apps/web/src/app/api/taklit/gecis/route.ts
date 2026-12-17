@@ -12,7 +12,9 @@ import { taklitBelirteciCoz, taklitCerezSil, taklitCerezYaz } from '@/sunucu/tak
 export async function GET(request: NextRequest) {
   const kod = request.nextUrl.searchParams.get('kod') ?? '';
   const git = (yol: string) => {
-    const yanit = NextResponse.redirect(new URL(yol, request.url), 303);
+    // Goreli `Location`: konteynerde `request.url` ic baglanti adresidir (0.0.0.0:3000); tarayici goreli
+    // adresi kendi (genel) kokune gore cozer.
+    const yanit = new NextResponse(null, { status: 303, headers: { location: yol } });
     yanit.headers.set('cache-control', 'no-store');
     yanit.headers.set('referrer-policy', 'no-referrer');
     return yanit;
