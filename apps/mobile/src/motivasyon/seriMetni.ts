@@ -6,7 +6,7 @@ import type { SeriDetayi } from '../api/motivasyonTipleri';
 type Hedef = SeriDetayi['hedefler'][number];
 
 /** Hedef turunun kisa adi ("3 plan gorevi", "20 dk odak"). */
-export function hedefMetni(h: Pick<Hedef, 'tur' | 'esik'>): string {
+function hedefMetni(h: Pick<Hedef, 'tur' | 'esik'>): string {
   return t(`mobil.motivasyon.seri.hedef.${h.tur}` as MessageKey, { n: h.esik });
 }
 
@@ -39,7 +39,7 @@ export function seriBasligi(mevcutSeri: number): string {
 }
 
 /** Hedeflerden biri yetsin: "3 plan gorevi ya da 20 dk odak". */
-export function hedeflerYaDa(hedefler: readonly Hedef[]): string {
+function hedeflerYaDa(hedefler: readonly Hedef[]): string {
   return hedefler.map(hedefMetni).join(t('mobil.motivasyon.seri.yaDa'));
 }
 

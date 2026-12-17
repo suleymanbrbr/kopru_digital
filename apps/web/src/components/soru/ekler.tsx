@@ -13,7 +13,7 @@ import { sureBicimle } from '@/lib/soru/ses';
 type Adres = z.infer<typeof SoruEkSema>['adres'];
 
 /** Adres alinamadiysa (medya yanit vermedi, adres suresi doldu) kullaniciya sessiz bos kutu degil, yenileme sunulur. */
-export function GorselYuklenemedi({ yenile }: { yenile?: (() => void) | undefined }) {
+function GorselYuklenemedi({ yenile }: { yenile?: (() => void) | undefined }) {
   return (
     <div
       role="status"
@@ -100,7 +100,7 @@ export function SoruGorseli({
 }
 
 /** Ses cevabi: yerlesik oynatici (klavye ve ekran okuyucu destegi tarayicidan). */
-export function SesOynatici({
+function SesOynatici({
   adres,
   sureSn,
   yenile,

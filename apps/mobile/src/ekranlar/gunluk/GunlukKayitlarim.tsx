@@ -19,7 +19,7 @@ import { CevrimdisiSerit } from '../CevrimdisiSerit';
 import { gunGrupla } from './gunGrupla';
 import { GunlukGonderimKartlari } from './GunlukGonderimKartlari';
 
-export function kayitKaynagi(k: GunlukKayit): string | null {
+function kayitKaynagi(k: GunlukKayit): string | null {
   return k.kaynakMetin ?? (k.kaynakTestId ? t('mobil.gunluk.kayit.kitapTesti') : null);
 }
 

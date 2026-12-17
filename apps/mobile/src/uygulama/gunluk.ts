@@ -27,7 +27,7 @@ function useUyelikId() {
   return useAktif()?.uyelik.uyelikId;
 }
 
-export function useOgrenciMi(): boolean {
+function useOgrenciMi(): boolean {
   return useAktif()?.uyelik.rol === 'ogrenci';
 }
 

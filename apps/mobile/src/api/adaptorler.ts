@@ -12,8 +12,6 @@ import type {
   DavetSonucu,
   KatilimIstegi,
   KatilimKodu,
-  OgrenciBugun,
-  OgretmenBugun,
   OturumBilgisi,
   OturumKaydi,
   RizaMetni,
@@ -30,7 +28,7 @@ import type {
  * Kimlik dogrulama ve oturum adaptoru (ADR 0004). Belirtec saklama/yenileme adaptorun isidir;
  * gercek uygulama packages/api-client uzerinden baglanacak, simdilik mock vardir.
  */
-export interface AuthAdapter {
+interface AuthAdapter {
   /** Telefona OTP yollar. `yenidenGondermeSn`: yeniden istek icin beklenecek sure. */
   otpIste: (telefon: string) => Promise<{ yenidenGondermeSn: number }>;
   /** Kodu dogrular; basariliysa belirtecleri depoya yazar. */
@@ -56,12 +54,6 @@ export interface AuthAdapter {
    * sonraki istekler ve belirtec yenilemesi bu kapsamla yapilir. `null`: baglam yok.
    */
   etkinBaglamiAyarla: (baglam: { kurumId: string; uyelikId: string } | null) => void;
-}
-
-/** Ekranlarin veri adaptoru (okuma). */
-export interface VeriAdapter {
-  ogretmenBugun: () => Promise<OgretmenBugun>;
-  ogrenciBugun: () => Promise<OgrenciBugun>;
 }
 
 /**
@@ -115,7 +107,6 @@ export interface HesapAdapter {
 
 export interface Adaptorler {
   auth: AuthAdapter;
-  veri: VeriAdapter;
   hesap: HesapAdapter;
   ders: DersAdapter;
   finans: FinansAdapter;

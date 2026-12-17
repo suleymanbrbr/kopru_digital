@@ -28,7 +28,7 @@ const durumTonu = {
 } as const;
 
 /** Durum metni: deneme kalan gun, ek sure, iptal istendi (donem sonu tarihi), askida... */
-export function durumMetni(yanit: Yanit, simdi: number): string {
+function durumMetni(yanit: Yanit, simdi: number): string {
   const a = yanit.abonelik;
   if (!a) return t('abonelik.planYokAciklama');
   switch (a.durum) {

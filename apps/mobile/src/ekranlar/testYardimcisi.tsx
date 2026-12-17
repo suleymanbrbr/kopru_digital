@@ -274,7 +274,7 @@ export function bul(r: ReactTestRenderer, testID: string): ReactTestInstance {
   return n;
 }
 
-export function etiketle(r: ReactTestRenderer, etiket: string): ReactTestInstance {
+function etiketle(r: ReactTestRenderer, etiket: string): ReactTestInstance {
   const bulunan = r.root.findAll(
     (n) => n.props.accessibilityLabel === etiket && typeof n.props.onPress === 'function',
   );

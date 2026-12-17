@@ -8,7 +8,7 @@ import type { Odev, OdevSablonu, OdevTuru } from '../api/ogrenmeTipleri';
 import { EK_EN_FAZLA_BAYT, EK_EN_FAZLA_DOSYA, MB } from '../ek/denetim';
 import { EkSecici } from '../ek/EkSecici';
 import { useEkSecimi } from '../ek/useEkSecimi';
-import { bugunTarihi, tarihEkle, tarihGecerliMi, yerelDenUtc } from '../lib/saat';
+import { bugunTarihi, gunBasligi, tarihEkle, tarihGecerliMi, yerelDenUtc } from '../lib/saat';
 import { bransAdi } from '../ogrenme/konu';
 import { odevBasligiOner, varsayilanSonTeslim } from '../ogrenme/odev';
 import { Dugme } from '../ui/Dugme';
@@ -19,6 +19,7 @@ import { Kart } from '../ui/Kart';
 import { Metin } from '../ui/Metin';
 import { MetinGirdisi } from '../ui/MetinGirdisi';
 import { Secici } from '../ui/Secici';
+import { TarihSaatSecici } from '../ui/TarihSaatSecici';
 import { useAktif, useServisler } from '../uygulama/baglam';
 import { hataMesaji } from '../uygulama/hatalar';
 import { useKonuHaritasi, useOdevSablonlari } from '../uygulama/ogrenme';
@@ -267,17 +268,19 @@ export function OdevVerEkrani() {
         ]}
       />
       {teslim === 'ozel' ? (
-        <MetinGirdisi
+        <TarihSaatSecici
           etiket={t('mobil.ogrenme.odev.tarihGirdi')}
-          value={ozelTarih}
-          onChangeText={setOzelTarih}
-          maxLength={10}
-          keyboardType="numbers-and-punctuation"
+          mod="tarih"
+          deger={ozelTarih}
+          onDegis={setOzelTarih}
+          tz={tz}
+          gun={tarihEkle(bugun, 1)}
           hata={denendi ? hatalar.tarih : null}
+          testID="odev-teslim-tarihi"
         />
       ) : (
         <Metin varyant="kucuk">
-          {t('mobil.ogrenme.odev.teslimAciklama', { tarih: sonTeslimTarihi })}
+          {t('mobil.ogrenme.odev.teslimAciklama', { tarih: gunBasligi(sonTeslimTarihi) })}
         </Metin>
       )}
 

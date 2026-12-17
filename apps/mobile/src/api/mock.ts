@@ -115,7 +115,7 @@ function uyelikleriUret(telefon: string): Uyelik[] {
  * Davet belirteci (en az 20 karakter): "gecersiz..." -> 410, "zatenuye..." -> 409,
  * "agsorunu..." -> baglanti hatasi, digerleri -> "Davet Edilen Kurum" ogrenci uyeligi.
  */
-export const MOCK_SINIF_KODU = 'MATEM234';
+const MOCK_SINIF_KODU = 'MATEM234';
 /** Mock'ta bekleyen istek bu sure sonra "onaylandi" olur (ogrenci tarafi demo). */
 const MOCK_ONAY_SURESI_MS = 8000;
 
@@ -664,30 +664,6 @@ export function mockAdaptorler(
         };
       },
     },
-    veri: {
-      async ogretmenBugun() {
-        await bekle(gecikmeMs);
-        await oturumGerekli();
-        return { dersler: [], bekleyenSorular: [] };
-      },
-      async ogrenciBugun() {
-        await bekle(gecikmeMs);
-        await oturumGerekli();
-        return {
-          seri: 3,
-          gorevler: [],
-          karakter: {
-            ad: 'Közü',
-            tur: 'kivilcim',
-            asama: 3,
-            seviye: 12,
-            varyant: 0,
-            beceriler: { sayisal: 6, sozel: 3, fen: 8, sosyal: 2, dil: 4 },
-            uykulu: false,
-          },
-        };
-      },
-    },
   };
 
   // Senaryo yazma/okuma hatasi veriyorsa (limit dolu, salt okunur, kurum askida) mock bunu atar.
@@ -698,19 +674,6 @@ export function mockAdaptorler(
       const h = abonelik.yazmaHatasi();
       if (h) throw h;
       return dersOlustur(...a);
-    },
-  };
-  const { ogretmenBugun, ogrenciBugun } = sonuc.veri;
-  sonuc.veri = {
-    async ogretmenBugun() {
-      const h = abonelik.okumaHatasi();
-      if (h) throw h;
-      return ogretmenBugun();
-    },
-    async ogrenciBugun() {
-      const h = abonelik.okumaHatasi();
-      if (h) throw h;
-      return ogrenciBugun();
     },
   };
   abonelikKontrolleri.set(sonuc, abonelik);

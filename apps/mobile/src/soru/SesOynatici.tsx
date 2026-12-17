@@ -13,7 +13,7 @@ import { Metin } from '../ui/Metin';
 const mockMu = (url: string) => url.startsWith('mock://');
 
 /** Oynat/duraklat dugmesi + ilerleme cubugu. `player` disaridan verilirse (mini anlatim) paylasilir. */
-export function OynatmaSeridi({
+function OynatmaSeridi({
   player,
   sureSn,
   etiket,

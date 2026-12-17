@@ -31,7 +31,7 @@ function girisHatasi(ust: UstYanit): NextResponse {
 type Sema = z.ZodType<Record<string, unknown>>;
 
 const telefon = z.object({ telefon: z.string().min(7).max(20) });
-export const SEMALAR: Record<GirisYolu, Sema> = {
+const SEMALAR: Record<GirisYolu, Sema> = {
   'otp/gonder': telefon,
   'otp/dogrula': telefon.extend({ kod: z.string().min(4).max(10) }),
 };

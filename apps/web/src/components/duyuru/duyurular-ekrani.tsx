@@ -231,7 +231,7 @@ function DuyuruBolumu({
   );
 }
 
-export function DuyuruSatiri({ oge, kurumId }: { oge: DuyuruAliciOgesi; kurumId: string }) {
+function DuyuruSatiri({ oge, kurumId }: { oge: DuyuruAliciOgesi; kurumId: string }) {
   const okunmamis = oge.okundu_at === null;
   return (
     <li

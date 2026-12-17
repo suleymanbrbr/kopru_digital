@@ -53,7 +53,7 @@ function yukCikar(n: Notifications.Notification): BildirimYuku {
 }
 
 /** Web ve desteklenmeyen ortamlar: izin "verilmedi", hicbir olay yok. */
-export function bosPushPlatformu(): PushPlatformu {
+function bosPushPlatformu(): PushPlatformu {
   return {
     os: 'web',
     izinDurumu: () => Promise.resolve('verilmedi'),

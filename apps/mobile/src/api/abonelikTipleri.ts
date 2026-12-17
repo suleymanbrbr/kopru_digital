@@ -1,4 +1,4 @@
-export type AbonelikDurumKodu =
+type AbonelikDurumKodu =
   'deneme' | 'aktif' | 'odeme_bekliyor' | 'ek_sure' | 'askida' | 'iptal' | 'sona_erdi';
 
 export type AbonelikKaynagi = 'deneme' | 'iyzico' | 'apple' | 'google' | 'kurumsal';
@@ -31,7 +31,7 @@ export interface Abonelik {
   otomatikYenileme: boolean;
 }
 
-export interface KullanimSayaci {
+interface KullanimSayaci {
   mevcut: number;
   /** `null`: sinirsiz. */
   ustSinir: number | null;
@@ -45,7 +45,7 @@ export interface AbonelikOzeti {
   yazmaKilitli: boolean;
 }
 
-export type PlatformMesajiOnemi = 'bilgi' | 'uyari' | 'kritik';
+type PlatformMesajiOnemi = 'bilgi' | 'uyari' | 'kritik';
 
 export interface PlatformMesaji {
   id: string;

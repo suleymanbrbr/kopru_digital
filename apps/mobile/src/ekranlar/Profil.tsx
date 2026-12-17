@@ -1,13 +1,13 @@
 import { t } from '@kopru/i18n';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, Switch, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 
 import { kurumGirisiVarMi } from '../nav/yapilandirma';
 import { ortam } from '../ortam';
 import { kurumSecenekleri } from '../oturum/kurumSecimi';
-import { useTema } from '../tema/TemaSaglayici';
 import { tercihler, type TemaTercihi } from '../tema/tercihler';
+import { Anahtar } from '../ui/Anahtar';
 import { Dugme } from '../ui/Dugme';
 import { Ekran } from '../ui/Ekran';
 import { Ikon } from '../ui/Ikon';
@@ -113,7 +113,6 @@ export function Profil() {
   const durum = useOturum();
   const aktif = useAktif();
   const t_ = tercihler.kullan();
-  const { renkler } = useTema();
   const duyuruAcik = useModulAcik('duyuru');
   if (durum.asama !== 'giris' || !aktif) return null;
   const rol = aktif.uyelik.rol;
@@ -249,20 +248,14 @@ export function Profil() {
             );
           })}
         </View>
-        <View className="min-h-dokunma flex-row items-center gap-3">
-          <View className="flex-1">
-            <Metin varyant="etiket">{t('mobil.profil.animasyonlar')}</Metin>
-            <Metin varyant="kucuk">{t('mobil.profil.animasyonlarAciklama')}</Metin>
-          </View>
-          <Switch
-            trackColor={{ true: renkler.birincil }}
-            accessibilityLabel={t('mobil.profil.animasyonlar')}
-            value={t_.animasyonlar}
-            onValueChange={(v) => {
-              tercihler.ayarla({ animasyonlar: v });
-            }}
-          />
-        </View>
+        <Anahtar
+          etiket={t('mobil.profil.animasyonlar')}
+          aciklama={t('mobil.profil.animasyonlarAciklama')}
+          deger={t_.animasyonlar}
+          onDegis={(v) => {
+            tercihler.ayarla({ animasyonlar: v });
+          }}
+        />
       </Kart>
 
       <Dugme varyant="ikincil" etiket={t('mobil.profil.cikis')} onPress={cikis} />

@@ -20,7 +20,7 @@ function useUyelikId() {
   return useAktif()?.uyelik.uyelikId;
 }
 
-export function useSoruModulu(): boolean {
+function useSoruModulu(): boolean {
   return useModulAcik('soru_sor');
 }
 

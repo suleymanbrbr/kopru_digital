@@ -308,7 +308,7 @@ function kuralTohumu(): Kural[] {
 }
 
 /** Net: tam sayi aritmetigiyle (katsayi 4 ondalik), 2 ondalik yuvarlama. */
-export function netHesapla(dogru: number, yanlis: number, katsayi: number): number {
+function netHesapla(dogru: number, yanlis: number, katsayi: number): number {
   const on = Math.round(katsayi * 10_000);
   return Math.round((dogru * 10_000 - yanlis * on) / 100) / 100;
 }

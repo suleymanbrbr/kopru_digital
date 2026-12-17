@@ -34,7 +34,7 @@ import { SorunBildirimi } from './SorunBildirimi';
 type Liste = InfiniteData<KayitSayfasi, string | null>;
 
 /** Yalniz guvenli (https) baglantilar uygulama ici tarayicida acilir. */
-export function acilabilirMi(url: string): boolean {
+function acilabilirMi(url: string): boolean {
   return /^https:\/\//i.test(url.trim());
 }
 

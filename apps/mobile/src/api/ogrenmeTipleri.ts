@@ -5,7 +5,7 @@
 
 // --- Mufredat -------------------------------------------------------------------------------
 
-export type KonuSeviyesi = 'unite' | 'konu' | 'alt_konu';
+type KonuSeviyesi = 'unite' | 'konu' | 'alt_konu';
 
 export interface Konu {
   id: string;
@@ -24,11 +24,10 @@ export interface Konu {
 // --- Odev -----------------------------------------------------------------------------------
 
 export type OdevTuru = 'soru' | 'sayfa' | 'serbest';
-export type OdevDurumu = 'taslak' | 'yayinda' | 'kapali';
-export type OgrenciOdevDurumu =
-  'atandi' | 'teslim_edildi' | 'incelendi' | 'tekrar_istendi' | 'iptal';
+type OdevDurumu = 'taslak' | 'yayinda' | 'kapali';
+type OgrenciOdevDurumu = 'atandi' | 'teslim_edildi' | 'incelendi' | 'tekrar_istendi' | 'iptal';
 export type IncelemeSonucu = 'tamam' | 'eksik' | 'tekrar';
-export type OdevHedefTuru = 'ogrenci' | 'grup';
+type OdevHedefTuru = 'ogrenci' | 'grup';
 
 /** Ogrencinin kendi odev satiri (ogrenci_odevleri + odev ozeti). */
 export interface OgrenciOdevi {
@@ -95,7 +94,7 @@ export interface Odev {
   atananSayisi: number;
 }
 
-export interface OdevVerGirdisi {
+interface OdevVerGirdisi {
   baslik: string;
   bransKodu: string;
   konuId?: string;
@@ -193,7 +192,7 @@ export interface PlanDetayi {
   gorevler: PlanGorevi[];
 }
 
-export interface GorevGirdisi {
+interface GorevGirdisi {
   gun: string;
   bransKodu: string;
   konuId?: string;
@@ -202,7 +201,7 @@ export interface GorevGirdisi {
   hedefMiktar: number;
 }
 
-export interface GorevGuncelleGirdisi {
+interface GorevGuncelleGirdisi {
   gun?: string;
   hedefTuru?: PlanHedefTuru;
   hedefMiktar?: number;
@@ -267,7 +266,7 @@ export interface DenemeBolumGirdisi {
   bos?: number;
 }
 
-export interface DenemeGirdisi {
+interface DenemeGirdisi {
   /** Ogretmen/yonetici icin zorunlu; ogrencide yok sayilir. */
   ogrenciId?: string;
   kuralKodu: string;
@@ -278,7 +277,7 @@ export interface DenemeGirdisi {
 }
 
 /** Ogrencinin onaylanmamis (ozellikle reddedilmis) sonucunu duzeltmesi; red edilen yeniden `bekliyor` olur. */
-export interface DenemeGuncelleGirdisi {
+interface DenemeGuncelleGirdisi {
   surum: number;
   ad?: string;
   yayinevi?: string | null;
@@ -286,7 +285,7 @@ export interface DenemeGuncelleGirdisi {
   bolumler?: DenemeBolumGirdisi[];
 }
 
-export interface DenemeGelisimNoktasi {
+interface DenemeGelisimNoktasi {
   denemeId: string;
   ad: string;
   sinavTarihi: string;

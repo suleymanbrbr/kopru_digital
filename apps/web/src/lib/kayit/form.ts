@@ -56,7 +56,7 @@ const URL_HATA_ANAHTARI: Record<UrlHatasi, MessageKey> = {
 };
 
 /** Basligi bos baglantiya saglayiciya gore varsayilan ad (ayni saglayicidan birden cok varsa numaralanir). */
-export function varsayilanBaslik(
+function varsayilanBaslik(
   saglayici: KaynakSaglayici,
   tur: 'kayit' | 'materyal',
   sira: number,

@@ -1,14 +1,17 @@
+import type { ComponentProps } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { useTema } from '../tema/TemaSaglayici';
 import { Ikon } from './Ikon';
 import { Metin } from './Metin';
 
-export interface Secenek<T extends string> {
+interface Secenek<T extends string> {
   deger: T;
   etiket: string;
   /** Ekran okuyucu icin daha ayrintili etiket. */
   erisilebilirlikEtiketi?: string;
+  /** Seceneğe ozgu simge (verilmezse yalniz secili olanda onay isareti gorunur). */
+  ikon?: ComponentProps<typeof Ikon>['ad'];
 }
 
 interface Props<T extends string> {
@@ -51,7 +54,13 @@ export function Secici<T extends string>({
                 secili ? 'border-birincil bg-birincil' : 'border-kenar bg-yuzeyIkincil'
               } ${dikey ? 'w-full' : ''}`}
             >
-              {secili ? <Ikon ad="checkmark" boyut={18} renk={renkler.birincilUzeri} /> : null}
+              {s.ikon || secili ? (
+                <Ikon
+                  ad={s.ikon ?? 'checkmark'}
+                  boyut={18}
+                  renk={secili ? renkler.birincilUzeri : renkler.metin}
+                />
+              ) : null}
               <Metin
                 varyant="etiket"
                 className={`flex-shrink ${secili ? 'text-birincilUzeri' : 'text-metin'}`}

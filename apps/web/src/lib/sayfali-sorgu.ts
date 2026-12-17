@@ -12,7 +12,7 @@ export function yenidenDene(sayi: number, hata: unknown): boolean {
   return sayi < 1;
 }
 
-export const SAYFA_BOYUTU = 25;
+const SAYFA_BOYUTU = 25;
 
 /**
  * `imlec` tabanli sayfalama: yanit `sonraki_imlec` dondurur, "Daha fazla yukle" bir sonraki

@@ -32,5 +32,5 @@ const RolBaglami = createContext<PlatformRolu>('destek');
 export const RolSaglayici = RolBaglami.Provider;
 
 /** Panel icinde gecerli platform rolu (`destek` yalniz okur, `yonetici` yazar). */
-export const useRol = (): PlatformRolu => useContext(RolBaglami);
+const useRol = (): PlatformRolu => useContext(RolBaglami);
 export const useYonetici = (): boolean => useRol() === 'yonetici';

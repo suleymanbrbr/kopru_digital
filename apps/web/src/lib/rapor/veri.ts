@@ -18,13 +18,13 @@ import type { z } from 'zod';
 import { dersIstek, finansIstek, hesapIstek, ogrenmeIstek, sorguDizgesi } from '@/lib/hesap-istek';
 import { yenidenDene } from '@/lib/sayfali-sorgu';
 
-export const raporAnahtari = (kurumId: string) => ['rapor', kurumId] as const;
+const raporAnahtari = (kurumId: string) => ['rapor', kurumId] as const;
 
 /** Panel gostergeleri ve altindaki liste turleri. */
 export type Gosterge = 'aktif' | 'devam' | 'anladim' | 'odev' | 'plan' | 'soru';
 
 /** Gostergeyi hesaplayan modul ve uc adi (`/rapor/<ad>`). */
-export const GOSTERGE_UCLARI = {
+const GOSTERGE_UCLARI = {
   aktif: { servis: 'hesap', ad: 'ogrenciler', sema: HesapRaporOgrencilerSema },
   devam: { servis: 'ders', ad: 'devam', sema: RaporOgrenciOraniListeSema },
   anladim: { servis: 'ders', ad: 'anladim', sema: RaporOgrenciOraniListeSema },

@@ -26,11 +26,11 @@ import { yenidenDene } from '@/lib/sayfali-sorgu';
 import { bekleMs, dosyaHazirDegilDene } from '@/lib/soru/yukleme';
 
 /** Tum duyuru onbellegi bu anahtarin altindadir (kurum basina). */
-export const duyuruAnahtari = (kurumId: string) => ['duyuru', kurumId] as const;
+const duyuruAnahtari = (kurumId: string) => ['duyuru', kurumId] as const;
 
 const yol = (kurumId: string, son = '') => `kurumlar/${kurumId}/duyurular${son}`;
 
-export const DUYURU_SAYFA_BOYUTU = 20;
+const DUYURU_SAYFA_BOYUTU = 20;
 
 /** Duyuru uclarinin hata kodlari (`tr.bildirim.duyuru.hata`); digerleri genel hata metnine duser. */
 const DUYURU_HATA_KODLARI = ['modul_kapali', 'izin_yok', 'yasak', 'cakisma', 'bulunamadi'] as const;

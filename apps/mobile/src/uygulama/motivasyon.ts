@@ -22,7 +22,7 @@ export function useOyunlastirmaAcik(): boolean {
 }
 
 /** Ogrenci ve modul acik: karakter/seri/XP gosterilir. */
-export function useOgrenciOyunu(): boolean {
+function useOgrenciOyunu(): boolean {
   const aktif = useAktif();
   const acik = useOyunlastirmaAcik();
   return acik && aktif?.uyelik.rol === 'ogrenci';

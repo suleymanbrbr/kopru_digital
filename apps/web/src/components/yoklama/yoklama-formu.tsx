@@ -34,11 +34,11 @@ type Sonuc = z.infer<typeof YoklamaKaydetYanitSema>;
 
 const DURUMLAR: readonly YoklamaDurumu[] = ['geldi', 'gelmedi', 'izinli', 'gec'];
 
-export const yoklamaAnahtari = (kurumId: string, dersId: string) =>
+const yoklamaAnahtari = (kurumId: string, dersId: string) =>
   [...dersAnahtari(kurumId), 'yoklama', dersId] as const;
 
 /** Sunucu yanitindan kullaniciya gosterilecek ozet (kalan ders, atlanan kayit, tarife uyarisi). */
-export function yoklamaOzeti(sonuc: Sonuc, adlar: ReadonlyMap<string, string>): string {
+function yoklamaOzeti(sonuc: Sonuc, adlar: ReadonlyMap<string, string>): string {
   const parcalar = [t('operasyon.yoklama.form.kaydedildi')];
   const kredi = sonuc.sonuclar.filter((s) => s.kalan_kredi !== null);
   for (const s of kredi.slice(0, 5)) {

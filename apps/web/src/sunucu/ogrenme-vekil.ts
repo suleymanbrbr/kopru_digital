@@ -18,7 +18,7 @@ import {
  * `content-disposition` korunur).
  */
 const K = String.raw`kurumlar\/[^/]+`;
-export const OGRENME_IZINLI_YOLLAR: readonly RegExp[] = [
+const OGRENME_IZINLI_YOLLAR: readonly RegExp[] = [
   // Mufredat
   new RegExp(`^${K}\\/(kataloglar|mufredat-atamalari)$`),
   new RegExp(`^${K}\\/konular(\\/|$)`),

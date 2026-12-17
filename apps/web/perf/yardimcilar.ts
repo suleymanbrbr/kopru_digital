@@ -3,7 +3,7 @@ import type { BrowserContext, Page } from '@playwright/test';
 import { girisYap } from '../e2e/yardimcilar';
 
 /** Yogun veri senaryosu cerezi (bkz. `src/sunucu/yogun-senaryo.ts`). */
-export async function yogunCerez(context: BrowserContext): Promise<void> {
+async function yogunCerez(context: BrowserContext): Promise<void> {
   await context.addCookies([
     {
       name: 'mock_durum',
@@ -14,7 +14,7 @@ export async function yogunCerez(context: BrowserContext): Promise<void> {
 }
 
 /** Takvim/yoklama icin yonetici (tum dersleri gorur); deneme modulu `Ege` kurumunda acik. */
-export const KURUM = 'Mavi Kule Kurs Merkezi';
+const KURUM = 'Mavi Kule Kurs Merkezi';
 export const DENEME_KURUMU = 'Ege Işık Dershanesi';
 
 /** Yogun senaryo cerezi ile giris yapar; kurum kimligini (ornegin `kurum-mavi`) dondurur. */

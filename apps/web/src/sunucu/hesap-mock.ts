@@ -22,7 +22,7 @@ interface Yanit {
 type Kayit = Record<string, unknown>;
 
 const ALFABE = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-export const MOCK_KULLANICI_ID = '00000000-0000-4000-8000-0000000000aa';
+const MOCK_KULLANICI_ID = '00000000-0000-4000-8000-0000000000aa';
 
 const KURUM_ADLARI: Record<string, string> = {
   'kurum-ege': 'Ege Işık Dershanesi',

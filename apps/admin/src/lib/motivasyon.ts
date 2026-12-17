@@ -4,7 +4,7 @@ import { kodAdi } from './bicim';
 import type { AyarDegerleri } from './tipler';
 
 /** Formdaki degerler: sayilar metin olarak tutulur (bos / yarim giris olabilsin). */
-export interface KuralFormu {
+interface KuralFormu {
   xp: string;
   olay: string;
   carpan: string;

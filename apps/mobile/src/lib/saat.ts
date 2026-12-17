@@ -159,11 +159,6 @@ export function kisaZaman(iso: string, tz: string): string {
   }
 }
 
-/** Dakika farki (bitis - baslangic). */
-export function sureDakika(baslangic: string, bitis: string): number {
-  return Math.round((Date.parse(bitis) - Date.parse(baslangic)) / 60_000);
-}
-
 /** Gecerli `YYYY-MM-DD` mi (gercek takvim gunu)? */
 export function tarihGecerliMi(metin: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(metin)) return false;

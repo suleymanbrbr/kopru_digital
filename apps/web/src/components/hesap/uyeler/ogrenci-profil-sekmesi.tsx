@@ -39,7 +39,7 @@ import { yenidenDene } from '@/lib/sayfali-sorgu';
 type Profil = z.output<typeof OgrenciProfilSema>;
 type HedefSinav = z.output<typeof HedefSinavSema>;
 
-export const ogrenciProfilAnahtari = (kurumId: string, ogrenciId: string) =>
+const ogrenciProfilAnahtari = (kurumId: string, ogrenciId: string) =>
   ['hesap', kurumId, 'ogrenci-profil', ogrenciId] as const;
 
 export function useOgrenciProfili(kurumId: string, ogrenciId: string) {

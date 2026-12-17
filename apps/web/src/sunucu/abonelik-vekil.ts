@@ -8,7 +8,7 @@ import { servisVekili, yolIzinliMi as ortakYolIzinliMi, type VekilTanimi } from 
  * abonelik, fatura bilgileri, iptal, plan degistirme, odeme baslatma, odeme ve fatura gecmisi.
  * Webhook ve odeme donus uclari (`webhook/*`, `odeme/iyzico/donus`) saglayicilar icindir, tarayiciya acilmaz.
  */
-export const ABONELIK_IZINLI_YOLLAR: readonly RegExp[] = [
+const ABONELIK_IZINLI_YOLLAR: readonly RegExp[] = [
   /^kurumlar\/[^/]+\/(planlar|abonelik|fatura-bilgileri|odemeler|faturalar)$/,
   /^kurumlar\/[^/]+\/faturalar\/[^/]+\/pdf-adresi$/,
   /^kurumlar\/[^/]+\/abonelik\/(iptal|plan-degistir)$/,

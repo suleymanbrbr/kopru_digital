@@ -6,7 +6,7 @@ import {
 } from '@kopru/contracts';
 
 /** Ek olarak yuklenebilen MIME turleri (PDF + JPEG/PNG/WebP): web ile ayni, contracts tek kaynak. */
-export const EK_IZINLI_MIME: readonly string[] = [...MEDYA_PDF_MIME, ...MEDYA_GORSEL_MIME];
+const EK_IZINLI_MIME: readonly string[] = [...MEDYA_PDF_MIME, ...MEDYA_GORSEL_MIME];
 /** `odev_eki`, `plan_eki` ve `duyuru_eki` ayni boyut sinirini tasir. */
 export const EK_EN_FAZLA_BAYT = MEDYA_TUR_KURALLARI.odev_eki.azami_boyut_bayt;
 export { EK_EN_FAZLA_DOSYA };

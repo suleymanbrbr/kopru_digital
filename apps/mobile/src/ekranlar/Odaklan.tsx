@@ -28,7 +28,7 @@ import { useGorevlerim, useKonuHaritasi } from '../uygulama/ogrenme';
 import { useSaatDilimi } from '../uygulama/operasyon';
 import { gorevAdi } from './OgrenciPlani';
 
-export function sureBicimle(sn: number): string {
+function sureBicimle(sn: number): string {
   const d = Math.floor(sn / 60);
   const s = sn % 60;
   return `${String(d).padStart(2, '0')}:${String(s).padStart(2, '0')}`;

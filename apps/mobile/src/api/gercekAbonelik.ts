@@ -25,7 +25,7 @@ interface ApiPlan {
 /** Plan limitlerinde -1 = sinirsiz. */
 const sinir = (n: number): number | null => (n < 0 ? null : n);
 
-export function planCevir(p: ApiPlan): AbonelikPlani {
+function planCevir(p: ApiPlan): AbonelikPlani {
   return {
     kod: p.kod,
     ad: p.ad,

@@ -6,8 +6,8 @@ export interface YoklamaSecimi {
   gecDakika?: string;
 }
 
-export const GEC_DAKIKA_MIN = 1;
-export const GEC_DAKIKA_MAKS = 240;
+const GEC_DAKIKA_MIN = 1;
+const GEC_DAKIKA_MAKS = 240;
 
 /** `gec` dakikasi gecerli mi (tam sayi, 1-240)? */
 export function gecDakikaGecerliMi(metin: string | undefined): boolean {

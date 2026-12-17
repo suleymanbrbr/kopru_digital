@@ -8,7 +8,7 @@ import { sahteMagazaOlustur, type SahteMagazaSecenekleri } from './sahte';
 import type { MagazaSaglayici } from './tipler';
 
 export * from './tipler';
-export { sahteMagazaOlustur, SAHTE_TEKLIFLER } from './sahte';
+export { sahteMagazaOlustur } from './sahte';
 
 export interface MagazaSecimGirdisi {
   /** Platforma ozgu RevenueCat genel SDK anahtari; bos ise sahte. */

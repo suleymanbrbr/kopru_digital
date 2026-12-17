@@ -7,7 +7,7 @@
  */
 type Ortam = Record<string, string | undefined>;
 
-export const DAVET_YOL_ONEKI = '/davet';
+const DAVET_YOL_ONEKI = '/davet';
 
 /** Bos ya da yalniz bosluktan olusan deger de varsayilana duser. */
 function paketAdi(env: Ortam): string {

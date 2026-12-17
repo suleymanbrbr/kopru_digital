@@ -165,7 +165,7 @@ interface ApiKota {
 }
 
 /** api hata `details.kota` ve 200 yanitlari ayni sekle sahiptir. */
-export function kotaCevir(k: ApiKota): SoruKotasi {
+function kotaCevir(k: ApiKota): SoruKotasi {
   return {
     gunlukLimit: k.gunluk_limit,
     gunlukKullanilan: k.gunluk_kullanilan,

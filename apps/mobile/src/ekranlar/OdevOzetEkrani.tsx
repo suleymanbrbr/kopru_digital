@@ -23,6 +23,11 @@ import { CevrimdisiSerit } from './CevrimdisiSerit';
 import { EkKarti } from './OgrenmeEkleri';
 
 const SONUCLAR: readonly IncelemeSonucu[] = ['tamam', 'eksik', 'tekrar'];
+const SONUC_IKONLARI = {
+  tamam: 'checkmark-circle',
+  eksik: 'remove-circle',
+  tekrar: 'refresh-circle',
+} as const;
 /** Incelenecekler (teslim edilen) en uste; sonra bekleyenler, tekrar istenenler, incelenenler. */
 const SIRA: Record<OdevOgrenciSatiri['durum'], number> = {
   teslim_edildi: 0,
@@ -142,6 +147,7 @@ function SatirDetayi({
             onDegis={setSonuc}
             secenekler={SONUCLAR.map((s) => ({
               deger: s,
+              ikon: SONUC_IKONLARI[s],
               etiket: t(`mobil.ogrenme.odev.sonuc.${s}`),
             }))}
           />

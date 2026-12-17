@@ -5,10 +5,10 @@ import { MODUL_KODLARI } from '@kopru/contracts';
  * kopya; `globalThis` uzerinde tutulur ki Next'in ayri route paketleri ayni durumu gorsun.
  */
 
-export type KurumDurumu = 'aktif' | 'askida' | 'kapali';
-export type KurumTuru = 'bireysel' | 'ekip' | 'kurum';
+type KurumDurumu = 'aktif' | 'askida' | 'kapali';
+type KurumTuru = 'bireysel' | 'ekip' | 'kurum';
 
-export type AbonelikDurumu =
+type AbonelikDurumu =
   'deneme' | 'aktif' | 'odeme_bekliyor' | 'ek_sure' | 'askida' | 'iptal' | 'sona_erdi';
 
 export interface MockAbonelik {
@@ -66,7 +66,7 @@ export interface MockDenetim {
 
 export type MockRol = 'destek' | 'yonetici' | 'yok' | 'ip';
 
-export interface MockOturum {
+interface MockOturum {
   ikinciAdimDogrulandi: boolean;
   rol: MockRol;
 }
@@ -82,7 +82,7 @@ export interface MockMesaj {
   iptal_at?: string;
 }
 
-export interface MockGirisIzni {
+interface MockGirisIzni {
   id: string;
   /** E.164 (yalniz mock icinde; api maskeli doner). */
   telefon: string;
@@ -130,7 +130,7 @@ export interface MockSurum {
   degisiklikler: MockDegisiklik[];
 }
 
-export interface MockKurallar {
+interface MockKurallar {
   xp: number;
   olay_basi_ust_sinir: number | null;
   gec_carpani: number;
@@ -151,7 +151,7 @@ export interface MockAyarSurumu {
   created_at: string;
 }
 
-export interface MockTaklit {
+interface MockTaklit {
   taklit_id: string;
   kurum_id: string;
   hedef_kullanici_id: string;

@@ -14,8 +14,8 @@ export interface AktivasyonSecenekleri {
 export type AktivasyonSonucu =
   { durum: 'tamam'; ozet: AbonelikOzeti } | { durum: 'zaman_asimi'; ozet: AbonelikOzeti | null };
 
-export const AKTIVASYON_SURESI_MS = 15_000;
-export const AKTIVASYON_ARALIGI_MS = 1_000;
+const AKTIVASYON_SURESI_MS = 15_000;
+const AKTIVASYON_ARALIGI_MS = 1_000;
 
 /**
  * Satin alma sonrasi sunucuda aktivasyonu bekler: RevenueCat webhook'u gelene dek kisa

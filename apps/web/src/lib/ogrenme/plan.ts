@@ -1,14 +1,12 @@
 import type { PlanGorevi } from '@kopru/contracts';
 import { t } from '@kopru/i18n';
 
-import { haftaBasi, tarihEkle } from '@/lib/saat';
+import { tarihEkle } from '@/lib/saat';
 
 /**
  * Haftalik plan yardimcilari. Hafta Pazartesi-Pazar'dir ve Europe/Istanbul takvimiyle sunucuda
  * hesaplanir; istemci yalniz gosterim icin ayni kurali uygular (`@/lib/saat`).
  */
-
-export { haftaBasi };
 
 /** `7` gun: Pazartesi'den Pazar'a. */
 export function haftaninGunleri(hafta: string): string[] {

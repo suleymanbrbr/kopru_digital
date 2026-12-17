@@ -3,7 +3,7 @@ export const SES_EN_FAZLA_SN = 180;
 /** Bu kadar saniye kalinca geri sayim uyarisi gosterilir. */
 export const SES_UYARI_KALAN_SN = 15;
 /** Bundan kisa kayitlar (kazara dokunus) gonderilmez. */
-export const SES_EN_AZ_SN = 1;
+const SES_EN_AZ_SN = 1;
 
 /** `m:ss` (ornegin 65 -> "1:05"). */
 export function sureMetni(sn: number): string {

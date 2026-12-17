@@ -22,7 +22,7 @@ import { useSayfaliSorgu, yenidenDene } from '@/lib/sayfali-sorgu';
 
 /** Kayit, materyal ve geri bildirim onbellegi bu anahtarlarin altindadir; yazimlardan sonra topluca gecersiz kilinir. */
 export const kayitAnahtari = (kurumId: string) => ['kayit', kurumId] as const;
-export const geriBildirimAnahtari = (kurumId: string) => ['geri-bildirim', kurumId] as const;
+const geriBildirimAnahtari = (kurumId: string) => ['geri-bildirim', kurumId] as const;
 
 export function useKayitYenile(kurumId: string) {
   const qc = useQueryClient();

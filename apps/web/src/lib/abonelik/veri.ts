@@ -17,7 +17,7 @@ export const faturaBilgisiAnahtari = (kurumId: string) =>
 export const odemelerAnahtari = (kurumId: string) => ['abonelik', kurumId, 'odemeler'] as const;
 export const faturalarAnahtari = (kurumId: string) => ['abonelik', kurumId, 'faturalar'] as const;
 
-export const abonelikGetir = (kurumId: string) =>
+const abonelikGetir = (kurumId: string) =>
   abonelikIstek(`kurumlar/${kurumId}/abonelik`, { sema: AbonelikYanitSema });
 
 /** Sahip icin abonelik durumu; `enabled=false` ise (diger roller) istek atilmaz. */
@@ -68,4 +68,4 @@ export function useFaturalar(kurumId: string) {
   });
 }
 
-export const FATURA_SAYFA_BOYUTU = 10;
+const FATURA_SAYFA_BOYUTU = 10;

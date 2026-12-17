@@ -20,7 +20,7 @@ export type MedyaTuru =
 export type MedyaDurumu =
   'yukleme_bekliyor' | 'yuklendi' | 'isleniyor' | 'hazir' | 'islenemedi' | 'silindi';
 
-export interface MedyaIzniGirdisi {
+interface MedyaIzniGirdisi {
   tur: MedyaTuru;
   mimeTipi: string;
   boyutBayt: number;
@@ -37,7 +37,7 @@ export interface YuklemeAdresi {
   bitis: string;
 }
 
-export interface MedyaIzni {
+interface MedyaIzni {
   dosyaId: string;
   durum: MedyaDurumu;
   /** Yalniz `yukleme_bekliyor` ve adres gecerliyken dolu. */

@@ -25,7 +25,7 @@ const UUID = String.raw`[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]
 const KAT = String.raw`(?:lgs|tyt|ayt|ydt|okul)`;
 const MUF = `mufredat/kataloglar/${KAT}`;
 
-export const IZINLI: readonly { yontem: string; desen: RegExp }[] = [
+const IZINLI: readonly { yontem: string; desen: RegExp }[] = [
   { yontem: 'GET', desen: /^ben$/ },
   { yontem: 'POST', desen: /^ikinci-adim\/(?:kur|onayla|dogrula)$/ },
   { yontem: 'GET', desen: /^kurumlar$/ },
@@ -75,7 +75,7 @@ export const IZINLI: readonly { yontem: string; desen: RegExp }[] = [
 ];
 
 /** Taklit belirteciyle okunabilen `api` yollari (`/v1/<yol>`), yalniz GET. */
-export const TAKLIT_OKUMA_IZINLI: readonly RegExp[] = [
+const TAKLIT_OKUMA_IZINLI: readonly RegExp[] = [
   /^hesap\/ben$/,
   /^hesap\/modul-ayarlari\/etkin-tumu$/,
   new RegExp(`^hesap/kurumlar/${UUID}$`),

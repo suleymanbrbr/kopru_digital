@@ -87,11 +87,6 @@ export function ayniKaynakMi(request: NextRequest): boolean {
   }
 }
 
-/** Serbest JSON govdeyi okur (bozuksa `null`). */
-export async function govdeOku(request: NextRequest): Promise<unknown> {
-  return request.json().catch(() => null);
-}
-
 export function nesneMi(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }

@@ -9,7 +9,7 @@ function baglantiAc(href: string) {
   Linking.openURL(href).catch(() => undefined);
 }
 
-export function SatirlariCiz({ satirlar }: { satirlar: Satir[] }): ReactNode {
+function SatirlariCiz({ satirlar }: { satirlar: Satir[] }): ReactNode {
   return satirlar.map((s, i) => {
     switch (s.tur) {
       case 'metin':
@@ -43,7 +43,7 @@ export function SatirlariCiz({ satirlar }: { satirlar: Satir[] }): ReactNode {
   });
 }
 
-export function BloklariCiz({ bloklar }: { bloklar: Blok[] }): ReactNode {
+function BloklariCiz({ bloklar }: { bloklar: Blok[] }): ReactNode {
   return bloklar.map((b, i) => {
     switch (b.tur) {
       case 'paragraf':

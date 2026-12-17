@@ -65,28 +65,9 @@ export interface Beceriler {
   sosyal: number;
   dil: number;
 }
-export interface KarakterOzeti {
-  ad: string;
-  tur: TurKodu;
-  asama: number;
-  seviye: number;
-  varyant: 0 | 1;
-  beceriler: Beceriler;
-  uykulu: boolean;
-}
-
-export interface OgretmenBugun {
-  dersler: { id: string; baslik: string; saat: string }[];
-  bekleyenSorular: { id: string; ogrenciAd: string; konu: string }[];
-}
-export interface OgrenciBugun {
-  seri: number;
-  gorevler: { id: string; baslik: string; tamam: boolean }[];
-  karakter: KarakterOzeti;
-}
 
 /** Sinif koduyla katilim istegi (ogrencinin kendi istegi; kurum ve grup adiyla). */
-export type KatilimDurumu = 'bekliyor' | 'onaylandi' | 'reddedildi' | 'iptal';
+type KatilimDurumu = 'bekliyor' | 'onaylandi' | 'reddedildi' | 'iptal';
 export interface KatilimIstegi {
   id: string;
   kurumId: string;
@@ -139,7 +120,7 @@ export interface OturumKaydi {
 }
 
 /** Hesap silme talebi (KVKK; 30 gunluk soguma). */
-export type SilmeTalebiDurumu = 'beklemede' | 'geri_alindi' | 'tamamlandi' | 'engellendi';
+type SilmeTalebiDurumu = 'beklemede' | 'geri_alindi' | 'tamamlandi' | 'engellendi';
 export interface SilmeTalebi {
   id: string;
   durum: SilmeTalebiDurumu;
@@ -151,7 +132,7 @@ export interface SilmeTalebi {
 /** `otp`: telefona SMS kodu; `eposta_otp`: dogrulanmis e-postaya kod (ADR 0004, 2026-12-17). */
 export type SilmeDogrulamaYontemi = 'otp' | 'eposta_otp';
 /** Kurumun tek aktif sahibiysen ve kurumda baska aktif uye varsa silme engellenir. */
-export interface SilmeEngeli {
+interface SilmeEngeli {
   kurumId: string;
   kurumAd: string;
   digerUyeSayisi: number;
@@ -189,50 +170,48 @@ export interface DavetSonucu {
   rol: Rol;
 }
 
-export const HATA_KODLARI = [
-  'ag',
-  'zaman_asimi',
-  'yetkisiz',
-  'riza_gerekli',
-  'abonelik_gerekli',
+export type ApiHataKodu =
+  | 'ag'
+  | 'zaman_asimi'
+  | 'yetkisiz'
+  | 'riza_gerekli'
+  | 'abonelik_gerekli'
   /** 402 plan_limiti: plan sinirina ulasildi; `detay`: limit, mevcut, ust_sinir. */
-  'plan_limiti',
+  | 'plan_limiti'
   /** 403 kurum_askida: kurum hesabi platform tarafindan askiya alindi. */
-  'kurum_askida',
+  | 'kurum_askida'
   /** 409 abonelik_baska_kanalda: kurum baska bir kanaldan zaten abone. */
-  'abonelik_baska_kanalda',
-  'modul_kapali',
-  'izin_yok',
-  'dogrulama',
-  'bulunamadi',
-  'sunucu',
-  'yapilandirma',
-  'otp_gecersiz',
-  'otp_cok_deneme',
+  | 'abonelik_baska_kanalda'
+  | 'modul_kapali'
+  | 'izin_yok'
+  | 'dogrulama'
+  | 'bulunamadi'
+  | 'sunucu'
+  | 'yapilandirma'
+  | 'otp_gecersiz'
+  | 'otp_cok_deneme'
   /** 403 giris_izinli_degil: giris izin listesi acik ve numara listede degil. */
-  'giris_izinli_degil',
+  | 'giris_izinli_degil'
   /** OTP gonderim siniri (429; telefon/IP basina saatlik). `detay.beklemeSn` kalan sure. */
-  'otp_gonderim_siniri',
+  | 'otp_gonderim_siniri'
   /** Genel hiz siniri (429); OTP disinda. */
-  'cok_istek',
+  | 'cok_istek'
   /** Sinif kodu gecersiz/kapali/suresi dolmus (410). */
-  'kod_gecersiz',
+  | 'kod_gecersiz'
   /** Kullanici zaten bu kurumun uyesi (409 zaten_uye). */
-  'zaten_uye',
+  | 'zaten_uye'
   /** Davet gecersiz/kullanilmis/suresi dolmus (410). */
-  'davet_gecersiz',
+  | 'davet_gecersiz'
   /** Davet baska bir telefon numarasina ya da e-postaya bagli (403 davet_hedef_uyusmuyor, ADR 0012). */
-  'davet_hedef_uyusmuyor',
+  | 'davet_hedef_uyusmuyor'
   /** E-posta girisinde 403 giris_izinli_degil: adres giris izin listesinde degil (ADR 0004, e-posta kodu). */
-  'giris_izinli_degil_eposta',
+  | 'giris_izinli_degil_eposta'
   /** E-posta girisi bu dagitimda kapali (503 eposta_girisi_kapali). */
-  'eposta_girisi_kapali',
+  | 'eposta_girisi_kapali'
   /** Durum cakismasi (409): kapasite_dolu, istek_beklemiyor ...; ayrinti `ayrinti`da. */
-  'cakisma',
+  | 'cakisma'
   /** Islem baglanti gerektirir ve cihaz cevrimdisi (istek gonderilmedi). */
-  'cevrimdisi',
-] as const;
-export type ApiHataKodu = (typeof HATA_KODLARI)[number];
+  | 'cevrimdisi';
 
 /** Adaptor katmaninin tek hata tipi. Gercek istemci HTTP hatalarini bu tipe cevirir. */
 export class ApiHata extends Error {

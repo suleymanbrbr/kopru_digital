@@ -46,7 +46,7 @@ export interface YuklemeKaydi {
   olusturulduAt: number;
 }
 
-export const YUKLEME_EN_FAZLA_DENEME = 40;
+const YUKLEME_EN_FAZLA_DENEME = 40;
 /** `yetkisiz` sonrasi dosyanin yeniden denenmeden once beklenecek suresi. */
 const YETKISIZ_BEKLEME_MS = 20_000;
 /** Arka arkaya bu kadar `yetkisiz` (~5 dk) sonra dosya `hata`ya duser; "Yeniden dene" sifirlar. */
@@ -55,10 +55,9 @@ const ADRES_PAYI_MS = 30_000;
 /** `tamam` sonrasi `hazir` icin tek turdaki yoklama sayisi ve araligi. */
 const HAZIR_YOKLAMA = { sayi: 12, araMs: 800 } as const;
 
-export const yuklemeGecikmesi = (deneme: number) =>
-  Math.min(2 ** Math.min(deneme, 6) * 1000, 60_000);
+const yuklemeGecikmesi = (deneme: number) => Math.min(2 ** Math.min(deneme, 6) * 1000, 60_000);
 
-export interface YerelDosyalar {
+interface YerelDosyalar {
   /** Gecici dosyayi kalici konuma tasir ve yeni uri'yi dondurur. */
   kalici: (uri: string, ad: string) => Promise<string>;
   sil: (uri: string) => Promise<void>;

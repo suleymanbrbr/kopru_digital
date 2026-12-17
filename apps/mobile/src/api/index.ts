@@ -26,7 +26,6 @@ function baglanmamisAdaptorler(): Adaptorler {
       uyelikSec: hata,
       cikis: () => Promise.resolve(),
     },
-    veri: { ogretmenBugun: hata, ogrenciBugun: hata },
     ders: {
       saatDilimi: hata,
       dersler: hata,

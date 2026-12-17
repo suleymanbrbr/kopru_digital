@@ -9,7 +9,7 @@ import { servisVekili, yolIzinliMi as ortakYolIzinliMi, type VekilTanimi } from 
  * yollar (tam eslesme) gecer; Bearer belirtec aynen iletilir.
  */
 const K = String.raw`kurumlar\/[^/]+`;
-export const MOTIVASYON_IZINLI_YOLLAR: readonly RegExp[] = [
+const MOTIVASYON_IZINLI_YOLLAR: readonly RegExp[] = [
   // Ogrencinin kendi durumu ve seri takvimi
   new RegExp(`^${K}\\/benim$`),
   new RegExp(`^${K}\\/benim\\/seri$`),
@@ -34,7 +34,7 @@ export const MOTIVASYON_IZINLI_YOLLAR: readonly RegExp[] = [
 ];
 
 /** Motivasyon servisinin taban adresi; gelistirmede `http://localhost:4001`. */
-export const motivasyonAdresi = (): string => process.env.MOTIVASYON_URL ?? 'http://localhost:4001';
+const motivasyonAdresi = (): string => process.env.MOTIVASYON_URL ?? 'http://localhost:4001';
 
 export function motivasyonYoluIzinliMi(parcalar: readonly string[], yontem = 'GET'): boolean {
   return ortakYolIzinliMi(parcalar, MOTIVASYON_IZINLI_YOLLAR, yontem);

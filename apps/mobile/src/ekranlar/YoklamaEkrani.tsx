@@ -26,7 +26,7 @@ import { useKuyruk, useModulAcik, useYoklamaKatilimcilari } from '../uygulama/op
 
 const DURUMLAR: readonly YoklamaDurumu[] = ['geldi', 'gelmedi', 'izinli', 'gec'];
 
-export function durumEtiketi(d: YoklamaDurumu): string {
+function durumEtiketi(d: YoklamaDurumu): string {
   return t(`mobil.yoklama.${d}`);
 }
 

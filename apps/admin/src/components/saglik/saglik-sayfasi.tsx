@@ -16,7 +16,7 @@ import { tarihSaat } from '@/lib/bicim';
 import type { SistemSagligi } from '@/lib/tipler';
 
 /** Saniyeyi okunur sureye cevirir (sn / dk / sa). */
-export function sureMetni(sn: number): string {
+function sureMetni(sn: number): string {
   if (sn < 60) return t('yonetim.saglik.saniye', { n: sn });
   if (sn < 3600) return t('yonetim.saglik.dakika', { n: Math.floor(sn / 60) });
   return t('yonetim.saglik.saat', { n: Math.floor(sn / 3600) });

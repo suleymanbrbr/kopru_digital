@@ -26,7 +26,7 @@ export interface DuyuruFormDegerleri {
   push: boolean;
 }
 
-export type FormAlani = 'baslik' | 'govde' | 'grup' | 'kademe' | 'roller' | 'bitis';
+type FormAlani = 'baslik' | 'govde' | 'grup' | 'kademe' | 'roller' | 'bitis';
 export type FormHatalari = Partial<Record<FormAlani, MessageKey>>;
 
 export const BOS_FORM: DuyuruFormDegerleri = {

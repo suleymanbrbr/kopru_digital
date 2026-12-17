@@ -27,7 +27,7 @@ export interface GostergeSatiri {
   soru: Soru | undefined;
 }
 
-export interface GrupSatiri extends GostergeSatiri {
+interface GrupSatiri extends GostergeSatiri {
   id: string;
   ad: string;
   tur: string;
@@ -35,7 +35,7 @@ export interface GrupSatiri extends GostergeSatiri {
   etkinOgrenci: number | undefined;
 }
 
-export interface OgretmenSatiri extends GostergeSatiri {
+interface OgretmenSatiri extends GostergeSatiri {
   id: string;
   ad: string | null;
   grupSayisi: number;

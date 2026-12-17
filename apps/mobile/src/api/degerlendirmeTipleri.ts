@@ -20,9 +20,6 @@ export const OLCEK_PUANLARI = [1, 2, 3, 4, 5] as const;
 export const YORUM_EN_FAZLA = 4000;
 /** Oneri notu en cok (api CHECK). */
 export const NOT_EN_FAZLA = 1000;
-/** Oneri basligi en cok / baglanti en cok (api CHECK). */
-export const BASLIK_EN_FAZLA = 200;
-export const BAGLANTI_EN_FAZLA = 2000;
 /** Donem en cok (gun, ucu dahil). */
 export const DONEM_EN_FAZLA_GUN = 31;
 
@@ -87,12 +84,12 @@ export interface DegerlendirmeGuncelleGirdisi {
   surum: number;
 }
 
-export interface DegerlendirmeSayfasi {
+interface DegerlendirmeSayfasi {
   degerlendirmeler: Degerlendirme[];
   sonrakiImlec: string | null;
 }
 
-export interface OgrenciDegerlendirmeSayfasi {
+interface OgrenciDegerlendirmeSayfasi {
   degerlendirmeler: OgrenciDegerlendirmesi[];
   sonrakiImlec: string | null;
 }
@@ -147,7 +144,7 @@ export type KaynakOneriGirdisi =
 
 // --- Kocluk ----------------------------------------------------------------------------------
 
-export interface OlcekHaftasi {
+interface OlcekHaftasi {
   haftaBaslangici: string;
   sayi: number;
   ortalamalar: Olcekler;
@@ -164,7 +161,7 @@ export interface KullanilanKitap {
   sonKullanimGun: string;
 }
 
-export interface KullanilanKaynaklar {
+interface KullanilanKaynaklar {
   kitaplar: KullanilanKitap[];
   serbest: { ad: string; kayitSayisi: number; sonKullanimGun: string }[];
   odevler: { ad: string; odevSayisi: number; sonKullanimGun: string }[];
@@ -179,7 +176,7 @@ export interface ZayifKonu {
   basari: number | null;
 }
 
-export interface KonuOzeti {
+interface KonuOzeti {
   bas: string;
   bit: string;
   cozulen: number;
@@ -199,7 +196,7 @@ export interface PlanOzeti {
   dakika: { planlanan: number; gerceklesen: number };
 }
 
-export interface OdevOzeti {
+interface OdevOzeti {
   acik: number;
   geciken: number;
   teslimEdildi: number;
@@ -221,14 +218,14 @@ export interface Kocluk {
 
 // --- Bugun hatirlatmasi ----------------------------------------------------------------------
 
-export interface HatirlatmaOgrencisi {
+interface HatirlatmaOgrencisi {
   ogrenciId: string;
   ogrenciAd: string | null;
   /** Hic yazilmadiysa null. */
   sonDegerlendirmeGun: string | null;
 }
 
-export interface DegerlendirmeHatirlatma {
+interface DegerlendirmeHatirlatma {
   haftaBaslangici: string;
   ogrenciSayisi: number;
   eksikSayisi: number;

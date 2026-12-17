@@ -15,7 +15,7 @@ export function bransAdi(kod: string): string {
 
 export type Seviye = Konu['seviye'];
 /** unite > konu > alt_konu: kucuk sayi ust seviye. */
-export const SEVIYE_SIRA: Record<Seviye, number> = { unite: 0, konu: 1, alt_konu: 2 };
+const SEVIYE_SIRA: Record<Seviye, number> = { unite: 0, konu: 1, alt_konu: 2 };
 
 export interface AgacDugumu {
   konu: Konu;

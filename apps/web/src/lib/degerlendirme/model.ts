@@ -15,7 +15,7 @@ export type OlcekAdi = (typeof OLCEKLER)[number];
 export const OLCEK_PUANLARI = [1, 2, 3, 4, 5] as const;
 
 /** API ile ayni sinirlar. */
-export const EN_FAZLA_DONEM_GUN = 31;
+const EN_FAZLA_DONEM_GUN = 31;
 
 export type DonemTuru = 'hafta' | 'gun' | 'aralik';
 

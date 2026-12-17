@@ -7,7 +7,7 @@ import { servisVekili, yolIzinliMi as ortakYolIzinliMi, type VekilTanimi } from 
  * `/api/finans/<yol>` -> `api` servisinin `/v1/finans/<yol>` ucu: paketler, tahsilat, ogrenci karti,
  * tarifeler, ayarlar, aylik ozet ve `.xlsx` disa aktarimi (ikili yanit bozulmadan iletilir).
  */
-export const FINANS_IZINLI_YOLLAR: readonly RegExp[] = [
+const FINANS_IZINLI_YOLLAR: readonly RegExp[] = [
   /^kurumlar\/[^/]+\/(paketler|paket-satislari|tahsilatlar|ogrenciler|ucret-tarifeleri)(\/|$)/,
   /^kurumlar\/[^/]+\/(kredi-politikasi|ayarlar|disa-aktar)$/,
   /^kurumlar\/[^/]+\/ozet\/aylik$/,

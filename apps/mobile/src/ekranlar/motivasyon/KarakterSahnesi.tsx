@@ -17,7 +17,7 @@ const SLOT_ADI: Record<string, MessageKey> = {
 };
 
 /** Ruh haline gore karakterin kisa sozu: suclayici dil yok, uykulu hali "seni bekledim". */
-export function ruhHaliSozu(r: RuhHali, ad: string): string {
+function ruhHaliSozu(r: RuhHali, ad: string): string {
   return t(`mobil.motivasyon.ruhHaliSozu.${r}` as MessageKey, { ad });
 }
 

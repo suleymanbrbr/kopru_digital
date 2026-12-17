@@ -414,7 +414,6 @@ describe('gercek adaptor: KVKK ve uyelik secimi', () => {
 
     // Erisim bitince yenileme ayni kurum/uyelik ile yapilir.
     zaman.t += 20 * 60_000;
-    await adaptorler.veri.ogretmenBugun();
     await adaptorler.auth.uyelikSec(UYELIK);
     expect(tokenCagrilari(cagrilar).at(-1)?.govde).toEqual({ kurum_id: KURUM, uyelik_id: UYELIK });
     expect(await depo.oku()).not.toBeNull();

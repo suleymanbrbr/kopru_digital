@@ -68,7 +68,7 @@ export interface KayitSayfasi {
   izlenmemisSayisi: number;
 }
 
-export interface IzledimSonucu {
+interface IzledimSonucu {
   izlediAt: string;
   /** false: zaten isaretliydi. */
   ilk: boolean;
@@ -119,12 +119,12 @@ export interface KaynakGuncelleGirdisi {
 }
 
 /** Kaynak alicisi olarak secilebilen grup ogrencisi (uyelik kimligi + ad). */
-export interface GrupOgrencisi {
+interface GrupOgrencisi {
   ogrenciId: string;
   ad: string;
 }
 
-export interface KaynakIzlemesi {
+interface KaynakIzlemesi {
   hedefSayisi: number;
   izleyenler: { ogrenciId: string; ad: string; izlediAt: string }[];
   izlemeyenler: { ogrenciId: string; ad: string }[];
@@ -170,13 +170,13 @@ export interface GeriBildirim {
   guncelleme: string;
 }
 
-export interface GeriBildirimGirdisi {
+interface GeriBildirimGirdisi {
   deger: GeriBildirimDegeri;
   konuId?: string | null;
   not?: string | null;
 }
 
-export interface GeriBildirimSayilari {
+interface GeriBildirimSayilari {
   anladim: number;
   kismen: number;
   anlamadim: number;

@@ -4,7 +4,7 @@ import type { Deneme, DenemeKurali } from '../api/ogrenmeTipleri';
  * Sartnamedeki tur sirasi (LGS, TYT, AYT, YDT, sonra ozel turler). Gecmisi olmayan ogrenci icin
  * varsayilan bu siradaki ilk kuraldir; katalog siralamasi (alfabetik) varsayilan sayilmaz.
  */
-export const DENEME_TURU_SIRASI: readonly string[] = ['lgs', 'tyt', 'ayt', 'ydt'];
+const DENEME_TURU_SIRASI: readonly string[] = ['lgs', 'tyt', 'ayt', 'ydt'];
 
 /**
  * Giris formunda on secili sinav turu: ogrencinin en son girdigi deneme turu (sinav tarihi en yeni;

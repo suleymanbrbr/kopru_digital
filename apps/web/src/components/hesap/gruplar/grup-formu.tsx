@@ -15,7 +15,7 @@ import { hesapIstek } from '@/lib/hesap-istek';
 
 const TURLER = ['sinif', 'grup', 'etut', 'birebir'] as const;
 
-export interface KademeSecenegi {
+interface KademeSecenegi {
   id: string;
   ad: string;
 }

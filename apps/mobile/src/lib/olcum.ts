@@ -14,7 +14,7 @@ import { ortam } from '../ortam';
  * Yontem: modul yuklenirken `JS_BASLANGIC_EPOCH` duvar saati olarak sabitlenir (JS paketinin
  * calismaya basladigi an; `performance.now()` Hermes'te anlamli bir kok vermiyor). `dataUpdatedAt` bunun oncesindeyse veri bir onceki oturumdan gelmistir.
  */
-export const JS_BASLANGIC_EPOCH = Date.now();
+const JS_BASLANGIC_EPOCH = Date.now();
 
 const olcumAcik = __DEV__ || ortam.olcumUrl !== '';
 

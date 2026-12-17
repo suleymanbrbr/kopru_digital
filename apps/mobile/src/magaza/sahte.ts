@@ -6,7 +6,7 @@ import {
 } from './tipler';
 
 /** Sahte magazada gorunen teklifler (api `planlar` kodlariyla ayni). */
-export const SAHTE_TEKLIFLER: MagazaTeklifi[] = [
+const SAHTE_TEKLIFLER: MagazaTeklifi[] = [
   {
     urunId: 'kopru.baslangic.aylik',
     planKodu: 'baslangic',

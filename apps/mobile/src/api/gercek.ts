@@ -77,7 +77,7 @@ function rizaMetniCevir(m: ApiRizaMetni): RizaMetni {
  * govdesiz isteklere `content-type: application/json` ekleyebilir; api bunu bos govdeyle 400
  * reddeder. `{}` gondermek hem guvenli hem tipli istemcinin beklentisiyle uyumludur.
  */
-export const BOS_GOVDE = {} as never;
+const BOS_GOVDE = {} as never;
 
 interface ApiKatilimIstegi {
   id: string;
@@ -188,7 +188,7 @@ export function apiHatasiOlustur(durum: number, govde: unknown): ApiHata {
 }
 
 /** 429 yanitinda `Retry-After` basligindan ya da `details.retry_after_sn`den kalan saniye. */
-export function beklemeSnOku(yanit: Response, govde: unknown): number | null {
+function beklemeSnOku(yanit: Response, govde: unknown): number | null {
   const baslik = Number(yanit.headers.get('Retry-After'));
   if (Number.isFinite(baslik) && baslik > 0) return Math.ceil(baslik);
   const detay = hataGovdesiMi(govde) ? govde.error.details : undefined;
@@ -790,30 +790,6 @@ export function gercekAdaptorler(sec: GercekAdaptorSecenekleri): Adaptorler {
           dosyaAdi: `kopru-verilerim-${gun}.json`,
           icerik: JSON.stringify(d, null, 2),
           eksikServisler: d.eksik_servisler,
-        };
-      },
-    },
-
-    // Ders/odev/motivasyon uclari henuz yok (faz 1 sonraki bloklar): bos durum doner.
-    veri: {
-      async ogretmenBugun() {
-        if (!(await depo.oku())) throw new ApiHata('yetkisiz', undefined, { durum: 401 });
-        return { dersler: [], bekleyenSorular: [] };
-      },
-      async ogrenciBugun() {
-        if (!(await depo.oku())) throw new ApiHata('yetkisiz', undefined, { durum: 401 });
-        return {
-          seri: 0,
-          gorevler: [],
-          karakter: {
-            ad: 'Közü',
-            tur: 'kivilcim',
-            asama: 1,
-            seviye: 1,
-            varyant: 0,
-            beceriler: { sayisal: 0, sozel: 0, fen: 0, sosyal: 0, dil: 0 },
-            uykulu: false,
-          },
         };
       },
     },
