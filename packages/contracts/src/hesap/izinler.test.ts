@@ -44,8 +44,19 @@ describe('izin sozlugu', () => {
     expect(Object.keys(IZINLER)).toHaveLength(IZIN_KODLARI.length);
   });
 
+  it('ogrenci profili (surum 15): personel okur/yazar, ogrenci ve veli goremez', () => {
+    for (const izin of ['ogrenci.profil.oku', 'ogrenci.profil.yaz'] as const) {
+      expect(izinKapsami('sahip', izin)).toBe('kurum');
+      expect(izinKapsami('yonetici', izin)).toBe('kurum');
+      expect(izinKapsami('ogretmen', izin)).toBe('grup');
+      expect(izinKapsami('ogrenci', izin)).toBeNull();
+      expect(izinKapsami('veli', izin)).toBeNull();
+    }
+    expect(izinKapsami('ogretmen', 'uyelik.yaz')).toBeNull();
+  });
+
   it('finans izinleri: ogretmen grup kapsaminda satar/tahsil eder, sablon yonetemez; ogrenci yalniz kendi', () => {
-    expect(IZIN_SOZLUGU_SURUMU).toBe(14);
+    expect(IZIN_SOZLUGU_SURUMU).toBe(15);
     expect(izinKapsami('sahip', 'rapor.oku')).toBe('kurum');
     expect(izinKapsami('yonetici', 'rapor.oku')).toBe('kurum');
     expect(izinKapsami('ogretmen', 'rapor.oku')).toBe('grup');
