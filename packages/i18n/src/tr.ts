@@ -1150,8 +1150,6 @@ export const tr = {
     },
   },
   yerTutucu: {
-    baslik: 'Bu bölüm hazırlanıyor',
-    aciklama: '{bolum} ekranı yakında burada olacak.',
     bugunDon: 'Bugün ekranına dön',
     modulKapali: 'Bu modül kurumunda kapalı',
     modulKapaliAciklama: 'Kurum yöneticisi modülü açtığında bu bölüm kullanılabilir olur.',

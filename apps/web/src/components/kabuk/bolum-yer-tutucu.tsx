@@ -1,7 +1,7 @@
 'use client';
 
 import { t } from '@kopru/i18n';
-import { Hammer, Lock, PuzzleIcon } from 'lucide-react';
+import { Lock, PuzzleIcon } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -25,11 +25,11 @@ export function BolumKapisi({ bolum, children }: { bolum: string; children: Reac
   return <BolumYerTutucu bolum={bolum} notFound={notFound} />;
 }
 
-/** Henuz yazilmamis bolumler icin ortak sayfa; rol ve modul durumuna gore dogru mesaji verir. */
+/** Rol ya da modul nedeniyle acilamayan bolumlerin ortak ekrani; bilinmeyen bolum 404 verir. */
 export function BolumYerTutucu({ bolum, notFound }: { bolum: string; notFound: () => never }) {
   const { rol, acikModuller, uyelik } = useKurum();
   const sonuc = bolumDurumu(bolum, { rol, acikModuller, kurumTur: uyelik.kurumTur });
-  if (sonuc.durum === 'yok' || !sonuc.oge) return notFound();
+  if (sonuc.durum === 'yok' || sonuc.durum === 'acik' || !sonuc.oge) return notFound();
 
   const baslik = t(sonuc.oge.baslik);
   const bugunDon = (
@@ -42,16 +42,7 @@ export function BolumYerTutucu({ bolum, notFound }: { bolum: string; notFound: (
     <>
       <SayfaBasligi baslik={baslik} />
       <Kart>
-        {sonuc.durum === 'acik' ? (
-          <BosDurum
-            className="py-16"
-            ikon={Hammer}
-            baslik={t('yerTutucu.baslik')}
-            aciklama={t('yerTutucu.aciklama', { bolum: baslik })}
-          >
-            {bugunDon}
-          </BosDurum>
-        ) : sonuc.durum === 'modul-kapali' ? (
+        {sonuc.durum === 'modul-kapali' ? (
           <BosDurum
             className="py-16"
             ikon={PuzzleIcon}
