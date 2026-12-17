@@ -223,6 +223,10 @@ Profil: `K` (UUID `id` yok; PK `ders_id`). RLS: evet. Sütunlar: `ders_id uuid` 
 
 ## Duyurular
 
+### `bildirim.duyuru_ek_gruplari`
+
+Tek duyurunun birden çok gruba gitmesi (öğretmen "gruplarımdan birkaçı"). `duyurular.hedef_turu='grup'` ve `hedef_id` birincil grup olarak kalır; ek gruplar burada tutulur (`kurum_id`, `duyuru_id`, `grup_id`; `(duyuru_id, grup_id)` tekil; `(kurum_id, duyuru_id)` bileşik FK, `on delete cascade`). RLS (`kiraci_tablosu_koru`) ve izolasyon testi (`rls.test.ts`) vardır. API: `POST/PATCH /duyurular` ve `POST /duyurular/alici-sayisi` gövdesinde `ek_grup_idleri` (en çok 19, yalnız `grup` hedefinde; PATCH yalnız taslakta); yanıtlarda `ek_grup_idleri`. Yetki, modül (kurum > kademe > grup) ve hedef denetimi her grup için ayrı yapılır; öğretmen yalnız etkin ataması olan gruplara yazar (yoksa 403). Alıcılar tüm gruplardan tekilleştirilerek çözülür; ek gruba sonradan katılan öğrenci de duyuruyu alır.
+
 ### `bildirim.duyurular`
 
 Kurum/kademe/grup duyuruları. İçerik ve okunma sayısı bu servistedir.
