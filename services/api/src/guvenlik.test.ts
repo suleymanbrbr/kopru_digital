@@ -5,7 +5,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { buildService } from './app.js';
 import { loadServiceEnv } from './config.js';
 import { YakalayanEpostaGonderici, YakalayanSmsGonderici } from './modules/hesap/index.js';
-import { bearer, dbYok, otpIleGiris, testDb, tokenAl } from './test/yardimcilar.js';
+import { bearer, dbYok, otpIleGiris, testDb, tokenAl, yeniIp } from './test/yardimcilar.js';
 
 describe.skipIf(dbYok())('guvenlik: sid iptal listesi ve e-posta dogrulama', () => {
   const urls = testDb();
@@ -125,6 +125,60 @@ describe.skipIf(dbYok())('guvenlik: sid iptal listesi ve e-posta dogrulama', () 
       payload: { eposta: `yok${String(Date.now())}@example.com` },
     });
     expect(yok.statusCode).toBe(200);
+  });
+
+  it('POST /ben/eposta: adres profile yazilir, dogrulama e-postasi gider, baglanti dogrular; ayni adres yeniden gonderir; baska hesaptaki adres ifsa edilmez', async () => {
+    const g = await otpIleGiris(t);
+    const token = (await tokenAl(t, g.oturum)).accessToken;
+    const adres = `ekle${String(Date.now())}@example.com`;
+    const ekle = (govde: { eposta: string }, tk = token) =>
+      app.inject({
+        method: 'POST',
+        url: '/v1/hesap/ben/eposta',
+        headers: bearer(tk),
+        remoteAddress: yeniIp(),
+        payload: govde,
+      });
+    const r = await ekle({ eposta: adres.toUpperCase() });
+    expect(r.statusCode, r.body).toBe(200);
+    expect(r.json<{ eposta: string; eposta_dogrulandi: boolean }>()).toMatchObject({
+      eposta: adres,
+      eposta_dogrulandi: false,
+    });
+    const ben = await app.inject({ url: '/v1/hesap/ben', headers: bearer(token) });
+    expect(ben.json<{ kullanici: { eposta: string } }>().kullanici.eposta).toBe(adres);
+    const mesajlar = eposta.mesajlar.filter((m) => m.alici === adres);
+    expect(mesajlar).toHaveLength(1);
+
+    // Ayni dogrulanmamis adres: yeniden gonderir
+    expect((await ekle({ eposta: adres })).statusCode).toBe(200);
+    expect(eposta.mesajlar.filter((m) => m.alici === adres)).toHaveLength(2);
+
+    // Baglanti adresi dogrular; sonra ayni adres tekrar gonderim yapmaz
+    const baglanti = /belirtec=([^\s]+)/.exec(eposta.mesajlar.at(-1)?.metin ?? '');
+    const dogrula = await app.inject({
+      url: `/auth/eposta/dogrula?belirtec=${baglanti?.[1] ?? ''}`,
+    });
+    expect(dogrula.statusCode).toBe(200);
+    const sonra = await ekle({ eposta: adres });
+    expect(sonra.json<{ eposta_dogrulandi: boolean }>().eposta_dogrulandi).toBe(true);
+    expect(eposta.mesajlar.filter((m) => m.alici === adres)).toHaveLength(2);
+
+    // Baska hesapta kayitli adres: ayni yanit, kayit ve gonderim yok
+    const g2 = await otpIleGiris(t);
+    const t2 = (await tokenAl(t, g2.oturum)).accessToken;
+    const cakisan = await ekle({ eposta: adres }, t2);
+    expect(cakisan.statusCode).toBe(200);
+    expect(cakisan.json<{ eposta_dogrulandi: boolean }>().eposta_dogrulandi).toBe(false);
+    const ben2 = await app.inject({ url: '/v1/hesap/ben', headers: bearer(t2) });
+    expect(ben2.json<{ kullanici: { eposta: string | null } }>().kullanici.eposta).toBeNull();
+    expect(eposta.mesajlar.filter((m) => m.alici === adres)).toHaveLength(2);
+
+    // Adres degisince dogrulama sifirlanir
+    const yeni = `degis${String(Date.now())}@example.com`;
+    const d = await ekle({ eposta: yeni });
+    expect(d.json<{ eposta_dogrulandi: boolean }>().eposta_dogrulandi).toBe(false);
+    expect((await ekle({ eposta: 'gecersiz' })).statusCode).toBe(400);
   });
 
   it('telefon kullanicisinda eposta_dogrulandi false', async () => {

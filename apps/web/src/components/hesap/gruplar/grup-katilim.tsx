@@ -27,7 +27,7 @@ import { Etiket, Girdi } from '@/components/ui/input';
 import { OnayPenceresi, Pencere } from '@/components/ui/pencere';
 import { Rozet } from '@/components/ui/rozet';
 import { Uyari } from '@/components/ui/uyari';
-import { hataMesaji, UygulamaHatasi } from '@/lib/api';
+import { hataMesaji } from '@/lib/api';
 import { hesapIstek } from '@/lib/hesap-istek';
 import { useSayfaliSorgu, yenidenDene } from '@/lib/sayfali-sorgu';
 
@@ -60,15 +60,8 @@ function KatilimKodu({ kurumId, grup }: { kurumId: string; grup: GrupTipi }) {
   const sorgu = useQuery({
     queryKey: anahtar,
     retry: yenidenDene,
-    // Etkin kod yoksa api 404 verir: bu bir hata degil, "kod yok" durumudur.
-    queryFn: async (): Promise<Kod | null> => {
-      try {
-        return await hesapIstek(yol, { sema: KatilimKoduSema });
-      } catch (e) {
-        if (e instanceof UygulamaHatasi && e.durum === 404) return null;
-        throw e;
-      }
-    },
+    // Etkin kod yoksa api 200 ve null doner: bu bir hata degil, "kod yok" durumudur.
+    queryFn: (): Promise<Kod | null> => hesapIstek(yol, { sema: KatilimKoduSema.nullable() }),
   });
   const kod = sorgu.data?.aktif ? sorgu.data : null;
 

@@ -798,7 +798,7 @@ function kurumdaIsle(kurumId: string, kalan: string[], istek: Istek): Yanit {
     }
     const mevcut = k.kodlar[grup.id] ?? null;
     if (yontem === 'GET') {
-      return mevcut?.aktif ? { durum: 200, govde: mevcut } : bulunamadi();
+      return { durum: 200, govde: mevcut?.aktif ? mevcut : null };
     }
     if (grup.durum === 'arsiv') return hata(409, 'grup_arsivde', 'Grup arşivde.');
     if (yontem === 'POST') {

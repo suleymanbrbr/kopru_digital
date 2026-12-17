@@ -9246,6 +9246,57 @@ export interface paths {
         };
         trace?: never;
     };
+    "/v1/hesap/ben/eposta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Profile e-posta adresi ekle/degistir ve dogrulama baglantisi gonder (ayni dogrulanmamis adres icin yeniden gonderir)
+         * @description Adres baska bir hesapta kayitliysa kayit yapilmaz ve yanit yine ayni doner (adres numaralandirmasi onlenir). Adres degisince dogrulama sifirlanir. Giris yontemi degildir; fatura/davet e-postalari icindir.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: email */
+                        eposta: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            eposta: string;
+                            eposta_dogrulandi: boolean;
+                            /** @enum {boolean} */
+                            gonderildi: true;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/hesap/ben/silme-talebi": {
         parameters: {
             query?: never;
@@ -9576,6 +9627,53 @@ export interface paths {
                             rol: "sahip" | "yonetici" | "ogretmen" | "ogrenci" | "veli";
                             /** Format: uuid */
                             uyelik_id: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/hesap/davetler/onizle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Davetin hangi kuruma ve hangi rolle yapildigini goster (kabul etmez). Gecersiz/kullanilmis/suresi dolmus: 410 davet_gecersiz. `hedef_ad` yalniz davetin telefonuyla giris yapmis kullaniciya doner. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        belirtec: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            hedef_ad: string | null;
+                            kurum_ad: string;
+                            /** @enum {string} */
+                            rol: "sahip" | "yonetici" | "ogretmen" | "ogrenci" | "veli";
                         };
                     };
                 };
@@ -11042,7 +11140,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Grubun etkin katilim kodu (yoksa 404). */
+        /** Grubun etkin katilim kodu (etkin kod yoksa 200 ve null; "kod yok" hata degildir). */
         get: {
             parameters: {
                 query?: never;
@@ -11076,7 +11174,7 @@ export interface paths {
                             kod: string;
                             kullanim_sayisi: number;
                             max_kullanim: number | null;
-                        };
+                        } | null;
                     };
                 };
             };
