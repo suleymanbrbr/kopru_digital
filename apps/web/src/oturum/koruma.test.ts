@@ -30,6 +30,12 @@ describe('yonlendirmeHedefi', () => {
     expect(yonlendirmeHedefi('ad', adsiz)).toBeNull();
   });
 
+  it('taklitte adi olmayan kullanici ad adimina zorlanmaz (salt okunur)', () => {
+    const taklit = hazir(oturum({ ad: '', taklit: { taklitId: 't1', kullaniciAd: '' } }));
+    expect(yonlendirmeHedefi('uygulama', taklit)).toBeNull();
+    expect(yonlendirmeHedefi('ad', taklit)).toBe('kurum-sec');
+  });
+
   it('KVKK ad adimindan once gelir', () => {
     const o = hazir(oturum({ ad: '', rizaGerekli: true }));
     expect(yonlendirmeHedefi('ad', o)).toBe('kvkk');
