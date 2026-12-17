@@ -94,9 +94,9 @@ test.describe('rol ve modul duyarli navigasyon', () => {
   test('ogrenci kendi menusunu ve yol arkadasini gorur', async ({ page, isMobile }) => {
     await girisYap(page, 'Atlas Etüt Merkezi');
     await expect(page.getByRole('heading', { name: 'Bugünkü görevler' })).toBeVisible();
-    // Ogrenci bugunku kendi derslerini gorur (kapsam api'dedir).
+    // Ogrenci bugunku kendi derslerini grup adiyla gorur (kapsam api'dedir; K9).
     await expect(page.getByRole('heading', { name: 'Bugünkü dersler' })).toBeVisible();
-    await expect(page.getByText('Matematik · Geometri tekrarı', { exact: true })).toBeVisible();
+    await expect(page.getByText('9-A Sınıfı · Geometri tekrarı', { exact: true })).toBeVisible();
     // Karakter, seri ve gunluk hedef karti (karakter secilmemisse secime davet eder).
     await expect(page.getByRole('region', { name: 'Yol arkadaşın' })).toBeVisible();
     if (isMobile) await page.getByRole('button', { name: 'Menü' }).click();
