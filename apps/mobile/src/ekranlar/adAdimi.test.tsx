@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-deprecated --
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access --
    react-test-renderer React 19'da kullanimdan kaldirildi ama React Native icin tek renderer. */
 /**
  * Ilk giris ad adimi (Ö3): adi olmayan kullanici adini girer; kisa ad reddedilir; ayni uc

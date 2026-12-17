@@ -42,8 +42,8 @@ import { birebirGrupOlustur, grubaOgrenciEkle } from './grup-deposu.js';
 import { atananGruplar } from './kapsam.js';
 import type { YetkiBaglami } from './kimlik.js';
 import { olayYaz, type OlayBaglami } from './olaylar.js';
-import { telefonuNormallestir } from './telefon.js';
 import { profilAdiniDoldur } from './profil-ad.js';
+import { telefonuNormallestir } from './telefon.js';
 import { requirePermission } from './yetki.js';
 
 const kurumParam = z.object({ kurum_id: z.uuid() });
