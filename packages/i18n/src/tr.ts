@@ -1945,6 +1945,9 @@ export const tr = {
         bransAtamadan: 'Atamadaki branş',
         konu: 'Başlık',
         tekrarla: 'Her hafta tekrarla',
+        telafi: 'Telafi dersi',
+        telafiYardim:
+          'Kaçırılan ya da iptal edilen bir dersin yerine geçer; takvimde “Telafi” etiketi görünür.',
         bitis: 'Bitiş tarihi',
         bitisYardim: 'Boş bırakırsan 12 hafta ileriye kadar planlanır.',
         online: 'Çevrimiçi bağlantı',
@@ -1994,6 +1997,7 @@ export const tr = {
         seri: 'Bu ders tekrarlayan bir serinin parçası.',
         yoklamaAl: 'Yoklama al',
         yoklamayiDuzelt: 'Yoklamayı düzelt',
+        yoklamaErken: 'Ders henüz başlamadı; yoklama ders başladıktan sonra alınır.',
         tasi: 'Taşı',
         duzenle: 'Düzenle',
         iptalEt: 'İptal et',
@@ -2351,6 +2355,8 @@ export const tr = {
       planAciklama:
         'Hazır planı PDF ya da resim olarak yükle (en çok {n} dosya, her biri en çok {mb} MB). Öğrenci haftasını açınca görür ve indirir.',
       ekle: 'Dosya ekle',
+      fotografEkle: 'Fotoğraf ekle',
+      fotografGirdisi: 'Fotoğraf seç',
       dosyaGirdisi: 'Ek dosya seç',
       yok: 'Henüz ek yok.',
       sira: 'Ek {sira}',
@@ -2374,6 +2380,7 @@ export const tr = {
       kilitliSalt: 'Bu hafta kilitli; ekler değiştirilemez.',
       hata: {
         tur: '{ad}: yalnızca PDF, JPEG, PNG ve WebP eklenebilir.',
+        turGorsel: '{ad}: yalnızca JPEG, PNG ve WebP fotoğraf eklenebilir.',
         buyuk: '{ad}: dosya {mb} MB sınırını aşıyor.',
         bos: '{ad}: dosya boş.',
         fazla: 'En fazla {n} dosya eklenebilir.',
@@ -2583,7 +2590,17 @@ export const tr = {
       teslimHata: {
         sayi: 'Yapılan soru sayısını ve diğer sayıları 0 ya da daha büyük tam sayı olarak gir.',
         asiyor: 'Doğru, yanlış ve boş toplamı yapılan soru sayısını aşamaz.',
+        fotografGerekli: 'Bu ödevin teslimi için en az bir fotoğraf eklemelisin.',
       },
+      teslimFotograf: 'Çözümünün fotoğrafı',
+      teslimFotografIstege:
+        'İsteğe bağlı. En çok {n} fotoğraf, her biri en çok {mb} MB; öğretmenin inceleyince görür.',
+      teslimFotografGerekliYardim:
+        'Bu ödev için fotoğraf gerekli. En çok {n} fotoğraf, her biri en çok {mb} MB.',
+      teslimFotoSayisi: '{n} fotoğraf',
+      teslimFotografBaslik: 'Öğrencinin fotoğrafları',
+      fotografGerekli: 'Teslimde fotoğraf zorunlu',
+      fotografGerekliYardim: 'Öğrenci en az bir fotoğraf eklemeden teslim edemez.',
       sablonBos: 'Henüz şablon yok',
       sablonBosAciklama:
         'Yeni ödev formunda "Şablon olarak kaydet" ile sık verdiğin ödevleri sakla.',
@@ -2800,6 +2817,7 @@ export const tr = {
       excelHataTablo: 'Excel satır hataları',
       excelSatir: 'Satır',
       excelSorun: 'Sorun',
+      onayBolumSatiri: '{ad}: {dogru} doğru, {yanlis} yanlış, {bos} boş',
       onayBos: 'Onay bekleyen deneme yok',
       onayBosAciklama: 'Öğrenciler kendi sonuçlarını girdiğinde burada onayına düşer.',
       onayla: 'Onayla',
