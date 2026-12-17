@@ -317,6 +317,11 @@ describe('ogretmen onayi', () => {
     expect(await adaptorler.hesap.katilimKodu(GRUP)).toBeNull();
   });
 
+  it('katilimKodu: etkin kod yokken api 200 ve null doner (hata degil)', async () => {
+    const { adaptorler } = await kur(() => json(null));
+    expect(await adaptorler.hesap.katilimKodu(GRUP)).toBeNull();
+  });
+
   it('katilimKodu etkin kodu cevirir', async () => {
     const { adaptorler } = await kur(() =>
       json({

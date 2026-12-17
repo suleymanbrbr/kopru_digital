@@ -637,7 +637,8 @@ export function gercekAdaptorler(sec: GercekAdaptorSecenekleri): Adaptorler {
           '/v1/hesap/kurumlar/{kurum_id}/gruplar/{grup_id}/katilim-kodu',
           { params: { path: { kurum_id: etkinKurum(), grup_id: grupId } } },
         );
-        // Etkin kod yoksa api 200 ve null doner: hata degil, "kod yok".
+        // Etkin kod yoksa api 200 ve null doner: hata degil, "kod yok" (eski surumdeki 404 de ayni sayilir).
+        if (sonuc.response.status === 404) return null;
         const kod = veriAl(sonuc);
         return kod ? katilimKoduCevir(kod) : null;
       },
