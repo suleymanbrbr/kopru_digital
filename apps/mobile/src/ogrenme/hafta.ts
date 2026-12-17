@@ -87,11 +87,6 @@ export function gorevOrani(g: Pick<PlanGorevi, 'hedefMiktar' | 'gerceklesen'>): 
   return Math.min((g.gerceklesen ?? 0) / g.hedefMiktar, 1);
 }
 
-/** Bir sonraki gun (varsayilan devir hedefi). */
-export function yarinGunu(gun: string): string {
-  return tarihEkle(gun, 1);
-}
-
 /** Planlanan / gerceklesen toplam (soru ve dakika ayri). */
 export function haftaOzeti(gorevler: readonly PlanGorevi[]): {
   soru: { planlanan: number; gerceklesen: number };

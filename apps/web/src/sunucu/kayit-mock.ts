@@ -264,11 +264,6 @@ function depo(): Depo {
   return ((kutu.__kopruKayitMock ??= {})[mockDurumAnahtari()] ??= tohum());
 }
 
-/** Testler: kayit ve geri bildirim verisini bastan kurar. */
-export function kayitMockSifirla(): void {
-  kutu.__kopruKayitMock = undefined;
-}
-
 // --- Kurum baglami ------------------------------------------------------------------------------
 
 type Baglam = ReturnType<typeof mockDersBaglami> & { kurumId: string };

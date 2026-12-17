@@ -85,5 +85,4 @@ export {
   konuEkle as mufredatKonuEkle,
   surumKonulari as mufredatSurumKonulari,
   taslakAc as mufredatTaslakAc,
-  taslakBul as mufredatTaslakBul,
 } from './mufredat-editor.js';

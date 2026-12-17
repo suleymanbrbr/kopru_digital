@@ -27,7 +27,6 @@
     "@kopru/contracts": "workspace:*",
     "@kopru/service-kit": "workspace:*",
     "drizzle-orm": "catalog:",
-    "fastify": "catalog:",
     "file-type": "catalog:",
     "jose": "catalog:",
     "music-metadata": "catalog:",

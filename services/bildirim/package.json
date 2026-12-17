@@ -24,7 +24,6 @@
     "@kopru/contracts": "workspace:*",
     "@kopru/service-kit": "workspace:*",
     "drizzle-orm": "catalog:",
-    "fastify": "catalog:",
     "jose": "catalog:",
     "nats": "catalog:",
     "postgres": "catalog:",

@@ -26,7 +26,7 @@ import {
   type DersFormu as FormDurumu,
 } from '@/lib/operasyon';
 import type { GrupSecenegi } from '@/lib/operasyon-verisi';
-import { haftaninGunu, yerelSaat, yerelTarih } from '@/lib/saat';
+import { haftaninGunu, yerelSaat } from '@/lib/saat';
 
 export interface TelafiKaynagi {
   dersId: string;
@@ -442,9 +442,4 @@ function FormIcerigi({
       </div>
     </form>
   );
-}
-
-/** Bugunun yerel tarihini (kurum saat diliminde) formun varsayilani yapmak icin. */
-export function varsayilanTarihi(saatDilimi: string): string {
-  return yerelTarih(new Date(), saatDilimi);
 }

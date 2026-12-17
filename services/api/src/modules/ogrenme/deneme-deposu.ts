@@ -216,16 +216,6 @@ export async function kapsamdakiOgrenciler(
   return sonuc;
 }
 
-export async function ogrenciKapsamdaOlmali(
-  tx: Tx,
-  y: YetkiBaglami,
-  ogrenciId: string,
-  yalnizAktif = true,
-): Promise<void> {
-  const harita = await kapsamdakiOgrenciler(tx, y, [ogrenciId], yalnizAktif);
-  if (!harita.has(ogrenciId)) throw ogrenciBulunamadi();
-}
-
 /** Kapsamdaki tek deneme (kapsam disi = 404). `kilit`: satiri `FOR UPDATE` ile kilitler. */
 export async function denemeBul(tx: Tx, y: YetkiBaglami, id: string, kilit = false) {
   const sorgu = tx
